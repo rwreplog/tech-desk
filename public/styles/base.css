@@ -162,6 +162,7 @@ SLATE_ORIGINAL — near-black slate:
 
 /* ---- Dawn (light) theme ---- */
 [data-theme="dawn"] {
+    --sidebar-bg: #fbfbfc; /* the default sidebar is dark; dawn's text colors need a light one */
     --bg-primary: #f4f5f7;
     --bg-surface: #ffffff;
     --bg-surface-hover: #f0f1f4;

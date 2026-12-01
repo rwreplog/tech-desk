@@ -34,7 +34,7 @@ import { initMobileNavEnhancements } from "./workspace-ui.js";
 import { initSubtasksInline } from "./subtasks-inline.js";
 import { initMorningRoutine, runMorningRoutine } from "./morning-routine.js";
 import { initStatusBanners } from "./status-banners.js";
-import { initCommandPalette, isCommandPaletteOpen, closeCommandPalette } from "./command-palette.js";
+import { initCommandPalette, isCommandPaletteOpen, closeCommandPalette, openCommandPalette } from "./command-palette.js";
 import { initThemeMoments } from "./theme-moments.js";
 
 // Reload board from server (SSR page)
@@ -265,9 +265,10 @@ document.addEventListener("keydown", e => {
             const archivePanel = document.getElementById("historyPanelArchive");
             if (archivePanel && !archivePanel.hidden) historyArchiveSearch?.focus();
             else historyActivitySearch?.focus();
-        } else if (boardSearch && !boardSearch.disabled) boardSearch.focus();
+        } else if (boardSearch && pv === "board") boardSearch.focus();
         else if (pv === "link-library") linkSearch?.focus();
-        else deskSearch?.focus();
+        else if (pv === "desk-files") deskSearch?.focus();
+        else void openCommandPalette();
     }
 
     if (e.key === "?") {

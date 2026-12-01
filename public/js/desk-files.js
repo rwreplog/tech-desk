@@ -590,6 +590,8 @@ function syncDeskEditorEmptyOverlay() {
 
 function syncEditorEnabled() {
     const on = currentId != null;
+    // Phones show either the note list or the open note (see desk-files.css, max-width 768px).
+    document.getElementById("deskFilesWorkspace")?.classList.toggle("desk-files--note-open", on);
     if (!on) {
         destroyRichEditor();
         if (richRootEl) richRootEl.setAttribute("hidden", "");
@@ -623,29 +625,31 @@ function syncEditorEnabled() {
     syncDeskEditorEmptyOverlay();
 }
 
+/**
+ * The navbar search filters the board. Elsewhere it becomes a "search everything" entry point:
+ * read-only, and focusing it opens the command palette (cards incl. archived, notes, links).
+ */
 function syncBoardSearchForPrimaryView() {
     const input = document.getElementById("searchInput");
     const wrap = document.querySelector(".navbar-search");
     if (!input || !wrap) return;
-    const view = document.body?.dataset?.primaryView || "board";
-    const phBoard = input.getAttribute("data-placeholder-board") || input.placeholder;
-    const phDesk = input.getAttribute("data-placeholder-desk") || "Notebook: use sidebar search";
-    const phLinks = input.getAttribute("data-placeholder-links") || "Link library: use search in the Links workspace";
-    if (view === "desk-files") {
-        input.placeholder = phDesk;
-        input.disabled = true;
-        input.setAttribute("aria-disabled", "true");
-        wrap.classList.add("navbar-search--desk-disabled");
-    } else if (view === "link-library") {
-        input.placeholder = phLinks;
-        input.disabled = true;
-        input.setAttribute("aria-disabled", "true");
-        wrap.classList.add("navbar-search--desk-disabled");
-    } else {
-        input.placeholder = phBoard;
-        input.disabled = false;
-        input.removeAttribute("aria-disabled");
-        wrap.classList.remove("navbar-search--desk-disabled");
+    const onBoard = (document.body?.dataset?.primaryView || "board") === "board";
+    input.placeholder = onBoard
+        ? input.getAttribute("data-placeholder-board") || input.placeholder
+        : input.getAttribute("data-placeholder-other") || "Search everything";
+    input.readOnly = !onBoard;
+    input.disabled = false;
+    input.removeAttribute("aria-disabled");
+    wrap.classList.toggle("navbar-search--palette", !onBoard);
+    if (!input.dataset.paletteWired) {
+        input.dataset.paletteWired = "1";
+        const openPalette = () => {
+            if ((document.body?.dataset?.primaryView || "board") === "board") return;
+            input.blur();
+            void import("./command-palette.js").then((m) => m.openCommandPalette());
+        };
+        input.addEventListener("focus", openPalette);
+        input.addEventListener("click", openPalette);
     }
 }
 

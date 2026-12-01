@@ -948,3 +948,8 @@
         transition: none;
     }
 }
+
+/* Board dashboard: charts moved to Review → This week, so the label mix spans the row */
+#statsDashboardDetails .stats-dash-layout--compact {
+    grid-template-columns: minmax(0, 1fr);
+}

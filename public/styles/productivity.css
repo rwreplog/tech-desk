@@ -1381,3 +1381,21 @@ body:not([data-primary-view="board"]) .board-lens {
     background: color-mix(in srgb, var(--bg-inset) 45%, var(--bg-surface));
 }
 
+
+/* Off the board the Capture button shrinks to an icon so it covers less of the workspace */
+body[data-primary-view]:not([data-primary-view="board"]) .quick-capture-fab {
+    width: 48px;
+    min-width: 48px;
+    padding: 0;
+}
+
+body[data-primary-view]:not([data-primary-view="board"]) .quick-capture-fab-label {
+    display: none;
+}
+
+/* Phones: the board already has the "+" button; three floating buttons was too many */
+@media (max-width: 768px) {
+    body[data-primary-view="board"] .quick-capture-fab {
+        display: none !important;
+    }
+}

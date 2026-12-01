@@ -824,3 +824,22 @@
         padding: 10px 12px 16px;
     }
 }
+
+/* Review is a full page, not a dialog: lists grow instead of scrolling inside 160px boxes */
+.workspace-review .review-modal .productivity-item-list {
+    max-height: none;
+}
+
+/* Footer actions sit on the page, not in a dialog footer bar */
+.workspace-review .modal-buttons {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Leave room for the floating Capture button under the last row */
+.workspace-review .review-view:not([hidden]):not(#reviewViewHistory),
+.workspace-review .history-main {
+    padding-bottom: 72px;
+}

@@ -798,7 +798,8 @@ function syncMusicRailHint() {
     const view = document.body?.dataset?.primaryView || "board";
     const onBoard = view === "board";
     const dockHidden = !dock || dock.hidden;
-    hint.hidden = !(onBoard && dockHidden);
+    // Only worth saying once there is something to play (tracks load when Music is first opened).
+    hint.hidden = !(onBoard && dockHidden && tracks.length > 0);
 }
 
 /** Avoid reassigning iframe src for the same video (reloads the embed and stops audio). */

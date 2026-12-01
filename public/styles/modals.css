@@ -183,7 +183,8 @@
     align-items: center;
     gap: 8px;
 }
-.modal-header .modal-close {
+.modal-header .modal-close,
+.kbd-modal-header .modal-close {
     background: transparent;
     border: none;
     color: var(--text-muted);
@@ -197,7 +198,8 @@
     align-items: center;
     justify-content: center;
 }
-.modal-header .modal-close:hover {
+.modal-header .modal-close:hover,
+.kbd-modal-header .modal-close:hover {
     color: var(--text-primary);
     background: var(--bg-surface-hover);
 }

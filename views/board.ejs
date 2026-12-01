@@ -44,7 +44,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         <div class="navbar-center">
             <div class="navbar-search">
                 <i data-lucide="search" class="search-icon icon-sm"></i>
-                <input type="search" id="searchInput" placeholder="Search board cards — press /" data-placeholder-board="Search board cards — press /" data-placeholder-desk="Notebook: use sidebar search (board search off here)" data-placeholder-links="Links: use search in the Links workspace (navbar search off here)" autocomplete="off" enterkeyhint="search" />
+                <input type="search" id="searchInput" placeholder="Search board cards — press /" data-placeholder-board="Search board cards — press /" data-placeholder-other="Search cards, notes and links" autocomplete="off" enterkeyhint="search" />
                 <button type="button" class="search-clear-btn" id="searchClearBtn" hidden aria-label="Clear search"><i data-lucide="x" class="icon-sm"></i></button>
                 <kbd class="search-shortcut" aria-hidden="true">/</kbd>
             </div>
@@ -1426,8 +1426,8 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         <th class="link-library-th-drag" scope="col"><span class="visually-hidden">Reorder</span></th>
                         <th class="link-library-th-pin" scope="col"><span class="visually-hidden">Pin</span></th>
                         <th scope="col">Title</th>
-                        <th scope="col">Notes</th>
-                        <th scope="col">Tags</th>
+                        <th scope="col" class="link-library-th-notes">Notes</th>
+                        <th scope="col" class="link-library-th-tags">Tags</th>
                         <th scope="col" class="link-library-th-actions">Actions</th>
                     </tr>
                 </thead>

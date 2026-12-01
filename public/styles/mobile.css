@@ -736,3 +736,30 @@
         animation: none !important;
     }
 }
+
+/* ==========================================
+   UI polish (phones)
+   ========================================== */
+@media (max-width: 768px) {
+    /* Capture is hidden on the phone board (productivity.css), so "+" and board tools drop to the corner */
+    body[data-primary-view="board"] .mobile-board-tools-fab {
+        bottom: max(16px, calc(12px + env(safe-area-inset-bottom, 0px)));
+    }
+    body[data-primary-view="board"] .fab-add {
+        bottom: max(74px, calc(70px + env(safe-area-inset-bottom, 0px)));
+        right: max(16px, env(safe-area-inset-right, 0px));
+    }
+
+    /* Filter chips scroll inside their own lane instead of running under the shortcut icons */
+    .navbar-secondary-left {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .navbar-secondary-left::-webkit-scrollbar {
+        display: none;
+    }
+    .navbar-secondary:has(.board-lens--today) .navbar-secondary-left,
+    .navbar-secondary:has(.board-lens--planning) .navbar-secondary-left {
+        overflow: visible;
+    }
+}

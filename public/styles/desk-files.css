@@ -1542,6 +1542,22 @@
         filter 0.15s ease;
 }
 
+/* Neutral (secondary) look; --primary / --danger override. Without this the browser default (white) showed. */
+.desk-files-action-btn:not(.desk-files-action-btn--primary):not(.desk-files-action-btn--danger) {
+    color: var(--text-secondary);
+    background: var(--bg-inset);
+    border-color: var(--border-default);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.desk-files-action-btn:not(.desk-files-action-btn--primary):not(.desk-files-action-btn--danger):hover:not(:disabled) {
+    color: var(--text-primary);
+    border-color: var(--border-hover, var(--border-default));
+    background: var(--bg-surface-hover);
+}
+
 .desk-files-action-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
@@ -2058,16 +2074,35 @@ html[data-theme="dawn"] .desk-files-editor-meta .desk-files-note-folder-dd .desk
         font-size: 1rem;
     }
 
-    /* Keep Notebook (desk-files) as a contained workspace on mobile (main.css sets main-content overflow: visible) */
+    /*
+     * Phones: the Notebook shows the note list, or the open note — not both squeezed into one screen
+     * (the phone header + PTO strip are much taller than the 83px the desktop layout reserves).
+     * The page scrolls normally; ✕ on the note returns to the list.
+     */
     body[data-primary-view="desk-files"] .app-shell {
-        height: calc(100vh - 83px);
-        max-height: calc(100vh - 83px);
-        overflow: hidden;
+        height: auto;
+        max-height: none;
+        overflow: visible;
     }
 
-    body[data-primary-view="desk-files"] .main-content {
-        overflow: hidden;
-        min-height: 0;
+    body[data-primary-view="desk-files"] .main-content,
+    .workspace-desk-files:not([hidden]) {
+        overflow: visible;
+    }
+
+    .desk-files-studio-split {
+        grid-template-rows: auto;
+    }
+
+    .workspace-desk-files:not(.desk-files--note-open) .desk-files-split-cell--editor-column,
+    .workspace-desk-files.desk-files--note-open .desk-files-split-cell--sidebar-top,
+    .workspace-desk-files.desk-files--note-open .desk-files-split-cell--sidebar-main {
+        display: none;
+    }
+
+    .workspace-desk-files.desk-files--note-open .desk-files-split-cell--editor-column {
+        grid-row: auto;
+        min-height: calc(100vh - 240px);
     }
 
     body[data-primary-view="note-compare"] .app-shell {

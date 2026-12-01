@@ -332,11 +332,26 @@
     align-items: center;
     flex-shrink: 0;
 }
-body[data-primary-view="desk-files"] .navbar-board-view-tools,
-body[data-primary-view="desk-files"] .navbar-board-view-tools-divider,
-body[data-primary-view="music"] .navbar-board-view-tools,
-body[data-primary-view="music"] .navbar-board-view-tools-divider {
+/* Board display toggles only make sense on the board */
+body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tools,
+body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tools-divider {
     display: none !important;
+}
+
+/* Off the board the search box opens the command palette */
+.navbar-search--palette input {
+    cursor: pointer;
+}
+
+/* The secondary bar holds board filters (desktop) — nothing to show elsewhere */
+@media (min-width: 769px) {
+    body[data-primary-view]:not([data-primary-view="board"]) .navbar-secondary {
+        display: none;
+    }
+    /* …and the shell reclaims the bar's height (83px = main row + secondary bar) */
+    body[data-primary-view]:not([data-primary-view="board"]) .app-shell {
+        height: calc(100vh - var(--navbar-main-height, 49px));
+    }
 }
 
 /* Icon buttons */
@@ -361,7 +376,7 @@ body[data-primary-view="music"] .navbar-board-view-tools-divider {
 /* ---- App Shell Layout ---- */
 .app-shell {
     display: flex;
-    height: calc(100vh - 83px);
+    height: calc(100vh - 85px); /* navbar main row + secondary filter bar */
     overflow: hidden;
 }
 .main-content {
