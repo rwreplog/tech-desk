@@ -6,6 +6,7 @@ const { getAutoArchiveDoneDays, runAutoArchiveStaleDone } = require("./server/li
 const { scheduleWeeklyExport } = require("./server/lib/weekly-export");
 const { scheduleDailyBackups } = require("./server/lib/backups");
 const { scheduleRecurringCards } = require("./server/lib/recurring");
+const { scheduleDueReminders } = require("./server/lib/push");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -37,12 +38,14 @@ app.use(require("./server/routes/recurring"));
 app.use(require("./server/routes/search"));
 app.use(require("./server/routes/favicons"));
 app.use(require("./server/routes/import-export"));
+app.use(require("./server/routes/push"));
 
 app.listen(PORT, HOST, () => {
     scheduleWeeklyExport();
     runAutoArchiveStaleDone();
     scheduleDailyBackups();
     scheduleRecurringCards();
+    scheduleDueReminders();
     const ad = getAutoArchiveDoneDays();
     const envOverride =
         process.env.AUTO_ARCHIVE_DONE_DAYS !== undefined && process.env.AUTO_ARCHIVE_DONE_DAYS !== "";

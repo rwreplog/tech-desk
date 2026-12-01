@@ -238,3 +238,16 @@ test("board HTML escapes card text and board-sync?full=1 returns whole rows", as
     const row = sync.json.cards.find((c) => c.id === created.json.id)?.row;
     assert.equal(row?.Title, '<script>alert("x")</script>');
 });
+
+test("web push: key, subscription validation, unreachable endpoints don't break sending", async () => {
+    const key = await api("GET", "/push/key");
+    assert.match(key.json.publicKey, /^[A-Za-z0-9_-]{80,}$/);
+    assert.equal((await api("POST", "/push/subscribe", { subscription: { endpoint: "http://insecure" } })).status, 400);
+    const sub = { endpoint: "https://push.example.invalid/abc", keys: { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" } };
+    const ok = await api("POST", "/push/subscribe", { subscription: sub });
+    assert.equal(ok.status, 200);
+    assert.equal((await api("POST", "/push/status", { endpoint: sub.endpoint })).json.subscribed, true);
+    assert.equal((await api("POST", "/push/test")).json.delivered, 0);
+    await api("POST", "/push/unsubscribe", { endpoint: sub.endpoint });
+    assert.equal((await api("POST", "/push/status", { endpoint: sub.endpoint })).json.subscribed, false);
+});

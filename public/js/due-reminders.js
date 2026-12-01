@@ -9,6 +9,52 @@ const CHECK_MS = 5 * 60 * 1000;
 const FIRST_CHECK_MS = 8000;
 
 let timer = null;
+/** True once this browser has a server push subscription; the server then sends reminders itself. */
+let pushActive = false;
+
+function pushSupported() {
+    return typeof window !== "undefined" && window.isSecureContext && "serviceWorker" in navigator && "PushManager" in window;
+}
+
+function urlBase64ToUint8Array(b64) {
+    const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+/** Subscribes this browser for server push (reminders with the desk closed). Falls back to in-tab reminders. */
+async function syncPushSubscription(enabled) {
+    pushActive = false;
+    if (!pushSupported()) return;
+    try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!enabled || Notification.permission !== "granted") {
+            if (sub) {
+                await fetch("/push/unsubscribe", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ endpoint: sub.endpoint })
+                });
+                await sub.unsubscribe();
+            }
+            return;
+        }
+        if (!sub) {
+            const { publicKey } = await (await fetch("/push/key")).json();
+            sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
+        }
+        const res = await fetch("/push/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ subscription: sub.toJSON() })
+        });
+        pushActive = res.ok;
+    } catch (e) {
+        console.warn("Push subscription unavailable; using in-tab reminders.", e);
+    }
+    syncPermissionHint();
+}
 
 function supported() {
     return typeof window !== "undefined" && "Notification" in window;
@@ -78,6 +124,7 @@ function focusCard(cardId) {
 
 export async function checkDueReminders() {
     if (!userProfile.enableDueReminders || !supported() || Notification.permission !== "granted") return;
+    if (pushActive) return; // the server sends these (works with the desk closed)
     let cards;
     try {
         const res = await fetch("/board-sync", { cache: "no-store" });
@@ -121,7 +168,10 @@ function syncPermissionHint() {
     if (!supported()) hint.textContent = "This browser doesn't support notifications.";
     else if (Notification.permission === "denied")
         hint.textContent = "Notifications are blocked for this site — allow them in the browser's site settings.";
-    else if (Notification.permission === "default") hint.textContent = "Saving with this on will ask the browser for permission.";
+    else if (Notification.permission === "default") hint.textContent = "Turning this on will ask the browser for permission.";
+    else if (pushActive) hint.textContent = "Reminders arrive even when the desk is closed.";
+    else if (!pushSupported())
+        hint.textContent = "Reminders show while the desk is open. (Closed-desk reminders need localhost or HTTPS.)";
     else hint.textContent = "";
 }
 
@@ -130,6 +180,7 @@ export function initDueReminders() {
         syncPermissionHint();
         if (timer) clearInterval(timer);
         timer = null;
+        void syncPushSubscription(userProfile.enableDueReminders === true);
         if (!userProfile.enableDueReminders) return;
         window.setTimeout(() => void checkDueReminders(), FIRST_CHECK_MS);
         timer = setInterval(() => void checkDueReminders(), CHECK_MS);

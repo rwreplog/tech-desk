@@ -154,3 +154,6 @@ exports/*.csv
 # Automatic daily workbook backups
 backups/
 .favicon-cache/
+
+# Web Push keys and subscriptions (server/lib/push.js)
+push.json
