@@ -1,0 +1,100 @@
+<!-- Calendar event edit -->
+<div class="modal-overlay" id="calendarEventEditModal" role="dialog" aria-modal="true" aria-labelledby="calendarEventEditModalTitle" aria-hidden="true">
+    <div class="modal modal--board calendar-event-edit-modal">
+        <div class="modal-header">
+            <h3 id="calendarEventEditModalTitle"><i data-lucide="calendar" class="icon-md"></i> Edit calendar entry</h3>
+            <button class="modal-close" id="calendarEventEditCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <form class="modal-form calendar-event-edit-form" id="calendarEventEditForm">
+            <input type="hidden" id="calendarEditId" value="" />
+            <div class="calendar-field calendar-field--full">
+                <span class="calendar-field-label" id="calendarEditEventTypeLabel">Type</span>
+                <div class="calendar-dd" id="calendarEditEventTypeDd" data-value="event" data-cal-type="event">
+                    <input type="hidden" id="calendarEditEventType" name="eventType" value="event" />
+                    <button type="button" class="calendar-dd-trigger" id="calendarEditEventTypeTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="calendarEditEventTypeMenu" aria-labelledby="calendarEditEventTypeLabel calendarEditEventTypeTrigger">
+                        <span class="calendar-dd-row">
+                            <span class="calendar-dd-swatch" aria-hidden="true"></span>
+                            <span class="calendar-dd-value">General event</span>
+                        </span>
+                        <i data-lucide="chevron-down" class="icon-sm calendar-dd-chevron" aria-hidden="true"></i>
+                    </button>
+                    <ul id="calendarEditEventTypeMenu" class="calendar-dd-menu" role="listbox" aria-labelledby="calendarEditEventTypeLabel" hidden>
+                        <li role="option" class="calendar-dd-option" data-value="pto" data-cal-type="pto" aria-selected="false"><span class="calendar-dd-swatch" aria-hidden="true"></span><span class="calendar-dd-option-label">PTO — team member out</span></li>
+                        <li role="option" class="calendar-dd-option is-selected" data-value="event" data-cal-type="event" aria-selected="true"><span class="calendar-dd-swatch" aria-hidden="true"></span><span class="calendar-dd-option-label">General event</span></li>
+                        <li role="option" class="calendar-dd-option" data-value="release" data-cal-type="release" aria-selected="false"><span class="calendar-dd-swatch" aria-hidden="true"></span><span class="calendar-dd-option-label">Release</span></li>
+                        <li role="option" class="calendar-dd-option" data-value="holiday" data-cal-type="holiday" aria-selected="false"><span class="calendar-dd-swatch" aria-hidden="true"></span><span class="calendar-dd-option-label">Holiday</span></li>
+                        <li role="option" class="calendar-dd-option" data-value="other" data-cal-type="other" aria-selected="false"><span class="calendar-dd-swatch" aria-hidden="true"></span><span class="calendar-dd-option-label">Other</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="calendar-field calendar-field--full" id="calendarEditPersonField">
+                <span class="calendar-field-label" id="calendarEditPersonLabel">Team member</span>
+                <div class="calendar-dd calendar-dd--person" id="calendarEditPersonDd" data-value="">
+                    <input type="hidden" id="calendarEditPersonSelect" name="personName" value="" />
+                    <button type="button" class="calendar-dd-trigger" id="calendarEditPersonTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="calendarEditPersonMenu" aria-labelledby="calendarEditPersonLabel calendarEditPersonTrigger">
+                        <span class="calendar-dd-row">
+                            <span class="calendar-dd-value calendar-dd-value--placeholder">Select…</span>
+                        </span>
+                        <i data-lucide="chevron-down" class="icon-sm calendar-dd-chevron" aria-hidden="true"></i>
+                    </button>
+                    <ul id="calendarEditPersonMenu" class="calendar-dd-menu" role="listbox" aria-labelledby="calendarEditPersonLabel" hidden></ul>
+                </div>
+            </div>
+            <div class="calendar-field calendar-field--full" id="calendarEditTitleField" hidden>
+                <label for="calendarEditTitleInput">Title</label>
+                <input type="text" id="calendarEditTitleInput" maxlength="200" />
+            </div>
+            <div class="calendar-field calendar-field--full">
+                <span class="calendar-field-label" id="calendarEditDatesLabel">Dates</span>
+                <div class="calendar-range-picker" id="calendarEditDatesPicker" data-cal-range-wired="0">
+                    <input type="hidden" id="calendarEditStartInput" name="startDate" value="" />
+                    <input type="hidden" id="calendarEditEndInput" name="endDate" value="" />
+                    <button type="button" class="calendar-range-trigger" id="calendarEditDatesTrigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendarEditDatesPopover" aria-labelledby="calendarEditDatesLabel calendarEditDatesTrigger">
+                        <i data-lucide="calendar-range" class="icon-sm" aria-hidden="true"></i>
+                        <span class="calendar-range-trigger__text calendar-range-trigger__text--placeholder" data-range-label>Select dates…</span>
+                        <i data-lucide="chevron-down" class="icon-sm calendar-range-chevron" aria-hidden="true"></i>
+                    </button>
+                    <div class="calendar-range-popover" id="calendarEditDatesPopover" role="dialog" aria-label="Pick start and end dates" hidden>
+                        <div class="calendar-range-popover__head">
+                            <button type="button" class="calendar-range-nav" data-range-nav="-1" aria-label="Previous month"><i data-lucide="chevron-left" class="icon-sm"></i></button>
+                            <span class="calendar-range-month" data-range-month></span>
+                            <button type="button" class="calendar-range-nav" data-range-nav="1" aria-label="Next month"><i data-lucide="chevron-right" class="icon-sm"></i></button>
+                        </div>
+                        <div class="calendar-range-weekdays" aria-hidden="true">
+                            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                        </div>
+                        <div class="calendar-range-grid" data-range-grid></div>
+                        <p class="calendar-range-hint" data-range-hint>Click a start date, then an end date</p>
+                        <div class="calendar-range-popover__foot">
+                            <button type="button" class="calendar-range-clear" data-range-clear>Clear</button>
+                            <button type="button" class="calendar-range-done" data-range-done>Done</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="calendar-field calendar-field--full">
+                <label for="calendarEditNotesInput">Notes <span class="calendar-optional">(optional)</span></label>
+                <textarea id="calendarEditNotesInput" rows="2" maxlength="500"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="calendarEventEditCancel">Cancel</button>
+                <button type="submit" class="save-btn">Save changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Calendar day detail -->
+<div class="modal-overlay" id="calendarDayDetailModal" role="dialog" aria-modal="true" aria-labelledby="calendarDayDetailTitle" aria-hidden="true">
+    <div class="modal modal--board calendar-day-detail-modal">
+        <div class="modal-header">
+            <h3 id="calendarDayDetailTitle"><i data-lucide="calendar-days" class="icon-md"></i> Day detail</h3>
+            <button class="modal-close" id="calendarDayDetailCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="calendar-day-detail-body">
+            <p class="calendar-day-detail-date" id="calendarDayDetailDate"></p>
+            <div id="calendarDayDetailList"></div>
+            <button type="button" class="calendar-submit-btn calendar-day-detail-add" id="calendarDayDetailAddBtn">Add entry for this day</button>
+        </div>
+    </div>
+</div>

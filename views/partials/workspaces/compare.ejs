@@ -1,0 +1,29 @@
+<div id="noteCompareWorkspace" class="workspace-note-compare" role="region" aria-label="Compare text" hidden>
+    <div class="note-compare-studio">
+        <div class="note-compare-main">
+            <div class="note-compare-toolbar">
+                <p class="note-compare-lead">Paste or type on the left and right, then <strong>Compare</strong> for a line-by-line diff.</p>
+                <div class="note-compare-toolbar-actions">
+                    <button type="button" class="desk-files-action-btn" id="noteCompareBackBtn" title="Back to Notebook"><i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i> Notebook</button>
+                    <button type="button" class="note-compare-swap-btn" id="noteCompareSwapBtn" title="Swap left and right text" aria-label="Swap left and right"><i data-lucide="arrow-left-right" class="icon-sm" aria-hidden="true"></i></button>
+                    <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="noteCompareRunBtn">Compare</button>
+                </div>
+            </div>
+            <div class="note-compare-panes">
+                <div class="note-compare-pane note-compare-pane--left">
+                    <label class="note-compare-pane-label" for="noteCompareLeftText">Left</label>
+                    <textarea id="noteCompareLeftText" class="note-compare-textarea" spellcheck="false" placeholder="Paste or type…" aria-label="Left text"></textarea>
+                </div>
+                <div class="note-compare-pane note-compare-pane--diff">
+                    <span class="note-compare-pane-label" id="noteCompareDiffLabel">Differences</span>
+                    <p class="note-compare-meta" id="noteCompareMeta" aria-live="polite"></p>
+                    <div class="note-compare-diff-out" id="noteCompareDiff" role="region" aria-labelledby="noteCompareDiffLabel"></div>
+                </div>
+                <div class="note-compare-pane note-compare-pane--right">
+                    <label class="note-compare-pane-label" for="noteCompareRightText">Right</label>
+                    <textarea id="noteCompareRightText" class="note-compare-textarea" spellcheck="false" placeholder="Paste or type…" aria-label="Right text"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

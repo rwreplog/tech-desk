@@ -1,0 +1,234 @@
+<!-- Add Item Modal -->
+<div class="modal-overlay" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal modal--board modal--board-wide">
+        <div class="modal-header">
+            <h3 id="addModalTitle"><i data-lucide="plus-circle" class="icon-md"></i> New Card</h3>
+            <button class="modal-close" id="addCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <form class="modal-form modal-form--add" id="addForm" data-status="To Do">
+            <div class="add-form-section">
+                <div class="add-form-section-title">Template</div>
+                <div class="template-row">
+                    <select id="addTemplateSelect" aria-label="Start from template">
+                        <option value="">Use template…</option>
+                    </select>
+                    <button type="button" class="template-btn" id="addSaveTemplateBtn" title="Save as template" aria-label="Save as template"><i data-lucide="save" class="icon-sm"></i></button>
+                    <button type="button" class="template-btn" id="addManageTemplatesBtn" title="Manage templates" aria-label="Manage templates"><i data-lucide="settings" class="icon-sm"></i></button>
+                </div>
+            </div>
+            <div class="add-form-section">
+                <div class="add-form-section-title">Task</div>
+                <label for="addCardTitle">Title</label>
+                <input id="addCardTitle" type="text" name="title" placeholder="What needs to be done?" required autocomplete="off" />
+                <label for="addCardDescription">Description</label>
+                <div class="modal-writing-field modal-writing-field--single">
+                    <input id="addCardDescription" type="text" name="description" placeholder="Short summary (optional)" autocomplete="off" />
+                    <button type="button" class="writing-room-trigger writing-room-trigger--infield" data-writing-for="description" title="Distraction-free editor · Esc to exit" aria-label="Writing room"><i data-lucide="expand" class="icon-sm"></i><span class="visually-hidden">Writing room</span></button>
+                </div>
+                <div class="form-row add-form-row-2">
+                    <div class="form-group">
+                        <label for="addCardPriorityTrigger">Priority</label>
+                        <div id="addCardPriority" class="modal-priority-dd" data-priority="medium">
+                            <input type="hidden" name="priority" value="Medium" />
+                            <button type="button" class="modal-priority-dd-trigger" id="addCardPriorityTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="addCardPriorityList" aria-label="Priority: Medium">
+                                <span class="modal-priority-dd-row">
+                                    <span class="modal-priority-dd-dot" aria-hidden="true"></span>
+                                    <span class="modal-priority-dd-value">Medium</span>
+                                </span>
+                                <i data-lucide="chevron-down" class="icon-sm modal-priority-dd-chevron" aria-hidden="true"></i>
+                            </button>
+                            <ul id="addCardPriorityList" class="modal-priority-dd-menu" role="listbox" hidden>
+                                <li role="option" class="modal-priority-dd-option" data-value="High" data-priority="high" aria-selected="false"><span class="modal-priority-dd-dot" aria-hidden="true"></span><span class="modal-priority-dd-option-label">High</span></li>
+                                <li role="option" class="modal-priority-dd-option is-selected" data-value="Medium" data-priority="medium" aria-selected="true"><span class="modal-priority-dd-dot" aria-hidden="true"></span><span class="modal-priority-dd-option-label">Medium</span></li>
+                                <li role="option" class="modal-priority-dd-option" data-value="Low" data-priority="low" aria-selected="false"><span class="modal-priority-dd-dot" aria-hidden="true"></span><span class="modal-priority-dd-option-label">Low</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="addCardDue">Due date</label>
+                        <input id="addCardDue" type="date" name="dueDate" />
+                    </div>
+                    <div class="form-group">
+                        <label for="addCardRepeat">Repeat</label>
+                        <select id="addCardRepeat" name="repeat" title="Create this card again on a schedule (manage in Settings → Recurring cards)">
+                            <option value="">Doesn't repeat</option>
+                            <option value="daily">Every day</option>
+                            <option value="weekdays">Every weekday</option>
+                            <option value="weekly">Every week</option>
+                            <option value="monthly">Every month</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="add-form-section">
+                <div class="add-form-section-title">Checklist &amp; labels</div>
+                <label for="addCardSubtasks">Subtasks <span class="add-form-label-hint">(one per line)</span></label>
+                <textarea id="addCardSubtasks" name="subtasks" rows="3" placeholder="Check email&#10;Review document&#10;Send update"></textarea>
+                <label>Labels</label>
+                <p class="input-hint modal-field-hint">Define names and colors in Settings.</p>
+                <div class="label-picker" id="addLabelPicker"></div>
+                <input type="hidden" name="labels" id="addLabelsInput" />
+            </div>
+            <div class="add-form-section">
+                <div class="add-form-section-title">Links</div>
+                <label for="addCardLinks">URLs <span class="add-form-label-hint">(one per line)</span></label>
+                <textarea id="addCardLinks" name="links" rows="2" placeholder="https://app.clickup.com/…&#10;https://docs.example.com"></textarea>
+            </div>
+            <div class="add-form-section add-form-section--last">
+                <div class="add-form-section-title">Notes</div>
+                <label for="addCardNotes">Private notes</label>
+                <div class="modal-writing-field modal-writing-field--multiline">
+                    <textarea id="addCardNotes" name="notes" rows="3" placeholder="Anything else to remember…"></textarea>
+                    <button type="button" class="writing-room-trigger writing-room-trigger--infield" data-writing-for="notes" title="Distraction-free editor · Esc to exit" aria-label="Writing room"><i data-lucide="expand" class="icon-sm"></i><span class="visually-hidden">Writing room</span></button>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="addCancel">Cancel</button>
+                <button type="submit" class="save-btn">Add Card</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" aria-describedby="editModalDesc">
+    <div class="modal modal--board">
+        <div class="modal-header">
+            <h3 id="editModalTitle"><i data-lucide="pencil" class="icon-md"></i> Edit Card</h3>
+            <button class="modal-close" id="editCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <p id="editModalDesc" class="edit-modal-desc">Expand a section below to edit checklist, links, notes, and more.</p>
+        <form class="modal-form modal-form--edit" id="editForm">
+            <input type="hidden" name="cardId" />
+            <input type="hidden" name="originalTitle" />
+            <details class="edit-form-section" id="editSectionTask" open>
+                <summary class="edit-form-section-title"><i data-lucide="list-todo" class="icon-sm" aria-hidden="true"></i> Task</summary>
+                <label for="editCardTitle">Title</label>
+                <input id="editCardTitle" type="text" name="title" required autocomplete="off" />
+                <label for="editCardDescription">Description</label>
+                <div class="modal-writing-field modal-writing-field--single">
+                    <input id="editCardDescription" type="text" name="description" placeholder="Short summary (optional)" autocomplete="off" />
+                    <button type="button" class="writing-room-trigger writing-room-trigger--infield" data-writing-for="description" title="Distraction-free editor · Esc to exit" aria-label="Writing room"><i data-lucide="expand" class="icon-sm"></i><span class="visually-hidden">Writing room</span></button>
+                </div>
+                <div class="form-row add-form-row-2">
+                    <div class="form-group">
+                        <label for="editCardPriorityTrigger">Priority</label>
+                        <div id="editCardPriority" class="modal-priority-dd" data-priority="medium">
+                            <input type="hidden" name="priority" value="Medium" />
+                            <button type="button" class="modal-priority-dd-trigger" id="editCardPriorityTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="editCardPriorityList" aria-label="Priority: Medium">
+                                <span class="modal-priority-dd-row">
+                                    <span class="modal-priority-dd-dot" aria-hidden="true"></span>
+                                    <span class="modal-priority-dd-value">Medium</span>
+                                </span>
+                                <i data-lucide="chevron-down" class="icon-sm modal-priority-dd-chevron" aria-hidden="true"></i>
+                            </button>
+                            <ul id="editCardPriorityList" class="modal-priority-dd-menu" role="listbox" hidden>
+                                <li role="option" class="modal-priority-dd-option" data-value="High" data-priority="high" aria-selected="false"><span class="modal-priority-dd-dot" aria-hidden="true"></span><span class="modal-priority-dd-option-label">High</span></li>
+                                <li role="option" class="modal-priority-dd-option is-selected" data-value="Medium" data-priority="medium" aria-selected="true"><span class="modal-priority-dd-dot" aria-hidden="true"></span><span class="modal-priority-dd-option-label">Medium</span></li>
+                                <li role="option" class="modal-priority-dd-option" data-value="Low" data-priority="low" aria-selected="false"><span class="modal-priority-dd-dot" aria-hidden="true"></span><span class="modal-priority-dd-option-label">Low</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCardDue">Due date</label>
+                        <input id="editCardDue" type="date" name="dueDate" />
+                    </div>
+                </div>
+                <label for="editCardRepeat">Repeat <span class="edit-form-label-hint">(creates the next card on schedule)</span></label>
+                <select id="editCardRepeat" name="repeat">
+                    <option value="">Doesn't repeat</option>
+                    <option value="daily">Every day</option>
+                    <option value="weekdays">Every weekday</option>
+                    <option value="weekly">Every week</option>
+                    <option value="monthly">Every month</option>
+                </select>
+                <label for="editSnoozeUntil">Snooze until <span class="edit-form-label-hint">(optional)</span></label>
+                <p class="modal-hint modal-field-hint">Hidden from the board until the start of this day (local). Leave empty for no snooze.</p>
+                <input type="date" name="snoozeUntil" id="editSnoozeUntil" />
+            </details>
+            <details class="edit-form-section" id="editSectionChecklist">
+                <summary class="edit-form-section-title"><i data-lucide="list-checks" class="icon-sm" aria-hidden="true"></i> Checklist &amp; labels</summary>
+                <label for="editCardSubtasks">Subtasks <span class="edit-form-label-hint">(one per line)</span></label>
+                <textarea id="editCardSubtasks" name="subtasks" rows="3" placeholder="Check email&#10;Review document&#10;Send update"></textarea>
+                <span id="editLabelsFieldLabel" class="modal-form-label-span">Labels</span>
+                <p class="modal-hint modal-field-hint" id="editLabelsHint">Define names and colors in Settings.</p>
+                <div class="label-picker" id="editLabelPicker" role="group" aria-labelledby="editLabelsFieldLabel" aria-describedby="editLabelsHint"></div>
+                <input type="hidden" name="labels" id="editLabelsInput" />
+            </details>
+            <details class="edit-form-section" id="editSectionLinks">
+                <summary class="edit-form-section-title"><i data-lucide="link-2" class="icon-sm" aria-hidden="true"></i> Links</summary>
+                <label for="editCardLinks">URLs <span class="edit-form-label-hint">(one per line)</span></label>
+                <textarea id="editCardLinks" name="links" rows="2" placeholder="https://app.clickup.com/…&#10;https://docs.example.com"></textarea>
+            </details>
+            <details class="edit-form-section" id="editSectionNotes">
+                <summary class="edit-form-section-title"><i data-lucide="sticky-note" class="icon-sm" aria-hidden="true"></i> Notes</summary>
+                <label for="editCardNotes">Private notes</label>
+                <div class="modal-writing-field modal-writing-field--multiline">
+                    <textarea id="editCardNotes" name="notes" rows="3" placeholder="Anything else to remember…"></textarea>
+                    <button type="button" class="writing-room-trigger writing-room-trigger--infield" data-writing-for="notes" title="Distraction-free editor · Esc to exit" aria-label="Writing room"><i data-lucide="expand" class="icon-sm"></i><span class="visually-hidden">Writing room</span></button>
+                </div>
+            </details>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="editCancel">Cancel</button>
+                <button type="submit" class="save-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal" role="alertdialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal modal--board confirm-dialog">
+        <div class="modal-body confirm-dialog-body">
+            <div class="confirm-icon"><i data-lucide="alert-triangle" class="icon-lg"></i></div>
+            <h3 class="confirm-dialog-title" id="deleteModalTitle">Delete Card?</h3>
+            <p>Are you sure you want to delete "<span id="deleteCardTitle"></span>"?</p>
+            <p class="confirm-dialog-sub">You can undo from the toast after deleting, or with Ctrl+Z / ⌘Z on the board.</p>
+        </div>
+        <div class="confirm-buttons">
+            <button class="cancel-btn" id="deleteCancel">Cancel</button>
+            <button class="delete-confirm" id="deleteConfirm"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Desk note delete confirmation -->
+<div class="modal-overlay" id="deskFileDeleteModal" role="alertdialog" aria-modal="true" aria-labelledby="deskFileDeleteModalTitle">
+    <div class="modal modal--board confirm-dialog">
+        <div class="modal-body confirm-dialog-body">
+            <div class="confirm-icon"><i data-lucide="alert-triangle" class="icon-lg"></i></div>
+            <h3 class="confirm-dialog-title" id="deskFileDeleteModalTitle">Delete note?</h3>
+            <p>Are you sure you want to delete "<span id="deskFileDeleteTitle"></span>"?</p>
+            <p class="confirm-dialog-sub">You can undo from the toast after deleting, or with Ctrl+Z / ⌘Z while not typing in a field.</p>
+        </div>
+        <div class="confirm-buttons">
+            <button type="button" class="cancel-btn" id="deskFileDeleteCancel">Cancel</button>
+            <button type="button" class="delete-confirm" id="deskFileDeleteConfirm"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Snooze card -->
+<div class="modal-overlay" id="snoozeModal" role="dialog" aria-modal="true" aria-labelledby="snoozeModalTitle">
+    <div class="modal modal--board snooze-modal">
+        <div class="modal-header">
+            <h3 id="snoozeModalTitle"><i data-lucide="moon" class="icon-md"></i> Snooze</h3>
+            <button type="button" class="modal-close" id="snoozeCloseX" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-hint">Hide <strong id="snoozeCardTitle"></strong> from the board until the start of this date (local time).</p>
+            <input type="hidden" id="snoozeTargetTitle" value="" />
+            <div class="snooze-quick-row">
+                <button type="button" class="cancel-btn snooze-chip" data-snooze-days="1">Tomorrow</button>
+                <button type="button" class="cancel-btn snooze-chip" data-snooze-days="3">3 days</button>
+                <button type="button" class="cancel-btn snooze-chip" data-snooze-days="7">1 week</button>
+            </div>
+            <label for="snoozeDatePick">Or pick a date</label>
+            <input type="date" id="snoozeDatePick" />
+            <div class="modal-buttons snooze-modal-actions">
+                <button type="button" class="cancel-btn" id="snoozeClearBtn">Clear snooze</button>
+                <button type="button" class="save-btn" id="snoozeApplyBtn">Apply</button>
+            </div>
+        </div>
+    </div>
+</div>

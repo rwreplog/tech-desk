@@ -1,0 +1,53 @@
+<!-- Music: edit tags (replaces prompt; matches server normalization) -->
+<div class="modal-overlay" id="musicTagsModal" role="dialog" aria-modal="true" aria-labelledby="musicTagsModalTitle" aria-describedby="musicTagsModalHint" aria-hidden="true">
+    <div class="modal modal--board music-tags-modal music-tags-modal--wide">
+        <div class="modal-header">
+            <h3 id="musicTagsModalTitle"><i data-lucide="tag" class="icon-md"></i> Edit tags</h3>
+            <button type="button" class="modal-close" id="musicTagsModalCloseX" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body music-tags-modal-body">
+            <p id="musicTagsModalHint" class="music-tags-modal-hint">
+                Separate tags with commas or semicolons (up to <strong>12</strong>, <strong>48</strong> characters each). Tap a saved tag to toggle it. New tags you type are saved to your list automatically when you save this track.
+            </p>
+            <label for="musicTagsModalInput" class="music-tags-modal-label">Tags</label>
+            <input type="text" id="musicTagsModalInput" class="music-tags-modal-input" list="musicTagsModalDatalist" autocomplete="off" spellcheck="true" maxlength="900" placeholder="e.g. focus, instrumental" />
+            <datalist id="musicTagsModalDatalist"></datalist>
+            <div id="musicTagsModalPreview" class="music-tags-modal-preview" aria-live="polite"></div>
+            <div class="music-tags-modal-catalog-block">
+                <div class="music-tags-modal-catalog-head">
+                    <span class="music-tags-modal-label music-tags-modal-label--row">Saved tags</span>
+                    <button type="button" class="music-tags-modal-catalog-manage" id="musicTagsModalManageCatalogBtn" title="Add or remove names from your saved list">Edit saved list…</button>
+                </div>
+                <div id="musicTagsModalCatalogChips" class="music-tags-modal-catalog-chips" role="group" aria-label="Saved tags — tap to add or remove on this track"></div>
+            </div>
+        </div>
+        <div class="modal-buttons">
+            <button type="button" class="cancel-btn" id="musicTagsModalCancel">Cancel</button>
+            <button type="button" class="save-btn" id="musicTagsModalSave"><i data-lucide="check" class="icon-sm"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Music: global tag list (names only; does not strip tags from tracks) -->
+<div class="modal-overlay" id="musicTagCatalogModal" role="dialog" aria-modal="true" aria-labelledby="musicTagCatalogModalTitle" aria-describedby="musicTagCatalogModalHint" aria-hidden="true">
+    <div class="modal modal--board music-tags-modal music-tag-catalog-modal">
+        <div class="modal-header">
+            <h3 id="musicTagCatalogModalTitle"><i data-lucide="list" class="icon-md"></i> Saved tag names</h3>
+            <button type="button" class="modal-close" id="musicTagCatalogModalCloseX" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body music-tags-modal-body">
+            <p id="musicTagCatalogModalHint" class="music-tags-modal-hint">
+                These names show as quick picks when you edit a track. Removing one here does not remove it from any track.
+            </p>
+            <form class="music-tag-catalog-add" id="musicTagCatalogAddForm" action="#" autocomplete="off">
+                <label for="musicTagCatalogNewInput" class="visually-hidden">New tag name</label>
+                <input type="text" id="musicTagCatalogNewInput" class="music-tags-modal-input music-tag-catalog-new-input" maxlength="52" placeholder="New tag name…" autocomplete="off" />
+                <button type="submit" class="music-tag-catalog-add-btn" id="musicTagCatalogAddBtn">Add</button>
+            </form>
+            <ul id="musicTagCatalogList" class="music-tag-catalog-list" aria-label="Saved tags"></ul>
+        </div>
+        <div class="modal-buttons">
+            <button type="button" class="save-btn" id="musicTagCatalogModalDone">Done</button>
+        </div>
+    </div>
+</div>

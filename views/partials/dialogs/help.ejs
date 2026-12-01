@@ -1,0 +1,128 @@
+<!-- Help modal (? or Side nav → Help) -->
+<div class="kbd-modal-overlay" id="kbdModalOverlay">
+    <div class="kbd-modal">
+        <div class="kbd-modal-header">
+            <h4><i data-lucide="circle-help" class="icon-md"></i> Help</h4>
+            <button class="modal-close" id="kbdModalClose" type="button" aria-label="Close help"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="kbd-modal-body">
+            <p class="help-modal-lead">Keyboard shortcuts and what card colors, borders, and icons mean on the board.</p>
+            <div class="kbd-section">
+                <div class="kbd-section-title">Keyboard shortcuts</div>
+                <div class="kbd-row"><span class="kbd-row-label">New card</span><div class="kbd-row-keys"><kbd>N</kbd></div></div>
+                <div class="kbd-row"><span class="kbd-row-label">Search everything / command palette</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>K</kbd></div></div>
+                <div class="kbd-row"><span class="kbd-row-label">Quick capture (To Do)</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>K</kbd></div></div>
+                <div class="kbd-row"><span class="kbd-row-label">Search</span><div class="kbd-row-keys"><kbd>/</kbd></div></div>
+                <div class="kbd-row"><span class="kbd-row-label">Close, deselect, or exit writing room</span><div class="kbd-row-keys"><kbd>Esc</kbd></div></div>
+                <div class="kbd-row"><span class="kbd-row-label">Open this help screen</span><div class="kbd-row-keys"><kbd>?</kbd></div></div>
+                <div class="kbd-row"><span class="kbd-row-label">Undo last move or delete (not while typing)</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></div></div>
+            </div>
+            <div class="kbd-section kbd-section--legend">
+                <div class="kbd-section-title">Card colors &amp; borders</div>
+                <p class="kbd-legend-lead">Visual cues on board cards. The left stripe follows the column; fill and border style show aging and status.</p>
+
+                <div class="kbd-legend-group">
+                    <div class="kbd-legend-group-title">Column stripe</div>
+                    <ul class="kbd-legend-list">
+                        <li class="kbd-legend-item">
+                            <span class="kbd-legend-swatch kbd-legend-swatch--todo" aria-hidden="true"></span>
+                            <span class="kbd-legend-text"><strong>To Do</strong> — blue left edge</span>
+                        </li>
+                        <li class="kbd-legend-item">
+                            <span class="kbd-legend-swatch kbd-legend-swatch--doing" aria-hidden="true"></span>
+                            <span class="kbd-legend-text"><strong>Doing</strong> — amber stripe (thicker while in progress)</span>
+                        </li>
+                        <li class="kbd-legend-item">
+                            <span class="kbd-legend-swatch kbd-legend-swatch--done" aria-hidden="true"></span>
+                            <span class="kbd-legend-text"><strong>Done</strong> — green stripe, card slightly faded</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="kbd-legend-group">
+                    <div class="kbd-legend-group-title">Time in Doing</div>
+                    <ul class="kbd-legend-list">
+                        <li class="kbd-legend-item">
+                            <span class="kbd-legend-swatch kbd-legend-swatch--aging" aria-hidden="true"></span>
+                            <span class="kbd-legend-text"><strong>7+ days</strong> — orange fill &amp; stripe</span>
+                        </li>
+                        <li class="kbd-legend-item">
+                            <span class="kbd-legend-swatch kbd-legend-swatch--stale" aria-hidden="true"></span>
+                            <span class="kbd-legend-text"><strong>14+ days</strong> — red fill, pulsing border</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="kbd-legend-group">
+                    <div class="kbd-legend-group-title">Border style &amp; background</div>
+                    <ul class="kbd-legend-list">
+                        <li class="kbd-legend-item">
+                            <span class="kbd-legend-swatch kbd-legend-swatch--blocker" aria-hidden="true"></span>
+                            <span class="kbd-legend-text"><strong>Blocker</strong> — dashed orange stripe + tint</span>
+                        </li>
+                        <li class="kbd-legend-item">
+                            <span class="kbd-legend-swatch kbd-legend-swatch--parked" aria-hidden="true"></span>
+                            <span class="kbd-legend-text"><strong>Parked</strong> — dotted stripe (pauses aging)</span>
+                        </li>
+                        <li class="kbd-legend-item">
+                            <span class="kbd-legend-swatch kbd-legend-swatch--pinned" aria-hidden="true"></span>
+                            <span class="kbd-legend-text"><strong>Pinned</strong> — darker inset background</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="kbd-legend-group">
+                    <div class="kbd-legend-group-title">Priority &amp; due dates</div>
+                    <div class="kbd-legend-inline">
+                        <span class="priority-badge priority-high">High</span>
+                        <span class="priority-badge priority-medium">Med</span>
+                        <span class="priority-badge priority-low">Low</span>
+                    </div>
+                    <p class="kbd-legend-note">Priority dot beside the title.</p>
+                    <div class="kbd-legend-inline kbd-legend-inline--due">
+                        <span class="due-date overdue">Overdue</span>
+                        <span class="due-date due-soon">Due soon</span>
+                        <span class="due-date due-today">Today</span>
+                    </div>
+                    <p class="kbd-legend-note">Due date chips in the card meta strip.</p>
+                </div>
+
+                <div class="kbd-legend-group">
+                    <div class="kbd-legend-group-title">Status icons</div>
+                    <p class="kbd-legend-note">Shown in the meta strip when expanded (title row when minimized).</p>
+                    <ul class="kbd-legend-signals">
+                        <li class="kbd-legend-signal">
+                            <span class="card-signal card-signal--blocker" aria-hidden="true"><i data-lucide="construction" class="icon-sm"></i></span>
+                            <span>Blocker</span>
+                        </li>
+                        <li class="kbd-legend-signal">
+                            <span class="card-signal card-signal--parked" aria-hidden="true"><i data-lucide="pause-circle" class="icon-sm"></i></span>
+                            <span>Parked</span>
+                        </li>
+                        <li class="kbd-legend-signal">
+                            <span class="card-signal card-signal--pinned" aria-hidden="true"><i data-lucide="pin" class="icon-sm"></i></span>
+                            <span>Pinned</span>
+                        </li>
+                        <li class="kbd-legend-signal">
+                            <span class="card-signal card-signal--snooze" aria-hidden="true"><i data-lucide="moon" class="icon-sm"></i></span>
+                            <span>Snoozed</span>
+                        </li>
+                        <li class="kbd-legend-signal">
+                            <span class="card-signal card-signal--notes" aria-hidden="true"><i data-lucide="sticky-note" class="icon-sm"></i></span>
+                            <span>Notes</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="kbd-legend-group">
+                    <div class="kbd-legend-group-title">Labels</div>
+                    <div class="kbd-legend-inline">
+                        <span class="card-label" data-label="Design">Design</span>
+                        <span class="card-label" data-label="Backend">Backend</span>
+                    </div>
+                    <p class="kbd-legend-note">Label colors are customizable in Settings.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

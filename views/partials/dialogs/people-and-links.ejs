@@ -1,0 +1,81 @@
+<!-- People edit -->
+<div class="modal-overlay" id="peopleEditModal" role="dialog" aria-modal="true" aria-labelledby="peopleEditModalTitle" aria-hidden="true">
+    <div class="modal modal--board people-edit-modal">
+        <div class="modal-header">
+            <h3 id="peopleEditModalTitle"><i data-lucide="user" class="icon-md"></i> Add person</h3>
+            <button class="modal-close" id="peopleEditCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <form class="modal-form" id="peopleEditForm">
+            <input type="hidden" id="peopleEditId" value="" />
+            <label for="peopleEditName">Name</label>
+            <input type="text" id="peopleEditName" maxlength="120" required autocomplete="off" />
+            <div class="calendar-form-grid people-edit-modal">
+                <div>
+                    <label for="peopleEditRole">Role</label>
+                    <input type="text" id="peopleEditRole" maxlength="120" placeholder="Optional" autocomplete="off" />
+                </div>
+                <div>
+                    <label for="peopleEditBirthday">Birthday</label>
+                    <input type="date" id="peopleEditBirthday" />
+                </div>
+            </div>
+            <label for="peopleEditNotes">Notes</label>
+            <textarea id="peopleEditNotes" rows="3" maxlength="2000" placeholder="Coverage notes, preferences…"></textarea>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="peopleEditCancel">Cancel</button>
+                <button type="submit" class="save-btn">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Link library add/edit -->
+<div class="modal-overlay" id="linkLibraryEditModal" role="dialog" aria-modal="true" aria-labelledby="linkLibraryEditModalTitle" aria-hidden="true">
+    <div class="modal modal--board link-library-edit-modal">
+        <div class="modal-header">
+            <h3 id="linkLibraryEditModalTitle"><i data-lucide="bookmark" class="icon-md"></i> Add link</h3>
+            <button class="modal-close" id="linkLibraryEditCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <form class="modal-form" id="linkLibraryEditForm">
+            <input type="hidden" id="linkLibraryEditId" value="" />
+            <label for="linkLibraryEditTitle">Title</label>
+            <input type="text" id="linkLibraryEditTitle" maxlength="200" placeholder="Short label" autocomplete="off" />
+            <label for="linkLibraryEditUrl">URL</label>
+            <input type="text" id="linkLibraryEditUrl" inputmode="url" placeholder="https://…" autocomplete="off" required />
+            <label for="linkLibraryEditNotes">Notes <span class="edit-form-label-hint">(optional)</span></label>
+            <textarea id="linkLibraryEditNotes" rows="2" placeholder="Why this is useful…"></textarea>
+            <label for="linkLibraryEditTags">Tags <span class="edit-form-label-hint">(optional, comma-separated)</span></label>
+            <input type="text" id="linkLibraryEditTags" placeholder="docs, client-a" autocomplete="off" />
+            <label for="linkLibraryEditListId">List</label>
+            <select id="linkLibraryEditListId" aria-label="Save link to list"></select>
+            <label class="link-library-pin-check">
+                <input type="checkbox" id="linkLibraryEditPinned" />
+                <span>Pin to top of the list</span>
+            </label>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="linkLibraryEditCancel">Cancel</button>
+                <button type="submit" class="save-btn">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Link library: new / rename list -->
+<div class="modal-overlay" id="linkLibraryListModal" role="dialog" aria-modal="true" aria-labelledby="linkLibraryListModalTitle" aria-hidden="true">
+    <div class="modal modal--board link-library-list-modal">
+        <div class="modal-header">
+            <h3 id="linkLibraryListModalTitle">New list</h3>
+            <button class="modal-close" id="linkLibraryListModalCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <form class="modal-form" id="linkLibraryListForm">
+            <input type="hidden" id="linkLibraryListModalMode" value="create" />
+            <input type="hidden" id="linkLibraryListModalEditId" value="" />
+            <label for="linkLibraryListNameInput">List name</label>
+            <input type="text" id="linkLibraryListNameInput" maxlength="80" placeholder="e.g. Reading, Work tickets" autocomplete="off" required />
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="linkLibraryListModalCancel">Cancel</button>
+                <button type="submit" class="save-btn" id="linkLibraryListModalSave">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

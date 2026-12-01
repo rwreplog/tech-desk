@@ -1,0 +1,141 @@
+<div id="musicPlayerWorkspace" class="workspace-music-player" role="region" aria-label="Music player" data-youtube-layout="background" data-music-library-edit="false" data-music-reorder-on="0" hidden>
+    <div id="musicOfflineBanner" class="music-offline-banner" role="status" hidden>
+        <i data-lucide="wifi-off" class="icon-sm" aria-hidden="true"></i>
+        <span>You are offline — playback needs a network connection for YouTube.</span>
+    </div>
+    <div class="music-player-studio">
+        <section class="music-player-hero" id="musicPlayerHero" aria-label="Now playing">
+            <div class="music-player-hero-inner">
+                <div class="music-player-hero-art-col">
+                    <div class="music-player-hero-art-frame">
+                        <img class="music-player-hero-art" id="musicHeroArt" alt="" width="384" height="216" hidden decoding="async" />
+                        <div class="music-player-hero-art-ph" id="musicHeroArtPh" aria-hidden="true">
+                            <i data-lucide="disc-3" class="icon-md"></i>
+                        </div>
+                        <div class="music-hero-visual" id="musicHeroVisual" aria-hidden="true">
+                            <span class="music-hero-bar"></span>
+                            <span class="music-hero-bar"></span>
+                            <span class="music-hero-bar"></span>
+                            <span class="music-hero-bar"></span>
+                            <span class="music-hero-bar"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="music-player-hero-main">
+                    <nav class="music-player-hero-crumb" aria-label="Breadcrumb">
+                        <button type="button" class="music-bc-link" id="musicBreadcrumbBoard">Board</button>
+                        <span class="music-bc-sep" aria-hidden="true">/</span>
+                        <span class="music-bc-current" aria-current="page">Music</span>
+                    </nav>
+                    <p class="music-player-hero-kicker">Now playing</p>
+                    <h3 class="music-player-hero-title" id="musicHeroTitle">Nothing playing</h3>
+                    <p class="music-player-hero-subtitle" id="musicHeroSubtitle" hidden></p>
+                    <div class="music-player-hero-progress-block">
+                        <div
+                            class="music-player-hero-progress-track"
+                            id="musicHeroProgressBar"
+                            role="slider"
+                            tabindex="0"
+                            aria-label="Seek"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0"
+                            aria-valuetext="0:00"
+                        >
+                            <div class="music-player-hero-progress-fill" id="musicHeroProgressFill"></div>
+                        </div>
+                        <span class="music-player-hero-time" id="musicHeroTime">0:00 / 0:00</span>
+                    </div>
+                    <div class="music-player-hero-controls-row">
+                        <div class="music-player-hero-transport" role="group" aria-label="Playback">
+                            <button type="button" class="music-hero-btn" id="musicHeroPrevBtn" disabled aria-label="Previous track">
+                                <i data-lucide="skip-back" class="icon-sm" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="music-hero-btn music-hero-btn--primary" id="musicHeroPlayBtn" disabled aria-label="Play">
+                                <i data-lucide="play" class="icon-sm" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="music-hero-btn music-hero-btn--primary" id="musicHeroPauseBtn" disabled aria-label="Pause">
+                                <i data-lucide="pause" class="icon-sm" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="music-hero-btn" id="musicHeroNextBtn" disabled aria-label="Next track">
+                                <i data-lucide="skip-forward" class="icon-sm" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="music-player-hero-volume" role="group" aria-label="Volume">
+                            <button type="button" class="music-hero-btn music-hero-btn--ghost" id="musicMuteBtn" aria-label="Mute" title="Mute">
+                                <i data-lucide="volume-2" class="icon-sm" id="musicMuteIcon" aria-hidden="true"></i>
+                            </button>
+                            <input type="range" class="music-player-hero-volume-range" id="musicVolumeRange" min="0" max="100" value="80" aria-label="Volume" />
+                        </div>
+                    </div>
+                    <details class="music-player-hero-tip-details">
+                        <summary class="music-player-hero-tip-summary">About playback</summary>
+                        <p class="music-player-hero-tip">Playback runs in the background — use the controls here or the mini player in the sidebar while you are on the Board. On narrow screens, compact playback controls stay in the header row.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+        <div class="music-player-main">
+            <aside class="music-player-sidebar" aria-label="Library">
+                <div class="music-player-sidebar-head">
+                    <h3 class="music-player-library-heading">Library</h3>
+                </div>
+                <div class="music-player-toolbar" role="group" aria-label="Add track">
+                    <form class="music-player-add" id="musicAddForm" action="#" autocomplete="off">
+                        <input type="url" class="music-player-url-input" id="musicUrlInput" name="url" placeholder="Paste YouTube link…" inputmode="url" aria-label="YouTube URL" />
+                        <button type="submit" class="music-player-add-btn" id="musicAddBtn">Add</button>
+                    </form>
+                </div>
+                <div class="music-player-library-tools" role="region" aria-label="Library search and sort">
+                    <div class="music-player-library-tools-row">
+                        <input type="search" class="music-player-library-search" id="musicLibraryFilter" placeholder="Filter title or tag…" autocomplete="off" aria-label="Filter library by title or tag" />
+                        <select class="music-player-library-sort" id="musicLibrarySort" aria-label="Sort library">
+                            <option value="manual">Custom order</option>
+                            <option value="added-desc">Date added (newest)</option>
+                            <option value="added-asc">Date added (oldest)</option>
+                            <option value="title-asc">Title A–Z</option>
+                        </select>
+                    </div>
+                    <div class="music-library-tag-strip" id="musicLibraryTagStrip" hidden aria-label="Filter by tag"></div>
+                    <div class="music-player-library-bulk">
+                        <div class="music-library-bulk-select-tools" id="musicLibraryBulkSelectTools" hidden>
+                            <label class="music-library-select-all"><input type="checkbox" id="musicSelectAllRows" /> <span>All visible</span></label>
+                            <button type="button" class="music-player-library-bulk-del" id="musicBulkDeleteBtn" disabled>Delete selected</button>
+                        </div>
+                        <div class="music-library-bulk-actions">
+                            <button type="button" class="music-library-edit-toggle" id="musicLibraryEditToggle" aria-pressed="false">Edit list</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="music-library-table-scroller">
+                    <table class="music-library-table" role="grid" aria-label="Library — saved tracks">
+                        <thead class="music-library-thead" id="musicLibraryThead" hidden>
+                            <tr>
+                                <th scope="col" class="music-lib-th music-lib-th--drag"><span class="visually-hidden">Reorder</span></th>
+                                <th scope="col" class="music-lib-th music-lib-th--check"><span class="visually-hidden">Select</span></th>
+                                <th scope="col" class="music-lib-th music-lib-th--track">Track</th>
+                                <th scope="col" class="music-lib-th music-lib-th--tags">Tags</th>
+                                <th scope="col" class="music-lib-th music-lib-th--actions"><span class="visually-hidden">Edit tags</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="musicTrackList"></tbody>
+                    </table>
+                </div>
+            </aside>
+            <aside class="music-player-focus-panel" aria-label="Playback overview">
+                <header class="music-player-focus-head">
+                    <h3 class="music-player-focus-head-title">At a glance</h3>
+                    <p class="music-player-focus-head-intro">
+                        Where you are in the playlist and what plays next. Use <strong>Library</strong> to add tracks and search. Turn on <strong>Edit list</strong> to rename titles, edit tags, select tracks for bulk delete, and drag to reorder (when sort is Custom order).
+                    </p>
+                </header>
+
+                <section class="music-player-focus-card music-player-focus-card--grow" aria-labelledby="musicFocusComingTitle">
+                    <h4 class="music-player-focus-kicker" id="musicFocusComingTitle">Coming up</h4>
+                    <p class="music-player-focus-card-body" id="musicQueueSummary" aria-live="polite"></p>
+                    <ul class="music-player-queue-next" id="musicQueueNext" role="list" hidden></ul>
+                </section>
+            </aside>
+        </div>
+    </div>
+</div>

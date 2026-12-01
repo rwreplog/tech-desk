@@ -1,0 +1,88 @@
+<!-- Save Indicator -->
+<div class="save-indicator" id="saveIndicator">
+    <span class="save-icon">✓</span>
+    <span class="save-text">Saved</span>
+</div>
+
+<!-- Context Menu -->
+<div class="context-menu" id="contextMenu">
+    <div class="context-group-label">Actions</div>
+    <button class="context-item" data-action="edit"><i data-lucide="pencil" class="icon-sm"></i> Edit</button>
+    <button class="context-item" data-action="focus-timer"><i data-lucide="timer" class="icon-sm"></i> Focus timer</button>
+    <button class="context-item" data-action="minimize"><i data-lucide="minus" class="icon-sm"></i> Minimize</button>
+    <button class="context-item" data-action="pin"><i data-lucide="pin" class="icon-sm"></i> Pin to Top</button>
+    <button class="context-item" data-action="blocker"><i data-lucide="construction" class="icon-sm"></i> Mark as Blocker</button>
+    <button class="context-item" data-action="parked"><i data-lucide="pause-circle" class="icon-sm"></i> Mark as Parked</button>
+    <button class="context-item" data-action="snooze"><i data-lucide="moon" class="icon-sm"></i> Snooze…</button>
+    <div class="context-divider"></div>
+    <div class="context-group-label">Move</div>
+    <button class="context-item" data-action="move-doing"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="Doing"><%= (locals.columnLabels || {}).Doing || "Doing" %></span></button>
+    <button class="context-item" data-action="move-done"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="Done"><%= (locals.columnLabels || {}).Done || "Done" %></span></button>
+    <div class="context-divider"></div>
+    <button class="context-item" data-action="archive"><i data-lucide="archive" class="icon-sm"></i> Archive</button>
+    <button class="context-item danger" data-action="delete"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+</div>
+
+<!-- Confetti Canvas -->
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Distraction-free writing (Description / Notes in add, edit, card detail) -->
+<div class="writing-room-overlay" id="writingRoomOverlay" role="dialog" aria-modal="true" aria-labelledby="writingRoomTitle">
+    <div class="writing-room-shell">
+        <header class="writing-room-header">
+            <div>
+                <p class="writing-room-kicker" id="writingRoomKicker">Writing room</p>
+                <h2 class="writing-room-title" id="writingRoomTitle">Notes</h2>
+            </div>
+            <div class="writing-room-actions">
+                <span class="writing-room-hint" aria-hidden="true">Esc to exit</span>
+                <button type="button" class="save-btn writing-room-done" id="writingRoomDone">Done</button>
+            </div>
+        </header>
+        <textarea class="writing-room-editor" id="writingRoomEditor" spellcheck="true" aria-label="Writing area"></textarea>
+        <footer class="writing-room-footer">
+            <span class="writing-room-count" id="writingRoomCount"></span>
+        </footer>
+    </div>
+</div>
+
+<div class="command-palette-overlay" id="commandPaletteOverlay" role="dialog" aria-modal="true" aria-labelledby="commandPaletteTitle" aria-hidden="true">
+    <div class="command-palette" role="presentation">
+        <div class="command-palette-head">
+            <i data-lucide="search" class="icon-sm command-palette-search-icon" aria-hidden="true"></i>
+            <label id="commandPaletteTitle" class="visually-hidden" for="commandPaletteInput">Command palette</label>
+            <input type="text" id="commandPaletteInput" class="command-palette-input" placeholder="Search cards, notes and links, or jump to a workspace…" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-controls="commandPaletteList" aria-autocomplete="list" />
+            <kbd class="command-palette-kbd" aria-hidden="true">Esc</kbd>
+            <button type="button" class="modal-close icon-btn command-palette-close" id="commandPaletteClose" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="command-palette-list" id="commandPaletteList" role="listbox" aria-label="Commands"></div>
+        <div class="command-palette-foot" aria-hidden="true">
+            <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+            <span><kbd>Enter</kbd> open</span>
+            <span><kbd>Esc</kbd> close</span>
+        </div>
+    </div>
+</div>
+
+<div class="quick-capture-backdrop" id="quickCaptureBackdrop" aria-hidden="true"></div>
+<div class="quick-capture-drawer" id="quickCaptureDrawer" role="dialog" aria-modal="true" aria-labelledby="quickCaptureTitle">
+    <form id="quickCaptureForm" class="quick-capture-inner">
+        <div class="quick-capture-head">
+            <h4 id="quickCaptureTitle" class="quick-capture-title">Quick capture</h4>
+            <button type="button" class="modal-close icon-btn" id="quickCaptureClose" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <p class="quick-capture-hint">Adds a minimal card to <strong>To Do</strong>. Use the full add form for details.</p>
+        <input type="text" id="quickCaptureInput" class="quick-capture-input" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done" />
+        <div class="quick-capture-actions">
+            <button type="submit" class="quick-capture-submit" id="quickCaptureSubmit">
+                <i data-lucide="list-plus" class="icon-sm" aria-hidden="true"></i>
+                <span>Add to To Do</span>
+            </button>
+        </div>
+    </form>
+</div>

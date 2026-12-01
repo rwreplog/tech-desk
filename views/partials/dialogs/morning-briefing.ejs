@@ -1,0 +1,37 @@
+<!-- Morning briefing -->
+<div class="modal-overlay" id="morningBriefingModal" role="dialog" aria-modal="true" aria-labelledby="morningBriefingTitle">
+    <div class="modal modal--board morning-briefing-modal">
+        <div class="modal-header">
+            <div class="productivity-modal-title-block">
+                <h3 id="morningBriefingTitle"><i data-lucide="sunrise" class="icon-md"></i> Morning briefing</h3>
+                <p class="productivity-modal-subtitle" id="morningBriefingDate"></p>
+            </div>
+            <button type="button" class="modal-close" id="morningBriefingCloseX" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body morning-briefing-modal__body">
+            <div class="morning-briefing-stats" id="morningBriefingStats" aria-label="Today at a glance"></div>
+            <section class="morning-briefing-section" id="morningBriefingOutSection" hidden>
+                <h4><i data-lucide="users" class="icon-sm"></i> Who’s out</h4>
+                <p class="morning-briefing-text" id="morningBriefingOutText"></p>
+            </section>
+            <section class="morning-briefing-section" id="morningBriefingMeetingsSection" hidden>
+                <h4><i data-lucide="calendar-clock" class="icon-sm"></i> Meetings today</h4>
+                <ul class="morning-briefing-list" id="morningBriefingMeetingsList"></ul>
+            </section>
+            <section class="morning-briefing-section" id="morningBriefingChecklistSection" hidden>
+                <h4><i data-lucide="list-checks" class="icon-sm"></i> <span id="morningBriefingChecklistTitle">Routine check-in</span> <span class="morning-briefing-pill" id="morningBriefingChecklistProgress"></span></h4>
+                <ul class="recurring-checklist-list" id="morningBriefingChecklistList"></ul>
+            </section>
+            <section class="morning-briefing-section" id="morningBriefingAgingSection" hidden>
+                <h4><i data-lucide="timer" class="icon-sm"></i> Aging in Doing</h4>
+                <ul class="morning-briefing-list" id="morningBriefingAgingList"></ul>
+            </section>
+            <p class="morning-briefing-empty" id="morningBriefingEmpty" hidden>Board looks calm — good day to make progress.</p>
+        </div>
+        <div class="modal-buttons morning-briefing-modal__footer">
+            <button type="button" class="desk-files-action-btn" id="morningBriefingTodayBtn"><i data-lucide="sunrise" class="icon-sm"></i> Open Today</button>
+            <button type="button" class="desk-files-action-btn" id="morningBriefingStandupBtn"><i data-lucide="sun" class="icon-sm"></i> Review today</button>
+            <button type="button" class="save-btn" id="morningBriefingDismissBtn">Got it</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,16 @@
+<div id="statusBannerDock" class="status-banner-dock" aria-live="polite">
+<div id="wipLimitBanner" class="wip-limit-banner wip-limit-banner--interactive status-banner" role="status" hidden title="Click to jump to Doing and highlight aging cards">
+    <div class="status-banner__content" id="wipLimitBannerContent"></div>
+    <button type="button" class="status-banner__dismiss" data-dismiss-banner="wip" aria-label="Dismiss WIP hint" title="Dismiss"><i data-lucide="x" class="icon-sm" aria-hidden="true"></i></button>
+</div>
+<div id="snoozedBanner" class="snoozed-banner status-banner<%= (typeof snoozedCount !== 'undefined' && snoozedCount > 0) ? '' : ' snoozed-banner--collapsed' %>" role="region" aria-label="Snoozed tasks">
+    <span class="snoozed-banner-inner">
+        <i data-lucide="moon" class="icon-sm" aria-hidden="true"></i>
+        <span><strong id="snoozedBannerCount"><%= typeof snoozedCount !== 'undefined' ? snoozedCount : 0 %></strong> snoozed (hidden until wake date)</span>
+    </span>
+    <div class="status-banner__actions">
+        <button type="button" class="snoozed-banner-toggle" id="snoozedShowBtn" aria-pressed="false">Show on board</button>
+        <button type="button" class="status-banner__dismiss" data-dismiss-banner="snoozed" aria-label="Dismiss snoozed notice" title="Dismiss"><i data-lucide="x" class="icon-sm" aria-hidden="true"></i></button>
+    </div>
+</div>
+</div>

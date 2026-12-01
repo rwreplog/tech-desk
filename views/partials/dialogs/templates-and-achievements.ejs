@@ -1,0 +1,57 @@
+<!-- Template Manager Modal -->
+<div class="modal-overlay" id="templateModal" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle">
+    <div class="modal modal--board template-modal productivity-modal">
+        <div class="modal-header">
+            <div class="productivity-modal-title-block">
+                <h3 id="templateModalTitle"><i data-lucide="file-stack" class="icon-md"></i> Templates</h3>
+                <p class="productivity-modal-subtitle">Reusable card presets for common tasks</p>
+            </div>
+            <button class="modal-close" id="templateCloseX" type="button" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body template-modal__body">
+            <ul class="productivity-item-list template-item-list" id="templateList"></ul>
+        </div>
+        <div class="modal-buttons template-modal__footer">
+            <button type="button" class="cancel-btn" id="templateClose">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Save Template Modal -->
+<div class="modal-overlay" id="saveTemplateModal">
+    <div class="modal modal--board">
+        <div class="modal-header">
+            <h3><i data-lucide="save" class="icon-md"></i> Save as Template</h3>
+            <button class="modal-close" id="saveTemplateCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <form class="modal-form" id="saveTemplateForm">
+            <label>Template Name</label>
+            <input type="text" name="templateName" placeholder="e.g., Bug Fix, Meeting Notes..." required />
+            <p class="modal-hint">This will save the current form values (except title) as a reusable template.</p>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="saveTemplateCancel">Cancel</button>
+                <button type="submit" class="save-btn">Save Template</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Achievements Modal -->
+<div class="modal-overlay" id="achievementsModal" role="dialog" aria-modal="true" aria-labelledby="achievementsModalTitle">
+    <div class="modal modal--board achievements-modal productivity-modal">
+        <div class="modal-header">
+            <div class="productivity-modal-title-block">
+                <h3 id="achievementsModalTitle"><i data-lucide="award" class="icon-md"></i> Achievements</h3>
+                <p class="productivity-modal-subtitle" id="achievementsModalSubtitle">Milestones from your board activity</p>
+            </div>
+            <button class="modal-close" id="achievementsCloseX" type="button" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body achievements-modal__body">
+            <div class="achievements-summary" id="achievementsSummary" aria-live="polite"></div>
+            <div class="achievements-grid" id="achievementsGrid"></div>
+        </div>
+        <div class="modal-buttons achievements-modal__footer">
+            <button type="button" class="cancel-btn" id="achievementsClose">Close</button>
+        </div>
+    </div>
+</div>
