@@ -2,7 +2,9 @@
    Navigation: sidebar New button + tools row, New menu, phone tab bar and New button
    ========================================== */
 
-/* --- Sidebar "New" --- */
+/* --- Sidebar "New" ---
+   Outlined, not filled: the accent fill belongs to the active nav item, and two blue blocks
+   stacked together read as two selections. The accent icon keeps it findable. */
 .side-nav-new {
     display: flex;
     align-items: center;
@@ -10,26 +12,33 @@
     width: calc(100% - 16px);
     margin: 4px 8px 10px;
     padding: 8px 12px;
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 45%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--accent-primary) 45%, var(--border-default));
     border-radius: var(--radius-md);
-    background: var(--accent-primary);
-    color: var(--text-on-accent, #fff);
+    background: transparent;
+    color: var(--text-primary);
     font: inherit;
     font-size: var(--side-nav-font-size);
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
     overflow: hidden;
-    transition: background var(--transition-fast), box-shadow var(--transition-fast);
+    transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
-.side-nav-new:hover {
-    background: var(--accent-primary-hover, var(--accent-primary));
+.side-nav-new:hover,
+.side-nav-new[aria-expanded="true"] {
+    background: var(--bg-surface-hover);
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--accent-primary) 60%, var(--border-default));
 }
 
 .side-nav-new:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
+}
+
+.side-nav-new .lucide {
+    color: var(--accent-primary);
 }
 
 .side-nav-new .lucide {
