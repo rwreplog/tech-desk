@@ -209,16 +209,6 @@
     background: var(--accent-orange-subtle);
     --card-section-bg: color-mix(in srgb, var(--bg-elevated) 45%, var(--accent-orange-subtle));
 }
-.blocker-badge {
-    display: inline-block;
-    padding: 2px 6px;
-    background: var(--accent-orange);
-    border-radius: var(--radius-sm);
-    font-size: 0.65rem;
-    font-weight: 600;
-    color: var(--text-on-accent);
-    margin-bottom: 4px;
-}
 
 /* Picked up — matches music library sortable-chosen */
 .card.sortable-chosen {
@@ -499,17 +489,6 @@
 .card-meta-link:hover {
     border-color: var(--accent-info);
     color: var(--accent-info);
-}
-.card-meta-strip .notes-indicator {
-    margin-top: 0;
-}
-.card-meta-strip .notes-indicator-inner {
-    padding: 3px 8px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    border-color: var(--border-hover);
-    background: color-mix(in srgb, var(--bg-inset) 85%, var(--bg-surface));
 }
 
 /* Inline title editing */
@@ -916,14 +895,6 @@
     font-weight: 500;
     border: 1px solid transparent;
 }
-.tag-work { background: var(--column-todo-subtle); color: var(--column-todo-text); border-color: var(--column-todo-border); }
-.tag-personal { background: var(--accent-primary-subtle); color: var(--accent-primary); border-color: var(--accent-primary-subtle); }
-.tag-urgent { background: var(--accent-danger-subtle); color: var(--priority-high); border-color: var(--accent-danger-subtle); }
-.tag-bug { background: var(--accent-orange-subtle); color: var(--accent-orange); border-color: var(--accent-orange-subtle); }
-.tag-feature { background: var(--accent-success-subtle); color: var(--priority-low); border-color: var(--accent-success-subtle); }
-.tag-meeting { background: var(--accent-warning-subtle); color: var(--accent-warning); border-color: var(--accent-warning-subtle); }
-.tag-research { background: var(--accent-info-subtle); color: var(--accent-info); border-color: var(--accent-info-subtle); }
-.tag-default { background: var(--bg-inset); color: var(--text-secondary); border-color: var(--border-default); }
 
 /* Subtasks/Checklist — inset block: clicks here don’t open card edit (see cards.js) */
 .subtasks {
@@ -1161,24 +1132,6 @@
 }
 
 /* Notes: indicator only; full text in card detail */
-.notes-indicator {
-    font-size: 0.65rem;
-    color: var(--text-secondary);
-    margin-top: 6px;
-}
-.notes-indicator-inner {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-default);
-    background: var(--bg-inset);
-    color: var(--text-muted);
-}
-.notes-indicator-inner .icon-sm {
-    opacity: 0.85;
-}
 
 /* Checklists are collapsed to the n/m ring in the title row; the ring toggles them (card-ui.js) */
 .board .card:not(.card--checklist-open) .subtasks {

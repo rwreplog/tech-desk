@@ -259,17 +259,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     color: var(--accent-warning, #fbbf24);
 }
 
-#standupBtn.side-nav-tool--ritual-sun {
-    border-color: color-mix(in srgb, var(--accent-warning, #fbbf24) 35%, transparent);
-    background: color-mix(in srgb, var(--accent-warning, #fbbf24) 8%, var(--bg-inset));
-    color: var(--accent-warning, #d4901e);
-}
 
-#weeklyReviewBtn.side-nav-tool--ritual-review {
-    border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
-    background: var(--accent-primary-subtle);
-    color: var(--accent-primary);
-}
 
 /* Focus-visible polish */
 .filter-btn:focus-visible,
@@ -602,18 +592,15 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     .column { min-width: 220px; max-width: none; }
     .stats-panel { max-width: none; width: calc(100% - 20px); }
     .table-view-container { max-width: none; width: calc(100% - 20px); }
-    .stats-grid { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; }
-    .stat-card { padding: 8px; }
-    .stat-value { font-size: 1.2rem; }
-    .navbar-main { flex-wrap: wrap; height: auto; padding: 8px 0; gap: 8px; }
+        .stat-card { padding: 8px; }
+        .navbar-main { flex-wrap: wrap; height: auto; padding: 8px 0; gap: 8px; }
     .navbar-center { flex: 1 1 100%; order: 3; max-width: none; }
     .env-badge { display: none; }
     .navbar-left .greeting { display: none; }
     .navbar-left .nav-divider { display: none; }
     .nav-xp-card { padding: 7px 8px 8px; }
     .achievements-grid { grid-template-columns: repeat(2, 1fr); }
-    .theme-grid { grid-template-columns: repeat(2, 1fr); }
-}
+    }
 
 /* Note: 768px and below is handled by mobile.css */
 

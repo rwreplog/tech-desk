@@ -8,9 +8,6 @@
     background: var(--bg-primary);
 }
 
-.history-workspace-head {
-    flex-shrink: 0;
-}
 
 .history-dash {
     flex-shrink: 0;
@@ -679,30 +676,7 @@
     border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
 }
 
-.history-auto-archive-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 2px 6px;
-    border-radius: var(--radius-sm);
-    font-size: 0.58rem;
-    font-weight: 600;
-    line-height: 1.15;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    flex-shrink: 0;
-    white-space: nowrap;
-    background: color-mix(in srgb, var(--accent-info) 14%, var(--bg-inset));
-    color: var(--accent-info);
-    border: 1px solid color-mix(in srgb, var(--accent-info) 32%, transparent);
-}
 
-.history-auto-archive-badge .icon-sm {
-    width: 11px;
-    height: 11px;
-    flex-shrink: 0;
-    opacity: 0.92;
-}
 
 /* Slate theme — flat history workspace surfaces */
 [data-theme="slate"] .history-table-wrap {

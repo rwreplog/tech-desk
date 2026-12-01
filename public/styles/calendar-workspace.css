@@ -8,9 +8,6 @@
     background: var(--bg-primary);
 }
 
-.calendar-workspace-head {
-    flex-shrink: 0;
-}
 
 .calendar-main {
     flex: 1;
@@ -449,41 +446,10 @@
     font-weight: 600;
 }
 
-.calendar-event-pill {
-    display: block;
-    max-width: 100%;
-    padding: 1px 4px;
-    border-radius: 3px;
-    font-size: 0.56rem;
-    font-weight: 600;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    background: color-mix(in srgb, var(--cal-pill-color, var(--accent-primary)) 22%, var(--bg-inset));
-    color: var(--text-primary);
-    border-left: 2px solid var(--cal-pill-color, var(--accent-primary));
-}
 
-.calendar-event-pill--pto {
-    font-weight: 700;
-}
 
-.calendar-event-pill--holiday {
-    background: color-mix(in srgb, var(--accent-warning, #c9872a) 18%, var(--bg-inset));
-    border-left-color: var(--accent-warning, #c9872a);
-    font-weight: 600;
-}
 
-.calendar-event-pill--dimmed {
-    opacity: 0.35;
-}
 
-.calendar-event-more {
-    font-size: 0.55rem;
-    color: var(--text-muted);
-    padding-left: 2px;
-}
 
 .calendar-sidebar {
     min-height: 0;
@@ -1344,20 +1310,8 @@
     height: 14px;
 }
 
-.calendar-list-empty {
-    margin: 0;
-    font-size: 0.74rem;
-    color: var(--text-muted);
-    font-style: italic;
-}
 
-.calendar-list-empty.workspace-empty-state {
-    font-style: normal;
-}
 
-.calendar-list-empty.workspace-empty-state .workspace-empty-state-text {
-    font-style: normal;
-}
 
 .calendar-list-item {
     display: flex;
@@ -1521,59 +1475,12 @@
     margin-top: 8px;
 }
 
-.calendar-team-lead {
-    margin: 0 0 12px;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-}
 
-.calendar-team-add-form {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-}
 
-.calendar-team-add-form input {
-    flex: 1;
-    padding: 8px 10px;
-    font-family: inherit;
-    font-size: 0.78rem;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    background: var(--bg-inset);
-    color: var(--text-primary);
-}
 
-.calendar-team-list {
-    max-height: 280px;
-    overflow: auto;
-    margin-bottom: 12px;
-}
 
-.calendar-team-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 8px;
-    margin-bottom: 6px;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-}
 
-.calendar-team-swatch {
-    width: 4px;
-    height: 24px;
-    border-radius: 2px;
-    flex-shrink: 0;
-}
 
-.calendar-team-name {
-    flex: 1;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
 
 .calendar-event-edit-modal .calendar-form-grid,
 .calendar-day-detail-modal .modal,

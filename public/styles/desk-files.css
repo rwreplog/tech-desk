@@ -133,51 +133,10 @@
     background: var(--bg-surface-hover);
 }
 
-.workspace-toolbar-btn--primary {
-    border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
-    background: var(--accent-primary-subtle);
-    color: var(--accent-primary);
-}
 
-.workspace-toolbar-btn--primary:hover {
-    border-color: var(--accent-primary);
-    background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-surface));
-}
 
-.desk-files-kicker {
-    margin: 0 0 0.15rem;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-}
 
-.desk-files-brand-title {
-    margin: 0;
-    font-size: 1.15rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    background: linear-gradient(120deg, var(--text-primary), color-mix(in srgb, var(--accent-primary) 75%, var(--text-primary)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
 
-.desk-files-sidebar-hint {
-    flex-shrink: 0;
-    align-self: center;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    padding: 0.35rem 0.5rem;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--bg-elevated) 100%, transparent);
-    border: 1px solid var(--border-default);
-    white-space: nowrap;
-}
 
 .desk-files-sidebar-top {
     flex: 1;
@@ -395,9 +354,6 @@
     transition: transform 0.2s ease;
 }
 
-.desk-files-folder-dd--open .desk-files-folder-dd-chevron {
-    transform: rotate(-180deg);
-}
 
 .desk-files-folder-dd-list {
     position: absolute;
@@ -663,26 +619,7 @@
     color: var(--text-secondary);
 }
 
-.desk-files-list-meta-sep {
-    color: var(--text-muted);
-    user-select: none;
-}
 
-.desk-files-list-chip {
-    font-size: 0.56rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    padding: 0.06rem 0.22rem;
-    border-radius: 4px;
-    max-width: 7rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--text-secondary);
-    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-inset));
-    border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
-}
 
 .desk-files-list-delete {
     flex-shrink: 0;
@@ -743,13 +680,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-.desk-files-list-empty {
-    padding: 1.5rem 0.75rem;
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    line-height: 1.45;
-}
 
 /* Editor pane: flexes to fill `.desk-files-split-cell--editor-column` under the note header */
 .desk-files-editor-panel {
@@ -796,18 +726,6 @@
     color: var(--text-secondary);
 }
 
-.desk-files-kbd {
-    display: inline-block;
-    padding: 0.08rem 0.28rem;
-    margin: 0 0.06rem;
-    font-size: 0.62rem;
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-weight: 600;
-    color: var(--text-secondary);
-    background: var(--bg-inset);
-    border: 1px solid var(--border-default);
-    border-radius: 4px;
-}
 
 /* No note open: hide title/folder/save row, toolbars, editor, footer — only empty-state copy */
 .desk-files-editor-column--no-note .desk-files-editor-header {
@@ -856,23 +774,6 @@
     color: var(--text-muted);
 }
 
-.desk-files-list-loading {
-    pointer-events: none;
-}
-.desk-files-list-loading .desk-files-list-loading-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.65rem;
-    padding: 1.25rem 0.75rem;
-    width: 100%;
-}
-.desk-files-list-spinner {
-    width: 22px;
-    height: 22px;
-    border-width: 2px;
-    flex-shrink: 0;
-}
 
 .desk-files-editor-header {
     flex: 0 0 auto;
@@ -1013,42 +914,10 @@
     gap: 0;
 }
 
-.desk-files-folder-label {
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    flex-shrink: 0;
-}
 
-.desk-files-folder-input {
-    flex: 1;
-    min-width: 140px;
-    padding: 0.45rem 0.65rem;
-    border-radius: 10px;
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    font-size: 0.85rem;
-    font-family: inherit;
-}
 
-.desk-files-editor-meta .desk-files-folder-input {
-    background: var(--bg-inset);
-    border-color: color-mix(in srgb, var(--border-default) 85%, transparent);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-}
 
-.desk-files-folder-input:focus {
-    outline: none;
-    border-color: color-mix(in srgb, var(--accent-primary) 50%, var(--border-default));
-}
 
-.desk-files-folder-input:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
 
 .desk-files-title-input {
     flex: 1 1 0;
@@ -1591,22 +1460,8 @@
     outline-offset: 2px;
 }
 
-.desk-files-action-btn--secondary {
-    color: var(--text-secondary);
-    background: transparent;
-    border-color: color-mix(in srgb, var(--border-default) 88%, transparent);
-}
 
-.desk-files-action-btn--secondary:hover:not(:disabled) {
-    color: var(--text-primary);
-    background: color-mix(in srgb, var(--bg-elevated) 60%, transparent);
-    border-color: color-mix(in srgb, var(--accent-primary) 25%, var(--border-default));
-}
 
-.desk-files-action-btn--secondary:focus-visible {
-    outline: 2px solid var(--border-focus, var(--accent-primary));
-    outline-offset: 2px;
-}
 
 .desk-files-editor-frame {
     position: relative;
@@ -1999,33 +1854,9 @@ html[data-theme="dawn"] .desk-files-editor-meta .desk-files-note-folder-dd .desk
 }
 
 @media (max-width: 768px) {
-    .desk-files-workspace-icon-lead {
-        display: none;
-    }
-
-    .desk-files-back-board {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 38px;
-        height: 38px;
-        flex-shrink: 0;
-        margin-top: 0;
-        padding: 0;
-        border: 1px solid var(--border-default);
-        border-radius: 10px;
-        background: var(--bg-elevated);
-        color: var(--text-muted);
-        cursor: pointer;
-        transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .desk-files-back-board:hover {
-        color: var(--accent-primary);
-        border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-default));
-        background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-elevated));
-    }
-
+    
+    
+    
     .desk-files-studio-split {
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 38vh) 1fr;

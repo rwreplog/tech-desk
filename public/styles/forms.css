@@ -4,34 +4,6 @@
    ========================================== */
 
 /* Inline add button */
-.inline-add-btn {
-    padding: 4px 12px;
-    background: var(--accent-primary);
-    border: none;
-    border-radius: 12px;
-    color: var(--text-on-accent);
-    font-family: inherit;
-    font-weight: 600;
-    font-size: 0.65rem;
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    letter-spacing: 0.02em;
-}
-.inline-add-btn:hover {
-    background: var(--accent-primary-hover);
-    box-shadow: var(--shadow-accent-glow);
-}
-.inline-add-btn:focus-visible {
-    outline: 2px solid var(--border-focus, var(--accent-primary));
-    outline-offset: 2px;
-}
-.inline-add-btn:active:not(:disabled) {
-    transform: scale(0.98);
-}
-.inline-add-btn.hidden { display: none; }
 
 .inline-secondary-btn {
     padding: 4px 10px;
@@ -67,12 +39,6 @@
 }
 
 /* Inline form container */
-.inline-form {
-    display: none;
-    margin-bottom: 10px;
-    animation: slideDown 0.15s ease-out;
-}
-.inline-form.expanded { display: block; }
 
 @keyframes slideDown {
     from { opacity: 0; transform: translateY(-8px); }
@@ -112,10 +78,6 @@
 }
 .form-row > * { flex: 1; }
 
-.inline-buttons {
-    display: flex;
-    gap: 6px;
-}
 .add-card button {
     flex: 1;
     padding: 8px 14px;
@@ -156,12 +118,6 @@
 }
 
 /* Template list in modal */
-.template-list {
-    overflow-y: auto;
-    flex: 1;
-    min-height: 0;
-    padding: 12px 20px;
-}
 .template-item {
     display: flex;
     justify-content: space-between;
@@ -175,16 +131,6 @@
 }
 .template-item:hover {
     border-color: var(--border-hover);
-}
-.template-item-name {
-    font-weight: 600;
-    color: var(--text-primary);
-    font-size: 0.85rem;
-}
-.template-item-details {
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    margin-top: 3px;
 }
 .template-item-delete {
     padding: 4px 8px;
