@@ -1,4 +1,5 @@
 import { finalizeCardMove } from "./board-card-sync.js";
+import { formatDisplayDate } from "./utils.js";
 import { syncCardMinimizedForStatus } from "./cards.js";
 import { updateCardCounts } from "./stats.js";
 import { ensureBoardPrimaryView } from "./desk-files.js";
@@ -102,7 +103,7 @@ export function relocateCardToColumn(card, newStatus, options = {}) {
             }
             strip?.appendChild(completedEl);
         }
-        completedEl.innerHTML = `<i data-lucide="check-circle" class="icon-sm"></i> ${completedAt}`;
+        completedEl.innerHTML = `<i data-lucide="check-circle" class="icon-sm"></i> ${formatDisplayDate(completedAt)}`;
         if (typeof lucide !== "undefined") lucide.createIcons({ node: completedEl });
     } else {
         delete card.dataset.completedAt;

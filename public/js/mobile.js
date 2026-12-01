@@ -179,7 +179,7 @@ function initSwipeGestures() {
                         const res = await fetch("/move", {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ title, newStatus })
+                            body: JSON.stringify({ id: card.dataset.id, title, newStatus })
                         });
 
                         if (res.ok) {

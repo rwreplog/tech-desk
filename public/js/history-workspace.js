@@ -212,9 +212,9 @@ function getFilteredSortedArchiveRows() {
         else if (archiveSortCol === "labels")
             cmp = (a.Labels || "").localeCompare(b.Labels || "");
         else if (archiveSortCol === "completed")
-            cmp = (a.CompletedAt || "").localeCompare(b.CompletedAt || "");
+            cmp = (Date.parse(a.CompletedAt) || 0) - (Date.parse(b.CompletedAt) || 0);
         else if (archiveSortCol === "created")
-            cmp = (a.CreatedAt || "").localeCompare(b.CreatedAt || "");
+            cmp = (Date.parse(a.CreatedAt) || 0) - (Date.parse(b.CreatedAt) || 0);
         return archiveSortDir === "desc" ? -cmp : cmp;
     });
     return { rows, query };
@@ -453,8 +453,8 @@ function renderArchiveTable() {
                 <td class="history-desc-cell"><button type="button" class="history-desc-cell-btn" aria-expanded="false" aria-label="Show full description"${desc ? "" : " disabled"}><span data-expand-text>${descText}</span><i data-lucide="chevron-down" class="icon-sm history-desc-expand-icon" aria-hidden="true"></i></button></td>
                 <td class="table-actions">
                     <button type="button" class="table-action-btn history-preview-btn" aria-expanded="false" aria-controls="${previewId}" title="Show details" aria-label="Show card details"><i data-lucide="panel-bottom-open" class="icon-sm"></i></button>
-                    <button type="button" class="table-action-btn history-restore-btn" data-title="${titleAttr}" title="Restore to To Do" aria-label="Restore to To Do"><i data-lucide="rotate-ccw" class="icon-sm"></i></button>
-                    <button type="button" class="table-action-btn danger history-delete-btn" data-title="${titleAttr}" title="Delete permanently" aria-label="Delete permanently"><i data-lucide="trash-2" class="icon-sm"></i></button>
+                    <button type="button" class="table-action-btn history-restore-btn" data-id="${escapeHtml(String(card.ID ?? ""))}" data-title="${titleAttr}" title="Restore to To Do" aria-label="Restore to To Do"><i data-lucide="rotate-ccw" class="icon-sm"></i></button>
+                    <button type="button" class="table-action-btn danger history-delete-btn" data-id="${escapeHtml(String(card.ID ?? ""))}" data-title="${titleAttr}" title="Delete permanently" aria-label="Delete permanently"><i data-lucide="trash-2" class="icon-sm"></i></button>
                 </td>
             </tr>
             <tr class="history-archive-preview-row" id="${previewId}" hidden>
@@ -482,13 +482,13 @@ function renderArchiveTable() {
     tbody.querySelectorAll(".history-restore-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            void restoreCard(btn.dataset.title);
+            void restoreCard(btn.dataset.title, btn.dataset.id);
         });
     });
     tbody.querySelectorAll(".history-delete-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            void deleteArchivedCard(btn.dataset.title);
+            void deleteArchivedCard(btn.dataset.title, btn.dataset.id);
         });
     });
 }
@@ -637,18 +637,18 @@ async function loadHistoryContent() {
     }
 }
 
-async function restoreCard(title) {
+async function restoreCard(title, id) {
     if (!title) return;
     try {
         const res = await fetch("/restore", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, targetStatus: "To Do" })
+            body: JSON.stringify({ id, title, targetStatus: "To Do" })
         });
         if (!res.ok) throw new Error();
         showToast(`Restored "${title}" to To Do`, "success");
         logActivity("Restored card from archive", title);
-        archiveData = archiveData.filter((c) => c.Title !== title);
+        archiveData = archiveData.filter((c) => (id ? String(c.ID) !== String(id) : c.Title !== title));
         renderArchiveTable();
         renderHistoryDashboard();
         loadStats();
@@ -658,18 +658,18 @@ async function restoreCard(title) {
     }
 }
 
-async function deleteArchivedCard(title) {
+async function deleteArchivedCard(title, id) {
     if (!title || !confirm(`Permanently delete "${title}"?`)) return;
     try {
         const res = await fetch("/delete", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title })
+            body: JSON.stringify({ id, title })
         });
         if (!res.ok) throw new Error();
         showToast(`Deleted "${title}"`, "success");
         logActivity("Permanently deleted archived card", title);
-        archiveData = archiveData.filter((c) => c.Title !== title);
+        archiveData = archiveData.filter((c) => (id ? String(c.ID) !== String(id) : c.Title !== title));
         renderArchiveTable();
         renderHistoryDashboard();
         loadStats();

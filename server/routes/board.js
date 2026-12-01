@@ -18,6 +18,15 @@ const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo.js"
 
 const router = express.Router();
 
+/** Resolve the target card: prefer `id` (titles are not unique), fall back to a title field for older clients. */
+function findCard(body, titleKey = "title") {
+    if (body.id != null && String(body.id).trim() !== "") {
+        return cardOps.getById(Number(body.id));
+    }
+    const title = body[titleKey];
+    return title ? cardOps.getByTitle(title) : null;
+}
+
 router.get("/", async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     runAutoArchiveStaleDone();
@@ -65,14 +74,14 @@ router.get("/", async (req, res) => {
 router.post("/move", (req, res) => {
     const { title, newStatus } = req.body;
 
-    const row = cardOps.getByTitle(title);
+    const row = findCard(req.body);
     if (!row) {
         return res.status(404).json({ error: "Card not found" });
     }
 
     let completedAt = "";
     if (newStatus === "Done") {
-        completedAt = new Date().toLocaleDateString();
+        completedAt = new Date().toISOString();
     } else if (newStatus === "Archive") {
         completedAt = row.CompletedAt || "";
     }
@@ -207,11 +216,11 @@ router.post("/daily-todo/create", (req, res) => {
 router.post("/update", (req, res) => {
     const { originalTitle, title, description, ahaLink, priority, dueDate, notes, tags, subtasks, labels, links, snoozeUntil } = req.body;
 
-    if (!originalTitle) {
-        return res.status(400).json({ error: "Missing original title" });
+    if (!originalTitle && req.body.id == null) {
+        return res.status(400).json({ error: "Missing card id" });
     }
 
-    const row = cardOps.getByTitle(originalTitle);
+    const row = findCard(req.body, "originalTitle");
     if (!row) {
         return res.status(404).json({ error: "Card not found" });
     }
@@ -244,7 +253,7 @@ router.post("/update", (req, res) => {
 router.post("/subtask", (req, res) => {
     const { title, subtaskIndex, completed } = req.body;
 
-    const row = cardOps.getByTitle(title);
+    const row = findCard(req.body);
     if (!row || !row.Subtasks) {
         return res.status(404).json({ error: "Card or subtask not found" });
     }
@@ -265,11 +274,11 @@ router.post("/subtask", (req, res) => {
 router.post("/subtask-add", (req, res) => {
     const { title, text } = req.body;
     const trimmed = String(text || "").trim();
-    if (!title || !trimmed) {
-        return res.status(400).json({ error: "Title and subtask text required" });
+    if ((!title && req.body.id == null) || !trimmed) {
+        return res.status(400).json({ error: "Card and subtask text required" });
     }
 
-    const row = cardOps.getByTitle(title);
+    const row = findCard(req.body);
     if (!row) {
         return res.status(404).json({ error: "Card not found" });
     }
@@ -341,7 +350,7 @@ router.get("/archive-cards", (req, res) => {
 // Restore from archive
 router.post("/restore", (req, res) => {
     const { title, targetStatus } = req.body;
-    const row = cardOps.getByTitle(title);
+    const row = findCard(req.body);
     if (!row) return res.status(404).json({ error: "Card not found" });
 
     const status = targetStatus || "To Do";
@@ -351,10 +360,10 @@ router.post("/restore", (req, res) => {
 
 router.post("/snooze", (req, res) => {
     const { title, snoozeUntil } = req.body;
-    if (!title) {
-        return res.status(400).json({ error: "Missing title" });
+    if (!title && req.body.id == null) {
+        return res.status(400).json({ error: "Missing card id" });
     }
-    const row = cardOps.getByTitle(title);
+    const row = findCard(req.body);
     if (!row) {
         return res.status(404).json({ error: "Card not found" });
     }
@@ -368,7 +377,7 @@ router.post("/snooze", (req, res) => {
 router.post("/pin", (req, res) => {
     const { title, pinned } = req.body;
 
-    const row = cardOps.getByTitle(title);
+    const row = findCard(req.body);
     if (!row) {
         return res.status(404).json({ error: "Card not found" });
     }
@@ -381,7 +390,7 @@ router.post("/pin", (req, res) => {
 router.post("/blocker", (req, res) => {
     const { title, isBlocker } = req.body;
 
-    const row = cardOps.getByTitle(title);
+    const row = findCard(req.body);
     if (!row) {
         return res.status(404).json({ error: "Card not found" });
     }
@@ -394,7 +403,7 @@ router.post("/blocker", (req, res) => {
 router.post("/parked", (req, res) => {
     const { title, isParked: wantParkedRaw } = req.body;
 
-    const row = cardOps.getByTitle(title);
+    const row = findCard(req.body);
     if (!row) {
         return res.status(404).json({ error: "Card not found" });
     }

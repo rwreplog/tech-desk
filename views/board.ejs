@@ -18,8 +18,8 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/vendor/sortable-1.15.0.min.js"></script>
+    <script src="/vendor/lucide-1.85.0.min.js"></script>
     <link rel="stylesheet" href="/styles/main.css">
 </head>
 <body data-primary-view="board">
@@ -441,6 +441,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         const completedSubtasks = subtasks.filter(s => s.done).length;
                     %>
                     <div class="card <%= isAging ? 'aging' : '' %> <%= isStale ? 'stale' : '' %> <%= isPinned ? 'pinned' : '' %> <%= isBlocker ? 'blocker' : '' %> <%= isParked ? 'parked' : '' %> <%= hasNotes ? 'card--has-notes' : '' %> <%= snoozeActive ? 'card--snoozed' : '' %> <%= column === 'Doing' ? 'card--doing' : '' %> <%= column === 'Done' ? 'minimized' : '' %>" 
+                         data-id="<%= card.ID %>"
                          data-title="<%= card.Title %>"
                          data-description="<%= card.Description || '' %>"
                          data-priority="<%= card.Priority || 'Medium' %>"
@@ -584,7 +585,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         <div class="card-date"><i data-lucide="calendar-plus" class="icon-sm"></i> <%= new Date(card.CreatedAt).toLocaleDateString() %></div>
                         <% } %>
                         <% if (card.CompletedAt) { %>
-                        <div class="card-date completed-date"><i data-lucide="check-circle" class="icon-sm"></i> <%= card.CompletedAt %></div>
+                        <div class="card-date completed-date"><i data-lucide="check-circle" class="icon-sm"></i> <%= isNaN(new Date(card.CompletedAt)) ? card.CompletedAt : new Date(card.CompletedAt).toLocaleDateString() %></div>
                         <% } %>
                         </div>
                         <% } %>
@@ -1642,6 +1643,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         </div>
         <p id="editModalDesc" class="edit-modal-desc">Expand a section below to edit checklist, links, notes, and more.</p>
         <form class="modal-form modal-form--edit" id="editForm">
+            <input type="hidden" name="cardId" />
             <input type="hidden" name="originalTitle" />
             <details class="edit-form-section" id="editSectionTask" open>
                 <summary class="edit-form-section-title"><i data-lucide="list-todo" class="icon-sm" aria-hidden="true"></i> Task</summary>

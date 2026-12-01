@@ -1,9 +1,11 @@
-// Service Worker for Ryan's Desk PWA
-const CACHE_NAME = 'ryans-desk-v6';
+// Service Worker for the Desk PWA
+const CACHE_NAME = 'desk-v7';
 
-/** Never cache dynamic JSON/HTML API responses (stale board HTML resurrected deleted cards). */
-const NO_CACHE_GET_PATHS =
-    /^\/(stats|board-sync|profile|templates|quick-wins|weekly-review|standup|user-stats|activity-log|archive-cards|saved-links|saved-link-lists|calendar-events|calendar-summary|calendar-team|activity-heatmap|burndown)$/;
+/**
+ * Only same-origin static files are ever cached. Data routes (cards, notes, music, …) have no file
+ * extension and always go to the network, so new routes can't accidentally be cached.
+ */
+const STATIC_ASSET_RE = /\.(?:js|mjs|css|svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|json|webmanifest|html)$/i;
 
 /** Static shell only — do not precache `/` (board SSR includes live card data). */
 const urlsToCache = ['/styles/main.css', '/js/app.js', '/manifest.json', '/offline.html'];
@@ -33,19 +35,10 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// Fetch event — navigations: network first, then offline page; other GETs: network + cache (API GETs never stored)
+// Fetch — navigations: network, offline page fallback; static assets: network first, cache fallback; all else: network only
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     const sameOrigin = url.origin === self.location.origin;
-
-    if (event.request.method === 'GET' && url.pathname.startsWith('/api/weekly-exports')) {
-        event.respondWith(fetch(event.request));
-        return;
-    }
-    if (event.request.method === 'GET' && NO_CACHE_GET_PATHS.test(url.pathname)) {
-        event.respondWith(fetch(event.request));
-        return;
-    }
 
     if (event.request.method === 'GET' && event.request.mode === 'navigate') {
         event.respondWith(
@@ -54,10 +47,14 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    if (event.request.method !== 'GET' || !sameOrigin || !STATIC_ASSET_RE.test(url.pathname)) {
+        return; // browser default: straight to network, never cached
+    }
+
     event.respondWith(
         fetch(event.request)
             .then((response) => {
-                if (sameOrigin && response.status === 200 && event.request.method === 'GET') {
+                if (response.status === 200) {
                     const responseClone = response.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
                 }

@@ -6,7 +6,7 @@ import { loadStats, updateCardCounts } from './stats.js';
 import { recordMoveUndo } from './destructive-undo.js';
 import { applyInitialMinimizedForCard, syncCardMinimizedForStatus } from './cards.js';
 import { syncCardDomAfterStatusChange, CARD_DRAG_HANDLE_HTML, finalizeCardMove } from './board-card-sync.js';
-import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue } from './utils.js';
+import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, formatDisplayDate } from './utils.js';
 import { buildCardLabelsHtml, buildCardSignalsBlockHtml, buildCardLinksHtml, collectCardLinkUrls, cardHasNotes } from './labels.js';
 import { wireStarterPackModal } from './board-starter-packs.js';
 import { emptyStateHtml } from './board-move-dom.js';
@@ -509,7 +509,7 @@ export function initBoard() {
                     const res = await fetch("/move", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ title, newStatus })
+                        body: JSON.stringify({ id: card.dataset.id, title, newStatus })
                     });
 
                     if (!res.ok) {
@@ -540,7 +540,7 @@ export function initBoard() {
                             completedEl.className = "card-date completed-date";
                             card.appendChild(completedEl);
                         }
-                        completedEl.textContent = `Completed: ${data.completedAt}`;
+                        completedEl.textContent = `Completed: ${formatDisplayDate(data.completedAt)}`;
                         if (oldStatus !== "Done" && newStatus === "Done") {
                             flashSuccess(card);
                             celebrateTaskComplete(card, title);
@@ -597,7 +597,7 @@ export function initBoard() {
             const res = await fetch("/move", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ title, newStatus })
+                body: JSON.stringify({ id: card.dataset.id, title, newStatus })
             });
             if (!res.ok) {
                 dismissSaveIndicator();
@@ -631,7 +631,7 @@ export function initBoard() {
                 completedEl = document.createElement("div");
                 completedEl.className = "card-date completed-date";
             }
-            completedEl.innerHTML = `<i data-lucide="check-circle" class="icon-sm"></i> ${data.completedAt}`;
+            completedEl.innerHTML = `<i data-lucide="check-circle" class="icon-sm"></i> ${formatDisplayDate(data.completedAt)}`;
             const content = card.querySelector(".card-content");
             let strip = card.querySelector(".card-meta-strip");
             if (!strip && content) {

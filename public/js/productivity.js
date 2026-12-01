@@ -379,7 +379,7 @@ export function initProductivity() {
             text += `COMPLETED TASKS\n`;
             text += `-`.repeat(30) + `\n`;
             currentReviewData.completedThisWeek.forEach(item => {
-                text += `• ${item.title} (${item.completedAt})\n`;
+                text += `• ${item.title} (${new Date(item.completedAt).toLocaleDateString()})\n`;
             });
             text += `\n`;
         }

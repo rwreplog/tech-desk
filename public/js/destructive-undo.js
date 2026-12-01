@@ -28,7 +28,7 @@ async function undoMoveInPlace(title, fromStatus) {
     const res = await fetch("/move", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, newStatus: fromStatus })
+        body: JSON.stringify({ id: findCardByTitle(title)?.dataset.id, title, newStatus: fromStatus })
     });
     if (!res.ok) throw new Error("move");
     const data = await res.json();

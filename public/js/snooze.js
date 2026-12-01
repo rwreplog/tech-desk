@@ -122,7 +122,7 @@ async function applySnooze(title, ymd) {
         res = await fetch("/snooze", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, snoozeUntil: ymd })
+            body: JSON.stringify({ id: snoozeTargetCard?.dataset.id, title, snoozeUntil: ymd })
         });
     } catch {
         dismissSaveIndicator();

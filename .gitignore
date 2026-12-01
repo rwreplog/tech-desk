@@ -147,3 +147,6 @@ weekly_review/
 
 # Scheduled weekly CSV exports (Fridays 5pm ET)
 exports/*.csv
+
+# atomic-save temp files
+*.xlsx.*.tmp

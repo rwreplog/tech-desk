@@ -7,6 +7,8 @@ const { scheduleWeeklyExport } = require("./server/lib/weekly-export");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+// Loopback only by default: there is no login, so LAN exposure must be opted into (HOST=0.0.0.0).
+const HOST = process.env.HOST || "127.0.0.1";
 
 app.set("view engine", "ejs");
 app.set("views", VIEWS_DIR);
@@ -30,13 +32,13 @@ app.use(require("./server/routes/productivity"));
 app.use(require("./server/routes/gamification"));
 app.use(require("./server/routes/profile"));
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
     scheduleWeeklyExport();
     runAutoArchiveStaleDone();
     const ad = getAutoArchiveDoneDays();
     const envOverride =
         process.env.AUTO_ARCHIVE_DONE_DAYS !== undefined && process.env.AUTO_ARCHIVE_DONE_DAYS !== "";
-    console.log(`Kanban running at http://localhost:${PORT}`);
+    console.log(`Kanban running at http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`);
     if (envOverride) {
         console.log(
             ad > 0

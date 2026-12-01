@@ -142,7 +142,7 @@ async function submitInlineSubtask(card, text) {
     const res = await fetch("/subtask-add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, text })
+        body: JSON.stringify({ id: card.dataset.id, title, text })
     });
     if (!res.ok) {
         const data = await res.json().catch(() => ({}));

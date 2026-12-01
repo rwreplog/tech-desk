@@ -3,7 +3,7 @@ import { logActivity, addXP } from './gamification.js';
 import { celebrateTaskComplete } from './completion-celebrations.js';
 import { loadStats, updateCardCounts } from './stats.js';
 import { recordCardDeleteUndo } from './destructive-undo.js';
-import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, positionFloatingMenu } from './utils.js';
+import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from './utils.js';
 import { buildCardLabelsHtml, buildCardSignalsBlockHtml, buildCardLinksHtml, cardLinksForForm, collectCardLinkUrls, cardHasNotes, syncCardStatusBadges } from './labels.js';
 import { openSnoozeModal, isSnoozeActiveOnClient, syncCardSnoozeClass, refreshSnoozedBanner, updateColumnHeaderCounts } from './snooze.js';
 import { ensureBoardPrimaryView } from './desk-files.js';
@@ -141,7 +141,7 @@ async function moveCardTo(card, newStatus) {
         const res = await fetch('/move', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, newStatus })
+            body: JSON.stringify({ id: card.dataset.id, title, newStatus })
         });
 
         if (!res.ok) {
@@ -207,7 +207,7 @@ async function moveCardTo(card, newStatus) {
                 completedEl = document.createElement('div');
                 completedEl.className = 'card-date completed-date';
             }
-            completedEl.innerHTML = `<i data-lucide="check-circle" class="icon-sm"></i> ${data.completedAt}`;
+            completedEl.innerHTML = `<i data-lucide="check-circle" class="icon-sm"></i> ${formatDisplayDate(data.completedAt)}`;
             const content = card.querySelector('.card-content');
             let strip = card.querySelector('.card-meta-strip');
             if (!strip && content) {
@@ -251,7 +251,7 @@ async function togglePin(card) {
         const res = await fetch("/pin", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, pinned: newPinned })
+            body: JSON.stringify({ id: card.dataset.id, title, pinned: newPinned })
         });
         if (!res.ok) throw new Error("pin failed");
 
@@ -402,7 +402,7 @@ async function toggleBlocker(card) {
         const res = await fetch("/blocker", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, isBlocker: newBlocker })
+            body: JSON.stringify({ id: card.dataset.id, title, isBlocker: newBlocker })
         });
         if (!res.ok) throw new Error("blocker failed");
 
@@ -436,7 +436,7 @@ async function toggleParked(card) {
         const res = await fetch("/parked", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, isParked: newParked })
+            body: JSON.stringify({ id: card.dataset.id, title, isParked: newParked })
         });
         if (!res.ok) throw new Error("parked failed");
         const data = await res.json();
@@ -503,6 +503,7 @@ function syncEditModalAccordionState(card) {
 export function openEditModal(card) {
     cardToEdit = card;
 
+    editForm.querySelector('[name="cardId"]').value = cardToEdit.dataset.id || "";
     editForm.querySelector('[name="originalTitle"]').value = cardToEdit.dataset.title;
     editForm.querySelector('[name="title"]').value = cardToEdit.dataset.title;
     editForm.querySelector('[name="description"]').value = cardToEdit.dataset.description;
@@ -737,7 +738,7 @@ export function initCards() {
                 const res = await fetch('/update', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ originalTitle: original, title: newTitle })
+                    body: JSON.stringify({ id: card.dataset.id, originalTitle: original, title: newTitle })
                 });
                 if (res.ok) {
                     card.dataset.title = newTitle;
@@ -835,6 +836,7 @@ export function initCards() {
             ? linksRaw.split("\n").map((l) => l.trim()).filter(Boolean).join("|")
             : "";
         const updateData = {
+            id: formData.get("cardId") || undefined,
             originalTitle: formData.get("originalTitle"),
             title: formData.get("title").trim(),
             description: formData.get("description").trim(),
@@ -958,7 +960,7 @@ export function initCards() {
         await fetch("/subtask", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, subtaskIndex, completed })
+            body: JSON.stringify({ id: card.dataset.id, title, subtaskIndex, completed })
         });
 
         const subtaskDiv = e.target.closest(".subtask");

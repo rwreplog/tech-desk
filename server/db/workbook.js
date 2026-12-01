@@ -155,8 +155,11 @@ function ensureSavedLinkListInfrastructure(wb) {
     if (disk) saveWorkbook(wb);
 }
 
+/** Write to a temp file then rename, so a crash mid-save never leaves a truncated workbook. */
 function saveWorkbook(wb) {
-    xlsx.writeFile(wb, EXCEL_FILE);
+    const tmp = `${EXCEL_FILE}.${process.pid}.tmp`;
+    xlsx.writeFile(wb, tmp, { bookType: 'xlsx' });
+    fs.renameSync(tmp, EXCEL_FILE);
 }
 
 function getSheet(wb, name) {

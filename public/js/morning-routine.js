@@ -67,7 +67,7 @@ async function ensureTodaysTodoPinned(card) {
         await fetch("/pin", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title: TODAYS_TODO_TITLE, pinned: true })
+            body: JSON.stringify({ id: card.dataset.id, title: TODAYS_TODO_TITLE, pinned: true })
         });
         card.dataset.pinned = "1";
         card.classList.add("pinned");

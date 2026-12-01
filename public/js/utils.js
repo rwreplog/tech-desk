@@ -174,6 +174,13 @@ export function parseDateLocal(dateStr) {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+/** Local date for display; stored values are ISO timestamps (older rows may be locale strings). */
+export function formatDisplayDate(raw) {
+    if (!raw) return "";
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? String(raw) : d.toLocaleDateString();
+}
+
 export function formatTime(seconds) {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);

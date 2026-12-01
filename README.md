@@ -26,6 +26,7 @@ Card and profile data live in **`kanban.xlsx`** in the project root. Set `KANBAN
 | Variable | Default | Effect |
 | -------- | ------- | ------ |
 | `PORT` | `3000` | HTTP port |
+| `HOST` | `127.0.0.1` | Bind address. There is no login, so only set `0.0.0.0` (e.g. to use it from your phone) on a network you trust |
 | `KANBAN_DATA_FILE` | `./kanban.xlsx` | Workbook path (created if missing) |
 | `AUTO_ARCHIVE_DONE_DAYS` | Settings value | Overrides days-in-Done before auto-archive (`0` = off) |
 | `DISABLE_WEEKLY_EXPORT` | unset | `1` forces the weekly CSV export off |
@@ -45,6 +46,8 @@ server/
 views/board.ejs        The single server-rendered page
 public/js/             Browser ES modules (entry: app.js); card-links.js is also used server-side
 public/styles/         CSS per feature
+public/vendor/         Pinned third-party browser scripts (Sortable, Lucide)
+test/                  node:test end-to-end tests
 ```
 
 ## Features (overview)
@@ -60,6 +63,7 @@ public/styles/         CSS per feature
 | ---------- | ------------------ |
 | `npm start` | Run the web server |
 | `npm run dev` | Run with auto-restart on server file changes |
+| `npm test` | Boot the server against a temp copy of `kanban.sample.xlsx` and run the API tests |
 | `npm run build:desk-editor` | Rebuild the bundled WYSIWYG editor |
 
 ## License

@@ -347,7 +347,12 @@ router.post("/save-review", (req, res) => {
         fs.mkdirSync(reviewDir, { recursive: true });
     }
 
-    const filePath = path.join(reviewDir, filename);
+    // Only a plain .txt/.md name inside weekly_review/ — never a client-supplied path.
+    const safeName = path.basename(String(filename));
+    if (safeName !== String(filename) || !/^[\w.-]+\.(txt|md)$/.test(safeName)) {
+        return res.status(400).json({ error: "Invalid filename" });
+    }
+    const filePath = path.join(reviewDir, safeName);
 
     try {
         fs.writeFileSync(filePath, content, "utf8");

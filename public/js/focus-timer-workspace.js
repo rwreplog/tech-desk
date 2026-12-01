@@ -209,7 +209,7 @@ async function moveCompletedCardToDone() {
         const res = await fetch("/move", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, newStatus: "Done" })
+            body: JSON.stringify({ id: card.dataset.id, title, newStatus: "Done" })
         });
         if (!res.ok) throw new Error("move failed");
         const data = await res.json();
