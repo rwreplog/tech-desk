@@ -108,7 +108,7 @@ function cardLinkFaviconMarkup(favDomain) {
     if (!favDomain) {
         return `<span class="card-link-favicon-fallback is-visible" aria-hidden="true">${FAVICON_FALLBACK_SVG}</span>`;
     }
-    return `<img src="https://www.google.com/s2/favicons?domain=${favDomain}&sz=16" alt="" class="card-link-favicon" loading="lazy" decoding="async" onerror="${FAVICON_IMG_ONERROR}" /><span class="card-link-favicon-fallback" aria-hidden="true">${FAVICON_FALLBACK_SVG}</span>`;
+    return `<img src="/favicon/${favDomain}" alt="" class="card-link-favicon" loading="lazy" decoding="async" onerror="${FAVICON_IMG_ONERROR}" /><span class="card-link-favicon-fallback" aria-hidden="true">${FAVICON_FALLBACK_SVG}</span>`;
 }
 
 export function collectCardLinkUrls(linksField, clickUpLink = "") {

@@ -153,3 +153,4 @@ exports/*.csv
 
 # Automatic daily workbook backups
 backups/
+.favicon-cache/
