@@ -398,7 +398,7 @@ function syncMetricsGridColumnCount() {
     grid.classList.toggle("stats-snapshot-metrics--cols-7", hidden);
 }
 
-/** Same key legacy `public/kanban.js` used; board loads `app.js` → this module. */
+/** localStorage key kept stable so existing users keep their collapsed state. */
 const STATS_DETAILS_COLLAPSED_LS = "statsCollapsed";
 const LS_BOARD_FILTER = "kanban-board-filter";
 const LS_TABLE_SORT = "kanban-table-sort";

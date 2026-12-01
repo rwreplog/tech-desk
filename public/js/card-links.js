@@ -1,5 +1,5 @@
 /**
- * Card link pills — shared by SSR (app.js import) and client modules.
+ * Card link pills — shared by SSR (server/lib/cards.js import) and client modules.
  */
 
 export function escapeHtml(s) {

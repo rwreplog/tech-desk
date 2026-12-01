@@ -1,0 +1,108 @@
+/** Clamp/parse helpers for profile settings. */
+
+/** 0–365 calendar days in Done before auto-archive; 0 = off. Default 14. */
+function clampAutoArchiveDays(v) {
+    if (v === undefined || v === null || v === "") return 14;
+    const n = parseInt(String(v), 10);
+    if (!Number.isFinite(n)) return 14;
+    return Math.min(365, Math.max(0, n));
+}
+
+function clampWipLimitProfile(v) {
+    if (v === undefined || v === null || v === "") return 0;
+    const n = parseInt(String(v), 10);
+    if (!Number.isFinite(n)) return 0;
+    return Math.min(50, Math.max(0, n));
+}
+
+function clampEndOfDayHour(v) {
+    if (v === undefined || v === null || v === "") return 17;
+    const n = parseInt(String(v), 10);
+    if (!Number.isFinite(n)) return 17;
+    return Math.min(23, Math.max(0, n));
+}
+
+function clampWeeklyCsvExportHour(v) {
+    if (v === undefined || v === null || v === "") return 17;
+    const n = parseInt(String(v), 10);
+    if (!Number.isFinite(n)) return 17;
+    return Math.min(23, Math.max(0, n));
+}
+
+function clampWeeklyCsvExportMinute(v) {
+    if (v === undefined || v === null || v === "") return 0;
+    const n = parseInt(String(v), 10);
+    if (!Number.isFinite(n)) return 0;
+    return Math.min(59, Math.max(0, n));
+}
+
+function clampRecurringChecklistHour(v) {
+    if (v === undefined || v === null || v === "") return 9;
+    const n = parseInt(String(v), 10);
+    if (!Number.isFinite(n)) return 9;
+    return Math.min(23, Math.max(0, n));
+}
+
+function clampRecurringChecklistMinute(v) {
+    if (v === undefined || v === null || v === "") return 0;
+    const n = parseInt(String(v), 10);
+    if (!Number.isFinite(n)) return 0;
+    return Math.min(59, Math.max(0, n));
+}
+
+function parseRecurringChecklistDays(raw) {
+    let arr = raw;
+    if (typeof raw === "string") {
+        try {
+            arr = JSON.parse(raw);
+        } catch {
+            arr = [1, 2, 3, 4, 5];
+        }
+    }
+    if (!Array.isArray(arr)) return [1, 2, 3, 4, 5];
+    const days = [...new Set(arr.map((d) => parseInt(String(d), 10)).filter((d) => d >= 0 && d <= 6))].sort(
+        (a, b) => a - b
+    );
+    return days.length ? days : [1, 2, 3, 4, 5];
+}
+
+function parseRecurringChecklistItems(raw) {
+    let arr = raw;
+    if (typeof raw === "string") {
+        try {
+            arr = JSON.parse(raw);
+        } catch {
+            arr = [];
+        }
+    }
+    if (!Array.isArray(arr)) return [];
+    return arr
+        .map((entry) => {
+            if (typeof entry === "string") return entry.trim();
+            if (entry && typeof entry.text === "string") return entry.text.trim();
+            return "";
+        })
+        .filter(Boolean)
+        .slice(0, 40);
+}
+
+/** Settings UI font scale as percentage of browser default (85–160). */
+function clampUIFontScalePct(v) {
+    if (v === undefined || v === null || v === "") return 100;
+    const n = parseInt(String(v), 10);
+    if (!Number.isFinite(n)) return 100;
+    return Math.min(160, Math.max(85, n));
+}
+
+module.exports = {
+    clampAutoArchiveDays,
+    clampWipLimitProfile,
+    clampEndOfDayHour,
+    clampWeeklyCsvExportHour,
+    clampWeeklyCsvExportMinute,
+    clampRecurringChecklistHour,
+    clampRecurringChecklistMinute,
+    parseRecurringChecklistDays,
+    parseRecurringChecklistItems,
+    clampUIFontScalePct
+};

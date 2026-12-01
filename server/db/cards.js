@@ -1,0 +1,237 @@
+/** Cards sheet. */
+const {
+    loadWorkbook,
+    saveWorkbook,
+    getSheet,
+    setSheet,
+    nextId
+} = require('./workbook');
+
+function mergeCardLinkFields(linksField, ahaLink) {
+    const seen = new Set();
+    const urls = [];
+    const add = (raw) => {
+        const u = String(raw ?? "").trim();
+        if (!u || seen.has(u)) return;
+        seen.add(u);
+        urls.push(u);
+    };
+    add(ahaLink);
+    if (linksField) {
+        String(linksField)
+            .split("|")
+            .forEach((part) => add(part));
+    }
+    return urls.join("|");
+}
+
+// --- Card Operations ---
+const cardOps = {
+    getAll() {
+        const wb = loadWorkbook();
+        return getSheet(wb, 'Cards');
+    },
+    getByTitle(title) {
+        return this.getAll().find(c => c.Title === title) || null;
+    },
+    getById(id) {
+        return this.getAll().find(c => c.ID === id) || null;
+    },
+    create(card) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const id = nextId(cards);
+        const pinned = card.pinned !== undefined ? (card.pinned ? 1 : 0) : 0;
+        const isBlocker = card.is_blocker !== undefined ? (card.is_blocker ? 1 : 0) : 0;
+        const completedAt =
+            card.completed_at !== undefined ? String(card.completed_at || "") : "";
+        const snoozeUntil =
+            card.snooze_until !== undefined ? String(card.snooze_until || "") : "";
+        const isParked = card.is_parked !== undefined ? (card.is_parked ? 1 : 0) : 0;
+        const parkedAt = card.parked_at !== undefined ? String(card.parked_at || "") : "";
+        const parkedMsAccum =
+            card.parked_ms_accum !== undefined ? Math.max(0, Math.floor(Number(card.parked_ms_accum) || 0)) : 0;
+        const mergedLinks = mergeCardLinkFields(card.links || "", card.aha_link || "");
+        cards.push({
+            ID: id, Title: card.title, Description: card.description,
+            Status: card.status, Priority: card.priority, DueDate: card.due_date,
+            AhaLink: "", Notes: card.notes, Tags: card.tags,
+            Subtasks: card.subtasks, Pinned: pinned, IsBlocker: isBlocker, TimeTracked: 0,
+            Labels: card.labels || '', Links: mergedLinks,
+            CreatedAt: card.created_at, CompletedAt: completedAt, SnoozeUntil: snoozeUntil,
+            IsParked: isParked, ParkedAt: parkedAt, ParkedMsAccum: parkedMsAccum,
+            AutoArchived: 0,
+            StatusEnteredAt: card.status_entered_at || card.created_at || new Date().toISOString()
+        });
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+        return { lastInsertRowid: id };
+    },
+    update(card) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === card.id);
+        if (idx === -1) return;
+        cards[idx].Title = card.title;
+        cards[idx].Description = card.description;
+        cards[idx].Priority = card.priority;
+        cards[idx].DueDate = card.due_date;
+        const linksInput = card.links !== undefined ? card.links : cards[idx].Links;
+        const legacyAha = card.aha_link !== undefined ? card.aha_link : cards[idx].AhaLink;
+        cards[idx].Links = mergeCardLinkFields(linksInput, legacyAha);
+        cards[idx].AhaLink = "";
+        cards[idx].Notes = card.notes;
+        cards[idx].Tags = card.tags;
+        cards[idx].Subtasks = card.subtasks;
+        cards[idx].Labels = card.labels !== undefined ? card.labels : (cards[idx].Labels || '');
+        if (card.snooze_until !== undefined) {
+            cards[idx].SnoozeUntil = card.snooze_until || '';
+        }
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
+    updateSnooze(id, snoozeUntil) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].SnoozeUntil = snoozeUntil || '';
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
+    updateStatus(id, status, completedAt, opts = {}) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return null;
+        const prevStatus = cards[idx].Status;
+        cards[idx].Status = status;
+        cards[idx].CompletedAt = completedAt;
+        if (prevStatus !== status) {
+            cards[idx].StatusEnteredAt = new Date().toISOString();
+        }
+        if (status === "Done") {
+            // Done cards drop workflow flags (pin, blocker, parked, snooze)
+            cards[idx].Pinned = 0;
+            cards[idx].IsBlocker = 0;
+            cards[idx].IsParked = 0;
+            cards[idx].ParkedAt = "";
+            cards[idx].ParkedMsAccum = 0;
+            cards[idx].SnoozeUntil = "";
+        }
+        if (status === "Archive") {
+            cards[idx].AutoArchived = opts.autoArchived ? 1 : 0;
+        } else {
+            cards[idx].AutoArchived = 0;
+        }
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+        return cards[idx];
+    },
+    updateSubtasks(id, subtasks) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].Subtasks = subtasks;
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
+    updatePin(id, pinned) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].Pinned = pinned;
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
+    updateBlocker(id, isBlocker) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].IsBlocker = isBlocker;
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
+    updateTitle(id, title) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex((c) => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].Title = title;
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
+    updateParked(id, { isParked, parkedAt, parkedMsAccum }) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, "Cards");
+        const idx = cards.findIndex((c) => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].IsParked = isParked ? 1 : 0;
+        cards[idx].ParkedAt = parkedAt != null ? String(parkedAt) : "";
+        cards[idx].ParkedMsAccum = Math.max(0, Math.floor(Number(parkedMsAccum) || 0));
+        setSheet(wb, "Cards", cards);
+        saveWorkbook(wb);
+    },
+    delete(id) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const filtered = cards.filter(c => c.ID !== id);
+        setSheet(wb, 'Cards', filtered);
+        saveWorkbook(wb);
+    },
+    /** Remove every card with this exact title (handles duplicate-title edge cases). */
+    deleteByTitle(title) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const before = cards.length;
+        const filtered = cards.filter((c) => c.Title !== title);
+        if (filtered.length === before) return 0;
+        setSheet(wb, 'Cards', filtered);
+        saveWorkbook(wb);
+        return before - filtered.length;
+    },
+    /**
+     * Archive Done cards whose CompletedAt is at least thresholdDays in the past (calendar days at local midnight).
+     * Keeps CompletedAt so archive/history still show when the task was completed.
+     */
+    autoArchiveStaleDone(thresholdDays) {
+        if (!thresholdDays || thresholdDays < 1) {
+            return { archivedTitles: [] };
+        }
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const archivedTitles = [];
+
+        const startToday = new Date();
+        startToday.setHours(0, 0, 0, 0);
+
+        for (const card of cards) {
+            if (card.Status !== "Done" || !card.CompletedAt) continue;
+            const completed = new Date(card.CompletedAt);
+            if (Number.isNaN(completed.getTime())) continue;
+            const startDone = new Date(completed);
+            startDone.setHours(0, 0, 0, 0);
+            const daysDiff = Math.floor((startToday - startDone) / (86400000));
+            if (daysDiff >= thresholdDays) {
+                card.Status = "Archive";
+                card.AutoArchived = 1;
+                archivedTitles.push(card.Title);
+            }
+        }
+
+        if (archivedTitles.length > 0) {
+            setSheet(wb, 'Cards', cards);
+            saveWorkbook(wb);
+        }
+
+        return { archivedTitles };
+    }
+};
+
+module.exports = {
+    mergeCardLinkFields,
+    cardOps
+};

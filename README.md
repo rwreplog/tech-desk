@@ -13,13 +13,39 @@ npm install
 npm start
 ```
 
-The app listens on **port 3000** by default. Open [http://localhost:3000](http://localhost:3000).
+The app listens on **port 3000** by default (override with `PORT`). Open [http://localhost:3000](http://localhost:3000).
 
 On first run, if `kanban.xlsx` is missing, it is created in the project root with empty sheets for cards, templates, profile settings, and related data.
 
 ## Data file
 
-Card and profile data live in **`kanban.xlsx`** next to `app.js`. The path is set in `db.js` as `EXCEL_FILE` (currently `path.join(__dirname, 'kanban.xlsx')`). Back up that file to preserve your board.
+Card and profile data live in **`kanban.xlsx`** in the project root. Set `KANBAN_DATA_FILE` to keep it somewhere else (e.g. a synced folder). Back up that file to preserve your board.
+
+## Environment variables
+
+| Variable | Default | Effect |
+| -------- | ------- | ------ |
+| `PORT` | `3000` | HTTP port |
+| `KANBAN_DATA_FILE` | `./kanban.xlsx` | Workbook path (created if missing) |
+| `AUTO_ARCHIVE_DONE_DAYS` | Settings value | Overrides days-in-Done before auto-archive (`0` = off) |
+| `DISABLE_WEEKLY_EXPORT` | unset | `1` forces the weekly CSV export off |
+
+## Project layout
+
+```
+app.js                 Express entry: middleware, route mounting, startup jobs
+server/
+  paths.js             Shared filesystem locations (root, public, views, data file)
+  db/                  Data layer — one module per workbook sheet (cards, music, calendar, …)
+    workbook.js        Load/save kanban.xlsx, sheet helpers, missing-sheet creation
+    migrations.js      Startup data migrations (initializeDatabase)
+    index.js           Re-exports every *Ops object
+  lib/                 Server-side domain helpers (card status, labels, settings, weekly export, …)
+  routes/              Express routers grouped by feature (board, desk-files, music, insights, …)
+views/board.ejs        The single server-rendered page
+public/js/             Browser ES modules (entry: app.js); card-links.js is also used server-side
+public/styles/         CSS per feature
+```
 
 ## Features (overview)
 
@@ -33,6 +59,8 @@ Card and profile data live in **`kanban.xlsx`** next to `app.js`. The path is se
 | Command    | Description        |
 | ---------- | ------------------ |
 | `npm start` | Run the web server |
+| `npm run dev` | Run with auto-restart on server file changes |
+| `npm run build:desk-editor` | Rebuild the bundled WYSIWYG editor |
 
 ## License
 

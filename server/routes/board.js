@@ -1,0 +1,439 @@
+/** Board page and card CRUD / state changes. */
+const express = require("express");
+const { mergeCardLinkFields, cardOps, profileOps } = require("../db");
+const { runAutoArchiveStaleDone } = require("../lib/auto-archive.js");
+const {
+    getCardLinksModule,
+    KANBAN_COLUMNS,
+    normalizeCardStatus,
+    isActiveKanbanRow,
+    normalizeSnoozeUntilValue,
+    mergeSubtasksFromEditText,
+    isSnoozeActiveOnCard,
+    cardToFrontend,
+    archiveRowRecencyMs
+} = require("../lib/cards.js");
+const { parseLabelPalette, labelChipStyle, findPaletteColorForLabelName } = require("../lib/labels.js");
+const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo.js");
+
+const router = express.Router();
+
+router.get("/", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    runAutoArchiveStaleDone();
+
+    const board = {};
+    KANBAN_COLUMNS.forEach(col => (board[col] = []));
+
+    const rows = cardOps.getAll();
+    rows.forEach(row => {
+        const card = cardToFrontend(row);
+        if (board[card.Status]) {
+            board[card.Status].push(card);
+        }
+    });
+
+    KANBAN_COLUMNS.forEach(col => {
+        board[col].sort((a, b) => {
+            if (a.Pinned && !b.Pinned) return -1;
+            if (!a.Pinned && b.Pinned) return 1;
+            return 0;
+        });
+    });
+
+    const boardVisibleCounts = {};
+    let snoozedCount = 0;
+    KANBAN_COLUMNS.forEach((col) => {
+        boardVisibleCounts[col] = board[col].filter((c) => !isSnoozeActiveOnCard(c)).length;
+        snoozedCount += board[col].filter((c) => isSnoozeActiveOnCard(c)).length;
+    });
+
+    const labelPalette = parseLabelPalette(profileOps.get().LabelPalette);
+    const cardLinks = await getCardLinksModule();
+    res.render("board", {
+        board,
+        boardVisibleCounts,
+        snoozedCount,
+        labelPalette,
+        labelChipStyle,
+        resolveLabelColor: (labelName) => findPaletteColorForLabelName(labelPalette, labelName),
+        buildCardLinksHtml: cardLinks.buildCardLinksHtml,
+        collectCardLinkUrls: cardLinks.collectCardLinkUrls
+    });
+});
+
+router.post("/move", (req, res) => {
+    const { title, newStatus } = req.body;
+
+    const row = cardOps.getByTitle(title);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+
+    let completedAt = "";
+    if (newStatus === "Done") {
+        completedAt = new Date().toLocaleDateString();
+    } else if (newStatus === "Archive") {
+        completedAt = row.CompletedAt || "";
+    }
+    cardOps.updateStatus(row.ID, newStatus, completedAt, {
+        autoArchived: newStatus === "Archive" ? false : undefined
+    });
+    const updated = cardOps.getById(row.ID);
+
+    res.json({
+        completedAt: completedAt || null,
+        statusEnteredAt: updated?.StatusEnteredAt || updated?.CreatedAt || null,
+        clearedStatuses: newStatus === "Done"
+    });
+});
+
+router.post("/create", (req, res) => {
+    const {
+        title,
+        description,
+        status,
+        ahaLink,
+        priority,
+        dueDate,
+        notes,
+        tags,
+        subtasks,
+        labels,
+        links,
+        subtasksAsStored,
+        createdAt: clientCreatedAt,
+        completedAt,
+        snoozeUntil,
+        pinned,
+        isBlocker,
+        isParked,
+        parkedAt,
+        parkedMsAccum
+    } = req.body;
+
+    if (!title || !status) {
+        return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    const createdAt =
+        clientCreatedAt != null && String(clientCreatedAt).trim() !== ""
+            ? String(clientCreatedAt).trim()
+            : new Date().toISOString();
+
+    let subtasksFormatted = "";
+    if (typeof subtasksAsStored === "string") {
+        subtasksFormatted = subtasksAsStored;
+    } else if (subtasks) {
+        subtasksFormatted = subtasks
+            .split("\n")
+            .filter((s) => s.trim())
+            .map((s) => `0:${s.trim()}`)
+            .join("|");
+    }
+
+    const completedAtStr = completedAt != null ? String(completedAt) : "";
+    const snoozeNorm =
+        snoozeUntil !== undefined && snoozeUntil !== null
+            ? normalizeSnoozeUntilValue(snoozeUntil)
+            : "";
+
+    const linksNorm = mergeCardLinkFields(links || "", ahaLink || "");
+
+    const result = cardOps.create({
+        title,
+        description: description || "",
+        status,
+        priority: priority || "Medium",
+        due_date: dueDate || "",
+        aha_link: "",
+        notes: notes || "",
+        tags: tags || "",
+        subtasks: subtasksFormatted,
+        labels: labels || "",
+        links: linksNorm,
+        created_at: createdAt,
+        completed_at: completedAtStr,
+        snooze_until: snoozeNorm,
+        pinned: Boolean(pinned),
+        is_blocker: Boolean(isBlocker),
+        is_parked: Boolean(isParked),
+        parked_at: parkedAt != null ? String(parkedAt) : "",
+        parked_ms_accum:
+            parkedMsAccum !== undefined && parkedMsAccum !== null
+                ? Math.max(0, Math.floor(Number(parkedMsAccum) || 0))
+                : 0
+    });
+
+    res.json({
+        id: result.lastInsertRowid,
+        createdAt,
+        statusEnteredAt: createdAt,
+        ahaLink: "",
+        priority: priority || "Medium",
+        dueDate: dueDate || "",
+        tags: tags || "",
+        subtasks: subtasksFormatted,
+        labels: labels || "",
+        links: linksNorm
+    });
+});
+
+router.post("/daily-todo/create", (req, res) => {
+    try {
+        const result = createDailyTodoCard();
+        const card = result.card;
+        res.json({
+            created: result.created,
+            reason: result.reason || null,
+            renamed: result.renamed || [],
+            id: card?.ID,
+            title: card?.Title || DAILY_TODO_TITLE,
+            createdAt: card?.CreatedAt || "",
+            statusEnteredAt: card?.StatusEnteredAt || card?.CreatedAt || "",
+            priority: card?.Priority || "Medium",
+            dueDate: card?.DueDate || "",
+            subtasks: card?.Subtasks || "",
+            labels: card?.Labels || "",
+            links: card?.Links || "",
+            pinned: card?.Pinned === "1"
+        });
+    } catch (e) {
+        console.error("[daily-todo/create]", e);
+        res.status(500).json({ error: "Failed to create Today's TODO" });
+    }
+});
+
+router.post("/update", (req, res) => {
+    const { originalTitle, title, description, ahaLink, priority, dueDate, notes, tags, subtasks, labels, links, snoozeUntil } = req.body;
+
+    if (!originalTitle) {
+        return res.status(400).json({ error: "Missing original title" });
+    }
+
+    const row = cardOps.getByTitle(originalTitle);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+
+    const subtasksFormatted = subtasks !== undefined
+        ? mergeSubtasksFromEditText(subtasks, row.Subtasks)
+        : row.Subtasks || "";
+
+    const snoozeNorm = snoozeUntil !== undefined ? normalizeSnoozeUntilValue(snoozeUntil) : undefined;
+
+    cardOps.update({
+        id: row.ID,
+        title: title || row.Title,
+        description: description !== undefined ? description : (row.Description || ""),
+        priority: priority || row.Priority,
+        due_date: dueDate !== undefined ? dueDate : (row.DueDate || ""),
+        aha_link: ahaLink !== undefined ? ahaLink : (row.AhaLink || ""),
+        notes: notes !== undefined ? notes : (row.Notes || ""),
+        tags: tags !== undefined ? tags : (row.Tags || ""),
+        subtasks: subtasksFormatted,
+        labels: labels !== undefined ? labels : (row.Labels || ""),
+        links: links !== undefined ? links : (row.Links || ""),
+        ...(snoozeNorm !== undefined ? { snooze_until: snoozeNorm } : {})
+    });
+
+    const updated = cardOps.getById(row.ID);
+    res.json({ success: true, card: cardToFrontend(updated) });
+});
+
+router.post("/subtask", (req, res) => {
+    const { title, subtaskIndex, completed } = req.body;
+
+    const row = cardOps.getByTitle(title);
+    if (!row || !row.Subtasks) {
+        return res.status(404).json({ error: "Card or subtask not found" });
+    }
+
+    const subtasks = row.Subtasks.split('|');
+    if (subtaskIndex >= subtasks.length) {
+        return res.status(400).json({ error: "Invalid subtask index" });
+    }
+
+    const [, taskText] = subtasks[subtaskIndex].split(':');
+    subtasks[subtaskIndex] = `${completed ? '1' : '0'}:${taskText}`;
+
+    cardOps.updateSubtasks(row.ID, subtasks.join('|'));
+
+    res.json({ success: true });
+});
+
+router.post("/subtask-add", (req, res) => {
+    const { title, text } = req.body;
+    const trimmed = String(text || "").trim();
+    if (!title || !trimmed) {
+        return res.status(400).json({ error: "Title and subtask text required" });
+    }
+
+    const row = cardOps.getByTitle(title);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+
+    const parts = row.Subtasks ? row.Subtasks.split("|").filter(Boolean) : [];
+    parts.push(`0:${trimmed}`);
+    const joined = parts.join("|");
+    cardOps.updateSubtasks(row.ID, joined);
+
+    res.json({ success: true, subtasks: joined });
+});
+
+router.post("/delete", (req, res) => {
+    const { title, id } = req.body;
+
+    if (id != null && String(id).trim() !== "") {
+        const numId = Number(id);
+        const row = cardOps.getById(numId);
+        if (!row) {
+            return res.status(404).json({ error: "Card not found" });
+        }
+        cardOps.delete(numId);
+        return res.sendStatus(200);
+    }
+
+    if (!title) {
+        return res.status(400).json({ error: "Missing title or id" });
+    }
+
+    const removed = cardOps.deleteByTitle(title);
+    if (!removed) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+
+    res.sendStatus(200);
+});
+
+// Lightweight board snapshot for removing stale cached cards from the DOM after load.
+router.get("/board-sync", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const cards = cardOps
+        .getAll()
+        .filter(isActiveKanbanRow)
+        .map((row) => ({
+            id: row.ID,
+            title: row.Title,
+            status: normalizeCardStatus(row.Status)
+        }));
+    res.json({ cards });
+});
+
+// Archive: list archived cards (newest activity first)
+router.get("/archive-cards", (req, res) => {
+    const rows = cardOps.getAll();
+    const archived = rows
+        .filter((r) => r.Status === "Archive")
+        .sort((a, b) => {
+            const tb = archiveRowRecencyMs(b);
+            const ta = archiveRowRecencyMs(a);
+            if (tb !== ta) return tb - ta;
+            const idb = Number(b.ID) || 0;
+            const ida = Number(a.ID) || 0;
+            return idb - ida;
+        })
+        .map((r) => cardToFrontend(r));
+    res.json(archived);
+});
+
+// Restore from archive
+router.post("/restore", (req, res) => {
+    const { title, targetStatus } = req.body;
+    const row = cardOps.getByTitle(title);
+    if (!row) return res.status(404).json({ error: "Card not found" });
+
+    const status = targetStatus || "To Do";
+    cardOps.updateStatus(row.ID, status, "");
+    res.json({ success: true, newStatus: status });
+});
+
+router.post("/snooze", (req, res) => {
+    const { title, snoozeUntil } = req.body;
+    if (!title) {
+        return res.status(400).json({ error: "Missing title" });
+    }
+    const row = cardOps.getByTitle(title);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+    const norm = snoozeUntil === "" || snoozeUntil == null ? "" : normalizeSnoozeUntilValue(snoozeUntil);
+    cardOps.updateSnooze(row.ID, norm);
+    const updated = cardOps.getById(row.ID);
+    res.json({ success: true, snoozeUntil: norm, card: cardToFrontend(updated) });
+});
+
+// Pin toggle
+router.post("/pin", (req, res) => {
+    const { title, pinned } = req.body;
+
+    const row = cardOps.getByTitle(title);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+
+    cardOps.updatePin(row.ID, pinned ? 1 : 0);
+    res.json({ success: true, pinned });
+});
+
+// Blocker toggle
+router.post("/blocker", (req, res) => {
+    const { title, isBlocker } = req.body;
+
+    const row = cardOps.getByTitle(title);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+
+    cardOps.updateBlocker(row.ID, isBlocker ? 1 : 0);
+    res.json({ success: true, isBlocker });
+});
+
+// Parked toggle — pauses "days in column" aging while parked (accumulates excluded ms in ParkedMsAccum).
+router.post("/parked", (req, res) => {
+    const { title, isParked: wantParkedRaw } = req.body;
+
+    const row = cardOps.getByTitle(title);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+
+    const wantParked = Boolean(wantParkedRaw);
+    const wasParked = row.IsParked == 1;
+    let accum = Math.max(0, Math.floor(parseInt(row.ParkedMsAccum, 10) || 0));
+    let parkedAt = String(row.ParkedAt || "");
+
+    if (wantParked === wasParked) {
+        const updated = cardOps.getById(row.ID);
+        return res.json({
+            success: true,
+            isParked: wasParked,
+            parkedAt: updated.ParkedAt || "",
+            parkedMsAccum: Math.max(0, Math.floor(parseInt(updated.ParkedMsAccum, 10) || 0)),
+            card: cardToFrontend(updated)
+        });
+    }
+
+    const now = Date.now();
+    if (wantParked) {
+        parkedAt = new Date(now).toISOString();
+        cardOps.updateParked(row.ID, { isParked: 1, parkedAt, parkedMsAccum: accum });
+    } else {
+        const p0 = row.ParkedAt ? new Date(row.ParkedAt).getTime() : NaN;
+        if (Number.isFinite(p0)) accum += Math.max(0, now - p0);
+        parkedAt = "";
+        cardOps.updateParked(row.ID, { isParked: 0, parkedAt: "", parkedMsAccum: accum });
+    }
+
+    const updated = cardOps.getById(row.ID);
+    res.json({
+        success: true,
+        isParked: updated.IsParked == 1,
+        parkedAt: updated.ParkedAt || "",
+        parkedMsAccum: Math.max(0, Math.floor(parseInt(updated.ParkedMsAccum, 10) || 0)),
+        card: cardToFrontend(updated)
+    });
+});
+
+module.exports = router;
