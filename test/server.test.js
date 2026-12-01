@@ -163,3 +163,9 @@ test("holiday seeding follows the region setting", async () => {
     const off = await api("POST", "/calendar-events/seed-holidays", { year: 2026 });
     assert.equal(off.status, 400);
 });
+
+test("board-sync lists Done cards so the client does not drop them", async () => {
+    const c = await api("POST", "/create", { title: "Finished thing", status: "Done" });
+    const sync = await api("GET", "/board-sync");
+    assert.ok(sync.json.cards.some((x) => x.id === c.json.id && x.status === "Done"));
+});

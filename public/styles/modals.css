@@ -1318,11 +1318,15 @@ html[data-theme="dawn"] .timeline-date-header {
 }
 
 /* Break Reminder */
+/* Hidden by translating fully off-screen (a fixed -100px offset leaks when the box wraps tall on phones). */
 .break-reminder {
     position: fixed;
-    bottom: -100px;
+    bottom: 0;
     left: 50%;
-    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    transform: translate(-50%, calc(100% + 8px));
+    visibility: hidden;
     background: var(--bg-elevated);
     border: 1px solid var(--border-default);
     border-top: 2px solid var(--accent-primary);
@@ -1330,9 +1334,9 @@ html[data-theme="dawn"] .timeline-date-header {
     border-radius: 0;
     box-shadow: var(--shadow-md);
     z-index: 1000;
-    transition: bottom 0.3s ease-out;
+    transition: transform 0.3s ease-out, visibility 0.3s;
 }
-.break-reminder.visible { bottom: 0; }
+.break-reminder.visible { transform: translate(-50%, 0); visibility: visible; }
 .break-content {
     display: flex;
     align-items: center;
@@ -1369,9 +1373,12 @@ html[data-theme="dawn"] .timeline-date-header {
 /* Achievement Popup */
 .achievement-popup {
     position: fixed;
-    top: -100px;
+    top: 64px;
     left: 50%;
-    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    transform: translate(-50%, calc(-100% - 72px));
+    visibility: hidden;
     background: var(--bg-elevated);
     border: 1px solid var(--border-default);
     border-left: 3px solid var(--accent-success);
@@ -1379,9 +1386,9 @@ html[data-theme="dawn"] .timeline-date-header {
     border-radius: 2px;
     box-shadow: var(--shadow-lg);
     z-index: 1001;
-    transition: top 0.3s ease-out;
+    transition: transform 0.3s ease-out, visibility 0.3s;
 }
-.achievement-popup.visible { top: 64px; }
+.achievement-popup.visible { transform: translate(-50%, 0); visibility: visible; }
 .achievement-content {
     display: flex;
     align-items: center;

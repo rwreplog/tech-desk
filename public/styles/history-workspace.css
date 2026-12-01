@@ -735,4 +735,9 @@
     .history-dash-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    /* Fixed-layout tables squeeze columns to ~19px on phones; keep a readable width and scroll the wrap sideways. */
+    .history-table-wrap .card-table {
+        min-width: 680px;
+    }
 }

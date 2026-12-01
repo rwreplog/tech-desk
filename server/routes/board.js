@@ -6,7 +6,7 @@ const {
     getCardLinksModule,
     KANBAN_COLUMNS,
     normalizeCardStatus,
-    isActiveKanbanRow,
+    isBoardKanbanRow,
     normalizeSnoozeUntilValue,
     mergeSubtasksFromEditText,
     isSnoozeActiveOnCard,
@@ -329,7 +329,7 @@ router.get("/board-sync", (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const cards = cardOps
         .getAll()
-        .filter(isActiveKanbanRow)
+        .filter(isBoardKanbanRow) // every card the board renders (To Do, Doing, Done) — the client drops ids not listed
         .map((row) => ({
             id: row.ID,
             title: row.Title,
