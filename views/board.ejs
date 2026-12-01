@@ -2524,6 +2524,18 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     </div>
                     </div>
                 </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionImportExport" open>
+                    <summary class="profile-card-summary" id="profileSectionImportExport"><i data-lucide="arrow-down-up" class="icon-sm" aria-hidden="true"></i> Import &amp; export</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Bring cards in from Trello or a spreadsheet, or take everything out as JSON.</p>
+                    <div class="backup-actions">
+                        <a class="desk-files-action-btn" href="/export.json" download><i data-lucide="file-json" class="icon-sm"></i> Export everything (JSON)</a>
+                        <button type="button" class="desk-files-action-btn" id="importCardsBtn"><i data-lucide="file-up" class="icon-sm"></i> Import cards…</button>
+                        <input type="file" id="importCardsInput" accept=".json,.csv,application/json,text/csv" hidden />
+                    </div>
+                    <p class="input-hint"><strong>Trello:</strong> board menu → Print, export and share → Export as JSON (open lists only; checklists become subtasks). <strong>CSV:</strong> a header row with <code>title</code>, plus any of <code>description</code>, <code>status</code>, <code>priority</code>, <code>due</code>, <code>labels</code>, <code>link</code>. List and status names like "Doing" or "Done" map to columns; anything else goes to the first column.</p>
+                    </div>
+                </details>
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionBackups" open>
                     <summary class="profile-card-summary" id="profileSectionBackups"><i data-lucide="hard-drive-download" class="icon-sm" aria-hidden="true"></i> Backup &amp; restore</summary>
                     <div class="profile-card-inner">

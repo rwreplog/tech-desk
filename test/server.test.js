@@ -193,3 +193,37 @@ test("calendar feed events: empty without feeds, validates the range", async () 
     const summary = await api("GET", "/calendar-summary");
     assert.deepEqual(summary.json.meetingsToday, []);
 });
+
+test("export everything as JSON; import cards from CSV and Trello", async () => {
+    const exp = await api("GET", "/export.json");
+    assert.equal(exp.status, 200);
+    assert.ok(Array.isArray(exp.json.sheets.Cards));
+
+    const csv = 'title,status,priority,due,labels\n"Write, with comma",In progress,high,2027-01-05,"Docs, Infra"\nShip it,done,,,\n,To Do,,,\n';
+    const dry = await api("POST", "/import?dryRun=1", { filename: "cards.csv", text: csv });
+    assert.deepEqual([dry.json.count, dry.json.skipped, dry.json.byStatus], [2, 1, { Doing: 1, Done: 1 }]);
+    const before = (await api("GET", "/board-sync")).json.cards.length;
+    const done = await api("POST", "/import", { filename: "cards.csv", text: csv });
+    assert.equal(done.json.imported, 2);
+    const cards = (await api("GET", "/board-sync")).json.cards;
+    assert.equal(cards.length, before + 2);
+    const csvCard = cards.find((c) => c.title === "Write, with comma");
+    assert.deepEqual([csvCard.status, csvCard.dueDate], ["Doing", "2027-01-05"]);
+
+    const trello = {
+        lists: [{ id: "l1", name: "Backlog" }, { id: "l2", name: "Done", closed: false }, { id: "l3", name: "Old", closed: true }],
+        checklists: [{ id: "c1", checkItems: [{ name: "first", state: "complete", pos: 1 }, { name: "second", state: "incomplete", pos: 2 }] }],
+        cards: [
+            { name: "Trello task", idList: "l1", desc: "from trello", idChecklists: ["c1"], labels: [{ name: "Design" }] },
+            { name: "Finished", idList: "l2" },
+            { name: "In closed list", idList: "l3" },
+            { name: "Archived card", idList: "l1", closed: true }
+        ]
+    };
+    const t = await api("POST", "/import", { filename: "board.json", text: JSON.stringify(trello) });
+    assert.deepEqual([t.json.imported, t.json.skipped, t.json.byStatus], [2, 2, { "To Do": 1, Done: 1 }]);
+
+    const bad = await api("POST", "/import", { filename: "x.json", text: '{"hello":1}' });
+    assert.equal(bad.status, 400);
+    assert.match(bad.json.error, /Trello/);
+});

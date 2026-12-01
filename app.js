@@ -15,7 +15,8 @@ const HOST = process.env.HOST || "127.0.0.1";
 app.set("view engine", "ejs");
 app.set("views", VIEWS_DIR);
 
-app.use(bodyParser.json());
+// 20mb: Trello board exports (POST /import) can be large; everything else is small.
+app.use(bodyParser.json({ limit: "20mb" }));
 app.use(express.static(PUBLIC_DIR));
 
 initializeDatabase();
@@ -35,6 +36,7 @@ app.use(require("./server/routes/backups"));
 app.use(require("./server/routes/recurring"));
 app.use(require("./server/routes/search"));
 app.use(require("./server/routes/favicons"));
+app.use(require("./server/routes/import-export"));
 
 app.listen(PORT, HOST, () => {
     scheduleWeeklyExport();

@@ -82,6 +82,52 @@ async function restoreFromFile(file) {
     }
 }
 
+async function importCardsFromFile(file) {
+    if (!file) return;
+    if (file.size > 20 * 1024 * 1024) {
+        showToast("That file is over 20 MB", "error");
+        return;
+    }
+    const text = await file.text();
+    const post = (dry) =>
+        fetch(`/import${dry ? "?dryRun=1" : ""}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, text })
+        });
+    try {
+        const res = await post(true);
+        const preview = await res.json();
+        if (!res.ok) {
+            showToast(preview.error || "Could not read that file", "error", 7000);
+            return;
+        }
+        if (!preview.count) {
+            showToast("No cards found in that file", "warning");
+            return;
+        }
+        const cols = Object.entries(preview.byStatus || {})
+            .map(([k, v]) => `${v} → ${(window.__columnLabels || {})[k] || k}`)
+            .join(", ");
+        const ok = window.confirm(
+            `Import ${preview.count} card(s) from ${preview.source}?\n\n${cols}` +
+                (preview.skipped ? `\n(${preview.skipped} archived or empty row(s) skipped)` : "") +
+                `\n\nFirst few: ${preview.sample.join("; ")}`
+        );
+        if (!ok) return;
+        const done = await post(false);
+        const result = await done.json();
+        if (!done.ok) {
+            showToast(result.error || "Import failed", "error", 7000);
+            return;
+        }
+        showToast(`Imported ${result.imported} card(s). Reloading…`, "success");
+        window.setTimeout(() => window.location.reload(), 1000);
+    } catch {
+        showToast("Import failed", "error");
+    }
+}
+
 export function initSettingsData() {
     document.getElementById("recurringCardsList")?.addEventListener("click", async (e) => {
         const btn = e.target.closest("[data-rule-action]");
@@ -104,6 +150,14 @@ export function initSettingsData() {
             showToast("Could not update recurring card", "error");
         }
         void loadRecurringCards();
+    });
+
+    const importInput = document.getElementById("importCardsInput");
+    document.getElementById("importCardsBtn")?.addEventListener("click", () => importInput?.click());
+    importInput?.addEventListener("change", () => {
+        const file = importInput.files?.[0];
+        importInput.value = "";
+        void importCardsFromFile(file);
     });
 
     const input = document.getElementById("backupRestoreInput");
