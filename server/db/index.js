@@ -9,11 +9,10 @@ module.exports = {
     ...require("./saved-links"),
     ...require("./music"),
     ...require("./calendar"),
-    ...require("./snippets"),
     ...require("./habits"),
-    ...require("./scratchpad"),
     ...require("./quick-wins"),
     ...require("./templates"),
     ...require("./gamification"),
-    ...require("./profile")
+    ...require("./profile"),
+    ...require("./recurring")
 };

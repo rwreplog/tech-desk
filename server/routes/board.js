@@ -1,6 +1,6 @@
 /** Board page and card CRUD / state changes. */
 const express = require("express");
-const { mergeCardLinkFields, cardOps, profileOps } = require("../db");
+const { mergeCardLinkFields, cardOps, profileOps, recurringOps } = require("../db");
 const { runAutoArchiveStaleDone } = require("../lib/auto-archive");
 const {
     getCardLinksModule,
@@ -16,6 +16,8 @@ const {
 const { parseLabelPalette, labelChipStyle, findPaletteColorForLabelName } = require("../lib/labels");
 const { parseColumnLabels } = require("../lib/settings");
 const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo");
+const { normalizeRuleInput, ruleToJson, runRecurringCards } = require("../lib/recurring");
+const { zonedDateString } = require("../lib/time-zone");
 
 const router = express.Router();
 
@@ -31,6 +33,11 @@ function findCard(body, titleKey = "title") {
 router.get("/", async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     runAutoArchiveStaleDone();
+    try {
+        runRecurringCards();
+    } catch (e) {
+        console.error("[kanban] Recurring cards failed:", e.message);
+    }
 
     const board = {};
     KANBAN_COLUMNS.forEach(col => (board[col] = []));
@@ -126,7 +133,8 @@ router.post("/create", (req, res) => {
         isBlocker,
         isParked,
         parkedAt,
-        parkedMsAccum
+        parkedMsAccum,
+        repeat
     } = req.body;
 
     if (!title || !status) {
@@ -182,8 +190,23 @@ router.post("/create", (req, res) => {
                 : 0
     });
 
+    // "Repeat" in the add form: this card is the first occurrence; the rule makes the next ones.
+    let recurringRule = null;
+    if (repeat && typeof repeat === "object" && repeat.schedule) {
+        const today = zonedDateString();
+        const { rule } = normalizeRuleInput(
+            { title, description, priority, labels, ...repeat, startDate: today },
+            today
+        );
+        if (rule) {
+            const ruleId = recurringOps.create({ ...rule, lastCreatedDate: today, lastCardId: result.lastInsertRowid });
+            recurringRule = ruleToJson(recurringOps.getById(ruleId));
+        }
+    }
+
     res.json({
         id: result.lastInsertRowid,
+        recurringRule,
         createdAt,
         statusEnteredAt: createdAt,
         ahaLink: "",
@@ -333,7 +356,9 @@ router.get("/board-sync", (req, res) => {
         .map((row) => ({
             id: row.ID,
             title: row.Title,
-            status: normalizeCardStatus(row.Status)
+            status: normalizeCardStatus(row.Status),
+            dueDate: row.DueDate ? String(row.DueDate) : "",
+            snoozed: isSnoozeActiveOnCard(row)
         }));
     res.json({ cards });
 });

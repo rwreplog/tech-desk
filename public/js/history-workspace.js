@@ -2,7 +2,6 @@ import { showToast, tableLoadingSkeletonHtml } from "./ui.js";
 import { logActivity } from "./gamification.js";
 import { loadStats } from "./stats.js";
 import { escapeHtml, escapeAttr, buildCardLabelsHtml, buildCardLinksHtml } from "./labels.js";
-import { setPrimaryView } from "./desk-files.js";
 
 const TAB_ARCHIVE = "archive";
 const TAB_ACTIVITY = "activity";
@@ -70,8 +69,9 @@ function formatDateTime(val) {
     });
 }
 
+/** History is the Review workspace's History tab. */
 function isHistoryOpen() {
-    return document.body?.dataset?.primaryView === "history";
+    return document.body?.dataset?.primaryView === "review" && !document.getElementById("reviewViewHistory")?.hidden;
 }
 
 function setActiveTab(tab) {
@@ -102,7 +102,7 @@ function setActiveTab(tab) {
     const searchWrap = document.getElementById("historySearchWrap");
     if (searchWrap) searchWrap.hidden = activeTab !== TAB_ARCHIVE;
 
-    if (document.body?.dataset?.primaryView === "history") syncHistoryHash();
+    if (isHistoryOpen()) syncHistoryHash();
 
     if (activeTab === TAB_ARCHIVE) renderArchiveTable();
     else renderActivityTable();
@@ -695,7 +695,7 @@ function syncHistoryHash() {
         const base = `${location.pathname}${location.search}`;
         const suffix =
             activeTab === TAB_ACTIVITY ? "#history/activity" : "#history/archive";
-        if (document.body?.dataset?.primaryView === "history") {
+        if (isHistoryOpen()) {
             history.replaceState(null, "", `${base}${suffix}`);
         }
     } catch {
@@ -703,11 +703,16 @@ function syncHistoryHash() {
     }
 }
 
-export function openHistoryWorkspace(tab) {
+/** Called by the Review workspace when its History tab is shown. */
+export function showHistoryPanel(tab) {
     if (tab === TAB_ACTIVITY || tab === TAB_ARCHIVE) activeTab = tab;
-    setPrimaryView("history");
+    setActiveTab(activeTab);
     syncHistoryHash();
     void loadHistoryContent();
+}
+
+export function openHistoryWorkspace(tab) {
+    void import("./review-workspace.js").then((m) => m.openReviewWorkspace("history", { historyTab: tab }));
 }
 
 export function initHistoryWorkspace() {
@@ -718,7 +723,6 @@ export function initHistoryWorkspace() {
         /* ignore */
     }
 
-    document.getElementById("historyWorkspaceBtn")?.addEventListener("click", () => openHistoryWorkspace(activeTab));
     document.querySelectorAll(".history-tab").forEach((btn) => {
         btn.addEventListener("click", () => setActiveTab(btn.dataset.historyTab));
     });

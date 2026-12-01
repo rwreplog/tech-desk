@@ -7,10 +7,10 @@ export let userProfile = {
     enableQuickWin: true,
     enableFocus: true,
     enableReview: true,
-    enableXP: true,
+    enableXP: false,
     enableTheme: true,
-    enableBreakReminder: true,
-    enableBadges: true,
+    enableBreakReminder: false,
+    enableBadges: false,
     theme: "midnight",
     autoArchiveDoneDays: 14,
     labelPalette: [],
@@ -32,7 +32,9 @@ export let userProfile = {
     enableMorningBriefing: true,
     enableThemeMoments: true,
     enableHabitsWorkspace: false,
-    enableScratchpadWorkspace: false,
+    enableMusic: true,
+    enableDueReminders: false,
+    calendarFeeds: [],
     timeZone: "",
     holidayRegion: "US",
     columnLabels: { "To Do": "To Do", Doing: "Doing", Done: "Done" },
@@ -59,6 +61,43 @@ function linkRulesFromText(text) {
     });
 }
 
+/** "Name | URL" lines ⇄ [{ name, url }] (Settings → Calendar feeds). */
+function calendarFeedsToText(feeds) {
+    return (Array.isArray(feeds) ? feeds : []).map((f) => `${f.name} | ${f.url}`).join("\n");
+}
+
+function calendarFeedsFromText(text) {
+    return String(text || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+            const bar = line.lastIndexOf(" | ");
+            return bar === -1 ? { name: "", url: line } : { name: line.slice(0, bar).trim(), url: line.slice(bar + 3).trim() };
+        });
+}
+
+/** Music off hides every way into the player and stops playback. Cached locally so the first paint is right. */
+function applyMusicSetting() {
+    const on = userProfile.enableMusic !== false;
+    try {
+        localStorage.setItem("kanbanEnableMusic", on ? "true" : "false");
+    } catch {
+        /* ignore */
+    }
+    document.body.classList.toggle("music-disabled", !on);
+    for (const id of ["musicPlayerBtn", "musicPlayerMobileBtn", "focusTimerOpenMusicBtn"]) {
+        const el = document.getElementById(id);
+        if (el) el.hidden = !on;
+    }
+    if (!on) {
+        window.dispatchEvent(new CustomEvent("kanban:music-disabled"));
+        if (document.body?.dataset?.primaryView === "music") {
+            void import("./desk-files.js").then((m) => m.setPrimaryView("board"));
+        }
+    }
+}
+
 /** Column names, link pills and the Calendar holiday button follow Settings without a reload. */
 function applyBoardRegionSettings() {
     window.__columnLabels = userProfile.columnLabels || {};
@@ -79,7 +118,6 @@ function applyBoardRegionSettings() {
 
 const LS_MORNING_BRIEFING = "kanbanEnableMorningBriefing";
 const LS_HABITS_WORKSPACE = "kanbanEnableHabitsWorkspace";
-const LS_SCRATCHPAD_WORKSPACE = "kanbanEnableScratchpadWorkspace";
 
 function readMorningPrefsFromStorage() {
     try {
@@ -93,10 +131,8 @@ function readOptionalWorkspacePrefsFromStorage() {
     try {
         // Opt-in: only enabled when explicitly "true"
         userProfile.enableHabitsWorkspace = localStorage.getItem(LS_HABITS_WORKSPACE) === "true";
-        userProfile.enableScratchpadWorkspace = localStorage.getItem(LS_SCRATCHPAD_WORKSPACE) === "true";
     } catch {
         userProfile.enableHabitsWorkspace = false;
-        userProfile.enableScratchpadWorkspace = false;
     }
 }
 
@@ -105,10 +141,6 @@ function saveOptionalWorkspacePrefsToStorage() {
         localStorage.setItem(
             LS_HABITS_WORKSPACE,
             document.getElementById("toggleHabitsWorkspace")?.checked ? "true" : "false"
-        );
-        localStorage.setItem(
-            LS_SCRATCHPAD_WORKSPACE,
-            document.getElementById("toggleScratchpadWorkspace")?.checked ? "true" : "false"
         );
     } catch {
         /* ignore */
@@ -119,14 +151,11 @@ function saveOptionalWorkspacePrefsToStorage() {
 
 function syncOptionalWorkspaceNav() {
     const habitsOn = userProfile.enableHabitsWorkspace === true;
-    const scratchOn = userProfile.enableScratchpadWorkspace === true;
     const habitsBtn = document.getElementById("habitsWorkspaceBtn");
-    const scratchBtn = document.getElementById("scratchpadWorkspaceBtn");
     if (habitsBtn) habitsBtn.hidden = !habitsOn;
-    if (scratchBtn) scratchBtn.hidden = !scratchOn;
 
     const view = document.body?.dataset?.primaryView || "board";
-    if ((!habitsOn && view === "habits") || (!scratchOn && view === "scratchpad")) {
+    if (!habitsOn && view === "habits") {
         void import("./desk-files.js").then((m) => {
             m.setPrimaryView("board");
         });
@@ -200,7 +229,9 @@ export async function loadProfile() {
     readOptionalWorkspacePrefsFromStorage();
     try {
         const res = await fetch("/profile");
-        userProfile = await res.json();
+        userProfile = { ...userProfile, ...(await res.json()) };
+        readMorningPrefsFromStorage();
+        readOptionalWorkspacePrefsFromStorage();
         applyProfileSettings();
     } catch (error) {
         console.error("Failed to load profile:", error);
@@ -224,16 +255,13 @@ function applyProfileSettings() {
             : parseInt(String(userProfile.uiFontScalePct ?? 100), 10);
     applyUIFontScalePct(Number.isFinite(fs) ? fs : 100);
 
-    const standupBtn = document.getElementById("standupBtn");
     const quickWinBtn = document.getElementById("quickWinBtn");
-    const weeklyReviewBtn = document.getElementById("weeklyReviewBtn");
     const gamificationBarMobile = document.getElementById("gamificationBarMobile");
     const achievementsBtn = document.getElementById("achievementsBtn");
 
-    if (standupBtn) standupBtn.classList.toggle("hidden", !userProfile.enableStandup);
     if (quickWinBtn) quickWinBtn.classList.toggle("hidden", !userProfile.enableQuickWin);
     document.getElementById("boardModeGroup")?.classList.toggle("hidden", !userProfile.enableFocus);
-    if (weeklyReviewBtn) weeklyReviewBtn.classList.toggle("hidden", !userProfile.enableReview);
+    applyMusicSetting();
     if (gamificationBarMobile) gamificationBarMobile.classList.toggle("hidden", !userProfile.enableXP);
     if (achievementsBtn) achievementsBtn.classList.toggle("hidden", !userProfile.enableBadges);
     syncOptionalWorkspaceNav();
@@ -401,7 +429,7 @@ function syncRecurringChecklistSettingsUi() {
     if (fields) fields.hidden = !enabled;
     if (dayWrap) dayWrap.hidden = !enabled || !weekly;
 
-    ["recurringChecklistTitle", "recurringChecklistTime"].forEach((id) => {
+    ["recurringChecklistTitle"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.disabled = !enabled;
     });
@@ -415,7 +443,6 @@ function syncRecurringChecklistSettingsUi() {
         btn.disabled = !enabled || !weekly;
     });
     document.getElementById("addRecurringChecklistRow")?.toggleAttribute("disabled", !enabled);
-    document.getElementById("previewRecurringChecklist")?.toggleAttribute("disabled", !enabled);
     document.querySelectorAll("#recurringChecklistEditor .recurring-checklist-editor-text").forEach((input) => {
         input.disabled = !enabled;
     });
@@ -509,9 +536,13 @@ function updateProfileForm() {
     const toggleMorningBriefing = document.getElementById("toggleMorningBriefing");
     if (toggleMorningBriefing) toggleMorningBriefing.checked = userProfile.enableMorningBriefing !== false;
     const toggleHabitsWorkspace = document.getElementById("toggleHabitsWorkspace");
-    const toggleScratchpadWorkspace = document.getElementById("toggleScratchpadWorkspace");
     if (toggleHabitsWorkspace) toggleHabitsWorkspace.checked = userProfile.enableHabitsWorkspace === true;
-    if (toggleScratchpadWorkspace) toggleScratchpadWorkspace.checked = userProfile.enableScratchpadWorkspace === true;
+    const toggleMusic = document.getElementById("toggleMusic");
+    if (toggleMusic) toggleMusic.checked = userProfile.enableMusic !== false;
+    const toggleDueReminders = document.getElementById("toggleDueReminders");
+    if (toggleDueReminders) toggleDueReminders.checked = userProfile.enableDueReminders === true;
+    const feedsEl = document.getElementById("profileCalendarFeeds");
+    if (feedsEl) feedsEl.value = calendarFeedsToText(userProfile.calendarFeeds);
     const toggleThemeMoments = document.getElementById("toggleThemeMoments");
     if (toggleThemeMoments) {
         void import("./theme-moments.js").then((m) => {
@@ -566,7 +597,6 @@ function updateProfileForm() {
     const toggleRecurring = document.getElementById("toggleRecurringChecklist");
     const recurringTitle = document.getElementById("recurringChecklistTitle");
     const recurringSchedule = document.getElementById("recurringChecklistSchedule");
-    const recurringTime = document.getElementById("recurringChecklistTime");
     if (toggleRecurring) toggleRecurring.checked = Boolean(userProfile.enableRecurringChecklist);
     if (recurringTitle) recurringTitle.value = userProfile.recurringChecklistTitle || "Routine check-in";
     if (recurringSchedule) {
@@ -574,20 +604,6 @@ function updateProfileForm() {
         recurringSchedule.value = mode;
         setRecurringScheduleMode(mode);
     }
-    if (recurringTime) {
-        const h =
-            typeof userProfile.recurringChecklistHour === "number"
-                ? userProfile.recurringChecklistHour
-                : parseInt(String(userProfile.recurringChecklistHour ?? 9), 10);
-        const m =
-            typeof userProfile.recurringChecklistMinute === "number"
-                ? userProfile.recurringChecklistMinute
-                : parseInt(String(userProfile.recurringChecklistMinute ?? 0), 10);
-        const hh = Number.isFinite(h) ? Math.min(23, Math.max(0, h)) : 9;
-        const mm = Number.isFinite(m) ? Math.min(59, Math.max(0, m)) : 0;
-        recurringTime.value = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
-    }
-
     const dayPicker = document.getElementById("recurringChecklistDays");
     if (dayPicker) {
         const days = Array.isArray(userProfile.recurringChecklistDays)
@@ -678,14 +694,6 @@ export function initProfile() {
         chip.setAttribute("aria-pressed", pressed ? "false" : "true");
     });
 
-    document.getElementById("previewRecurringChecklist")?.addEventListener("click", async () => {
-        const { previewRecurringChecklist } = await import("./recurring-checklist.js");
-        previewRecurringChecklist({
-            title: document.getElementById("recurringChecklistTitle")?.value.trim() || "Routine check-in",
-            items: collectRecurringChecklistItemsLive()
-        });
-    });
-
     document.getElementById("toggleRecurringChecklist")?.addEventListener("change", () => {
         syncRecurringChecklistSettingsUi();
     });
@@ -695,6 +703,7 @@ export function initProfile() {
         renderRecurringChecklistEditor();
         profileModal?.classList.add("open");
         if (typeof lucide !== "undefined" && profileModal) lucide.createIcons({ node: profileModal });
+        void import("./settings-data.js").then((m) => m.refreshSettingsData());
     });
 
     profileCancel?.addEventListener("click", () => {
@@ -760,27 +769,19 @@ export function initProfile() {
             uiFontScalePct = nearestUiFontScaleOption(Number.isFinite(u) ? u : 100);
         }
 
-        let recurringChecklistHour = 9;
-        let recurringChecklistMinute = 0;
-        const recurringTimeEl = document.getElementById("recurringChecklistTime");
-        if (recurringTimeEl && recurringTimeEl.value) {
-            const parts = recurringTimeEl.value.split(":");
-            const hh = parseInt(parts[0], 10);
-            const mm = parseInt(parts[1], 10);
-            if (Number.isFinite(hh)) recurringChecklistHour = Math.min(23, Math.max(0, hh));
-            if (Number.isFinite(mm)) recurringChecklistMinute = Math.min(59, Math.max(0, mm));
-        }
-
         const newProfile = {
             name: document.getElementById("profileName")?.value.trim() || "",
             enableStandup: document.getElementById("toggleStandup")?.checked ?? true,
             enableQuickWin: document.getElementById("toggleQuickWin")?.checked ?? true,
             enableFocus: document.getElementById("toggleFocus")?.checked ?? true,
             enableReview: document.getElementById("toggleReview")?.checked ?? true,
-            enableXP: document.getElementById("toggleXP")?.checked ?? true,
-            enableBadges: document.getElementById("toggleBadges")?.checked ?? true,
+            enableXP: document.getElementById("toggleXP")?.checked ?? false,
+            enableBadges: document.getElementById("toggleBadges")?.checked ?? false,
             enableTheme: true,
-            enableBreakReminder: document.getElementById("toggleBreakReminder")?.checked ?? true,
+            enableBreakReminder: document.getElementById("toggleBreakReminder")?.checked ?? false,
+            enableMusic: document.getElementById("toggleMusic")?.checked ?? true,
+            enableDueReminders: document.getElementById("toggleDueReminders")?.checked ?? false,
+            calendarFeeds: calendarFeedsFromText(document.getElementById("profileCalendarFeeds")?.value),
             theme: currentTheme,
             autoArchiveDoneDays,
             labelPalette: collectLabelPaletteFromEditor(),
@@ -798,8 +799,6 @@ export function initProfile() {
             recurringChecklistSchedule:
                 document.getElementById("recurringChecklistSchedule")?.value === "weekly" ? "weekly" : "daily",
             recurringChecklistDays: collectRecurringChecklistDaysFromForm(),
-            recurringChecklistHour,
-            recurringChecklistMinute,
             recurringChecklistItems: collectRecurringChecklistItemsForSave(),
             columnLabels: {
                 "To Do": document.getElementById("columnLabelTodo")?.value.trim() || "To Do",
@@ -812,6 +811,10 @@ export function initProfile() {
         };
 
         try {
+            if (newProfile.enableDueReminders && !userProfile.enableDueReminders) {
+                const { requestReminderPermission } = await import("./due-reminders.js");
+                await requestReminderPermission();
+            }
             await fetch("/profile", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -866,7 +869,7 @@ export function initProfile() {
     // Friday review reminder
     const today = new Date();
     const isFriday = today.getDay() === 5;
-    const reviewBtn = document.getElementById("weeklyReviewBtn");
+    const reviewBtn = document.getElementById("reviewWorkspaceBtn");
 
     if (reviewBtn && isFriday) {
         reviewBtn.classList.add("friday-reminder");

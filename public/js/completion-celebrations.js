@@ -62,9 +62,13 @@ function streakBonusToast(streak) {
 export function celebrateTaskComplete(card, title) {
     const safeTitle = String(title || "Task").trim() || "Task";
     const streak = userStats?.streak || 0;
-    const xpOn = userProfile.enableXP !== false;
+    // Celebrations are part of Level & XP (Settings → Motivation); with it off, just a brief highlight.
+    if (userProfile.enableXP !== true) {
+        if (card) flashSuccess(card);
+        return;
+    }
 
-    if (xpOn && streakBonusToast(streak)) {
+    if (streakBonusToast(streak)) {
         pulseStreakFlame();
         if (card) flashSuccess(card);
         return;

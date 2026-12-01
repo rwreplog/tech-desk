@@ -30,6 +30,7 @@ Card and profile data live in **`kanban.xlsx`** in the project root. Set `KANBAN
 | `KANBAN_DATA_FILE` | `./kanban.xlsx` | Workbook path (created if missing) |
 | `AUTO_ARCHIVE_DONE_DAYS` | Settings value | Overrides days-in-Done before auto-archive (`0` = off) |
 | `DISABLE_WEEKLY_EXPORT` | unset | `1` forces the weekly CSV export off |
+| `KANBAN_BACKUP_DIR` | `backups/` next to the workbook | Where the daily workbook backups are written |
 
 ## Project layout
 
@@ -53,8 +54,15 @@ test/                  node:test end-to-end tests
 ## Features (overview)
 
 - Drag-and-drop columns, card details, labels (with customizable palette on the profile sheet), tags, subtasks, due dates, and notes
-- Stats panel with column counts, filters, compact/table views, and a **burndown** view: last 14 days of cumulative “open” vs “completed” counts (completed uses the card’s completion date when present)
-- Quick wins, templates, daily standup helpers, and optional gamification (XP, streaks) driven by the workbook
+- Stats panel with column counts and filters; compact/table views
+- **Review** workspace: *Today* (standup — yesterday, today, blockers), *This week* (summary, burndown, activity heatmap, text export), *History* (archive and activity log) and *Saved CSVs*
+- **Notebook** for all text: notes with folders and pinning, a *Snippets* folder with one-click Copy, a pinned *Scratchpad* note, and Compare (line diff against the open note)
+- **Calendar** with PTO, holidays, team roster (People) and read-only **calendar feeds** — subscribe to Outlook/Google `.ics` links in **Settings → Calendar feeds**; meetings appear on each day and in the morning briefing
+- **Recurring cards**: choose *Repeat* when adding a card (daily, weekdays, weekly, monthly); manage them in **Settings → Recurring cards**. A new card isn't added while the previous one is still open
+- **Due-date reminders**: optional browser notifications for cards due today or overdue (Settings → Due-date reminders)
+- **Search everything** from the command palette (`Ctrl/⌘+K`): cards including archived ones, notes and links
+- **Backup & restore**: the workbook is copied to `backups/` once a day (last 14 kept); download or restore from **Settings → Backup & restore** (the current workbook is kept before a restore)
+- Quick wins, templates, a morning briefing (with an optional daily checklist), and opt-in XP / achievements / celebrations / break reminders; the Music player can be switched off in **Settings → Sidebar & tools**
 - Optional **weekly CSV export** (Fridays, in your Settings time zone): configurable in **Settings**; set `DISABLE_WEEKLY_EXPORT=1` in the environment to force it off
 - **Settings → Board & region**: rename the three columns, set the time zone, choose a public-holiday set (US, Canada, UK, or none) for the Calendar, and define link shortcuts that turn tracker URLs into short card labels (ClickUp, Jira and GitHub included by default)
 

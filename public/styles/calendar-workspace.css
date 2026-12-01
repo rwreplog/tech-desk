@@ -1631,3 +1631,25 @@
         max-width: 820px;
     }
 }
+
+/* Subscribed (.ics) meetings: a small count in the day cell; details in the day view */
+.calendar-day {
+    position: relative;
+}
+
+.calendar-day-meetings {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-info) 18%, var(--bg-inset));
+    color: var(--accent-info);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    box-sizing: border-box;
+}

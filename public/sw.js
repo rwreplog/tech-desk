@@ -1,5 +1,5 @@
 // Service Worker for the Desk PWA
-const CACHE_NAME = 'desk-v7';
+const CACHE_NAME = 'desk-v8';
 
 /**
  * Only same-origin static files are ever cached. Data routes (cards, notes, music, …) have no file
@@ -61,5 +61,21 @@ self.addEventListener('fetch', (event) => {
                 return response;
             })
             .catch(() => caches.match(event.request))
+    );
+});
+
+// Due-date reminder clicked: focus (or open) the desk and ask the page to scroll to the card.
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const cardId = event.notification.data && event.notification.data.cardId;
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+            const client = clients.find((c) => new URL(c.url).origin === self.location.origin);
+            if (client) {
+                client.postMessage({ type: 'focus-card', cardId });
+                return client.focus();
+            }
+            return self.clients.openWindow('/');
+        })
     );
 });

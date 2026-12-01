@@ -1769,7 +1769,19 @@ async function deleteBulkSelected() {
     }
 }
 
+function musicEnabled() {
+    try {
+        return localStorage.getItem("kanbanEnableMusic") !== "false";
+    } catch {
+        return true;
+    }
+}
+
 export async function openMusicPlayer() {
+    if (!musicEnabled()) {
+        setPrimaryView("board");
+        return;
+    }
     await closeDeskFiles();
     setPrimaryView("music");
     const sortSel = document.getElementById("musicLibrarySort");
@@ -1793,6 +1805,12 @@ export function closeMusicPlayer() {
 }
 
 export function initMusicPlayer() {
+    // Settings → Music player off: stop whatever is playing.
+    window.addEventListener("kanban:music-disabled", () => {
+        sendYoutubeCommand("pauseVideo");
+        miniUserThinksPlaying = false;
+        updateMiniBar();
+    });
     window.addEventListener("kanban:music-view-visibility", () => {
         relocateMiniDock();
         scheduleLayoutMusicEmbed();

@@ -205,6 +205,42 @@ async function loadEvents() {
     events = Array.isArray(raw) ? raw : [];
 }
 
+/** Read-only meetings from subscribed .ics feeds (Settings → Calendar feeds), keyed by YYYY-MM-DD. */
+let feedEventsByDay = new Map();
+let feedErrors = [];
+
+async function loadFeedEvents({ refresh = false } = {}) {
+    const today = new Date();
+    const from = new Date(today.getFullYear(), today.getMonth() - 2, 1);
+    const to = new Date(today.getFullYear(), today.getMonth() + 7, 0);
+    const qs = new URLSearchParams({ start: formatYmd(from), end: formatYmd(to) });
+    if (refresh) qs.set("refresh", "1");
+    feedEventsByDay = new Map();
+    feedErrors = [];
+    try {
+        const res = await fetch(`/calendar-feed-events?${qs}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        feedErrors = Array.isArray(data.errors) ? data.errors : [];
+        for (const ev of data.events || []) {
+            const start = parseYmd(ev.date);
+            const end = parseYmd(ev.endDate || ev.date) || start;
+            if (!start) continue;
+            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+                const key = formatYmd(d);
+                if (!feedEventsByDay.has(key)) feedEventsByDay.set(key, []);
+                feedEventsByDay.get(key).push(ev);
+            }
+        }
+    } catch {
+        /* offline: calendar still works without feeds */
+    }
+}
+
+function meetingsOn(ymd) {
+    return feedEventsByDay.get(ymd) || [];
+}
+
 async function loadTeamRoster() {
     const res = await fetch("/calendar-team", { cache: "no-store" });
     if (!res.ok) throw new Error("team load failed");
@@ -884,8 +920,10 @@ function renderWeek(week, today, monthCtx) {
         }
         const dt = parseYmd(ymd);
         const isToday = ymd === today;
-        daysHtml += `<button type="button" class="calendar-day${isToday ? " calendar-day--today" : ""}" data-date="${ymd}" aria-label="${escapeAttr(formatDayLong(ymd))}">
-            <span class="calendar-day-num">${dt ? dt.getDate() : ""}</span>
+        const meetingCount = meetingsOn(ymd).length;
+        const meetingLabel = meetingCount ? `, ${meetingCount} meeting${meetingCount === 1 ? "" : "s"}` : "";
+        daysHtml += `<button type="button" class="calendar-day${isToday ? " calendar-day--today" : ""}" data-date="${ymd}" aria-label="${escapeAttr(formatDayLong(ymd) + meetingLabel)}">
+            <span class="calendar-day-num">${dt ? dt.getDate() : ""}</span>${meetingCount ? `<span class="calendar-day-meetings" title="${meetingCount} meeting${meetingCount === 1 ? "" : "s"}" aria-hidden="true">${meetingCount}</span>` : ""}
         </button>`;
     }
 
@@ -1116,8 +1154,21 @@ function openDayDetailModal(ymd) {
     dateEl.textContent = formatDayLong(ymd);
     const dt = parseYmd(ymd);
     const dayEvents = dt ? events.filter((ev) => eventInRange(ev, dt)) : [];
+    const meetings = meetingsOn(ymd);
+    const meetingsHtml = meetings
+        .map(
+            (m) => `<div class="calendar-day-detail-item calendar-day-detail-item--meeting">
+                    <span class="calendar-list-swatch" style="background:var(--accent-info)"></span>
+                    <div class="calendar-day-detail-item-body">
+                        <strong>${escapeHtml(m.title)}</strong>
+                        <span class="calendar-list-badge">${escapeHtml(m.feed || "Meeting")}</span>
+                        <div class="calendar-list-meta">${escapeHtml(m.allDay ? "All day" : m.time || "")}${m.location ? ` · ${escapeHtml(m.location)}` : ""}</div>
+                    </div>
+                </div>`
+        )
+        .join("");
 
-    if (!dayEvents.length) {
+    if (!dayEvents.length && !meetings.length) {
         listEl.innerHTML = calendarEmptyHtml("Nothing scheduled for this day.");
     } else {
         listEl.innerHTML = dayEvents
@@ -1136,7 +1187,7 @@ function openDayDetailModal(ymd) {
                     <button type="button" class="calendar-list-edit" data-edit-id="${ev.id}" title="Edit"><i data-lucide="pencil" class="icon-sm"></i></button>
                 </div>`;
             })
-            .join("");
+            .join("") + meetingsHtml;
     }
 
     modal.classList.add("open");
@@ -1152,44 +1203,12 @@ function closeDayDetailModal() {
     dayDetailYmd = null;
 }
 
-function openTeamModal() {
-    const modal = document.getElementById("calendarTeamModal");
-    if (!modal) return;
-    renderTeamList();
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-    if (typeof lucide !== "undefined") lucide.createIcons({ node: modal });
-}
-
-function closeTeamModal() {
-    const modal = document.getElementById("calendarTeamModal");
-    if (!modal) return;
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
-}
-
-function renderTeamList() {
-    const el = document.getElementById("calendarTeamList");
-    if (!el) return;
-    if (!teamRoster.length) {
-        el.innerHTML = calendarEmptyHtml("No team members yet. Add names above.");
-        return;
-    }
-    el.innerHTML = teamRoster
-        .map(
-            (m) => `<div class="calendar-team-row" data-team-id="${m.id}">
-            <span class="calendar-team-swatch" style="background:${personColor(m.name)}" aria-hidden="true"></span>
-            <span class="calendar-team-name">${escapeHtml(m.name)}</span>
-            <button type="button" class="calendar-list-delete" data-team-delete-id="${m.id}" title="Remove" aria-label="Remove ${escapeAttr(m.name)}"><i data-lucide="trash-2" class="icon-sm"></i></button>
-        </div>`
-        )
-        .join("");
-    if (typeof lucide !== "undefined") lucide.createIcons({ node: el });
-}
-
 export async function loadCalendarContent() {
-    await Promise.all([loadEvents(), loadTeamRoster()]);
+    await Promise.all([loadEvents(), loadTeamRoster(), loadFeedEvents()]);
     renderAll();
+    if (feedErrors.length) {
+        showToast(`Calendar feed problem: ${feedErrors.map((e) => `${e.feed} (${e.error})`).join(", ")}`, "warning", 7000);
+    }
     void syncCalendarPresenceUi();
     const ws = document.getElementById("calendarWorkspace");
     if (typeof lucide !== "undefined" && ws) lucide.createIcons({ node: ws });
@@ -1342,7 +1361,10 @@ export function initCalendarWorkspace() {
     void syncCalendarPresenceUi();
 
     document.getElementById("calendarWorkspaceBtn")?.addEventListener("click", () => void openCalendarWorkspace());
-    document.getElementById("calendarTeamBtn")?.addEventListener("click", () => openTeamModal());
+    // The roster lives in People (a sub-view of Calendar) — roles, notes and birthdays as well as names.
+    document.getElementById("calendarTeamBtn")?.addEventListener("click", () => {
+        void import("./people-workspace.js").then((m) => m.openPeopleWorkspace());
+    });
     document.getElementById("calendarSeedHolidaysBtn")?.addEventListener("click", () => void seedHolidays());
 
     document.getElementById("calendarPrevBtn")?.addEventListener("click", () => {
@@ -1406,34 +1428,6 @@ export function initCalendarWorkspace() {
     document.getElementById("calendarDayDetailAddBtn")?.addEventListener("click", () => {
         if (dayDetailYmd) prefillFormForDay(dayDetailYmd);
     });
-    document.getElementById("calendarTeamModalDone")?.addEventListener("click", closeTeamModal);
-    document.getElementById("calendarTeamModalCloseX")?.addEventListener("click", closeTeamModal);
-    document.getElementById("calendarTeamAddForm")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const inp = document.getElementById("calendarTeamAddInput");
-        const name = inp?.value?.trim() || "";
-        if (!name) return;
-        try {
-            const res = await fetch("/calendar-team/create", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                showToast(data.error || "Could not add name", "error");
-                return;
-            }
-            if (inp) inp.value = "";
-            await loadTeamRoster();
-            renderTeamList();
-            renderAll();
-            showToast("Added to roster", "success");
-        } catch {
-            showToast("Could not add name", "error");
-        }
-    });
-
     document.addEventListener("click", async (e) => {
         const dayBtn = e.target.closest(".calendar-day[data-date]");
         if (dayBtn && document.getElementById("calendarWorkspace")?.contains(dayBtn)) {
@@ -1447,31 +1441,6 @@ export function initCalendarWorkspace() {
             const id = Number(editBtn.getAttribute("data-edit-id"));
             const ev = findEvent(id);
             if (ev) openEditModal(ev);
-            return;
-        }
-
-        const teamDel = e.target.closest("[data-team-delete-id]");
-        if (teamDel && document.getElementById("calendarTeamModal")?.contains(teamDel)) {
-            e.preventDefault();
-            const id = Number(teamDel.getAttribute("data-team-delete-id"));
-            if (!Number.isFinite(id)) return;
-            if (!window.confirm("Remove this person from the roster?")) return;
-            try {
-                const res = await fetch("/calendar-team/delete", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ id })
-                });
-                if (!res.ok) {
-                    showToast("Could not remove", "error");
-                    return;
-                }
-                await loadTeamRoster();
-                renderTeamList();
-                renderAll();
-            } catch {
-                showToast("Could not remove", "error");
-            }
             return;
         }
 

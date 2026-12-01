@@ -20,13 +20,13 @@ import { initNoteCompare } from './note-compare.js';
 import { initWeeklyExports } from './weekly-exports.js';
 import { initLinkLibrary } from './link-library.js';
 import { initCalendarWorkspace } from './calendar-workspace.js';
-import { initSnippetsWorkspace } from './snippets-workspace.js';
 import { initPeopleWorkspace } from './people-workspace.js';
 import { initFocusTimerWorkspace } from './focus-timer-workspace.js';
 import { initHabitsWorkspace } from './habits-workspace.js';
-import { initScratchpadWorkspace } from './scratchpad-workspace.js';
 import { syncCalendarPresenceUi, initWorkspaceOutTodayBar } from './calendar-briefing.js';
-import { initRecurringChecklist } from './recurring-checklist.js';
+import { initReviewWorkspace } from './review-workspace.js';
+import { initSettingsData } from './settings-data.js';
+import { initDueReminders } from './due-reminders.js';
 import { initPwaUpdateAndRegister } from "./pwa-update.js";
 import { initBoardViews } from "./board-views.js";
 import { initCardUi } from "./card-ui.js";
@@ -41,6 +41,13 @@ import { initThemeMoments } from "./theme-moments.js";
 document.getElementById("navbarRefreshBtn")?.addEventListener("click", () => {
     window.location.reload();
 });
+
+// Settings → Music player off: hide the player from first paint (the profile confirms it a moment later).
+try {
+    if (localStorage.getItem("kanbanEnableMusic") === "false") document.body.classList.add("music-disabled");
+} catch {
+    /* ignore */
+}
 
 initPwaUpdateAndRegister();
 initStatusBanners();
@@ -61,7 +68,6 @@ initBoard();
 void reconcileBoardWithServer();
 initModalPriorityDropdowns();
 initDeskProductivity();
-initRecurringChecklist();
 initSnooze();
 initBoardViews();
 initCardUi();
@@ -80,11 +86,12 @@ initNoteCompare();
 initWeeklyExports();
 initLinkLibrary();
 initCalendarWorkspace();
-initSnippetsWorkspace();
+initReviewWorkspace();
+initSettingsData();
+initDueReminders();
 initPeopleWorkspace();
 initFocusTimerWorkspace();
 initHabitsWorkspace();
-initScratchpadWorkspace();
 initWorkspaceOutTodayBar();
 void syncCalendarPresenceUi();
 
@@ -254,7 +261,7 @@ document.addEventListener("keydown", e => {
         const linkSearch = document.getElementById("linkLibrarySearch");
         const historyArchiveSearch = document.getElementById("historySearchInput");
         const historyActivitySearch = document.getElementById("historyActivitySearchInput");
-        if (pv === "history") {
+        if (pv === "review" && !document.getElementById("reviewViewHistory")?.hidden) {
             const archivePanel = document.getElementById("historyPanelArchive");
             if (archivePanel && !archivePanel.hidden) historyArchiveSearch?.focus();
             else historyActivitySearch?.focus();

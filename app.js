@@ -4,6 +4,8 @@ const { PUBLIC_DIR, VIEWS_DIR } = require("./server/paths");
 const { initializeDatabase } = require("./server/db");
 const { getAutoArchiveDoneDays, runAutoArchiveStaleDone } = require("./server/lib/auto-archive");
 const { scheduleWeeklyExport } = require("./server/lib/weekly-export");
+const { scheduleDailyBackups } = require("./server/lib/backups");
+const { scheduleRecurringCards } = require("./server/lib/recurring");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -22,19 +24,22 @@ app.use(require("./server/routes/board"));
 app.use(require("./server/routes/desk-files"));
 app.use(require("./server/routes/saved-links"));
 app.use(require("./server/routes/calendar"));
-app.use(require("./server/routes/snippets"));
 app.use(require("./server/routes/habits"));
-app.use(require("./server/routes/scratchpad"));
 app.use(require("./server/routes/music"));
 app.use(require("./server/routes/insights"));
 app.use(require("./server/routes/weekly-exports"));
 app.use(require("./server/routes/productivity"));
 app.use(require("./server/routes/gamification"));
 app.use(require("./server/routes/profile"));
+app.use(require("./server/routes/backups"));
+app.use(require("./server/routes/recurring"));
+app.use(require("./server/routes/search"));
 
 app.listen(PORT, HOST, () => {
     scheduleWeeklyExport();
     runAutoArchiveStaleDone();
+    scheduleDailyBackups();
+    scheduleRecurringCards();
     const ad = getAutoArchiveDoneDays();
     const envOverride =
         process.env.AUTO_ARCHIVE_DONE_DAYS !== undefined && process.env.AUTO_ARCHIVE_DONE_DAYS !== "";

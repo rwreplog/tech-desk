@@ -56,8 +56,13 @@ function runCompare() {
     renderDiff(hunks);
 }
 
-export function openNoteCompare() {
+/** @param {{ left?: string }} [opts] left: text to start from (Notebook → Compare puts the open note here) */
+export function openNoteCompare({ left } = {}) {
     setPrimaryView("note-compare");
+    if (typeof left === "string" && leftInput) {
+        leftInput.value = left;
+        rightInput?.focus();
+    }
     if (typeof lucide !== "undefined" && workspaceEl) {
         lucide.createIcons({ node: workspaceEl });
     }
@@ -72,7 +77,9 @@ export function initNoteCompare() {
     diffOut = document.getElementById("noteCompareDiff");
     metaEl = document.getElementById("noteCompareMeta");
 
-    document.getElementById("noteCompareBtn")?.addEventListener("click", () => openNoteCompare());
+    document.getElementById("noteCompareBackBtn")?.addEventListener("click", () => {
+        void import("./desk-files.js").then((m) => m.openDeskFiles());
+    });
     compareBtn?.addEventListener("click", () => runCompare());
     swapBtn?.addEventListener("click", () => {
         if (!leftInput || !rightInput) return;

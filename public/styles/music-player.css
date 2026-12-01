@@ -2408,3 +2408,13 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
 .music-mini-expand {
     color: var(--text-muted);
 }
+
+/* Settings → Music player off */
+body.music-disabled #musicMiniDock,
+body.music-disabled #musicMiniRailHint,
+body.music-disabled #musicMiniMobileHost,
+body.music-disabled #musicPlayerBtn,
+body.music-disabled #musicPlayerMobileBtn,
+body.music-disabled #focusTimerOpenMusicBtn {
+    display: none !important;
+}

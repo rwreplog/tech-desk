@@ -9,12 +9,10 @@ const VIEW_LABELS = {
     music: "Music",
     "link-library": "Links",
     calendar: "Calendar",
-    history: "History",
-    snippets: "Snippets",
+    review: "Review",
     people: "People",
     "focus-timer": "Focus Timer",
-    habits: "Habits",
-    scratchpad: "Scratch"
+    habits: "Habits"
 };
 
 function syncNavbarWorkspaceLabel(view) {
@@ -70,9 +68,7 @@ function openMobileBoardToolsSheet() {
 
 function syncMobileToolVisibility() {
     const map = {
-        standupBtn: userProfile.enableStandup !== false,
-        quickWinBtn: userProfile.enableQuickWin !== false,
-        weeklyReviewBtn: userProfile.enableReview !== false
+        quickWinBtn: userProfile.enableQuickWin !== false
     };
     document.querySelectorAll(".mobile-board-tools-item[data-tool-trigger]").forEach((btn) => {
         const id = btn.getAttribute("data-tool-trigger");

@@ -405,7 +405,7 @@ export function initDeskProductivity() {
 
     document.getElementById("endOfDayReviewBtn")?.addEventListener("click", () => {
         dismissEndOfDayForToday();
-        document.getElementById("weeklyReviewBtn")?.click();
+        void import("./review-workspace.js").then((m) => m.openReviewWorkspace("week"));
     });
 
     document.getElementById("endOfDayModal")?.addEventListener("click", (e) => {

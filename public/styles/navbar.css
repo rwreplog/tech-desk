@@ -381,6 +381,7 @@ body[data-primary-view="music"] .navbar-board-view-tools-divider {
 .workspace-calendar[hidden],
 .workspace-music-player[hidden],
 .workspace-history[hidden],
+.workspace-review[hidden],
 .workspace-snippets[hidden],
 .workspace-people[hidden],
 .workspace-focus-timer[hidden],
@@ -535,6 +536,10 @@ body[data-primary-view="music"] .navbar-board-view-tools-divider {
 .side-nav.collapsed .side-nav-divider {
     margin: 4px 4px;
 }
+.side-nav-item[hidden] {
+    display: none;
+}
+
 .side-nav-item {
     display: flex;
     align-items: center;

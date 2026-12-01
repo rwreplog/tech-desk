@@ -8,7 +8,6 @@ import { applyInitialMinimizedForCard, syncCardMinimizedForStatus } from './card
 import { syncCardDomAfterStatusChange, CARD_DRAG_HANDLE_HTML, finalizeCardMove } from './board-card-sync.js';
 import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, formatDisplayDate } from './utils.js';
 import { buildCardLabelsHtml, buildCardSignalsBlockHtml, buildCardLinksHtml, collectCardLinkUrls, cardHasNotes } from './labels.js';
-import { wireStarterPackModal } from './board-starter-packs.js';
 import { emptyStateHtml } from './board-move-dom.js';
 import { syncSubtaskRingOnCard } from './card-ui.js';
 import { buildSubtasksBlockHtml, parseSubtaskListFromStored } from './subtasks-inline.js';
@@ -287,7 +286,8 @@ export async function createCardOnBoard(fields, options = {}) {
         subtasks = "",
         labels = "",
         links = "",
-        status = "To Do"
+        status = "To Do",
+        repeat = null
     } = fields;
     const { closeAddModal = false, scrollToCard = true, quiet = false } = options;
 
@@ -314,7 +314,8 @@ export async function createCardOnBoard(fields, options = {}) {
                 subtasks,
                 labels,
                 links: linksNorm,
-                status
+                status,
+                ...(repeat ? { repeat } : {})
             })
         });
     } catch {
@@ -362,6 +363,7 @@ export async function createCardOnBoard(fields, options = {}) {
 
         logActivity("Created card", trimmedTitle);
         addXP(5, "task_create");
+        if (data.recurringRule) showToast(`Repeats: ${data.recurringRule.summary.toLowerCase()}`, "success");
         if (closeAddModal) closeForm();
         return { ok: true };
     } catch (err) {
@@ -445,6 +447,13 @@ export function initBoard() {
         const labels = formData.get("labels") || "";
         const linksRaw = formData.get("links") ? formData.get("links").trim() : "";
         const links = linksRaw ? linksRaw.split("\n").map((l) => l.trim()).filter(Boolean).join("|") : "";
+        // Repeat anchors on the due date if set (weekday / day of month), otherwise today.
+        const schedule = String(formData.get("repeat") || "");
+        let repeat = null;
+        if (schedule) {
+            const anchor = dueDate ? new Date(`${dueDate}T00:00:00`) : new Date();
+            repeat = { schedule, weekday: anchor.getDay(), monthDay: anchor.getDate() };
+        }
 
         await createCardOnBoard(
             {
@@ -456,7 +465,8 @@ export function initBoard() {
                 subtasks,
                 labels,
                 links,
-                status: "To Do"
+                status: "To Do",
+                repeat
             },
             { closeAddModal: true, scrollToCard: true }
         );
@@ -660,7 +670,6 @@ export function initBoard() {
         showSaved();
     });
 
-    wireStarterPackModal(createCardOnBoard);
 
     document.querySelectorAll(".board .card").forEach((card) => {
         const col = card.closest(".column")?.dataset.column;

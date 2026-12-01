@@ -2,7 +2,6 @@ import { ensureBoardPrimaryView } from "./desk-files.js";
 import { userProfile } from "./profile.js";
 import { setBoardFilter, getActiveFilter, FILTER_SYNC_EVENT } from "./stats.js";
 import { syncSnoozedToggleLabel } from "./snooze.js";
-import { openBoardStarterPacksModal } from "./board-starter-packs.js";
 
 const LS_BOARD_MODE = "kanban-board-mode";
 
@@ -139,9 +138,6 @@ export function initBoardViews() {
 
     document.getElementById("planningModeAddBtn")?.addEventListener("click", () => {
         document.getElementById("inlineAddBtn")?.click();
-    });
-    document.getElementById("planningModePacksBtn")?.addEventListener("click", () => {
-        openBoardStarterPacksModal();
     });
 
     document.addEventListener("kanban-profile-applied", syncBoardModesFromProfile);

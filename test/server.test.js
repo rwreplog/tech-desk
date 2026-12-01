@@ -31,9 +31,9 @@ after(() => stopServer?.());
 test("every GET data route responds without a server error", async () => {
     const routes = [
         "/", "/activity-heatmap", "/board-sync", "/archive-cards", "/desk-files", "/saved-links",
-        "/saved-link-lists", "/calendar-events", "/calendar-summary", "/calendar-team", "/snippets",
-        "/habits", "/scratchpad", "/music", "/music/tag-catalog", "/stats", "/burndown", "/quick-wins",
-        "/weekly-review", "/api/weekly-exports", "/weekly-digest", "/templates", "/standup",
+        "/saved-link-lists", "/calendar-events", "/calendar-summary", "/calendar-team",
+        "/habits", "/music", "/music/tag-catalog", "/stats", "/burndown", "/quick-wins",
+        "/weekly-review", "/api/weekly-exports", "/templates", "/standup",
         "/user-stats", "/activity-log", "/profile"
     ];
     for (const r of routes) {
@@ -128,4 +128,67 @@ test("board-sync lists Done cards so the client does not drop them", async () =>
     const c = await api("POST", "/create", { title: "Finished thing", status: "Done" });
     const sync = await api("GET", "/board-sync");
     assert.ok(sync.json.cards.some((x) => x.id === c.json.id && x.status === "Done"));
+});
+
+test("startup gives the Notebook a pinned Scratchpad note (snippets/scratchpad merge)", async () => {
+    const { json } = await api("GET", "/desk-files");
+    const notes = Array.isArray(json) ? json : json.files || [];
+    const scratch = notes.find((n) => n.title === "Scratchpad");
+    assert.ok(scratch, "Scratchpad note missing");
+    assert.ok(scratch.pinned === true || scratch.pinned === 1);
+    assert.equal((await api("GET", "/snippets")).status, 404);
+});
+
+test("search covers cards (including archived), notes and links", async () => {
+    const created = await api("POST", "/create", { title: "Quarterly zebra audit", status: "To Do" });
+    await api("POST", "/move", { id: created.json.id, newStatus: "Archive" });
+    await api("POST", "/desk-files/create", { title: "Zebra notes", body: "stripes" });
+    const { json } = await api("GET", "/search?q=zebra");
+    assert.deepEqual(json.cards.map((c) => [c.title, c.status]), [["Quarterly zebra audit", "Archive"]]);
+    assert.deepEqual(json.notes.map((n) => n.title), ["Zebra notes"]);
+    assert.deepEqual((await api("GET", "/search?q=z")).json, { cards: [], notes: [], links: [] });
+});
+
+test("recurring cards: repeat on create, scheduled creation, no duplicates while open", async () => {
+    const first = await api("POST", "/create", { title: "Weekly report", status: "To Do", repeat: { schedule: "weekly", weekday: 1 } });
+    assert.equal(first.json.recurringRule.summary, "Every Mon");
+
+    const daily = await api("POST", "/recurring-cards", { title: "Inbox zero", schedule: "daily" });
+    assert.equal(daily.status, 200);
+    assert.equal(daily.json.cardsCreated, 1);
+    await api("GET", "/"); // page loads run the scheduler again
+    const cards = (await api("GET", "/board-sync")).json.cards.filter((c) => c.title === "Inbox zero");
+    assert.equal(cards.length, 1, "a second card was created while the first is still open");
+    assert.ok(cards[0].dueDate, "recurring card should be due on its day");
+
+    const bad = await api("POST", "/recurring-cards", { title: "x", schedule: "hourly" });
+    assert.equal(bad.status, 400);
+    const del = await api("POST", `/recurring-cards/${daily.json.rule.id}/delete`);
+    assert.equal(del.status, 200);
+});
+
+test("backup download and restore", async () => {
+    const dl = await fetch(base + "/backup");
+    assert.equal(dl.status, 200);
+    const snapshot = Buffer.from(await dl.arrayBuffer());
+
+    const rejected = await fetch(base + "/backups/restore", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: "nope" });
+    assert.equal(rejected.status, 400);
+
+    await api("POST", "/create", { title: "Made after the backup", status: "To Do" });
+    const restored = await fetch(base + "/backups/restore", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: snapshot });
+    assert.equal(restored.status, 200);
+    assert.match((await restored.json()).savedAs, /^kanban-before-restore-/);
+    const titles = (await api("GET", "/board-sync")).json.cards.map((c) => c.title);
+    assert.ok(!titles.includes("Made after the backup"));
+    const { json } = await api("GET", "/backups");
+    assert.ok(json.backups.some((b) => b.name.startsWith("kanban-before-restore-")));
+});
+
+test("calendar feed events: empty without feeds, validates the range", async () => {
+    const ok = await api("GET", "/calendar-feed-events?start=2026-12-01&end=2026-12-31");
+    assert.deepEqual(ok.json, { events: [], errors: [], feedCount: 0 });
+    assert.equal((await api("GET", "/calendar-feed-events?start=2026-12-31&end=2026-12-01")).status, 400);
+    const summary = await api("GET", "/calendar-summary");
+    assert.deepEqual(summary.json.meetingsToday, []);
 });

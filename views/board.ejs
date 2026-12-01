@@ -91,7 +91,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         <div id="planningPanel" class="board-lens-detail planning-panel" hidden role="region" aria-label="Planning shortcuts">
                             <div class="planning-panel-actions">
                                 <button type="button" class="planning-panel-btn" id="planningModeAddBtn"><i data-lucide="plus" class="icon-sm"></i> Add card</button>
-                                <button type="button" class="planning-panel-btn" id="planningModePacksBtn"><i data-lucide="layout-template" class="icon-sm"></i> Starter packs</button>
+                                <button type="button" class="planning-panel-btn" id="manageTemplatesBtn"><i data-lucide="layout-template" class="icon-sm"></i> Templates</button>
                             </div>
                         </div>
                     </div>
@@ -137,30 +137,24 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         <button type="button" class="side-nav-item side-nav-view active" id="boardWorkspaceBtn" title="Kanban board"><i data-lucide="layout-dashboard" class="icon-sm"></i><span class="side-nav-label">Board</span></button>
         <div class="side-nav-divider"></div>
         <div class="side-nav-section-label">Daily</div>
-        <button type="button" class="side-nav-item side-nav-tool" id="standupBtn" title="Daily Standup"><i data-lucide="sun" class="icon-sm"></i><span class="side-nav-label">Standup</span></button>
         <button type="button" class="side-nav-item side-nav-tool" id="quickWinBtn" title="Quick Win"><i data-lucide="trophy" class="icon-sm"></i><span class="side-nav-label">Quick Win</span></button>
-        <button type="button" class="side-nav-item side-nav-tool" id="weeklyReviewBtn" title="Weekly Review"><i data-lucide="bar-chart-3" class="icon-sm"></i><span class="side-nav-label">Weekly Review</span></button>
         <button type="button" class="side-nav-item side-nav-view" id="habitsWorkspaceBtn" title="Habits — daily check-ins and streaks" hidden><i data-lucide="flame" class="icon-sm"></i><span class="side-nav-label">Habits</span></button>
         <div class="side-nav-divider"></div>
         <div class="side-nav-section-label">Focus</div>
         <button type="button" class="side-nav-item side-nav-view" id="focusTimerWorkspaceBtn" title="Focus Timer — timed work session"><i data-lucide="timer" class="icon-sm"></i><span class="side-nav-label">Focus Timer</span></button>
         <div class="side-nav-divider"></div>
         <div class="side-nav-section-label">Write</div>
-        <button type="button" class="side-nav-item side-nav-view" id="deskFilesBtn" title="Notebook — saved notes in your workbook"><i data-lucide="file-text" class="icon-sm"></i><span class="side-nav-label">Notebook</span></button>
-        <button type="button" class="side-nav-item side-nav-view" id="scratchpadWorkspaceBtn" title="Scratchpad — ephemeral dump pad" hidden><i data-lucide="sticky-note" class="icon-sm"></i><span class="side-nav-label">Scratch</span></button>
-        <button type="button" class="side-nav-item side-nav-view" id="snippetsWorkspaceBtn" title="Snippets — short reusable text"><i data-lucide="scissors" class="icon-sm"></i><span class="side-nav-label">Snippets</span></button>
-        <button type="button" class="side-nav-item side-nav-view" id="noteCompareBtn" title="Compare pasted text (line diff)"><i data-lucide="git-compare" class="icon-sm"></i><span class="side-nav-label">Compare</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="deskFilesBtn" title="Notebook — notes, snippets and scratchpad"><i data-lucide="file-text" class="icon-sm"></i><span class="side-nav-label">Notebook</span></button>
         <div class="side-nav-divider"></div>
         <div class="side-nav-section-label">Team</div>
-        <button type="button" class="side-nav-item side-nav-view" id="calendarWorkspaceBtn" title="Team calendar — PTO and events"><i data-lucide="calendar" class="icon-sm"></i><span class="side-nav-label">Calendar</span><span class="side-nav-badge" id="calendarNavBadge" hidden aria-hidden="true"></span></button>
-        <button type="button" class="side-nav-item side-nav-view" id="peopleWorkspaceBtn" title="People — team roster"><i data-lucide="users" class="icon-sm"></i><span class="side-nav-label">People</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="calendarWorkspaceBtn" title="Calendar — PTO, events, meetings and team"><i data-lucide="calendar" class="icon-sm"></i><span class="side-nav-label">Calendar</span><span class="side-nav-badge" id="calendarNavBadge" hidden aria-hidden="true"></span></button>
         <div class="side-nav-divider"></div>
         <div class="side-nav-section-label">Library</div>
         <button type="button" class="side-nav-item side-nav-view" id="linkLibraryBtn" title="Links — saved URLs open in your browser"><i data-lucide="bookmark" class="icon-sm"></i><span class="side-nav-label">Links</span></button>
         <button type="button" class="side-nav-item side-nav-view" id="musicPlayerBtn" title="Music — saved YouTube links"><i data-lucide="headphones" class="icon-sm"></i><span class="side-nav-label">Music</span></button>
         <div class="side-nav-divider"></div>
         <div class="side-nav-section-label">Progress</div>
-        <button type="button" class="side-nav-item side-nav-view" id="historyWorkspaceBtn" title="Archive and activity log (table view)"><i data-lucide="history" class="icon-sm"></i><span class="side-nav-label">History</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="reviewWorkspaceBtn" title="Review — today's standup, this week, history and saved CSVs"><i data-lucide="bar-chart-3" class="icon-sm"></i><span class="side-nav-label">Review</span></button>
         <button type="button" class="side-nav-item side-nav-view" id="achievementsBtn" title="Achievements"><i data-lucide="award" class="icon-sm"></i><span class="side-nav-label">Achievements</span></button>
     </div>
     <div id="musicMiniRailHint" class="music-mini-rail-hint" role="note" hidden>
@@ -293,33 +287,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     </div>
                 </section>
 
-                <section class="stats-dash-card stats-dash-card--burndown burndown-container" aria-labelledby="statsDashBurndownTitle" title="Open vs completed work over the last 14 days. Hover a day for card names.">
-                    <header class="stats-dash-card__head">
-                        <h4 class="stats-dash-card__title" id="statsDashBurndownTitle"><i data-lucide="trending-down" class="icon-sm" aria-hidden="true"></i> Burndown</h4>
-                    </header>
-                    <div class="stats-dash-card__body">
-                        <div class="burndown-legend" aria-hidden="true">
-                            <span class="burndown-legend-item burndown-legend-item--open"><span class="burndown-legend-swatch"></span> Open</span>
-                            <span class="burndown-legend-item burndown-legend-item--done"><span class="burndown-legend-swatch"></span> Done</span>
-                        </div>
-                        <div class="burndown-chart-wrap">
-                            <div class="burndown-chart" id="burndownChart" role="img" aria-label="Burndown chart loading"></div>
-                            <div class="burndown-detail-popover" id="burndownDetailPopover" hidden role="tooltip"></div>
-                        </div>
-                    </div>
-                </section>
 
-                <section class="stats-dash-card stats-dash-card--activity activity-heatmap-container" aria-labelledby="statsDashActivityTitle" title="Completions and quick wins per day (26 weeks). Hover for details.">
-                    <header class="stats-dash-card__head">
-                        <h4 class="stats-dash-card__title" id="statsDashActivityTitle"><i data-lucide="grid-3x3" class="icon-sm" aria-hidden="true"></i> Activity</h4>
-                    </header>
-                    <div class="stats-dash-card__body">
-                        <div class="activity-heatmap-chart-wrap">
-                            <div class="activity-heatmap-chart" id="activityHeatmapChart" role="img" aria-label="Activity heatmap loading"></div>
-                            <div class="activity-heatmap-popover chart-detail-popover" id="activityHeatmapPopover" hidden role="tooltip"></div>
-                        </div>
-                    </div>
-                </section>
             </div>
         </div>
     </div>
@@ -659,6 +627,12 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                                     <button type="button" class="icon-btn desk-files-pin-btn" id="deskFilesPinBtn" title="Pin to top" aria-label="Pin to top" aria-pressed="false" disabled>
                                         <i data-lucide="star" class="icon-sm" aria-hidden="true"></i>
                                     </button>
+                                    <button type="button" class="icon-btn desk-files-copy-btn" id="deskFilesCopyBtn" title="Copy note text" aria-label="Copy note text" disabled>
+                                        <i data-lucide="copy" class="icon-sm" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="icon-btn desk-files-compare-btn" id="deskFilesCompareBtn" title="Compare this note with other text" aria-label="Compare this note with other text" disabled>
+                                        <i data-lucide="git-compare" class="icon-sm" aria-hidden="true"></i>
+                                    </button>
                                     <button type="button" class="icon-btn desk-files-close-note-btn" id="deskFilesCloseNoteBtn" title="Close note — saves if needed, then returns to the list" aria-label="Close note" disabled>
                                         <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
                                     </button>
@@ -781,6 +755,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
             <div class="note-compare-toolbar">
                 <p class="note-compare-lead">Paste or type on the left and right, then <strong>Compare</strong> for a line-by-line diff.</p>
                 <div class="note-compare-toolbar-actions">
+                    <button type="button" class="desk-files-action-btn" id="noteCompareBackBtn" title="Back to Notebook"><i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i> Notebook</button>
                     <button type="button" class="note-compare-swap-btn" id="noteCompareSwapBtn" title="Swap left and right text" aria-label="Swap left and right"><i data-lucide="arrow-left-right" class="icon-sm" aria-hidden="true"></i></button>
                     <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="noteCompareRunBtn">Compare</button>
                 </div>
@@ -801,6 +776,299 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+<div id="reviewWorkspace" class="workspace-history workspace-review" role="region" aria-label="Review" hidden>
+    <div class="review-workspace-main">
+        <div class="review-modal-tabs review-workspace-tabs" role="tablist" aria-label="Review views">
+            <button type="button" class="review-tab is-active" role="tab" aria-selected="true" data-review-view="today" aria-controls="reviewViewToday"><i data-lucide="sun" class="icon-sm"></i> Today</button>
+            <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="week" aria-controls="reviewViewWeek"><i data-lucide="bar-chart-3" class="icon-sm"></i> This week</button>
+            <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="history" aria-controls="reviewViewHistory"><i data-lucide="history" class="icon-sm"></i> History</button>
+            <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="exports" aria-controls="reviewViewExports"><i data-lucide="file-spreadsheet" class="icon-sm"></i> Saved CSVs</button>
+        </div>
+
+        <section id="reviewViewToday" class="review-view standup-modal__body" role="tabpanel" aria-label="Today">
+
+            <section class="productivity-section" aria-labelledby="standupYesterdayHeading">
+                <div class="productivity-section-head">
+                    <h4 id="standupYesterdayHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Yesterday</h4>
+                </div>
+                <p class="productivity-section-subtitle">What you completed</p>
+                <ul class="productivity-item-list" id="standupYesterday"></ul>
+            </section>
+            <section class="productivity-section" aria-labelledby="standupTodayHeading">
+                <div class="productivity-section-head">
+                    <h4 id="standupTodayHeading"><i data-lucide="crosshair" class="icon-sm"></i> Today</h4>
+                    <button type="button" class="productivity-section-link" id="standupOpenTodayBtn" title="Show cards due today on the board"><i data-lucide="map-pin" class="icon-sm"></i> Due today</button>
+                </div>
+                <p class="productivity-section-subtitle">What you're working on</p>
+                <ul class="productivity-item-list" id="standupToday"></ul>
+            </section>
+            <section class="productivity-section" aria-labelledby="standupBlockersHeading">
+                <div class="productivity-section-head">
+                    <h4 id="standupBlockersHeading"><i data-lucide="construction" class="icon-sm"></i> Blockers</h4>
+                </div>
+                <p class="productivity-section-subtitle">What's in your way</p>
+                <ul class="productivity-item-list" id="standupBlockers"></ul>
+            </section>
+        
+            <div class="modal-buttons standup-modal__footer">
+                <button type="button" class="save-btn" id="standupCopy"><i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard</button>
+            </div>
+        </section>
+
+        <section id="reviewViewWeek" class="review-view review-modal" role="tabpanel" aria-label="This week" hidden>
+            <p class="productivity-modal-subtitle" id="reviewWeekRange">This work week</p>
+
+                <div class="review-summary review-summary--cards" id="reviewSummary">
+                    <article class="review-stat-card review-stat-card--completed">
+                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
+                        <span class="review-stat-card__body">
+                            <span class="review-stat-card__value" id="reviewCompleted">0</span>
+                            <span class="review-stat-card__label">Completed</span>
+                        </span>
+                    </article>
+                    <article class="review-stat-card review-stat-card--wins">
+                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="trophy" class="icon-sm"></i></span>
+                        <span class="review-stat-card__body">
+                            <span class="review-stat-card__value" id="reviewQuickWins">0</span>
+                            <span class="review-stat-card__label">Quick wins</span>
+                        </span>
+                    </article>
+                    <article class="review-stat-card review-stat-card--created">
+                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="plus-circle" class="icon-sm"></i></span>
+                        <span class="review-stat-card__body">
+                            <span class="review-stat-card__value" id="reviewCreated">0</span>
+                            <span class="review-stat-card__label">Created</span>
+                        </span>
+                    </article>
+                    <article class="review-stat-card review-stat-card--avg">
+                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="timer" class="icon-sm"></i></span>
+                        <span class="review-stat-card__body">
+                            <span class="review-stat-card__value" id="reviewAvgDays">0</span>
+                            <span class="review-stat-card__label">Avg days</span>
+                        </span>
+                    </article>
+                </div>
+                <div class="review-sections">
+                    <section class="review-section review-section--wins" aria-labelledby="reviewQuickWinsHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewQuickWinsHeading"><i data-lucide="trophy" class="icon-sm"></i> Quick wins</h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewQuickWinsList"></ul>
+                    </section>
+                    <section class="review-section review-section--completed" aria-labelledby="reviewCompletedHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewCompletedHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Completed tasks</h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewCompletedList"></ul>
+                    </section>
+                    <section class="review-section review-section--doing" aria-labelledby="reviewInProgressHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewInProgressHeading"><i data-lucide="hammer" class="icon-sm"></i> In progress</h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewInProgressList"></ul>
+                    </section>
+                    <section class="review-section review-section--aging" id="reviewAgingSection" aria-labelledby="reviewAgingHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewAgingHeading"><i data-lucide="timer" class="icon-sm"></i> Aging in Doing <span class="review-section-sub" id="reviewAgingSub"></span></h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewAgingList"></ul>
+                    </section>
+                    <section class="review-section review-section--overdue" aria-labelledby="reviewOverdueHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewOverdueHeading"><i data-lucide="alert-circle" class="icon-sm"></i> Overdue</h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewOverdueList"></ul>
+                    </section>
+                </div>
+            
+            <div class="stats-dash-layout stats-dash-layout--compact review-week-charts">
+                <section class="stats-dash-card stats-dash-card--burndown burndown-container" aria-labelledby="statsDashBurndownTitle" title="Open vs completed work over the last 14 days. Hover a day for card names.">
+                    <header class="stats-dash-card__head">
+                        <h4 class="stats-dash-card__title" id="statsDashBurndownTitle"><i data-lucide="trending-down" class="icon-sm" aria-hidden="true"></i> Burndown</h4>
+                    </header>
+                    <div class="stats-dash-card__body">
+                        <div class="burndown-legend" aria-hidden="true">
+                            <span class="burndown-legend-item burndown-legend-item--open"><span class="burndown-legend-swatch"></span> Open</span>
+                            <span class="burndown-legend-item burndown-legend-item--done"><span class="burndown-legend-swatch"></span> Done</span>
+                        </div>
+                        <div class="burndown-chart-wrap">
+                            <div class="burndown-chart" id="burndownChart" role="img" aria-label="Burndown chart loading"></div>
+                            <div class="burndown-detail-popover" id="burndownDetailPopover" hidden role="tooltip"></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="stats-dash-card stats-dash-card--activity activity-heatmap-container" aria-labelledby="statsDashActivityTitle" title="Completions and quick wins per day (26 weeks). Hover for details.">
+                    <header class="stats-dash-card__head">
+                        <h4 class="stats-dash-card__title" id="statsDashActivityTitle"><i data-lucide="grid-3x3" class="icon-sm" aria-hidden="true"></i> Activity</h4>
+                    </header>
+                    <div class="stats-dash-card__body">
+                        <div class="activity-heatmap-chart-wrap">
+                            <div class="activity-heatmap-chart" id="activityHeatmapChart" role="img" aria-label="Activity heatmap loading"></div>
+                            <div class="activity-heatmap-popover chart-detail-popover" id="activityHeatmapPopover" hidden role="tooltip"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="modal-buttons review-modal__footer">
+                <button type="button" class="save-btn" id="reviewExport"><i data-lucide="file-text" class="icon-sm"></i> Export summary</button>
+            </div>
+        </section>
+
+        <section id="reviewViewHistory" class="review-view" role="tabpanel" aria-label="History" hidden>
+
+    <div class="history-main">
+        <section class="history-dash workspace-dash" id="historyDash" aria-label="History summary" hidden>
+            <div class="workspace-dash-stats history-dash-stats">
+                <button type="button" class="workspace-stat-card workspace-stat-card--clickable history-dash-stat" data-history-dash="archive-all" title="Show archive tab">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="archive" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" id="historyDashArchived">0</span>
+                    <span class="workspace-stat-card__label">Archived</span>
+                </button>
+                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--warning history-dash-stat history-dash-stat--auto" data-history-dash="archive-auto" title="Filter auto-archived">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="timer" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" id="historyDashAuto">0</span>
+                    <span class="workspace-stat-card__label">Auto-archived</span>
+                </button>
+                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--info history-dash-stat history-dash-stat--activity" data-history-dash="activity-all" title="Show activity tab">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="activity" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" id="historyDashWeekActivity">0</span>
+                    <span class="workspace-stat-card__label">Activity (7d)</span>
+                </button>
+                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--success history-dash-stat history-dash-stat--completed" data-history-dash="activity-completed" title="Filter completions">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" id="historyDashCompletions">0</span>
+                    <span class="workspace-stat-card__label">Completions (7d)</span>
+                </button>
+            </div>
+            <p class="history-dash-lead workspace-dash-lead" id="historyDashLead"></p>
+        </section>
+        <div class="history-tabs" role="tablist" aria-label="History views">
+            <button type="button" class="history-tab active" role="tab" data-history-tab="archive" aria-selected="true" id="historyTabArchive">
+                <i data-lucide="archive" class="icon-sm" aria-hidden="true"></i>
+                Archive
+                <span class="history-tab-count" id="historyArchiveCount">0</span>
+            </button>
+            <button type="button" class="history-tab" role="tab" data-history-tab="activity" aria-selected="false" id="historyTabActivity">
+                <i data-lucide="activity" class="icon-sm" aria-hidden="true"></i>
+                Activity
+                <span class="history-tab-count" id="historyActivityCount">0</span>
+            </button>
+        </div>
+        <div id="historyPanelArchive" class="history-panel history-panel--active" role="tabpanel" aria-labelledby="historyTabArchive">
+            <div class="history-toolbar">
+                <div class="history-search-wrap" id="historySearchWrap">
+                    <i data-lucide="search" class="history-search-icon icon-sm" aria-hidden="true"></i>
+                    <input type="search" id="historySearchInput" placeholder="Search archived cards…" autocomplete="off" aria-label="Search archive" />
+                </div>
+                <div class="history-archive-source-filters" id="historyArchiveSourceFilters" role="group" aria-label="Filter by archive source">
+                    <button type="button" class="history-source-filter active" data-source="all">All</button>
+                    <button type="button" class="history-source-filter" data-source="manual">Manual</button>
+                    <button type="button" class="history-source-filter" data-source="auto">Auto</button>
+                </div>
+            </div>
+            <div class="history-table-wrap">
+                <table class="card-table" id="historyArchiveTable" aria-label="Archived cards">
+                    <colgroup>
+                        <col class="history-archive-col history-archive-col--title" />
+                        <col class="history-archive-col history-archive-col--source" />
+                        <col class="history-archive-col history-archive-col--priority" />
+                        <col class="history-archive-col history-archive-col--labels" />
+                        <col class="history-archive-col history-archive-col--date" />
+                        <col class="history-archive-col history-archive-col--date" />
+                        <col class="history-archive-col history-archive-col--desc" />
+                        <col class="history-archive-col history-archive-col--actions" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="history-sort" data-sort="title">Title</th>
+                            <th class="history-sort" data-sort="source">Source</th>
+                            <th class="history-sort" data-sort="priority">Priority</th>
+                            <th class="history-sort" data-sort="labels">Labels</th>
+                            <th class="history-sort" data-sort="completed">Completed</th>
+                            <th class="history-sort" data-sort="created">Created</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyArchiveTbody">
+                        <tr><td colspan="8" class="history-table-empty">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="history-pagination" id="historyArchivePagination" aria-label="Archive table pagination"></nav>
+        </div>
+        <div id="historyPanelActivity" class="history-panel" role="tabpanel" aria-labelledby="historyTabActivity" hidden>
+            <div class="history-toolbar">
+                <div class="history-search-wrap">
+                    <i data-lucide="search" class="history-search-icon icon-sm" aria-hidden="true"></i>
+                    <input type="search" id="historyActivitySearchInput" placeholder="Search activity…" autocomplete="off" aria-label="Search activity" />
+                </div>
+                <div class="history-activity-filters" id="historyActivityFilters" role="group" aria-label="Filter by action type">
+                    <button type="button" class="history-activity-filter active" data-activity-filter="all">All</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="moved">Moved</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="completed">Completed</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="archived">Archived</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="created">Created</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="deleted">Deleted</button>
+                </div>
+            </div>
+            <div class="history-table-wrap">
+                <table class="card-table" id="historyActivityTable" aria-label="Activity log">
+                    <thead>
+                        <tr>
+                            <th class="history-sort" data-sort="time">Time</th>
+                            <th class="history-sort" data-sort="action">Action</th>
+                            <th class="history-sort" data-sort="card">Card</th>
+                            <th class="history-sort" data-sort="details">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyActivityTbody">
+                        <tr><td colspan="4" class="history-table-empty">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="history-pagination" id="historyActivityPagination" aria-label="Activity table pagination"></nav>
+        </div>
+    </div>
+
+        </section>
+
+        <section id="reviewViewExports" class="review-view review-tab-panel--exports" role="tabpanel" aria-label="Saved CSVs" hidden>
+
+                <p class="review-exports-lead">Friday snapshots from <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> on the server (cards created or completed in the prior 7 days, plus quick wins from the same window). Preview shows a subset of columns; download for the full CSV.</p>
+                <div class="weekly-exports-files-wrap">
+                    <table class="weekly-exports-files-table" aria-label="Weekly export files">
+                        <thead>
+                            <tr>
+                                <th scope="col">Export date</th>
+                                <th scope="col">File</th>
+                                <th scope="col">Size</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weeklyExportsFileTbody"></tbody>
+                    </table>
+                    <p class="weekly-exports-empty" id="weeklyExportsFileEmpty" hidden>No weekly CSV files yet. They appear after the scheduled Friday export (or when the server writes the first snapshot).</p>
+                    <nav class="weekly-exports-pager" id="weeklyExportsFilesPager" aria-label="Export files pagination"></nav>
+                </div>
+                <div class="weekly-exports-preview-wrap" id="weeklyExportsPreviewWrap" hidden>
+                    <div class="weekly-exports-preview-head">
+                        <h4 class="weekly-exports-preview-title"><i data-lucide="table" class="icon-sm"></i> Preview <span id="weeklyExportsPreviewName"></span></h4>
+                        <a class="weekly-exports-download-link" id="weeklyExportsDownloadLink" href="#" download><i data-lucide="download" class="icon-sm"></i> Download</a>
+                    </div>
+                    <div class="weekly-exports-preview-scroll">
+                        <table class="weekly-exports-preview-table" id="weeklyExportsPreviewTable">
+                            <thead id="weeklyExportsPreviewThead"></thead>
+                            <tbody id="weeklyExportsPreviewTbody"></tbody>
+                        </table>
+                    </div>
+                    <nav class="weekly-exports-pager" id="weeklyExportsRowsPager" aria-label="Preview rows pagination"></nav>
+                </div>
+            
+        </section>
     </div>
 </div>
 
@@ -933,122 +1201,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     </div>
 </div>
 
-<div id="historyWorkspace" class="workspace-history" role="region" aria-label="History" hidden>
-    <div class="history-main">
-        <section class="history-dash workspace-dash" id="historyDash" aria-label="History summary" hidden>
-            <div class="workspace-dash-stats history-dash-stats">
-                <button type="button" class="workspace-stat-card workspace-stat-card--clickable history-dash-stat" data-history-dash="archive-all" title="Show archive tab">
-                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="archive" class="icon-sm"></i></span>
-                    <span class="workspace-stat-card__value" id="historyDashArchived">0</span>
-                    <span class="workspace-stat-card__label">Archived</span>
-                </button>
-                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--warning history-dash-stat history-dash-stat--auto" data-history-dash="archive-auto" title="Filter auto-archived">
-                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="timer" class="icon-sm"></i></span>
-                    <span class="workspace-stat-card__value" id="historyDashAuto">0</span>
-                    <span class="workspace-stat-card__label">Auto-archived</span>
-                </button>
-                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--info history-dash-stat history-dash-stat--activity" data-history-dash="activity-all" title="Show activity tab">
-                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="activity" class="icon-sm"></i></span>
-                    <span class="workspace-stat-card__value" id="historyDashWeekActivity">0</span>
-                    <span class="workspace-stat-card__label">Activity (7d)</span>
-                </button>
-                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--success history-dash-stat history-dash-stat--completed" data-history-dash="activity-completed" title="Filter completions">
-                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
-                    <span class="workspace-stat-card__value" id="historyDashCompletions">0</span>
-                    <span class="workspace-stat-card__label">Completions (7d)</span>
-                </button>
-            </div>
-            <p class="history-dash-lead workspace-dash-lead" id="historyDashLead"></p>
-        </section>
-        <div class="history-tabs" role="tablist" aria-label="History views">
-            <button type="button" class="history-tab active" role="tab" data-history-tab="archive" aria-selected="true" id="historyTabArchive">
-                <i data-lucide="archive" class="icon-sm" aria-hidden="true"></i>
-                Archive
-                <span class="history-tab-count" id="historyArchiveCount">0</span>
-            </button>
-            <button type="button" class="history-tab" role="tab" data-history-tab="activity" aria-selected="false" id="historyTabActivity">
-                <i data-lucide="activity" class="icon-sm" aria-hidden="true"></i>
-                Activity
-                <span class="history-tab-count" id="historyActivityCount">0</span>
-            </button>
-        </div>
-        <div id="historyPanelArchive" class="history-panel history-panel--active" role="tabpanel" aria-labelledby="historyTabArchive">
-            <div class="history-toolbar">
-                <div class="history-search-wrap" id="historySearchWrap">
-                    <i data-lucide="search" class="history-search-icon icon-sm" aria-hidden="true"></i>
-                    <input type="search" id="historySearchInput" placeholder="Search archived cards…" autocomplete="off" aria-label="Search archive" />
-                </div>
-                <div class="history-archive-source-filters" id="historyArchiveSourceFilters" role="group" aria-label="Filter by archive source">
-                    <button type="button" class="history-source-filter active" data-source="all">All</button>
-                    <button type="button" class="history-source-filter" data-source="manual">Manual</button>
-                    <button type="button" class="history-source-filter" data-source="auto">Auto</button>
-                </div>
-            </div>
-            <div class="history-table-wrap">
-                <table class="card-table" id="historyArchiveTable" aria-label="Archived cards">
-                    <colgroup>
-                        <col class="history-archive-col history-archive-col--title" />
-                        <col class="history-archive-col history-archive-col--source" />
-                        <col class="history-archive-col history-archive-col--priority" />
-                        <col class="history-archive-col history-archive-col--labels" />
-                        <col class="history-archive-col history-archive-col--date" />
-                        <col class="history-archive-col history-archive-col--date" />
-                        <col class="history-archive-col history-archive-col--desc" />
-                        <col class="history-archive-col history-archive-col--actions" />
-                    </colgroup>
-                    <thead>
-                        <tr>
-                            <th class="history-sort" data-sort="title">Title</th>
-                            <th class="history-sort" data-sort="source">Source</th>
-                            <th class="history-sort" data-sort="priority">Priority</th>
-                            <th class="history-sort" data-sort="labels">Labels</th>
-                            <th class="history-sort" data-sort="completed">Completed</th>
-                            <th class="history-sort" data-sort="created">Created</th>
-                            <th>Description</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyArchiveTbody">
-                        <tr><td colspan="8" class="history-table-empty">Loading…</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <nav class="history-pagination" id="historyArchivePagination" aria-label="Archive table pagination"></nav>
-        </div>
-        <div id="historyPanelActivity" class="history-panel" role="tabpanel" aria-labelledby="historyTabActivity" hidden>
-            <div class="history-toolbar">
-                <div class="history-search-wrap">
-                    <i data-lucide="search" class="history-search-icon icon-sm" aria-hidden="true"></i>
-                    <input type="search" id="historyActivitySearchInput" placeholder="Search activity…" autocomplete="off" aria-label="Search activity" />
-                </div>
-                <div class="history-activity-filters" id="historyActivityFilters" role="group" aria-label="Filter by action type">
-                    <button type="button" class="history-activity-filter active" data-activity-filter="all">All</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="moved">Moved</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="completed">Completed</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="archived">Archived</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="created">Created</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="deleted">Deleted</button>
-                </div>
-            </div>
-            <div class="history-table-wrap">
-                <table class="card-table" id="historyActivityTable" aria-label="Activity log">
-                    <thead>
-                        <tr>
-                            <th class="history-sort" data-sort="time">Time</th>
-                            <th class="history-sort" data-sort="action">Action</th>
-                            <th class="history-sort" data-sort="card">Card</th>
-                            <th class="history-sort" data-sort="details">Details</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyActivityTbody">
-                        <tr><td colspan="4" class="history-table-empty">Loading…</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <nav class="history-pagination" id="historyActivityPagination" aria-label="Activity table pagination"></nav>
-        </div>
-    </div>
-</div>
 
 <div id="habitsWorkspace" class="workspace-habits" role="region" aria-label="Habits" hidden>
     <div class="habits-main">
@@ -1063,22 +1215,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     </div>
 </div>
 
-<div id="scratchpadWorkspace" class="workspace-scratchpad" role="region" aria-label="Scratchpad" hidden>
-    <div class="scratchpad-main">
-        <div class="scratchpad-head">
-            <div>
-                <h2>Scratchpad</h2>
-                <p class="scratchpad-lead">Ephemeral dump pad — autosaves. Clears after 7 days idle, or clear anytime.</p>
-            </div>
-            <div class="scratchpad-actions">
-                <button type="button" class="desk-files-action-btn" id="scratchpadSaveBtn"><i data-lucide="save" class="icon-sm"></i> Save</button>
-                <button type="button" class="desk-files-action-btn desk-files-action-btn--danger" id="scratchpadClearBtn"><i data-lucide="eraser" class="icon-sm"></i> Clear</button>
-            </div>
-        </div>
-        <textarea id="scratchpadBody" class="scratchpad-body" placeholder="Brain dump, scratch notes, temp paste…" spellcheck="true"></textarea>
-        <p class="scratchpad-status" id="scratchpadStatus" aria-live="polite"></p>
-    </div>
-</div>
 
 <!-- Add habit -->
 <div class="modal-overlay" id="habitEntryModal" role="dialog" aria-modal="true" aria-labelledby="habitEntryModalTitle" aria-hidden="true">
@@ -1120,41 +1256,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     </div>
 </div>
 
-<div id="snippetsWorkspace" class="workspace-snippets" role="region" aria-label="Snippets" hidden>
-    <div class="snippets-shell">
-        <aside class="snippets-sidebar">
-            <div class="snippets-sidebar-head">
-                <h2 class="snippets-sidebar-title">Snippets</h2>
-                <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="snippetsNewBtn"><i data-lucide="plus" class="icon-sm"></i> New</button>
-            </div>
-            <input type="search" class="snippets-search" id="snippetsSearch" placeholder="Search snippets…" autocomplete="off" aria-label="Search snippets" />
-            <div class="snippets-list" id="snippetsList"></div>
-        </aside>
-        <section class="snippets-editor" aria-label="Snippet editor">
-            <div class="snippets-editor-empty" id="snippetsEditorEmpty">Select a snippet or create one.</div>
-            <div id="snippetsEditorForm" hidden>
-                <div class="snippets-editor-toolbar">
-                    <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="snippetsCopyBtn"><i data-lucide="copy" class="icon-sm"></i> Copy</button>
-                    <button type="button" class="desk-files-action-btn" id="snippetsSaveBtn" disabled>Save</button>
-                    <button type="button" class="icon-btn snippets-pin-btn" id="snippetsPinBtn" title="Pin" aria-pressed="false"><i data-lucide="star" class="icon-sm"></i></button>
-                    <button type="button" class="desk-files-action-btn desk-files-action-btn--danger" id="snippetsDeleteBtn">Delete</button>
-                </div>
-                <div class="snippets-field">
-                    <label for="snippetsTitleInput">Title</label>
-                    <input type="text" id="snippetsTitleInput" maxlength="200" />
-                </div>
-                <div class="snippets-field">
-                    <label for="snippetsBodyInput">Body</label>
-                    <textarea id="snippetsBodyInput" maxlength="20000" placeholder="Paste text you reuse often…"></textarea>
-                </div>
-                <div class="snippets-field">
-                    <label for="snippetsTagsInput">Tags</label>
-                    <input type="text" id="snippetsTagsInput" maxlength="500" placeholder="standup, pr, reply…" />
-                </div>
-            </div>
-        </section>
-    </div>
-</div>
 
 <div id="peopleWorkspace" class="workspace-people" role="region" aria-label="People" hidden>
     <div class="people-main">
@@ -1263,6 +1364,14 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                 <h4><i data-lucide="users" class="icon-sm"></i> Who’s out</h4>
                 <p class="morning-briefing-text" id="morningBriefingOutText"></p>
             </section>
+            <section class="morning-briefing-section" id="morningBriefingMeetingsSection" hidden>
+                <h4><i data-lucide="calendar-clock" class="icon-sm"></i> Meetings today</h4>
+                <ul class="morning-briefing-list" id="morningBriefingMeetingsList"></ul>
+            </section>
+            <section class="morning-briefing-section" id="morningBriefingChecklistSection" hidden>
+                <h4><i data-lucide="list-checks" class="icon-sm"></i> <span id="morningBriefingChecklistTitle">Routine check-in</span> <span class="morning-briefing-pill" id="morningBriefingChecklistProgress"></span></h4>
+                <ul class="recurring-checklist-list" id="morningBriefingChecklistList"></ul>
+            </section>
             <section class="morning-briefing-section" id="morningBriefingAgingSection" hidden>
                 <h4><i data-lucide="timer" class="icon-sm"></i> Aging in Doing</h4>
                 <ul class="morning-briefing-list" id="morningBriefingAgingList"></ul>
@@ -1271,7 +1380,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         </div>
         <div class="modal-buttons morning-briefing-modal__footer">
             <button type="button" class="desk-files-action-btn" id="morningBriefingTodayBtn"><i data-lucide="sunrise" class="icon-sm"></i> Open Today</button>
-            <button type="button" class="desk-files-action-btn" id="morningBriefingStandupBtn"><i data-lucide="sun" class="icon-sm"></i> Standup</button>
+            <button type="button" class="desk-files-action-btn" id="morningBriefingStandupBtn"><i data-lucide="sun" class="icon-sm"></i> Review today</button>
             <button type="button" class="save-btn" id="morningBriefingDismissBtn">Got it</button>
         </div>
     </div>
@@ -1534,23 +1643,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     </div>
 </div>
 
-<!-- Board starter packs (bulk cards + optional desk note) -->
-<div class="modal-overlay" id="boardStarterPacksModal" role="dialog" aria-modal="true" aria-labelledby="boardStarterPacksTitle" aria-hidden="true">
-    <div class="modal modal--board board-starter-packs-modal">
-        <div class="modal-header">
-            <h3 id="boardStarterPacksTitle"><i data-lucide="layout-template" class="icon-md"></i> Starter packs</h3>
-            <button type="button" class="modal-close" id="boardStarterPacksCloseX" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
-        </div>
-        <div class="modal-body board-starter-packs-body">
-            <p class="board-starter-packs-intro">Presets add multiple cards to your board at once (columns stay To Do / Doing / Done). Each run uses a short ID on titles so moves stay unambiguous.</p>
-            <div id="boardStarterPacksList" class="board-starter-packs-list" role="radiogroup" aria-label="Choose a pack"></div>
-        </div>
-        <div class="modal-buttons">
-            <button type="button" class="cancel-btn" id="boardStarterPacksCancel">Close</button>
-            <button type="button" class="save-btn" id="boardStarterPacksApply">Apply pack</button>
-        </div>
-    </div>
-</div>
 
 <!-- Add Item Modal -->
 <div class="modal-overlay" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
@@ -1601,6 +1693,16 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     <div class="form-group">
                         <label for="addCardDue">Due date</label>
                         <input id="addCardDue" type="date" name="dueDate" />
+                    </div>
+                    <div class="form-group">
+                        <label for="addCardRepeat">Repeat</label>
+                        <select id="addCardRepeat" name="repeat" title="Create this card again on a schedule (manage in Settings → Recurring cards)">
+                            <option value="">Doesn't repeat</option>
+                            <option value="daily">Every day</option>
+                            <option value="weekdays">Every weekday</option>
+                            <option value="weekly">Every week</option>
+                            <option value="monthly">Every month</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -1740,124 +1842,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         <div class="confirm-buttons">
             <button type="button" class="cancel-btn" id="deskFileDeleteCancel">Cancel</button>
             <button type="button" class="delete-confirm" id="deskFileDeleteConfirm"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
-        </div>
-    </div>
-</div>
-
-<!-- Weekly Review Modal -->
-<div class="modal-overlay" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
-    <div class="modal modal--board review-modal">
-        <div class="modal-header">
-            <div class="productivity-modal-title-block">
-                <h3 id="reviewModalTitle"><i data-lucide="bar-chart-3" class="icon-md"></i> Weekly Review</h3>
-                <p class="productivity-modal-subtitle" id="reviewWeekRange">This work week</p>
-            </div>
-            <button class="modal-close" id="reviewCloseX" type="button" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
-        </div>
-        <div class="modal-body review-modal__body">
-            <div class="review-modal-tabs" role="tablist" aria-label="Weekly review views">
-                <button type="button" class="review-tab is-active" id="reviewTabThisWeekBtn" role="tab" aria-selected="true" aria-controls="reviewPanelThisWeek" data-review-tab="this-week">This week</button>
-                <button type="button" class="review-tab" id="reviewTabExportsBtn" role="tab" aria-selected="false" aria-controls="reviewPanelExports" data-review-tab="exports">Saved CSVs</button>
-            </div>
-            <div id="reviewPanelThisWeek" class="review-tab-panel" role="tabpanel" aria-labelledby="reviewTabThisWeekBtn">
-                <div class="review-summary review-summary--cards" id="reviewSummary">
-                    <article class="review-stat-card review-stat-card--completed">
-                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
-                        <span class="review-stat-card__body">
-                            <span class="review-stat-card__value" id="reviewCompleted">0</span>
-                            <span class="review-stat-card__label">Completed</span>
-                        </span>
-                    </article>
-                    <article class="review-stat-card review-stat-card--wins">
-                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="trophy" class="icon-sm"></i></span>
-                        <span class="review-stat-card__body">
-                            <span class="review-stat-card__value" id="reviewQuickWins">0</span>
-                            <span class="review-stat-card__label">Quick wins</span>
-                        </span>
-                    </article>
-                    <article class="review-stat-card review-stat-card--created">
-                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="plus-circle" class="icon-sm"></i></span>
-                        <span class="review-stat-card__body">
-                            <span class="review-stat-card__value" id="reviewCreated">0</span>
-                            <span class="review-stat-card__label">Created</span>
-                        </span>
-                    </article>
-                    <article class="review-stat-card review-stat-card--avg">
-                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="timer" class="icon-sm"></i></span>
-                        <span class="review-stat-card__body">
-                            <span class="review-stat-card__value" id="reviewAvgDays">0</span>
-                            <span class="review-stat-card__label">Avg days</span>
-                        </span>
-                    </article>
-                </div>
-                <div class="review-sections">
-                    <section class="review-section review-section--wins" aria-labelledby="reviewQuickWinsHeading">
-                        <div class="productivity-section-head">
-                            <h4 id="reviewQuickWinsHeading"><i data-lucide="trophy" class="icon-sm"></i> Quick wins</h4>
-                        </div>
-                        <ul class="productivity-item-list" id="reviewQuickWinsList"></ul>
-                    </section>
-                    <section class="review-section review-section--completed" aria-labelledby="reviewCompletedHeading">
-                        <div class="productivity-section-head">
-                            <h4 id="reviewCompletedHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Completed tasks</h4>
-                        </div>
-                        <ul class="productivity-item-list" id="reviewCompletedList"></ul>
-                    </section>
-                    <section class="review-section review-section--doing" aria-labelledby="reviewInProgressHeading">
-                        <div class="productivity-section-head">
-                            <h4 id="reviewInProgressHeading"><i data-lucide="hammer" class="icon-sm"></i> In progress</h4>
-                        </div>
-                        <ul class="productivity-item-list" id="reviewInProgressList"></ul>
-                    </section>
-                    <section class="review-section review-section--aging" id="reviewAgingSection" aria-labelledby="reviewAgingHeading">
-                        <div class="productivity-section-head">
-                            <h4 id="reviewAgingHeading"><i data-lucide="timer" class="icon-sm"></i> Aging in Doing <span class="review-section-sub" id="reviewAgingSub"></span></h4>
-                        </div>
-                        <ul class="productivity-item-list" id="reviewAgingList"></ul>
-                    </section>
-                    <section class="review-section review-section--overdue" aria-labelledby="reviewOverdueHeading">
-                        <div class="productivity-section-head">
-                            <h4 id="reviewOverdueHeading"><i data-lucide="alert-circle" class="icon-sm"></i> Overdue</h4>
-                        </div>
-                        <ul class="productivity-item-list" id="reviewOverdueList"></ul>
-                    </section>
-                </div>
-            </div>
-            <div id="reviewPanelExports" class="review-tab-panel review-tab-panel--exports" role="tabpanel" aria-labelledby="reviewTabExportsBtn" hidden>
-                <p class="review-exports-lead">Friday snapshots from <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> on the server (cards created or completed in the prior 7 days, plus quick wins from the same window). Preview shows a subset of columns; download for the full CSV.</p>
-                <div class="weekly-exports-files-wrap">
-                    <table class="weekly-exports-files-table" aria-label="Weekly export files">
-                        <thead>
-                            <tr>
-                                <th scope="col">Export date</th>
-                                <th scope="col">File</th>
-                                <th scope="col">Size</th>
-                                <th scope="col">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="weeklyExportsFileTbody"></tbody>
-                    </table>
-                    <p class="weekly-exports-empty" id="weeklyExportsFileEmpty" hidden>No weekly CSV files yet. They appear after the scheduled Friday export (or when the server writes the first snapshot).</p>
-                    <nav class="weekly-exports-pager" id="weeklyExportsFilesPager" aria-label="Export files pagination"></nav>
-                </div>
-                <div class="weekly-exports-preview-wrap" id="weeklyExportsPreviewWrap" hidden>
-                    <div class="weekly-exports-preview-head">
-                        <h4 class="weekly-exports-preview-title"><i data-lucide="table" class="icon-sm"></i> Preview <span id="weeklyExportsPreviewName"></span></h4>
-                        <a class="weekly-exports-download-link" id="weeklyExportsDownloadLink" href="#" download><i data-lucide="download" class="icon-sm"></i> Download</a>
-                    </div>
-                    <div class="weekly-exports-preview-scroll">
-                        <table class="weekly-exports-preview-table" id="weeklyExportsPreviewTable">
-                            <thead id="weeklyExportsPreviewThead"></thead>
-                            <tbody id="weeklyExportsPreviewTbody"></tbody>
-                        </table>
-                    </div>
-                    <nav class="weekly-exports-pager" id="weeklyExportsRowsPager" aria-label="Preview rows pagination"></nav>
-                </div>
-            </div>
-        </div>
-        <div class="modal-buttons review-modal__footer">
-            <button type="button" class="save-btn" id="reviewExport"><i data-lucide="file-text" class="icon-sm"></i> Export summary</button>
-            <button type="button" class="cancel-btn" id="reviewClose">Close</button>
         </div>
     </div>
 </div>
@@ -2019,23 +2003,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
 </div>
 
 <!-- Calendar team roster -->
-<div class="modal-overlay" id="calendarTeamModal" role="dialog" aria-modal="true" aria-labelledby="calendarTeamModalTitle" aria-hidden="true">
-    <div class="modal modal--board calendar-team-modal">
-        <div class="modal-header">
-            <h3 id="calendarTeamModalTitle"><i data-lucide="users" class="icon-md"></i> Team roster</h3>
-            <button class="modal-close" id="calendarTeamModalCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
-        </div>
-        <p class="calendar-team-lead">Quick add for PTO. Manage roles and notes in the <strong>People</strong> workspace.</p>
-        <form class="calendar-team-add-form" id="calendarTeamAddForm">
-            <input type="text" id="calendarTeamAddInput" placeholder="Add team member" maxlength="120" autocomplete="off" required />
-            <button type="submit" class="save-btn">Add</button>
-        </form>
-        <div id="calendarTeamList" class="calendar-team-list"></div>
-        <div class="modal-buttons">
-            <button type="button" class="cancel-btn" id="calendarTeamModalDone">Done</button>
-        </div>
-    </div>
-</div>
 
 <!-- People edit -->
 <div class="modal-overlay" id="peopleEditModal" role="dialog" aria-modal="true" aria-labelledby="peopleEditModalTitle" aria-hidden="true">
@@ -2119,47 +2086,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     </div>
 </div>
 
-<!-- Daily Standup Modal -->
-<div class="modal-overlay" id="standupModal" role="dialog" aria-modal="true" aria-labelledby="standupModalTitle">
-    <div class="modal modal--board standup-modal productivity-modal">
-        <div class="modal-header">
-            <div class="productivity-modal-title-block">
-                <h3 id="standupModalTitle"><i data-lucide="sun" class="icon-md"></i> Daily Standup</h3>
-                <p class="productivity-modal-subtitle">Yesterday, today, and blockers at a glance</p>
-            </div>
-            <button class="modal-close" id="standupCloseX" type="button" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
-        </div>
-        <div class="modal-body standup-modal__body">
-            <section class="productivity-section" aria-labelledby="standupYesterdayHeading">
-                <div class="productivity-section-head">
-                    <h4 id="standupYesterdayHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Yesterday</h4>
-                </div>
-                <p class="productivity-section-subtitle">What you completed</p>
-                <ul class="productivity-item-list" id="standupYesterday"></ul>
-            </section>
-            <section class="productivity-section" aria-labelledby="standupTodayHeading">
-                <div class="productivity-section-head">
-                    <h4 id="standupTodayHeading"><i data-lucide="crosshair" class="icon-sm"></i> Today</h4>
-                    <button type="button" class="productivity-section-link" id="standupOpenTodayBtn" title="Show cards due today on the board"><i data-lucide="map-pin" class="icon-sm"></i> Due today</button>
-                </div>
-                <p class="productivity-section-subtitle">What you're working on</p>
-                <ul class="productivity-item-list" id="standupToday"></ul>
-            </section>
-            <section class="productivity-section" aria-labelledby="standupBlockersHeading">
-                <div class="productivity-section-head">
-                    <h4 id="standupBlockersHeading"><i data-lucide="construction" class="icon-sm"></i> Blockers</h4>
-                </div>
-                <p class="productivity-section-subtitle">What's in your way</p>
-                <ul class="productivity-item-list" id="standupBlockers"></ul>
-            </section>
-        </div>
-        <div class="modal-buttons standup-modal__footer">
-            <button type="button" class="cancel-btn" id="standupClose">Close</button>
-            <button type="button" class="save-btn" id="standupCopy"><i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard</button>
-        </div>
-    </div>
-</div>
-
 <!-- Template Manager Modal -->
 <div class="modal-overlay" id="templateModal" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle">
     <div class="modal modal--board template-modal productivity-modal">
@@ -2240,11 +2166,11 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                 <details class="profile-card profile-settings-section" aria-labelledby="profileSectionSidebar">
                     <summary class="profile-card-summary" id="profileSectionSidebar"><i data-lucide="panel-left" class="icon-sm" aria-hidden="true"></i> Sidebar &amp; tools</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">Choose which shortcuts appear in the left rail.</p>
+                    <p class="profile-card-desc">Choose which shortcuts appear in the left rail. Turning Music off hides the player and stops playback.</p>
                     <div class="toggle-group profile-toggle-grid">
                         <label class="toggle-item">
                             <input type="checkbox" id="toggleStandup" checked />
-                            <span><i data-lucide="sun" class="icon-sm"></i> Daily Standup</span>
+                            <span><i data-lucide="sun" class="icon-sm"></i> Review: Today (standup)</span>
                         </label>
                         <label class="toggle-item">
                             <input type="checkbox" id="toggleQuickWin" checked />
@@ -2256,7 +2182,11 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         </label>
                         <label class="toggle-item">
                             <input type="checkbox" id="toggleReview" checked />
-                            <span><i data-lucide="bar-chart-3" class="icon-sm"></i> Weekly Review</span>
+                            <span><i data-lucide="bar-chart-3" class="icon-sm"></i> Review: This week</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleMusic" checked />
+                            <span><i data-lucide="headphones" class="icon-sm"></i> Music player</span>
                         </label>
                     </div>
                     </div>
@@ -2271,10 +2201,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                             <input type="checkbox" id="toggleHabitsWorkspace" />
                             <span><i data-lucide="flame" class="icon-sm"></i> Habits — daily check-ins &amp; streaks</span>
                         </label>
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleScratchpadWorkspace" />
-                            <span><i data-lucide="sticky-note" class="icon-sm"></i> Scratchpad — ephemeral dump pad</span>
-                        </label>
                     </div>
                     </div>
                 </details>
@@ -2282,7 +2208,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                 <details class="profile-card profile-settings-section" aria-labelledby="profileSectionMotivation">
                     <summary class="profile-card-summary" id="profileSectionMotivation"><i data-lucide="sparkles" class="icon-sm" aria-hidden="true"></i> Motivation &amp; wellness</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">XP, achievements, and break nudges.</p>
+                    <p class="profile-card-desc">Off by default. Level &amp; XP also turns on completion celebrations (confetti and cheers when a card reaches Done).</p>
                     <div class="toggle-group profile-toggle-grid">
                         <label class="toggle-item">
                             <input type="checkbox" id="toggleXP" checked />
@@ -2414,13 +2340,13 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     <p class="input-hint">Aging is per column: the timer resets when a card moves. Orange border after <strong>7 days</strong> in the current column (paused while parked), red pulse after <strong>14 days</strong>. Click the banner to jump to Doing.</p>
                     <div class="profile-subsection profile-subsection-divider">
                         <h5 class="profile-subsection-title"><i data-lucide="list-checks" class="icon-sm"></i> Recurring checklist</h5>
-                        <p class="profile-subsection-lead">A scheduled popup with items to tick off — daily or on selected weekdays at a time you choose (local time).</p>
+                        <p class="profile-subsection-lead">Items to tick off, shown in the morning briefing on the days you choose (needs the morning briefing turned on).</p>
                         <label class="toggle-item">
                             <input type="checkbox" id="toggleRecurringChecklist" />
                             <span><i data-lucide="bell-ring" class="icon-sm"></i> Enable recurring checklist</span>
                         </label>
                         <div id="recurringChecklistFields" class="recurring-checklist-settings-panel">
-                            <label class="profile-field-label" for="recurringChecklistTitle"><i data-lucide="type" class="icon-sm"></i> Popup title</label>
+                            <label class="profile-field-label" for="recurringChecklistTitle"><i data-lucide="type" class="icon-sm"></i> Section title</label>
                             <input type="text" id="recurringChecklistTitle" class="profile-text-input recurring-checklist-title-input" maxlength="80" value="Routine check-in" placeholder="Routine check-in" />
                             <div class="recurring-checklist-schedule-row">
                                 <div class="recurring-checklist-schedule-block">
@@ -2430,10 +2356,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                                         <button type="button" class="recurring-schedule-segment-btn active" data-schedule="daily">Daily</button>
                                         <button type="button" class="recurring-schedule-segment-btn" data-schedule="weekly">Weekly</button>
                                     </div>
-                                </div>
-                                <div class="recurring-checklist-schedule-block">
-                                    <label class="profile-field-label" for="recurringChecklistTime"><i data-lucide="clock" class="icon-sm"></i> Show at (local)</label>
-                                    <input type="time" id="recurringChecklistTime" step="60" class="profile-time-input recurring-checklist-time-input" value="09:00" />
                                 </div>
                             </div>
                             <div id="recurringChecklistDaysWrap" class="recurring-checklist-days-wrap">
@@ -2458,7 +2380,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                             <div class="recurring-checklist-items-block">
                                 <div class="recurring-checklist-items-head">
                                     <span class="profile-field-label"><i data-lucide="list" class="icon-sm"></i> Checklist items</span>
-                                    <button type="button" class="recurring-checklist-preview-btn" id="previewRecurringChecklist" title="Preview the popup"><i data-lucide="eye" class="icon-sm"></i> Preview</button>
                                 </div>
                                 <div class="recurring-checklist-editor-panel">
                                     <div id="recurringChecklistEditor" class="recurring-checklist-editor"></div>
@@ -2466,7 +2387,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                                 </div>
                                 <button type="button" class="recurring-checklist-add-btn" id="addRecurringChecklistRow" title="Add item"><i data-lucide="plus" class="icon-sm"></i> Add item</button>
                             </div>
-                            <p class="input-hint">Add at least one item for the popup to appear. Check every item before <strong>Done</strong> dismisses it for that slot.</p>
+                            <p class="input-hint">Add at least one item for the checklist to appear in the briefing.</p>
                         </div>
                     </div>
                     </div>
@@ -2518,6 +2439,51 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         <p class="profile-subsection-lead">Short labels for tracker links on cards, one per line: <code>Name | host | regex | label</code>. In the label, <code>{1}</code>, <code>{2}</code> are regex groups. Clear the box to restore the defaults (ClickUp, Jira, GitHub).</p>
                         <textarea id="profileLinkRules" class="profile-text-input profile-text-input--wide" rows="4" spellcheck="false" placeholder="Jira | atlassian.net | /browse/([A-Z]+-\d+) | {1}"></textarea>
                     </div>
+                    </div>
+                </details>
+
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionReminders">
+                    <summary class="profile-card-summary" id="profileSectionReminders"><i data-lucide="bell" class="icon-sm" aria-hidden="true"></i> Due-date reminders</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">A browser notification when a card is due today or overdue — once per card per day, while the desk is open in a tab (or installed as an app).</p>
+                    <label class="toggle-item">
+                        <input type="checkbox" id="toggleDueReminders" />
+                        <span><i data-lucide="bell-ring" class="icon-sm"></i> Notify me about due and overdue cards</span>
+                    </label>
+                    <p class="input-hint" id="dueRemindersPermissionHint"></p>
+                    </div>
+                </details>
+
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionCalendarFeeds">
+                    <summary class="profile-card-summary" id="profileSectionCalendarFeeds"><i data-lucide="calendar-sync" class="icon-sm" aria-hidden="true"></i> Calendar feeds</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Subscribe to read-only calendars (Outlook, Google, iCloud) by their <strong>.ics</strong> link. Meetings show in the Calendar and the morning briefing. Up to 5 feeds.</p>
+                    <label class="profile-field-label" for="profileCalendarFeeds">One feed per line: <code>Name | https://…/calendar.ics</code></label>
+                    <textarea id="profileCalendarFeeds" class="profile-text-input profile-text-input--wide" rows="3" spellcheck="false" placeholder="Work | https://outlook.office365.com/owa/calendar/…/calendar.ics"></textarea>
+                    <p class="input-hint">Outlook: Settings → Calendar → Shared calendars → Publish a calendar → ICS link. Google: Calendar settings → Secret address in iCal format. Anyone with the link can read the calendar, so treat it like a password.</p>
+                    </div>
+                </details>
+
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionRecurringCards">
+                    <summary class="profile-card-summary" id="profileSectionRecurringCards"><i data-lucide="repeat" class="icon-sm" aria-hidden="true"></i> Recurring cards</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Cards that create themselves on a schedule (set <strong>Repeat</strong> when adding a card). If the last one is still open, no duplicate is added.</p>
+                    <ul class="recurring-cards-list" id="recurringCardsList"></ul>
+                    <p class="input-hint" id="recurringCardsEmpty">No recurring cards yet.</p>
+                    </div>
+                </details>
+
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionBackups">
+                    <summary class="profile-card-summary" id="profileSectionBackups"><i data-lucide="hard-drive-download" class="icon-sm" aria-hidden="true"></i> Backup &amp; restore</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Your whole desk is one workbook. A copy is saved to <code>backups/</code> once a day (last 14 kept).</p>
+                    <div class="backup-actions">
+                        <a class="desk-files-action-btn" id="backupDownloadBtn" href="/backup" download><i data-lucide="download" class="icon-sm"></i> Download backup</a>
+                        <button type="button" class="desk-files-action-btn" id="backupRestoreBtn"><i data-lucide="upload" class="icon-sm"></i> Restore from file…</button>
+                        <input type="file" id="backupRestoreInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+                    </div>
+                    <p class="input-hint">Restoring replaces everything on the desk; the current workbook is kept in <code>backups/</code> first.</p>
+                    <ul class="backup-list" id="backupList"></ul>
                     </div>
                 </details>
 
@@ -2602,10 +2568,9 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         <div class="mobile-board-tools-handle" aria-hidden="true"></div>
         <h3 class="mobile-board-tools-title">Board tools</h3>
         <div class="mobile-board-tools-grid">
-            <button type="button" class="mobile-board-tools-item" data-tool-trigger="standupBtn"><i data-lucide="sun" class="icon-sm"></i> Standup</button>
             <button type="button" class="mobile-board-tools-item" data-tool-trigger="quickWinBtn"><i data-lucide="trophy" class="icon-sm"></i> Quick win</button>
             <button type="button" class="mobile-board-tools-item" data-tool-trigger="inlineTodoBtn"><i data-lucide="list-todo" class="icon-sm"></i> Today's TODO</button>
-            <button type="button" class="mobile-board-tools-item" data-tool-trigger="weeklyReviewBtn"><i data-lucide="bar-chart-3" class="icon-sm"></i> Review</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="reviewWorkspaceBtn"><i data-lucide="bar-chart-3" class="icon-sm"></i> Review</button>
             <button type="button" class="mobile-board-tools-item" data-tool-trigger="focusTimerWorkspaceBtn"><i data-lucide="timer" class="icon-sm"></i> Focus timer</button>
             <button type="button" class="mobile-board-tools-item" data-board-mode="deep-work"><i data-lucide="moon" class="icon-sm"></i> Deep work</button>
             <button type="button" class="mobile-board-tools-item" data-board-mode="planning"><i data-lucide="map" class="icon-sm"></i> Planning</button>
@@ -2674,7 +2639,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         <div class="command-palette-head">
             <i data-lucide="search" class="icon-sm command-palette-search-icon" aria-hidden="true"></i>
             <label id="commandPaletteTitle" class="visually-hidden" for="commandPaletteInput">Command palette</label>
-            <input type="text" id="commandPaletteInput" class="command-palette-input" placeholder="Jump to a workspace, action, or card…" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-controls="commandPaletteList" aria-autocomplete="list" />
+            <input type="text" id="commandPaletteInput" class="command-palette-input" placeholder="Search cards, notes and links, or jump to a workspace…" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-controls="commandPaletteList" aria-autocomplete="list" />
             <kbd class="command-palette-kbd" aria-hidden="true">Esc</kbd>
             <button type="button" class="modal-close icon-btn command-palette-close" id="commandPaletteClose" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
@@ -2754,41 +2719,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
 </div>
 
 <!-- Recurring checklist -->
-<div class="modal-overlay" id="recurringChecklistModal" role="dialog" aria-modal="true" aria-labelledby="recurringChecklistHeading">
-    <div class="modal modal--board recurring-checklist-modal">
-        <div class="modal-header recurring-checklist-header">
-            <div class="recurring-checklist-header-text">
-                <h3 id="recurringChecklistHeading"><i data-lucide="list-checks" class="icon-md"></i> <span data-recurring-title>Routine check-in</span></h3>
-                <span class="recurring-checklist-badge" data-recurring-schedule hidden></span>
-            </div>
-            <button type="button" class="modal-close" id="recurringChecklistCloseX" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
-        </div>
-        <div class="modal-body">
-            <p class="recurring-checklist-lead">Work through your routine — check each item when done.</p>
-            <div class="recurring-checklist-progress-wrap" data-recurring-progress-wrap hidden>
-                <div class="progress-bar-label">
-                    <span>Progress</span>
-                    <span data-recurring-progress>0 of 0</span>
-                </div>
-                <div class="progress-bar recurring-checklist-progress-bar">
-                    <div class="progress-bar-fill" data-recurring-progress-fill style="width: 0%"></div>
-                </div>
-            </div>
-            <div class="recurring-checklist-empty" data-recurring-empty hidden>
-                <i data-lucide="clipboard-list" class="icon-lg" aria-hidden="true"></i>
-                <p>No checklist items yet. Add some in Settings → Productivity.</p>
-            </div>
-            <ul class="recurring-checklist-list" id="recurringChecklistItemsList"></ul>
-            <p class="modal-hint">Appears once per scheduled time. <strong>Done</strong> unlocks when every item is checked.</p>
-        </div>
-        <div class="modal-buttons">
-            <button type="button" class="save-btn recurring-checklist-done-btn" id="recurringChecklistDismiss" disabled>
-                <i data-lucide="check-circle" class="icon-sm" aria-hidden="true"></i>
-                <span>Done</span>
-            </button>
-        </div>
-    </div>
-</div>
 
 <!-- Help modal (? or Side nav → Help) -->
 <div class="kbd-modal-overlay" id="kbdModalOverlay">

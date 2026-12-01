@@ -150,3 +150,6 @@ exports/*.csv
 
 # atomic-save temp files
 *.xlsx.*.tmp
+
+# Automatic daily workbook backups
+backups/

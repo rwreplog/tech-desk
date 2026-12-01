@@ -146,6 +146,7 @@ function animateConfetti() {
 }
 
 export function triggerConfetti() {
+    if (userProfile.enableXP !== true) return; // celebrations are opt-in with Level & XP
     createConfetti(window.innerWidth / 2, window.innerHeight / 3);
 }
 

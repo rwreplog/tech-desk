@@ -71,28 +71,18 @@ function staticCommands() {
         {
             id: "ws-notebook",
             label: "Notebook",
-            hint: "Saved notes",
-            keywords: "desk files notes",
+            hint: "Notes, snippets and scratchpad",
+            keywords: "desk files notes snippets scratchpad",
             icon: "file-text",
             group: "Workspaces",
             run: () =>
                 goWorkspace(() => import("./desk-files.js").then((m) => m.openDeskFiles()))
         },
         {
-            id: "ws-snippets",
-            label: "Snippets",
-            hint: "Reusable text",
-            keywords: "copy paste macros",
-            icon: "scissors",
-            group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./snippets-workspace.js").then((m) => m.openSnippetsWorkspace()))
-        },
-        {
             id: "ws-compare",
             label: "Compare",
-            hint: "Line diff",
-            keywords: "diff text",
+            hint: "Line diff (Notebook)",
+            keywords: "diff text compare notebook",
             icon: "git-compare",
             group: "Workspaces",
             run: () =>
@@ -101,8 +91,8 @@ function staticCommands() {
         {
             id: "ws-calendar",
             label: "Calendar",
-            hint: "PTO and events",
-            keywords: "pto holiday release",
+            hint: "PTO, events and meetings",
+            keywords: "pto holiday release meetings ics",
             icon: "calendar",
             group: "Workspaces",
             run: () =>
@@ -111,8 +101,8 @@ function staticCommands() {
         {
             id: "ws-people",
             label: "People",
-            hint: "Team roster",
-            keywords: "roster team",
+            hint: "Team roster (Calendar)",
+            keywords: "roster team calendar",
             icon: "users",
             group: "Workspaces",
             run: () =>
@@ -128,25 +118,37 @@ function staticCommands() {
             run: () =>
                 goWorkspace(() => import("./link-library.js").then((m) => m.openLinkLibrary()))
         },
+        ...(userProfile.enableMusic !== false
+            ? [
+                  {
+                      id: "ws-music",
+                      label: "Music",
+                      hint: "YouTube playlists",
+                      keywords: "audio player",
+                      icon: "headphones",
+                      group: "Workspaces",
+                      run: () =>
+                          goWorkspace(() => import("./music-player.js").then((m) => m.openMusicPlayer()))
+                  }
+              ]
+            : []),
         {
-            id: "ws-music",
-            label: "Music",
-            hint: "YouTube playlists",
-            keywords: "audio player",
-            icon: "headphones",
+            id: "ws-review",
+            label: "Review",
+            hint: "Today, this week, history and saved CSVs",
+            keywords: "review standup weekly history archive activity exports csv",
+            icon: "bar-chart-3",
             group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./music-player.js").then((m) => m.openMusicPlayer()))
+            run: () => goWorkspace(() => import("./review-workspace.js").then((m) => m.openReviewWorkspace()))
         },
         {
             id: "ws-history",
             label: "History",
-            hint: "Archive and activity",
-            keywords: "archive log",
+            hint: "Review · archive and activity",
+            keywords: "archive log activity",
             icon: "history",
             group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./history-workspace.js").then((m) => m.openHistoryWorkspace()))
+            run: () => goWorkspace(() => import("./review-workspace.js").then((m) => m.openReviewWorkspace("history")))
         },
         {
             id: "ws-timer",
@@ -172,30 +174,14 @@ function staticCommands() {
                   }
               ]
             : []),
-        ...(userProfile.enableScratchpadWorkspace
-            ? [
-                  {
-                      id: "ws-scratch",
-                      label: "Scratchpad",
-                      hint: "Ephemeral dump pad",
-                      keywords: "scratch notes dump",
-                      icon: "sticky-note",
-                      group: "Workspaces",
-                      run: () =>
-                          goWorkspace(() =>
-                              import("./scratchpad-workspace.js").then((m) => m.openScratchpadWorkspace())
-                          )
-                  }
-              ]
-            : []),
         {
             id: "act-standup",
             label: "Daily Standup",
-            hint: "Ritual",
-            keywords: "standup morning",
+            hint: "Review · Today",
+            keywords: "standup morning today",
             icon: "sun",
             group: "Actions",
-            run: () => clickNav("standupBtn")
+            run: () => goWorkspace(() => import("./review-workspace.js").then((m) => m.openReviewWorkspace("today")))
         },
         {
             id: "act-quickwin",
@@ -209,11 +195,11 @@ function staticCommands() {
         {
             id: "act-review",
             label: "Weekly Review",
-            hint: "Ritual",
-            keywords: "review friday",
+            hint: "Review · This week",
+            keywords: "review friday week",
             icon: "bar-chart-3",
             group: "Actions",
-            run: () => clickNav("weeklyReviewBtn")
+            run: () => goWorkspace(() => import("./review-workspace.js").then((m) => m.openReviewWorkspace("week")))
         },
         {
             id: "act-new-card",
@@ -284,36 +270,7 @@ async function loadDynamicCommands() {
     const list = [...cardCommands()];
 
     try {
-        const [snipRes, peopleRes] = await Promise.all([
-            fetch("/snippets", { cache: "no-store" }),
-            fetch("/calendar-team", { cache: "no-store" })
-        ]);
-        if (snipRes.ok) {
-            const raw = await snipRes.json();
-            if (Array.isArray(raw)) {
-                for (const s of raw) {
-                    list.push({
-                        id: `snip-${s.id}`,
-                        label: s.title || "Untitled snippet",
-                        hint: "Snippet",
-                        keywords: `snippet ${s.tags || ""}`,
-                        icon: "scissors",
-                        group: "Snippets",
-                        run: async () => {
-                            closeCommandPalette();
-                            const m = await import("./snippets-workspace.js");
-                            await m.openSnippetsWorkspace();
-                            // Best-effort: click matching list item after load
-                            requestAnimationFrame(() => {
-                                document
-                                    .querySelector(`.snippets-list-item[data-snippet-id="${s.id}"]`)
-                                    ?.click();
-                            });
-                        }
-                    });
-                }
-            }
-        }
+        const peopleRes = await fetch("/calendar-team", { cache: "no-store" });
         if (peopleRes.ok) {
             const raw = await peopleRes.json();
             if (Array.isArray(raw)) {
@@ -346,6 +303,103 @@ function allCommands(dynamic) {
     return [...staticCommands(), ...dynamic];
 }
 
+// --- Search across the whole desk (cards incl. archived, notes, links) via /search ---
+let searchQuery = "";
+/** @type {PaletteCommand[]} */
+let searchResults = [];
+let searchTimer = null;
+let searchSeq = 0;
+
+function focusBoardCard(id) {
+    const card = document.querySelector(`.board .card[data-id="${CSS.escape(String(id))}"]`);
+    if (!card) return false;
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    card.classList.add("kb-selected");
+    openEditModal(card);
+    return true;
+}
+
+/** @returns {PaletteCommand[]} */
+function searchCommands(data, onBoardIds) {
+    const out = [];
+    for (const c of data.cards || []) {
+        // Cards already on the board are listed under "Cards"; search adds archived and filtered-out ones.
+        if (onBoardIds.has(String(c.id))) continue;
+        out.push({
+            id: `search-card-${c.id}`,
+            label: c.title,
+            hint: c.excerpt ? `${c.status} · ${c.excerpt}` : c.status,
+            icon: c.status === "Archive" ? "archive" : "square-kanban",
+            group: "Search · Cards",
+            run: async () => {
+                closeCommandPalette();
+                await ensureBoardPrimaryView();
+                setPrimaryView("board");
+                if (focusBoardCard(c.id)) return;
+                const m = await import("./review-workspace.js");
+                await m.openReviewWorkspace("history", { historyTab: "archive" });
+                const box = document.getElementById("historySearchInput");
+                if (box) {
+                    box.value = c.title;
+                    box.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+            }
+        });
+    }
+    for (const n of data.notes || []) {
+        out.push({
+            id: `search-note-${n.id}`,
+            label: n.title,
+            hint: [n.folder, n.excerpt].filter(Boolean).join(" · ") || "Note",
+            icon: "file-text",
+            group: "Search · Notes",
+            run: async () => {
+                closeCommandPalette();
+                const m = await import("./desk-files.js");
+                await m.openDeskFileById(n.id);
+            }
+        });
+    }
+    for (const l of data.links || []) {
+        out.push({
+            id: `search-link-${l.id}`,
+            label: l.title,
+            hint: l.url,
+            icon: "bookmark",
+            group: "Search · Links",
+            run: () => {
+                closeCommandPalette();
+                if (/^https?:\/\//i.test(l.url)) window.open(l.url, "_blank", "noopener");
+            }
+        });
+    }
+    return out;
+}
+
+function scheduleSearch(query) {
+    const q = normalize(query);
+    if (searchTimer) clearTimeout(searchTimer);
+    if (q.length < 2) {
+        searchQuery = "";
+        searchResults = [];
+        return;
+    }
+    if (q === searchQuery) return;
+    searchTimer = setTimeout(async () => {
+        const seq = ++searchSeq;
+        try {
+            const res = await fetch(`/search?q=${encodeURIComponent(q)}`, { cache: "no-store" });
+            if (!res.ok || seq !== searchSeq || !open) return;
+            const onBoard = new Set([...document.querySelectorAll(".board .card[data-id]")].map((c) => c.dataset.id));
+            searchQuery = q;
+            searchResults = searchCommands(await res.json(), onBoard);
+            if (normalize(inputEl()?.value) === q) applyFilter(q, { keepActive: true });
+        } catch {
+            /* offline: local results only */
+        }
+    }, 180);
+}
+
 function renderList() {
     const el = listEl();
     if (!el) return;
@@ -375,12 +429,14 @@ function renderList() {
     el.querySelector(".command-palette-item.is-active")?.scrollIntoView({ block: "nearest" });
 }
 
-function applyFilter(query) {
+function applyFilter(query, { keepActive = false } = {}) {
     const q = normalize(query);
     const dynamic = cachedDynamic.length ? cachedDynamic : cardCommands();
     filtered = allCommands(dynamic).filter((c) => matches(c, q));
-    activeIndex = filtered.length ? 0 : -1;
+    if (q && q === searchQuery) filtered = filtered.concat(searchResults);
+    if (!keepActive || activeIndex < 0 || activeIndex >= filtered.length) activeIndex = filtered.length ? 0 : -1;
     renderList();
+    if (!keepActive) scheduleSearch(q);
 }
 
 async function runActive() {
@@ -405,6 +461,8 @@ export function closeCommandPalette() {
     ov.setAttribute("aria-hidden", "true");
     const input = inputEl();
     if (input) input.value = "";
+    searchQuery = "";
+    searchResults = [];
 }
 
 export async function openCommandPalette() {

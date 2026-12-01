@@ -1,6 +1,5 @@
 import { showToast, flashSuccess } from './ui.js';
 import { userProfile } from './profile.js';
-import { restoreWeeklyReviewModalTabs } from './weekly-exports.js';
 import { ensureBoardPrimaryView } from './desk-files.js';
 import { initDestructiveUndo } from './destructive-undo.js';
 import { setBoardFilter, getActiveFilter } from './stats.js';
@@ -63,6 +62,19 @@ function setReviewWeekRangeLabel(weekStartIso, weekEndIso) {
     el.textContent = `${formatShortDate(localStart)} – ${formatShortDate(end)} · this work week`;
 }
 
+let standupLoader = null;
+let weeklyReviewLoader = null;
+
+/** Fills the Review → Today panel (yesterday / today / blockers). */
+export async function loadStandup() {
+    await standupLoader?.();
+}
+
+/** Fills the Review → This week panel. */
+export async function loadWeeklyReview() {
+    await weeklyReviewLoader?.();
+}
+
 export function initProductivity() {
     initDestructiveUndo();
 
@@ -87,16 +99,9 @@ export function initProductivity() {
 
     setInterval(checkBreakReminder, 5 * 60 * 1000);
 
-    // --- Daily Standup ---
-    const standupBtn = document.getElementById("standupBtn");
-    const standupModal = document.getElementById("standupModal");
-    const standupClose = document.getElementById("standupClose");
+    // --- Daily Standup (Review → Today) ---
+    const standupPanel = document.getElementById("reviewViewToday");
     const standupCopy = document.getElementById("standupCopy");
-
-    function closeStandupModal() {
-        standupModal?.classList.remove("open");
-        setSideNavRitualAccent("standupBtn", "side-nav-tool--ritual-sun", false);
-    }
 
     function renderStandupList(el, items, emptyMessage, { variant, icon, emptyIcon, formatItem }) {
         if (!el) return;
@@ -106,9 +111,9 @@ export function initProductivity() {
                 : items.map((item) => formatItem(item, variant, icon)).join("");
     }
 
-    standupBtn?.addEventListener("click", async () => {
+    standupLoader = async () => {
         try {
-            const res = await fetch("/standup");
+            const res = await fetch("/standup", { cache: "no-store" });
             const data = await res.json();
 
             renderStandupList(
@@ -164,23 +169,14 @@ export function initProductivity() {
                 }
             );
 
-            refreshProductivityIcons(standupModal);
-            standupModal?.classList.add("open");
-            setSideNavRitualAccent("standupBtn", "side-nav-tool--ritual-sun", true);
+            refreshProductivityIcons(standupPanel);
         } catch (error) {
             console.error("Failed to load standup:", error);
             showToast("Could not load standup", "error");
         }
-    });
-
-    standupClose?.addEventListener("click", closeStandupModal);
-    document.getElementById("standupCloseX")?.addEventListener("click", closeStandupModal);
-    standupModal?.addEventListener("click", (e) => {
-        if (e.target === standupModal) closeStandupModal();
-    });
+    };
 
     document.getElementById("standupOpenTodayBtn")?.addEventListener("click", async () => {
-        closeStandupModal();
         await ensureBoardPrimaryView();
         if (getActiveFilter() !== "due-today") {
             setBoardFilter("due-today");
@@ -212,22 +208,20 @@ export function initProductivity() {
         });
     });
 
-    // --- Weekly Review ---
-    const weeklyReviewBtn = document.getElementById("weeklyReviewBtn");
-    const reviewModal = document.getElementById("reviewModal");
-    const reviewClose = document.getElementById("reviewClose");
+    // --- Weekly Review (Review → This week) ---
+    const reviewPanel = document.getElementById("reviewViewWeek");
     const reviewExport = document.getElementById("reviewExport");
     let currentReviewData = null;
 
-    function closeReviewModal() {
-        reviewModal?.classList.remove("open");
-        setSideNavRitualAccent("weeklyReviewBtn", "side-nav-tool--ritual-review", false);
-    }
-
-    weeklyReviewBtn?.addEventListener("click", async () => {
-        restoreWeeklyReviewModalTabs();
-        const res = await fetch("/weekly-review");
-        const data = await res.json();
+    weeklyReviewLoader = async () => {
+        let data;
+        try {
+            const res = await fetch("/weekly-review", { cache: "no-store" });
+            data = await res.json();
+        } catch {
+            showToast("Could not load weekly review", "error");
+            return;
+        }
         currentReviewData = data;
         setReviewWeekRangeLabel(data.weekStart, data.weekEnd);
 
@@ -330,17 +324,8 @@ export function initProductivity() {
                       .join("")
                 : productivityEmptyHtml("No overdue items — you're on track.");
 
-        refreshProductivityIcons(reviewModal);
-        reviewModal.classList.add("open");
-        setSideNavRitualAccent("weeklyReviewBtn", "side-nav-tool--ritual-review", true);
-    });
-
-    reviewClose?.addEventListener("click", closeReviewModal);
-    document.getElementById("reviewCloseX")?.addEventListener("click", closeReviewModal);
-
-    reviewModal?.addEventListener("click", e => {
-        if (e.target === reviewModal) closeReviewModal();
-    });
+        refreshProductivityIcons(reviewPanel);
+    };
 
     reviewExport?.addEventListener("click", () => {
         if (!currentReviewData) return;

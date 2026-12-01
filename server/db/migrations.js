@@ -97,6 +97,82 @@ function repairStatusEnteredAtFromActivityLog(wb) {
     return repaired;
 }
 
+
+/** Profile.AppliedMigrations is a comma list of one-time migrations already run (so later user choices stick). */
+function appliedMigrations(wb) {
+    const profile = getSheet(wb, "Profile")[0] || {};
+    return new Set(String(profile.AppliedMigrations || "").split(",").map((s) => s.trim()).filter(Boolean));
+}
+
+function markMigration(wb, name) {
+    const rows = getSheet(wb, "Profile");
+    // A fresh workbook has no Profile row yet; start from the defaults so get() still sees every field.
+    const row = rows[0] || { ...require("./profile").profileOps.get() };
+    const done = appliedMigrations(wb);
+    done.add(name);
+    row.AppliedMigrations = [...done].join(",");
+    setSheet(wb, "Profile", rows.length ? rows : [row]);
+}
+
+/**
+ * Snippets and Scratchpad became Notebook notes: snippets land in a "Snippets" folder,
+ * the scratchpad becomes a pinned "Scratchpad" note. Old sheets are emptied, not deleted.
+ */
+function migrateSnippetsAndScratchpadIntoNotes(wb) {
+    if (appliedMigrations(wb).has("notes-merge")) return 0;
+    const notes = getSheet(wb, "DeskFiles");
+    let nextId = notes.reduce((m, r) => Math.max(m, Number(r.ID) || 0), 0) + 1;
+    const now = new Date().toISOString();
+    let moved = 0;
+    for (const s of getSheet(wb, "Snippets")) {
+        const tags = String(s.Tags || "").trim();
+        const body = String(s.Body ?? "") + (tags ? `\n\nTags: ${tags}` : "");
+        notes.push({
+            ID: nextId++,
+            Title: String(s.Title || "").trim() || "Untitled snippet",
+            Body: body,
+            CreatedAt: s.CreatedAt || now,
+            UpdatedAt: s.UpdatedAt || now,
+            Pinned: s.Pinned == 1 ? 1 : 0,
+            Folder: "Snippets"
+        });
+        moved++;
+    }
+    const scratch = getSheet(wb, "Scratchpad")[0];
+    const scratchBody = scratch && scratch.Body != null ? String(scratch.Body) : "";
+    if (!notes.some((n) => String(n.Title).trim().toLowerCase() === "scratchpad")) {
+        notes.push({
+            ID: nextId++,
+            Title: "Scratchpad",
+            Body: scratchBody,
+            CreatedAt: now,
+            UpdatedAt: scratch?.UpdatedAt || now,
+            Pinned: 1,
+            Folder: ""
+        });
+        moved++;
+    }
+    setSheet(wb, "DeskFiles", notes);
+    if (wb.SheetNames.includes("Snippets")) setSheet(wb, "Snippets", []);
+    if (wb.SheetNames.includes("Scratchpad")) setSheet(wb, "Scratchpad", []);
+    markMigration(wb, "notes-merge");
+    saveWorkbook(wb);
+    return moved;
+}
+
+/** XP, badges, celebrations and break reminders became opt-in; switch them off once for existing desks. */
+function migrateQuietDefaults(wb) {
+    if (appliedMigrations(wb).has("quiet-defaults")) return false;
+    const rows = getSheet(wb, "Profile");
+    if (rows[0]) {
+        Object.assign(rows[0], { EnableXP: 0, EnableBadges: 0, EnableBreakReminder: 0 });
+        setSheet(wb, "Profile", rows);
+    }
+    markMigration(wb, "quiet-defaults");
+    saveWorkbook(wb);
+    return true;
+}
+
 function initializeDatabase() {
     const wb = loadWorkbook();
     const migrated = migrateAhaLinkIntoLinks(wb);
@@ -110,6 +186,13 @@ function initializeDatabase() {
     const repaired = repairStatusEnteredAtFromActivityLog(loadWorkbook());
     if (repaired > 0) {
         console.log(`[kanban] Repaired StatusEnteredAt from activity log for ${repaired} card(s).`);
+    }
+    const notesMoved = migrateSnippetsAndScratchpadIntoNotes(loadWorkbook());
+    if (notesMoved > 0) {
+        console.log(`[kanban] Moved snippets and scratchpad into ${notesMoved} Notebook note(s).`);
+    }
+    if (migrateQuietDefaults(loadWorkbook())) {
+        console.log("[kanban] XP, badges and break reminders are now opt-in (turned off once; re-enable in Settings).");
     }
 }
 

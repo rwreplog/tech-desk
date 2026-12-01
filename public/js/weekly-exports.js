@@ -3,7 +3,6 @@ import { tableLoadingSkeletonHtml } from './ui.js';
 
 const FILE_PAGE_SIZE = 8;
 const ROW_PAGE_SIZE = 25;
-const LS_REVIEW_TAB = 'kanban-review-tab';
 
 let previewFilename = null;
 let filesPage = 1;
@@ -155,33 +154,9 @@ async function loadPreview(filename, page) {
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
-function switchReviewTab(which) {
-    const thisWeekBtn = document.getElementById('reviewTabThisWeekBtn');
-    const exportsBtn = document.getElementById('reviewTabExportsBtn');
-    const thisWeekPanel = document.getElementById('reviewPanelThisWeek');
-    const exportsPanel = document.getElementById('reviewPanelExports');
-    const modal = document.querySelector('.review-modal');
-    if (!thisWeekBtn || !exportsBtn || !thisWeekPanel || !exportsPanel) return;
-
-    const isExports = which === 'exports';
-    thisWeekBtn.classList.toggle('is-active', !isExports);
-    exportsBtn.classList.toggle('is-active', isExports);
-    thisWeekBtn.setAttribute('aria-selected', (!isExports).toString());
-    exportsBtn.setAttribute('aria-selected', isExports.toString());
-    thisWeekPanel.hidden = isExports;
-    exportsPanel.hidden = !isExports;
-    modal?.classList.toggle('review-modal--wide', isExports);
-
-    try {
-        localStorage.setItem(LS_REVIEW_TAB, which);
-    } catch {
-        /* ignore */
-    }
-
-    if (isExports) {
-        void loadFileList(filesPage);
-    }
-    if (typeof lucide !== 'undefined') lucide.createIcons();
+/** Loads the Saved CSVs list (Review → Saved CSVs). */
+export async function loadWeeklyExportsList() {
+    await loadFileList(filesPage);
 }
 
 export function clearWeeklyReviewPreview() {
@@ -192,39 +167,11 @@ export function clearWeeklyReviewPreview() {
     if (wrap) wrap.hidden = true;
 }
 
-export function restoreWeeklyReviewModalTabs() {
-    clearWeeklyReviewPreview();
-    let tab = 'this-week';
-    try {
-        const saved = localStorage.getItem(LS_REVIEW_TAB);
-        if (saved === 'exports' || saved === 'this-week') tab = saved;
-    } catch {
-        /* ignore */
-    }
-    switchReviewTab(tab);
-}
-
-export function resetWeeklyReviewModalTabs() {
-    clearWeeklyReviewPreview();
-    switchReviewTab('this-week');
-}
-
 export function initWeeklyExports() {
-    document.getElementById('reviewTabThisWeekBtn')?.addEventListener('click', () => switchReviewTab('this-week'));
-    document.getElementById('reviewTabExportsBtn')?.addEventListener('click', () => switchReviewTab('exports'));
-
     document.getElementById('weeklyExportsFileTbody')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action="preview"]');
         if (!btn) return;
         const filename = btn.getAttribute('data-filename');
         if (filename) void loadPreview(filename, 1);
-    });
-
-    const reviewModal = document.getElementById('reviewModal');
-    const onClose = () => clearWeeklyReviewPreview();
-    document.getElementById('reviewClose')?.addEventListener('click', onClose);
-    document.getElementById('reviewCloseX')?.addEventListener('click', onClose);
-    reviewModal?.addEventListener('click', (e) => {
-        if (e.target === reviewModal) onClose();
     });
 }

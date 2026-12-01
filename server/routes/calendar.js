@@ -2,6 +2,8 @@
 const express = require("express");
 const { calendarEventOps, calendarTeamOps, profileOps } = require("../db");
 const { normalizeHolidayRegion } = require("../lib/holidays");
+const { getFeedEvents } = require("../lib/calendar-feeds");
+const { zonedDateString } = require("../lib/time-zone");
 
 const router = express.Router();
 
@@ -96,9 +98,36 @@ router.post("/calendar-events/delete", (req, res) => {
     }
 });
 
-router.get("/calendar-summary", (req, res) => {
+const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Subscribed (.ics) events between ?start and ?end (YYYY-MM-DD, end inclusive). ?refresh=1 skips the cache. */
+router.get("/calendar-feed-events", async (req, res) => {
+    const start = YMD_RE.test(String(req.query.start || "")) ? String(req.query.start) : null;
+    const end = YMD_RE.test(String(req.query.end || "")) ? String(req.query.end) : null;
+    if (!start || !end || end < start) return res.status(400).json({ error: "start and end (YYYY-MM-DD) are required" });
+    // Pad by a day each side so zone offsets can't drop edge events; the client filters by `date`.
+    const from = new Date(`${start}T00:00:00Z`);
+    from.setUTCDate(from.getUTCDate() - 1);
+    const to = new Date(`${end}T00:00:00Z`);
+    to.setUTCDate(to.getUTCDate() + 2);
+    if (to - from > 400 * 86400000) return res.status(400).json({ error: "range too large" });
+    const result = await getFeedEvents(from, to, { force: req.query.refresh === "1" });
+    res.json({
+        ...result,
+        events: result.events.filter((e) => (e.endDate || e.date) >= start && e.date <= end)
+    });
+});
+
+router.get("/calendar-summary", async (req, res) => {
     try {
-        res.json(calendarEventOps.getSummary());
+        const summary = calendarEventOps.getSummary();
+        const today = zonedDateString();
+        const from = new Date(Date.now() - 36 * 3600000);
+        const to = new Date(Date.now() + 36 * 3600000);
+        const feeds = await getFeedEvents(from, to);
+        summary.meetingsToday = feeds.events.filter((e) => e.date <= today && (e.endDate || e.date) >= today);
+        summary.feedErrors = feeds.errors;
+        res.json(summary);
     } catch (e) {
         console.error("[calendar-summary]", e);
         res.status(500).json({ error: "Failed to load calendar summary" });

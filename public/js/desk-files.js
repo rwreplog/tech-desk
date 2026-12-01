@@ -4,36 +4,85 @@ import { recordDeskFileDeleteUndo } from "./destructive-undo.js";
 
 export const PRIMARY_VIEW_KEY = "kanban-primary-view";
 
-/** @returns {"board"|"desk-files"|"note-compare"|"music"|"link-library"|"calendar"|"history"|"snippets"|"people"|"focus-timer"|"habits"|"scratchpad"|null} */
+function currentHash() {
+    return (typeof location !== "undefined" && location.hash ? location.hash : "").replace(/^#/, "").trim().toLowerCase();
+}
+
+/**
+ * Primary view named by the URL hash. Old links (#snippets, #scratchpad, #history, #standup…) land on the
+ * workspace that absorbed them.
+ * @returns {"board"|"desk-files"|"note-compare"|"music"|"link-library"|"calendar"|"review"|"people"|"focus-timer"|"habits"|null}
+ */
 function primaryViewFromHash() {
-    const h = (typeof location !== "undefined" && location.hash ? location.hash : "")
-        .replace(/^#/, "")
-        .trim()
-        .toLowerCase();
-    if (h === "desk-files" || h === "desk") return "desk-files";
+    const h = currentHash();
+    if (h === "desk-files" || h === "desk" || h === "notebook") return "desk-files";
+    if (h === "snippets" || h === "snippet" || h === "scratch" || h === "scratchpad") return "desk-files";
     if (h === "music") return "music";
     if (h === "note-compare" || h === "compare") return "note-compare";
     if (h === "links" || h === "link-library" || h === "bookmarks") return "link-library";
     if (h === "calendar" || h === "pto") return "calendar";
-    if (h === "history" || h === "archive" || h === "activity" || h.startsWith("history/")) return "history";
-    if (h === "snippets" || h === "snippet") return "snippets";
+    if (reviewTabFromHash()) return "review";
     if (h === "people" || h === "roster" || h === "team") return "people";
     if (h === "focus-timer" || h === "timer" || h === "pomodoro") return "focus-timer";
     if (h === "habits" || h === "habit") return "habits";
-    if (h === "scratch" || h === "scratchpad") return "scratchpad";
     if (h === "board") return "board";
+    return null;
+}
+
+/** @returns {"today"|"week"|"history"|"exports"|null} */
+export function reviewTabFromHash() {
+    const h = currentHash();
+    if (h === "review" || h === "review/today" || h === "standup" || h === "today") return "today";
+    if (h === "review/week" || h === "weekly-review" || h === "week") return "week";
+    if (h === "review/exports" || h === "exports") return "exports";
+    if (h === "history" || h === "archive" || h === "activity" || h.startsWith("history/") || h === "review/history")
+        return "history";
     return null;
 }
 
 /** @returns {"archive"|"activity"|null} */
 export function historyTabFromHash() {
-    const h = (typeof location !== "undefined" && location.hash ? location.hash : "")
-        .replace(/^#/, "")
-        .trim()
-        .toLowerCase();
+    const h = currentHash();
     if (h === "activity" || h === "history/activity") return "activity";
     if (h === "archive" || h === "history/archive") return "archive";
     return null;
+}
+
+function musicEnabledPref() {
+    try {
+        return localStorage.getItem("kanbanEnableMusic") !== "false";
+    } catch {
+        return true;
+    }
+}
+
+/** Opens a primary view by name, loading its content. Unknown or disabled views fall back to the board. */
+export function openPrimaryView(view) {
+    switch (view) {
+        case "desk-files":
+            return void openDeskFiles();
+        case "note-compare":
+            return void import("./note-compare.js").then((m) => m.openNoteCompare());
+        case "music":
+            if (!musicEnabledPref()) return setPrimaryView("board");
+            return void import("./music-player.js").then((m) => m.openMusicPlayer());
+        case "link-library":
+            return void import("./link-library.js").then((m) => m.openLinkLibrary());
+        case "calendar":
+            return void import("./calendar-workspace.js").then((m) => m.openCalendarWorkspace());
+        case "review":
+            return void import("./review-workspace.js").then((m) =>
+                m.openReviewWorkspace(reviewTabFromHash() || undefined, { historyTab: historyTabFromHash() || undefined })
+            );
+        case "people":
+            return void import("./people-workspace.js").then((m) => m.openPeopleWorkspace());
+        case "focus-timer":
+            return void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerWorkspace());
+        case "habits":
+            return void import("./habits-workspace.js").then((m) => m.openHabitsWorkspace());
+        default:
+            return setPrimaryView("board");
+    }
 }
 
 function syncUrlHashForPrimaryView(view) {
@@ -48,14 +97,12 @@ function syncUrlHashForPrimaryView(view) {
                 "note-compare": "#note-compare",
                 "link-library": "#links",
                 calendar: "#calendar",
-                history: "#history",
-                snippets: "#snippets",
                 people: "#people",
                 "focus-timer": "#focus-timer",
-                habits: "#habits",
-                scratchpad: "#scratchpad"
+                habits: "#habits"
             };
             const next = map[view];
+            // The review workspace keeps its own #review/<tab> hash in sync.
             if (next && location.hash !== next) history.replaceState(null, "", `${base}${next}`);
         }
     } catch {
@@ -561,6 +608,10 @@ function syncEditorEnabled() {
     if (!on) setNoteFolderDdOpen(false);
     if (pinBtn) pinBtn.disabled = !on;
     if (closeNoteBtn) closeNoteBtn.disabled = !on;
+    for (const id of ["deskFilesCopyBtn", "deskFilesCompareBtn"]) {
+        const b = document.getElementById(id);
+        if (b) b.disabled = !on;
+    }
     if (deleteBtn) deleteBtn.disabled = !on;
     document.querySelectorAll(".desk-files-insert-btn").forEach((b) => {
         b.disabled = !on;
@@ -632,12 +683,10 @@ export function setPrimaryView(view) {
     const isMusic = view === "music";
     const isLinkLib = view === "link-library";
     const isCalendar = view === "calendar";
-    const isHistory = view === "history";
-    const isSnippets = view === "snippets";
+    const isReview = view === "review";
     const isPeople = view === "people";
     const isFocusTimer = view === "focus-timer";
     const isHabits = view === "habits";
-    const isScratchpad = view === "scratchpad";
     document.body.dataset.primaryView = view;
     try {
         localStorage.setItem(PRIMARY_VIEW_KEY, view);
@@ -654,35 +703,28 @@ export function setPrimaryView(view) {
     if (linkLibEl) linkLibEl.hidden = !isLinkLib;
     const calendarEl = document.getElementById("calendarWorkspace");
     if (calendarEl) calendarEl.hidden = !isCalendar;
-    const historyEl = document.getElementById("historyWorkspace");
-    if (historyEl) historyEl.hidden = !isHistory;
-    const snippetsEl = document.getElementById("snippetsWorkspace");
-    if (snippetsEl) snippetsEl.hidden = !isSnippets;
+    const reviewEl = document.getElementById("reviewWorkspace");
+    if (reviewEl) reviewEl.hidden = !isReview;
     const peopleEl = document.getElementById("peopleWorkspace");
     if (peopleEl) peopleEl.hidden = !isPeople;
     const focusTimerEl = document.getElementById("focusTimerWorkspace");
     if (focusTimerEl) focusTimerEl.hidden = !isFocusTimer;
     const habitsEl = document.getElementById("habitsWorkspace");
     if (habitsEl) habitsEl.hidden = !isHabits;
-    const scratchpadEl = document.getElementById("scratchpadWorkspace");
-    if (scratchpadEl) scratchpadEl.hidden = !isScratchpad;
     try {
         /* After hidden flags so music embed layout sees the correct workspace visibility. */
         window.dispatchEvent(new CustomEvent("kanban:music-view-visibility", { detail: { visible: isMusic } }));
     } catch {
         /* ignore */
     }
-    document.getElementById("deskFilesBtn")?.classList.toggle("active", isDesk);
-    document.getElementById("noteCompareBtn")?.classList.toggle("active", isCompare);
+    // Compare lives under Notebook and People under Calendar, so their parents stay highlighted.
+    document.getElementById("deskFilesBtn")?.classList.toggle("active", isDesk || isCompare);
     document.getElementById("musicPlayerBtn")?.classList.toggle("active", isMusic);
     document.getElementById("linkLibraryBtn")?.classList.toggle("active", isLinkLib);
-    document.getElementById("calendarWorkspaceBtn")?.classList.toggle("active", isCalendar);
-    document.getElementById("historyWorkspaceBtn")?.classList.toggle("active", isHistory);
-    document.getElementById("snippetsWorkspaceBtn")?.classList.toggle("active", isSnippets);
-    document.getElementById("peopleWorkspaceBtn")?.classList.toggle("active", isPeople);
+    document.getElementById("calendarWorkspaceBtn")?.classList.toggle("active", isCalendar || isPeople);
+    document.getElementById("reviewWorkspaceBtn")?.classList.toggle("active", isReview);
     document.getElementById("focusTimerWorkspaceBtn")?.classList.toggle("active", isFocusTimer);
     document.getElementById("habitsWorkspaceBtn")?.classList.toggle("active", isHabits);
-    document.getElementById("scratchpadWorkspaceBtn")?.classList.toggle("active", isScratchpad);
     document.getElementById("boardWorkspaceBtn")?.classList.toggle("active", isBoard);
     try {
         window.dispatchEvent(new CustomEvent("kanban:primary-view-changed", { detail: { view, prev: prevView } }));
@@ -714,7 +756,7 @@ export async function ensureBoardPrimaryView() {
         await closeDeskFiles();
         return;
     }
-    if (v === "link-library" || v === "history" || v === "calendar" || v === "snippets" || v === "people" || v === "focus-timer" || v === "habits" || v === "scratchpad") {
+    if (v === "link-library" || v === "review" || v === "calendar" || v === "people" || v === "focus-timer" || v === "habits") {
         setPrimaryView("board");
         return;
     }
@@ -1037,6 +1079,12 @@ async function togglePinDesk() {
     }
 }
 
+/** Opens Notebook with note `id` selected (command palette search results). */
+export async function openDeskFileById(id) {
+    await openDeskFiles();
+    await selectFile(Number(id));
+}
+
 async function selectFile(id) {
     const numId = Number(id);
     if (!Number.isFinite(numId)) return;
@@ -1186,24 +1234,13 @@ export function initDeskFiles() {
     }
     document.getElementById("deskFilesZoomReset")?.addEventListener("click", () => applyDeskEditorZoom(100));
 
+    const KNOWN_VIEWS = ["board", "desk-files", "note-compare", "music", "link-library", "calendar", "review", "people", "focus-timer", "habits"];
     let initial = "board";
     try {
-        const s = localStorage.getItem(PRIMARY_VIEW_KEY);
-        if (
-            s === "desk-files" ||
-            s === "board" ||
-            s === "note-compare" ||
-            s === "music" ||
-            s === "link-library" ||
-            s === "calendar" ||
-            s === "history" ||
-            s === "snippets" ||
-            s === "people" ||
-            s === "focus-timer" ||
-            s === "habits" ||
-            s === "scratchpad"
-        )
-            initial = s;
+        const saved = localStorage.getItem(PRIMARY_VIEW_KEY);
+        if (KNOWN_VIEWS.includes(saved)) initial = saved;
+        else if (saved === "history") initial = "review";
+        else if (saved === "snippets" || saved === "scratchpad") initial = "desk-files";
     } catch {
         /* ignore */
     }
@@ -1213,100 +1250,43 @@ export function initDeskFiles() {
 
     try {
         if (initial === "habits" && localStorage.getItem("kanbanEnableHabitsWorkspace") !== "true") initial = "board";
-        if (initial === "scratchpad" && localStorage.getItem("kanbanEnableScratchpadWorkspace") !== "true")
-            initial = "board";
     } catch {
         /* ignore */
     }
 
-    if (initial === "desk-files") {
-        setPrimaryView("desk-files");
-        void loadDeskFilesContent();
-    } else if (initial === "note-compare") {
-        setPrimaryView("note-compare");
-    } else if (initial === "music") {
-        setPrimaryView("music");
-    } else if (initial === "link-library") {
-        setPrimaryView("link-library");
-        void import("./link-library.js").then((m) => m.loadLinkLibraryContent());
-    } else if (initial === "calendar") {
-        void import("./calendar-workspace.js").then((m) => m.openCalendarWorkspace());
-    } else if (initial === "history") {
-        const tab = historyTabFromHash();
-        void import("./history-workspace.js").then((m) => m.openHistoryWorkspace(tab || undefined));
-    } else if (initial === "snippets") {
-        void import("./snippets-workspace.js").then((m) => m.openSnippetsWorkspace());
-    } else if (initial === "people") {
-        void import("./people-workspace.js").then((m) => m.openPeopleWorkspace());
-    } else if (initial === "focus-timer") {
-        void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerWorkspace());
-    } else if (initial === "habits") {
-        void import("./habits-workspace.js").then((m) => m.openHabitsWorkspace());
-    } else if (initial === "scratchpad") {
-        void import("./scratchpad-workspace.js").then((m) => m.openScratchpadWorkspace());
-    } else {
-        setPrimaryView("board");
-    }
-
+    openPrimaryView(initial);
     syncBoardSearchForPrimaryView();
 
     document.getElementById("boardWorkspaceBtn")?.addEventListener("click", async () => {
         await ensureBoardPrimaryView();
         setPrimaryView("board");
     });
+    // Snippets live here now: Copy puts the open note's text on the clipboard.
+    document.getElementById("deskFilesCopyBtn")?.addEventListener("click", async () => {
+        const text = bodyInput?.value ?? "";
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast("Note copied", "success");
+        } catch {
+            showToast("Could not copy — the browser blocked clipboard access", "error");
+        }
+    });
+    document.getElementById("deskFilesCompareBtn")?.addEventListener("click", async () => {
+        const text = bodyInput?.value ?? "";
+        if (dirty && currentId) await saveCurrent();
+        const m = await import("./note-compare.js");
+        m.openNoteCompare({ left: text });
+    });
     document.getElementById("deskFilesBtn")?.addEventListener("click", () => void openDeskFiles());
     document.getElementById("deskFilesMobileBtn")?.addEventListener("click", () => void openDeskFiles());
     window.addEventListener("hashchange", () => {
         const v = primaryViewFromHash();
         if (!v) return;
-        if (v === "desk-files") {
-            void openDeskFiles();
-            return;
-        }
         if (v === "board") {
             void ensureBoardPrimaryView();
             return;
         }
-        if (v === "note-compare") {
-            void import("./note-compare.js").then((m) => m.openNoteCompare());
-            return;
-        }
-        if (v === "music") {
-            void import("./music-player.js").then((m) => m.openMusicPlayer());
-            return;
-        }
-        if (v === "link-library") {
-            void import("./link-library.js").then((m) => m.openLinkLibrary());
-            return;
-        }
-        if (v === "calendar") {
-            void import("./calendar-workspace.js").then((m) => m.openCalendarWorkspace());
-            return;
-        }
-        if (v === "history") {
-            const tab = historyTabFromHash();
-            void import("./history-workspace.js").then((m) => m.openHistoryWorkspace(tab || undefined));
-            return;
-        }
-        if (v === "snippets") {
-            void import("./snippets-workspace.js").then((m) => m.openSnippetsWorkspace());
-            return;
-        }
-        if (v === "people") {
-            void import("./people-workspace.js").then((m) => m.openPeopleWorkspace());
-            return;
-        }
-        if (v === "focus-timer") {
-            void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerWorkspace());
-            return;
-        }
-        if (v === "habits") {
-            void import("./habits-workspace.js").then((m) => m.openHabitsWorkspace());
-            return;
-        }
-        if (v === "scratchpad") {
-            void import("./scratchpad-workspace.js").then((m) => m.openScratchpadWorkspace());
-        }
+        openPrimaryView(v);
     });
 
     noteFolderDdTrigger?.addEventListener("click", (e) => {

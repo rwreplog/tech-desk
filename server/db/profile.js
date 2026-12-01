@@ -70,8 +70,8 @@ const profileOps = {
         if (profiles.length === 0) {
             return {
                 Name: '', EnableStandup: 1, EnableQuickWin: 1, EnableFocus: 1,
-                EnableReview: 1, EnableXP: 1, EnableTheme: 1, EnableBreakReminder: 1,
-                EnableBadges: 1, Theme: 'default', AutoArchiveDoneDays: 14,
+                EnableReview: 1, EnableXP: 0, EnableTheme: 1, EnableBreakReminder: 0,
+                EnableBadges: 0, Theme: 'default', AutoArchiveDoneDays: 14,
                 LabelPalette: DEFAULT_LABEL_PALETTE_JSON,
                 EnableQuickCapture: 1, WipLimitDoing: 0, EnableEndOfDayPrompt: 0, EndOfDayPromptHour: 17,
                 UIFontScalePct: 100,
@@ -82,7 +82,8 @@ const profileOps = {
                 RecurringChecklistHour: 9,
                 RecurringChecklistMinute: 0,
                 RecurringChecklistItems: DEFAULT_RECURRING_CHECKLIST_ITEMS_JSON,
-                TimeZone: '', HolidayRegion: 'US', ColumnLabels: '', LinkRules: ''
+                TimeZone: '', HolidayRegion: 'US', ColumnLabels: '', LinkRules: '',
+                EnableMusic: 1, EnableDueReminders: 0, CalendarFeeds: '', AppliedMigrations: ''
             };
         }
         return profiles[0];
@@ -200,7 +201,11 @@ const profileOps = {
             TimeZone: keep(p.time_zone, prev.TimeZone, ''),
             HolidayRegion: keep(p.holiday_region, prev.HolidayRegion, 'US'),
             ColumnLabels: keep(p.column_labels, prev.ColumnLabels, ''),
-            LinkRules: keep(p.link_rules, prev.LinkRules, '')
+            LinkRules: keep(p.link_rules, prev.LinkRules, ''),
+            EnableMusic: keep(p.enable_music, prev.EnableMusic, 1),
+            EnableDueReminders: keep(p.enable_due_reminders, prev.EnableDueReminders, 0),
+            CalendarFeeds: keep(p.calendar_feeds, prev.CalendarFeeds, ''),
+            AppliedMigrations: prev.AppliedMigrations ?? ''
         }]);
         saveWorkbook(wb);
     }

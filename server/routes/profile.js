@@ -19,6 +19,7 @@ const { parseLabelPalette } = require("../lib/labels");
 const { normalizeHolidayRegion } = require("../lib/holidays");
 const { getCardLinksModule } = require("../lib/cards");
 const { scheduleWeeklyExport } = require("../lib/weekly-export");
+const { normalizeFeeds } = require("../lib/calendar-feeds");
 
 const router = express.Router();
 
@@ -32,6 +33,9 @@ router.get("/profile", async (req, res) => {
         holidayRegion: normalizeHolidayRegion(profile.HolidayRegion),
         columnLabels: parseColumnLabels(profile.ColumnLabels),
         linkRules: normalizeLinkRules(profile.LinkRules),
+        enableMusic: (profile.EnableMusic ?? 1) == 1,
+        enableDueReminders: profile.EnableDueReminders == 1,
+        calendarFeeds: normalizeFeeds(profile.CalendarFeeds),
         name: profile.Name || "",
         enableStandup: profile.EnableStandup == 1,
         enableQuickWin: profile.EnableQuickWin == 1,
@@ -75,7 +79,8 @@ router.post("/profile", async (req, res) => {
         enableWeeklyCsvExport, weeklyCsvExportHour, weeklyCsvExportMinute, uiFontScalePct,
         enableRecurringChecklist, recurringChecklistTitle, recurringChecklistSchedule,
         recurringChecklistDays, recurringChecklistHour, recurringChecklistMinute, recurringChecklistItems,
-        timeZone, holidayRegion, columnLabels, linkRules } = req.body;
+        timeZone, holidayRegion, columnLabels, linkRules,
+        enableMusic, enableDueReminders, calendarFeeds } = req.body;
     const { normalizeLinkRules } = await getCardLinksModule();
 
     profileOps.update({
@@ -110,7 +115,10 @@ router.post("/profile", async (req, res) => {
         time_zone: timeZone === undefined ? undefined : String(timeZone).trim() ? normalizeTimeZone(timeZone) : "",
         holiday_region: holidayRegion !== undefined ? normalizeHolidayRegion(holidayRegion) : undefined,
         column_labels: columnLabels !== undefined ? JSON.stringify(parseColumnLabels(columnLabels)) : undefined,
-        link_rules: linkRules !== undefined ? JSON.stringify(normalizeLinkRules(linkRules)) : undefined
+        link_rules: linkRules !== undefined ? JSON.stringify(normalizeLinkRules(linkRules)) : undefined,
+        enable_music: enableMusic !== undefined ? (enableMusic ? 1 : 0) : undefined,
+        enable_due_reminders: enableDueReminders !== undefined ? (enableDueReminders ? 1 : 0) : undefined,
+        calendar_feeds: calendarFeeds !== undefined ? JSON.stringify(normalizeFeeds(calendarFeeds)) : undefined
     });
 
     scheduleWeeklyExport();

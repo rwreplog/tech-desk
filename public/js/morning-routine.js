@@ -2,6 +2,8 @@ import { userProfile } from "./profile.js";
 import { fetchCalendarSummary, syncCalendarPresenceUi } from "./calendar-briefing.js";
 import { ensureBoardPrimaryView } from "./desk-files.js";
 import { escapeHtml } from "./labels.js";
+import { setBoardFilter } from "./stats.js";
+import { checklistForToday, readTicks, writeTicks } from "./recurring-checklist.js";
 
 const LS_BRIEFING_DATE = "kanbanMorningBriefingDate";
 const TODAYS_TODO_TITLE = "Today's TODO";
@@ -116,6 +118,65 @@ function formatOutLine(summary) {
     return parts.join(" · ");
 }
 
+function renderMeetings(calSummary) {
+    const section = document.getElementById("morningBriefingMeetingsSection");
+    const list = document.getElementById("morningBriefingMeetingsList");
+    if (!section || !list) return 0;
+    const meetings = Array.isArray(calSummary?.meetingsToday) ? calSummary.meetingsToday : [];
+    list.innerHTML = meetings
+        .slice(0, 12)
+        .map(
+            (m) =>
+                `<li><span>${escapeHtml(m.title)}</span><span class="morning-briefing-pill">${escapeHtml(m.allDay ? "All day" : m.time || "")}</span></li>`
+        )
+        .join("");
+    section.hidden = meetings.length === 0;
+    return meetings.length;
+}
+
+function renderChecklist() {
+    const section = document.getElementById("morningBriefingChecklistSection");
+    const list = document.getElementById("morningBriefingChecklistList");
+    if (!section || !list) return 0;
+    const checklist = checklistForToday();
+    if (!checklist) {
+        section.hidden = true;
+        list.replaceChildren();
+        return 0;
+    }
+    const titleEl = document.getElementById("morningBriefingChecklistTitle");
+    const progressEl = document.getElementById("morningBriefingChecklistProgress");
+    if (titleEl) titleEl.textContent = checklist.title;
+    const ticks = readTicks();
+    const syncProgress = () => {
+        if (progressEl) progressEl.textContent = `${ticks.size} of ${checklist.items.length}`;
+    };
+    list.replaceChildren(
+        ...checklist.items.map((text, i) => {
+            const li = document.createElement("li");
+            li.className = "recurring-checklist-item";
+            li.innerHTML = `<label class="recurring-checklist-item-label">
+                    <input type="checkbox" class="recurring-checklist-check" />
+                    <span class="recurring-checklist-check-box" aria-hidden="true"><i data-lucide="check" class="icon-sm"></i></span>
+                    <span class="recurring-checklist-item-text"></span>
+                </label>`;
+            li.querySelector(".recurring-checklist-item-text").textContent = text;
+            const cb = li.querySelector("input");
+            cb.checked = ticks.has(i);
+            cb.addEventListener("change", () => {
+                if (cb.checked) ticks.add(i);
+                else ticks.delete(i);
+                writeTicks(ticks);
+                syncProgress();
+            });
+            return li;
+        })
+    );
+    syncProgress();
+    section.hidden = false;
+    return checklist.items.length;
+}
+
 function renderMorningBriefingModal({ counts, calSummary, aging }) {
     const modal = document.getElementById("morningBriefingModal");
     if (!modal) return;
@@ -176,12 +237,17 @@ function renderMorningBriefingModal({ counts, calSummary, aging }) {
         }
     }
 
+    const meetingCount = renderMeetings(calSummary);
+    const checklistCount = renderChecklist();
+
     const empty = document.getElementById("morningBriefingEmpty");
     if (empty) {
         const quiet =
             (!counts.doing && !counts.dueToday && !counts.overdue && !counts.blockers) &&
             !outLine &&
-            aging.length === 0;
+            aging.length === 0 &&
+            meetingCount === 0 &&
+            checklistCount === 0;
         empty.hidden = !quiet;
     }
 
@@ -243,6 +309,6 @@ export function initMorningRoutine() {
 
     document.getElementById("morningBriefingStandupBtn")?.addEventListener("click", () => {
         close();
-        document.getElementById("standupBtn")?.click();
+        void import("./review-workspace.js").then((m) => m.openReviewWorkspace("today"));
     });
 }
