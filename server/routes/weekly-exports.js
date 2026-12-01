@@ -9,7 +9,7 @@ const {
     isSafeWeeklyExportBasename,
     parseCsvDocument,
     csvRowHasContent
-} = require("../lib/weekly-export.js");
+} = require("../lib/weekly-export");
 
 const router = express.Router();
 

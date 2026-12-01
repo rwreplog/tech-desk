@@ -174,6 +174,24 @@ export function parseDateLocal(dateStr) {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+/** Display name for a status key ("To Do" | "Doing" | "Done"); configurable in Settings → Board & region. */
+export function columnLabel(status) {
+    const labels = (typeof window !== "undefined" && window.__columnLabels) || {};
+    return labels[status] || status;
+}
+
+/** Re-render every element marked data-column-label (headers, stat pills, menus) after labels change. */
+export function refreshColumnLabels() {
+    document.querySelectorAll("[data-column-label]").forEach((el) => {
+        el.textContent = columnLabel(el.dataset.columnLabel);
+    });
+    document.querySelectorAll(".mobile-column-tab[data-column]").forEach((tab) => {
+        const count = tab.querySelector(".tab-count");
+        tab.textContent = columnLabel(tab.dataset.column);
+        if (count) tab.appendChild(count);
+    });
+}
+
 /** Local date for display; stored values are ISO timestamps (older rows may be locale strings). */
 export function formatDisplayDate(raw) {
     if (!raw) return "";

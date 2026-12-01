@@ -11,7 +11,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     <meta name="theme-color" content="#0a0e17" id="metaThemeColor">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Ryan's Desk</title>
+    <title><%= locals.deskTitle || 'My Desk' %></title>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="apple-touch-icon" href="/icon.svg">
@@ -35,7 +35,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
             </button>
             <div class="navbar-brand">
                 <span class="logo"><i data-lucide="layout-dashboard" class="icon-lg"></i></span>
-                <h1 id="deskTitle">My Desk</h1>
+                <h1 id="deskTitle"><%= locals.deskTitle || 'My Desk' %></h1>
                 <span class="env-badge">workspace</span>
             </div>
             <span class="nav-divider"></span>
@@ -244,15 +244,15 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                 </div>
                 <div class="stat-pill" title="Cards in the To Do column.">
                     <span class="stat-pill__value" id="statToDo">-</span>
-                    <span class="stat-pill__label">To Do</span>
+                    <span class="stat-pill__label" data-column-label="To Do"><%= (locals.columnLabels || {})["To Do"] || "To Do" %></span>
                 </div>
                 <div class="stat-pill" title="Cards in the Doing column.">
                     <span class="stat-pill__value" id="statDoing">-</span>
-                    <span class="stat-pill__label">Doing</span>
+                    <span class="stat-pill__label" data-column-label="Doing"><%= (locals.columnLabels || {}).Doing || "Doing" %></span>
                 </div>
                 <div class="stat-pill" title="Cards in the Done column.">
                     <span class="stat-pill__value" id="statDone">-</span>
-                    <span class="stat-pill__label">Done</span>
+                    <span class="stat-pill__label" data-column-label="Done"><%= (locals.columnLabels || {}).Done || "Done" %></span>
                 </div>
                 <div class="stat-pill" title="Tasks marked complete during the current calendar week.">
                     <span class="stat-pill__value" id="statWeek">-</span>
@@ -333,7 +333,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     <% if (column === "To Do") { %><i data-lucide="clipboard-list" class="icon-md"></i><% } %>
                     <% if (column === "Doing") { %><i data-lucide="hammer" class="icon-md"></i><% } %>
                     <% if (column === "Done") { %><i data-lucide="check-circle-2" class="icon-md"></i><% } %>
-                    <%= column %> <span class="card-count"><%= typeof boardVisibleCounts !== 'undefined' ? boardVisibleCounts[column] : board[column].length %></span><% const _sn = board[column].length - (typeof boardVisibleCounts !== 'undefined' ? boardVisibleCounts[column] : board[column].length); if (_sn > 0) { %><span class="column-snoozed-badge" title="<%= _sn %> snoozed (hidden)">+<%= _sn %></span><% } %>
+                    <span class="column-title-text" data-column-label="<%= column %>"><%= (locals.columnLabels || {})[column] || column %></span> <span class="card-count"><%= typeof boardVisibleCounts !== 'undefined' ? boardVisibleCounts[column] : board[column].length %></span><% const _sn = board[column].length - (typeof boardVisibleCounts !== 'undefined' ? boardVisibleCounts[column] : board[column].length); if (_sn > 0) { %><span class="column-snoozed-badge" title="<%= _sn %> snoozed (hidden)">+<%= _sn %></span><% } %>
                 </h2>
                 <div class="column-header-actions">
                     <% if (column === "To Do") { %>
@@ -579,7 +579,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         </div>
                         <% } %>
                         <% if (daysInColumn > 0 && column !== "Done") { %>
-                        <div class="time-in-column"><i data-lucide="clock" class="icon-sm"></i> <%= daysInColumn %>d in <%= column %></div>
+                        <div class="time-in-column"><i data-lucide="clock" class="icon-sm"></i> <%= daysInColumn %>d in <%= (locals.columnLabels || {})[column] || column %></div>
                         <% } %>
                         <% if (card.CreatedAt) { %>
                         <div class="card-date"><i data-lucide="calendar-plus" class="icon-sm"></i> <%= new Date(card.CreatedAt).toLocaleDateString() %></div>
@@ -2481,6 +2481,46 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     </div>
                 </details>
 
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionBoardRegion">
+                    <summary class="profile-card-summary" id="profileSectionBoardRegion"><i data-lucide="globe" class="icon-sm" aria-hidden="true"></i> Board &amp; region</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Column names, the time zone used for scheduled jobs, public holidays, and how tracker links are labeled.</p>
+                    <div class="profile-subsection">
+                        <h5 class="profile-subsection-title"><i data-lucide="columns-3" class="icon-sm"></i> Column names</h5>
+                        <p class="profile-subsection-lead">Rename the three columns. Cards keep their place; only the displayed names change.</p>
+                        <label class="profile-field-label" for="columnLabelTodo">First column</label>
+                        <input type="text" id="columnLabelTodo" class="profile-text-input" maxlength="24" placeholder="To Do" />
+                        <label class="profile-field-label" for="columnLabelDoing">In-progress column</label>
+                        <input type="text" id="columnLabelDoing" class="profile-text-input" maxlength="24" placeholder="Doing" />
+                        <label class="profile-field-label" for="columnLabelDone">Finished column</label>
+                        <input type="text" id="columnLabelDone" class="profile-text-input" maxlength="24" placeholder="Done" />
+                    </div>
+                    <div class="profile-subsection profile-subsection-divider">
+                        <h5 class="profile-subsection-title"><i data-lucide="clock" class="icon-sm"></i> Time zone</h5>
+                        <p class="profile-subsection-lead">Used for the weekly CSV schedule and the daily TODO card. Leave blank to use the server's time zone.</p>
+                        <label class="profile-field-label" for="profileTimeZone">IANA time zone</label>
+                        <input type="text" id="profileTimeZone" class="profile-text-input" list="profileTimeZoneList" placeholder="Server time zone" autocomplete="off" spellcheck="false" />
+                        <datalist id="profileTimeZoneList"></datalist>
+                    </div>
+                    <div class="profile-subsection profile-subsection-divider">
+                        <h5 class="profile-subsection-title"><i data-lucide="flag" class="icon-sm"></i> Public holidays</h5>
+                        <p class="profile-subsection-lead">Which holiday set the Calendar's holiday button adds.</p>
+                        <label class="profile-field-label" for="profileHolidayRegion">Holiday set</label>
+                        <select id="profileHolidayRegion" class="profile-select-input">
+                            <option value="US">United States (federal)</option>
+                            <option value="CA">Canada (federal statutory)</option>
+                            <option value="GB">United Kingdom (England &amp; Wales)</option>
+                            <option value="none">None — hide the button</option>
+                        </select>
+                    </div>
+                    <div class="profile-subsection profile-subsection-divider">
+                        <h5 class="profile-subsection-title"><i data-lucide="link" class="icon-sm"></i> Link shortcuts</h5>
+                        <p class="profile-subsection-lead">Short labels for tracker links on cards, one per line: <code>Name | host | regex | label</code>. In the label, <code>{1}</code>, <code>{2}</code> are regex groups. Clear the box to restore the defaults (ClickUp, Jira, GitHub).</p>
+                        <textarea id="profileLinkRules" class="profile-text-input profile-text-input--wide" rows="4" spellcheck="false" placeholder="Jira | atlassian.net | /browse/([A-Z]+-\d+) | {1}"></textarea>
+                    </div>
+                    </div>
+                </details>
+
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionArchiveExport">
                     <summary class="profile-card-summary" id="profileSectionArchiveExport"><i data-lucide="server" class="icon-sm" aria-hidden="true"></i> Archive &amp; server export</summary>
                     <div class="profile-card-inner">
@@ -2496,12 +2536,12 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     </div>
                     <div class="profile-subsection profile-subsection-divider">
                         <h5 class="profile-subsection-title"><i data-lucide="download" class="icon-sm"></i> Weekly CSV</h5>
-                        <p class="profile-subsection-lead">Every <strong>Friday</strong>, a CSV is saved to <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> with cards <strong>created or completed</strong> in the prior 7 days and quick wins from the same window (not the full board). Time is <strong>US Eastern</strong> (<code>America/New_York</code>).</p>
+                        <p class="profile-subsection-lead">Every <strong>Friday</strong>, a CSV is saved to <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> with cards <strong>created or completed</strong> in the prior 7 days and quick wins from the same window (not the full board). Time follows your <strong>Board &amp; region</strong> time zone.</p>
                         <label class="toggle-item profile-weekly-csv-toggle">
                             <input type="checkbox" id="toggleWeeklyCsvExport" checked />
                             <span><i data-lucide="download" class="icon-sm"></i> Enable scheduled export</span>
                         </label>
-                        <label class="profile-field-label" for="weeklyCsvExportTime"><i data-lucide="clock" class="icon-sm"></i> Run at (Eastern)</label>
+                        <label class="profile-field-label" for="weeklyCsvExportTime"><i data-lucide="clock" class="icon-sm"></i> Run at</label>
                         <div class="profile-number-row profile-time-field-row">
                             <input type="time" id="weeklyCsvExportTime" step="60" class="profile-time-input" value="17:00" />
                             <span class="profile-field-suffix">Fridays only. Saving Settings reapplies the schedule without restarting the server.</span>
@@ -2594,8 +2634,8 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     <button class="context-item" data-action="snooze"><i data-lucide="moon" class="icon-sm"></i> Snooze…</button>
     <div class="context-divider"></div>
     <div class="context-group-label">Move</div>
-    <button class="context-item" data-action="move-doing"><i data-lucide="arrow-right" class="icon-sm"></i> Move to Doing</button>
-    <button class="context-item" data-action="move-done"><i data-lucide="arrow-right" class="icon-sm"></i> Move to Done</button>
+    <button class="context-item" data-action="move-doing"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="Doing"><%= (locals.columnLabels || {}).Doing || "Doing" %></span></button>
+    <button class="context-item" data-action="move-done"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="Done"><%= (locals.columnLabels || {}).Done || "Done" %></span></button>
     <div class="context-divider"></div>
     <button class="context-item" data-action="archive"><i data-lucide="archive" class="icon-sm"></i> Archive</button>
     <button class="context-item danger" data-action="delete"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
@@ -2879,7 +2919,9 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     </div>
 </div>
 
-<script>window.__labelPalette = <%- JSON.stringify(locals.labelPalette || []).replace(/</g, '\\u003c') %>;</script>
+<script>window.__labelPalette = <%- JSON.stringify(locals.labelPalette || []).replace(/</g, '\\u003c') %>;
+window.__columnLabels = <%- JSON.stringify(locals.columnLabels || {}).replace(/</g, '\\u003c') %>;
+window.__linkRules = <%- JSON.stringify(locals.linkRules || []).replace(/</g, '\\u003c') %>;</script>
 <script type="module" src="/js/app.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); });

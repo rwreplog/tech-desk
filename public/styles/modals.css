@@ -2613,6 +2613,12 @@ details.profile-card.profile-settings-section {
     font-size: 0.82rem;
     font-family: inherit;
 }
+.profile-text-input--wide {
+    max-width: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    resize: vertical;
+}
 .profile-text-input:focus,
 .profile-select-input:focus {
     outline: none;

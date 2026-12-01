@@ -1,6 +1,6 @@
 /** Label palette parsing and chip colors. */
 const { profileOps } = require("../db");
-const { isBoardKanbanRow } = require("./cards.js");
+const { isBoardKanbanRow } = require("./cards");
 
 const DEFAULT_LABEL_PALETTE = [
     { name: "Frontend", color: "#5b8def" },

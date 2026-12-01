@@ -1,4 +1,5 @@
-import { setLabelPalette, fillLabelPickers, getLabelPalette, refreshBoardCardLabels } from "./labels.js";
+import { setLabelPalette, fillLabelPickers, getLabelPalette, refreshBoardCardLabels, refreshBoardCardLinks, setLinkRules } from "./labels.js";
+import { refreshColumnLabels } from "./utils.js";
 
 export let userProfile = {
     name: "",
@@ -31,8 +32,50 @@ export let userProfile = {
     enableMorningBriefing: true,
     enableThemeMoments: true,
     enableHabitsWorkspace: false,
-    enableScratchpadWorkspace: false
+    enableScratchpadWorkspace: false,
+    timeZone: "",
+    holidayRegion: "US",
+    columnLabels: { "To Do": "To Do", Doing: "Doing", Done: "Done" },
+    linkRules: []
 };
+
+const HOLIDAY_BUTTON_LABELS = { US: "US holidays", CA: "Canada holidays", GB: "UK holidays" };
+
+/** "Name | host | regex | label" lines ⇄ rule objects (Settings → Link shortcuts). */
+function linkRulesToText(rules) {
+    return (Array.isArray(rules) ? rules : []).map((r) => [r.name, r.host, r.pattern, r.label].join(" | ")).join("\n");
+}
+
+function linkRulesFromText(text) {
+    const lines = String(text || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+    if (!lines.length) return ""; // server restores the default rules
+    return lines.map((line) => {
+        const [name = "", host = "", pattern = "", label = ""] = line.split(/\s+\|\s+/);
+        const prev = (userProfile.linkRules || []).find((r) => r.name === name.trim() && r.host === host.trim());
+        return { name, host, pattern, label: label || "{1}", upper: Boolean(prev?.upper) };
+    });
+}
+
+/** Column names, link pills and the Calendar holiday button follow Settings without a reload. */
+function applyBoardRegionSettings() {
+    window.__columnLabels = userProfile.columnLabels || {};
+    refreshColumnLabels();
+    setLinkRules(userProfile.linkRules);
+    refreshBoardCardLinks();
+    const btn = document.getElementById("calendarSeedHolidaysBtn");
+    if (btn) {
+        const label = HOLIDAY_BUTTON_LABELS[userProfile.holidayRegion];
+        btn.hidden = !label;
+        if (label) {
+            btn.title = `Add ${label} for this year`;
+            btn.innerHTML = `<i data-lucide="flag" class="icon-sm"></i> ${label}`;
+            if (typeof lucide !== "undefined") lucide.createIcons({ node: btn });
+        }
+    }
+}
 
 const LS_MORNING_BRIEFING = "kanbanEnableMorningBriefing";
 const LS_HABITS_WORKSPACE = "kanbanEnableHabitsWorkspace";
@@ -197,6 +240,7 @@ function applyProfileSettings() {
 
     updateGreeting();
     syncLabelPaletteFromProfile();
+    applyBoardRegionSettings();
     updateProfileForm();
     document.dispatchEvent(new CustomEvent("kanban-profile-applied"));
 }
@@ -408,6 +452,27 @@ function updateProfileForm() {
     const toggleBreakReminder = document.getElementById("toggleBreakReminder");
 
     if (profileName) profileName.value = userProfile.name || "";
+
+    const labels = userProfile.columnLabels || {};
+    const colTodo = document.getElementById("columnLabelTodo");
+    const colDoing = document.getElementById("columnLabelDoing");
+    const colDone = document.getElementById("columnLabelDone");
+    if (colTodo) colTodo.value = labels["To Do"] || "To Do";
+    if (colDoing) colDoing.value = labels.Doing || "Doing";
+    if (colDone) colDone.value = labels.Done || "Done";
+    const tzEl = document.getElementById("profileTimeZone");
+    if (tzEl) {
+        tzEl.value = userProfile.timeZone || "";
+        tzEl.placeholder = userProfile.effectiveTimeZone ? `Server time zone (${userProfile.effectiveTimeZone})` : "Server time zone";
+    }
+    const tzList = document.getElementById("profileTimeZoneList");
+    if (tzList && !tzList.childElementCount && typeof Intl.supportedValuesOf === "function") {
+        tzList.innerHTML = Intl.supportedValuesOf("timeZone").map((z) => `<option value="${z}"></option>`).join("");
+    }
+    const regionEl = document.getElementById("profileHolidayRegion");
+    if (regionEl) regionEl.value = userProfile.holidayRegion || "US";
+    const rulesEl = document.getElementById("profileLinkRules");
+    if (rulesEl) rulesEl.value = linkRulesToText(userProfile.linkRules);
     if (toggleStandup) toggleStandup.checked = userProfile.enableStandup;
     if (toggleQuickWin) toggleQuickWin.checked = userProfile.enableQuickWin;
     if (toggleFocus) toggleFocus.checked = userProfile.enableFocus;
@@ -735,7 +800,15 @@ export function initProfile() {
             recurringChecklistDays: collectRecurringChecklistDaysFromForm(),
             recurringChecklistHour,
             recurringChecklistMinute,
-            recurringChecklistItems: collectRecurringChecklistItemsForSave()
+            recurringChecklistItems: collectRecurringChecklistItemsForSave(),
+            columnLabels: {
+                "To Do": document.getElementById("columnLabelTodo")?.value.trim() || "To Do",
+                Doing: document.getElementById("columnLabelDoing")?.value.trim() || "Doing",
+                Done: document.getElementById("columnLabelDone")?.value.trim() || "Done"
+            },
+            timeZone: document.getElementById("profileTimeZone")?.value.trim() || "",
+            holidayRegion: document.getElementById("profileHolidayRegion")?.value || "US",
+            linkRules: linkRulesFromText(document.getElementById("profileLinkRules")?.value)
         };
 
         try {

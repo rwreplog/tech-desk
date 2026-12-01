@@ -1,4 +1,5 @@
-/** Calendar events (incl. US federal holidays) and team presence. */
+/** Calendar events (incl. seeded public holidays) and team presence. */
+const { buildHolidayDefs } = require('../lib/holidays');
 const {
     loadWorkbook,
     saveWorkbook,
@@ -253,10 +254,10 @@ const calendarEventOps = {
 
         return { outToday, returningTomorrow, holidayToday, eventsToday, upcomingPto, upcomingEvents };
     },
-    seedUsFederalHolidays(year) {
+    seedHolidays(year, region) {
         const y = Number(year);
         if (!Number.isFinite(y) || y < 1970 || y > 2100) return { error: "invalid_year" };
-        const defs = buildUsFederalHolidayDefs(y);
+        const defs = buildHolidayDefs(region, y);
         const existing = this.getAll();
         const seen = new Set(
             existing
@@ -298,58 +299,6 @@ function addCalendarDaysYmd(ymd, days) {
     const [y, mo, d] = p.split("-").map(Number);
     const dt = new Date(y, mo - 1, d + days);
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-}
-
-function formatCalendarYmdFromParts(y, monthIndex, day) {
-    return `${y}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
-
-function observedFederalDate(y, monthIndex, day) {
-    const dt = new Date(y, monthIndex, day);
-    const dow = dt.getDay();
-    if (dow === 0) return formatCalendarYmdFromParts(y, monthIndex, day + 1);
-    if (dow === 6) return formatCalendarYmdFromParts(y, monthIndex, day - 1);
-    return formatCalendarYmdFromParts(y, monthIndex, day);
-}
-
-function nthWeekdayOfMonth(y, monthIndex, weekday, n) {
-    if (n > 0) {
-        const dim = new Date(y, monthIndex + 1, 0).getDate();
-        let count = 0;
-        for (let d = 1; d <= dim; d++) {
-            if (new Date(y, monthIndex, d).getDay() === weekday) {
-                count++;
-                if (count === n) return formatCalendarYmdFromParts(y, monthIndex, d);
-            }
-        }
-        return null;
-    }
-    const dim = new Date(y, monthIndex + 1, 0).getDate();
-    let count = 0;
-    for (let d = dim; d >= 1; d--) {
-        if (new Date(y, monthIndex, d).getDay() === weekday) {
-            count++;
-            if (count === -n) return formatCalendarYmdFromParts(y, monthIndex, d);
-        }
-    }
-    return null;
-}
-
-function buildUsFederalHolidayDefs(y) {
-    const one = (title, startDate) => ({ title, startDate, endDate: startDate, notes: "US federal holiday" });
-    return [
-        one("New Year's Day", observedFederalDate(y, 0, 1)),
-        one("Martin Luther King Jr. Day", nthWeekdayOfMonth(y, 0, 1, 3)),
-        one("Washington's Birthday", nthWeekdayOfMonth(y, 1, 1, 3)),
-        one("Memorial Day", nthWeekdayOfMonth(y, 4, 1, -1)),
-        one("Juneteenth", observedFederalDate(y, 5, 19)),
-        one("Independence Day", observedFederalDate(y, 6, 4)),
-        one("Labor Day", nthWeekdayOfMonth(y, 8, 1, 1)),
-        one("Columbus Day", nthWeekdayOfMonth(y, 9, 1, 2)),
-        one("Veterans Day", observedFederalDate(y, 10, 11)),
-        one("Thanksgiving Day", nthWeekdayOfMonth(y, 10, 4, 4)),
-        one("Christmas Day", observedFederalDate(y, 11, 25))
-    ].filter((h) => h.startDate);
 }
 
 const calendarTeamOps = {

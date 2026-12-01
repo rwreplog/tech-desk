@@ -1,7 +1,7 @@
 /** Board page and card CRUD / state changes. */
 const express = require("express");
 const { mergeCardLinkFields, cardOps, profileOps } = require("../db");
-const { runAutoArchiveStaleDone } = require("../lib/auto-archive.js");
+const { runAutoArchiveStaleDone } = require("../lib/auto-archive");
 const {
     getCardLinksModule,
     KANBAN_COLUMNS,
@@ -12,9 +12,10 @@ const {
     isSnoozeActiveOnCard,
     cardToFrontend,
     archiveRowRecencyMs
-} = require("../lib/cards.js");
-const { parseLabelPalette, labelChipStyle, findPaletteColorForLabelName } = require("../lib/labels.js");
-const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo.js");
+} = require("../lib/cards");
+const { parseLabelPalette, labelChipStyle, findPaletteColorForLabelName } = require("../lib/labels");
+const { parseColumnLabels } = require("../lib/settings");
+const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo");
 
 const router = express.Router();
 
@@ -57,9 +58,16 @@ router.get("/", async (req, res) => {
         snoozedCount += board[col].filter((c) => isSnoozeActiveOnCard(c)).length;
     });
 
-    const labelPalette = parseLabelPalette(profileOps.get().LabelPalette);
+    const profile = profileOps.get();
+    const labelPalette = parseLabelPalette(profile.LabelPalette);
     const cardLinks = await getCardLinksModule();
+    const linkRules = cardLinks.normalizeLinkRules(profile.LinkRules);
+    cardLinks.setLinkRules(linkRules);
+    const name = String(profile.Name || "").trim();
     res.render("board", {
+        deskTitle: name ? `${name}'s Desk` : "My Desk",
+        columnLabels: parseColumnLabels(profile.ColumnLabels),
+        linkRules,
         board,
         boardVisibleCounts,
         snoozedCount,

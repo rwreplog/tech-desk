@@ -1319,8 +1319,8 @@ async function seedHolidays() {
         }
         showToast(
             totalAdded
-                ? `Added ${totalAdded} US holiday${totalAdded === 1 ? "" : "s"} (${totalSkipped} already on calendar)`
-                : "US holidays for this year and next are already on the calendar",
+                ? `Added ${totalAdded} holiday${totalAdded === 1 ? "" : "s"} (${totalSkipped} already on calendar)`
+                : "Holidays for this year and next are already on the calendar",
             totalAdded ? "success" : "info"
         );
         await loadCalendarContent();

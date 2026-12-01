@@ -117,13 +117,15 @@ export function escapeAttr(s) {
     return escapeHtml(s).replace(/'/g, "&#39;");
 }
 
+import { buildCardLinksHtml as renderCardLinksHtml } from "./card-links.js";
+
 export {
     collectCardLinkUrls,
     buildCardLinksHtml,
     cardLinksForForm,
     cardLinkPillLabel,
-    extractClickUpPrdId,
-    isClickUpUrl
+    setLinkRules,
+    normalizeLinkRules
 } from "./card-links.js";
 
 export function buildCardLabelsHtml(labelsCsv) {
@@ -341,6 +343,25 @@ export function fillLabelPickers() {
 }
 
 /** Re-apply palette colors to SSR card chips (fixes drift after /profile sync or empty __labelPalette). */
+/** Re-render link pills on board cards (after link shortcuts change in Settings). */
+export function refreshBoardCardLinks() {
+    document.querySelectorAll(".card[data-links]").forEach((card) => {
+        const attachments = card.querySelector(".card-attachments");
+        const old = card.querySelector(".card-links-list");
+        const html = renderCardLinksHtml(card.dataset.links || "");
+        if (!html) {
+            old?.remove();
+            return;
+        }
+        const tpl = document.createElement("template");
+        tpl.innerHTML = html.trim();
+        const next = tpl.content.firstElementChild;
+        if (!next) return;
+        if (old) old.replaceWith(next);
+        else attachments?.appendChild(next);
+    });
+}
+
 export function refreshBoardCardLabels() {
     document.querySelectorAll(".card[data-labels]").forEach((card) => {
         const csv = card.dataset.labels || "";

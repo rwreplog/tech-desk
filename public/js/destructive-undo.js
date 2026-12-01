@@ -2,6 +2,7 @@ import { showToast, showToastWithAction, dismissAllToasts } from "./ui.js";
 import { collectCardLinkUrls } from "./card-links.js";
 import { relocateCardToColumn } from "./board-move-dom.js";
 import { loadStats } from "./stats.js";
+import { columnLabel } from "./utils.js";
 import { refreshDeskProductivityHints } from "./desk-productivity.js";
 
 const undoStack = [];
@@ -53,7 +54,7 @@ export function recordMoveUndo({ title, fromStatus, toStatus }) {
     const id = ++undoSeq;
     pushUndo({ type: "move", title, fromStatus, toStatus, id });
     const short = title.length > 42 ? `${title.slice(0, 40)}…` : title;
-    showToastWithAction(`Moved to ${toStatus}: ${short}`, "success", {
+    showToastWithAction(`Moved to ${columnLabel(toStatus)}: ${short}`, "success", {
         actionLabel: "Undo",
         duration: 9000,
         onAction: async () => {

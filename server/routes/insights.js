@@ -14,8 +14,8 @@ const {
     isActiveKanbanRow,
     isSnoozeActiveOnCard,
     activeDaysInColumnFromRow
-} = require("../lib/cards.js");
-const { computeLabelMix } = require("../lib/labels.js");
+} = require("../lib/cards");
+const { computeLabelMix } = require("../lib/labels");
 
 const router = express.Router();
 

@@ -1,6 +1,7 @@
 /** Calendar events, holidays and team presence. */
 const express = require("express");
-const { calendarEventOps, calendarTeamOps } = require("../db");
+const { calendarEventOps, calendarTeamOps, profileOps } = require("../db");
+const { normalizeHolidayRegion } = require("../lib/holidays");
 
 const router = express.Router();
 
@@ -107,7 +108,9 @@ router.get("/calendar-summary", (req, res) => {
 router.post("/calendar-events/seed-holidays", (req, res) => {
     const year = req.body?.year != null ? Number(req.body.year) : new Date().getFullYear();
     try {
-        const result = calendarEventOps.seedUsFederalHolidays(year);
+        const region = normalizeHolidayRegion(req.body?.region ?? profileOps.get().HolidayRegion);
+        if (region === "none") return res.status(400).json({ error: "Holidays are turned off in Settings" });
+        const result = calendarEventOps.seedHolidays(year, region);
         if (result?.error === "invalid_year") {
             return res.status(400).json({ error: "Invalid year" });
         }

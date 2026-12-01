@@ -5,6 +5,7 @@ import { loadStats, updateCardCounts, onCardCountsUpdated } from './stats.js';
 import { openForm } from './board.js';
 import { finalizeCardMove } from './board-card-sync.js';
 import { syncCardMinimizedForStatus } from './cards.js';
+import { columnLabel } from './utils.js';
 
 const isMobile = () => window.innerWidth <= 768;
 const columnOrder = ["To Do", "Doing", "Done"];
@@ -61,12 +62,11 @@ function initMobileNavigation() {
             tab.className = "mobile-column-tab" + (idx === 0 ? " active" : "");
             tab.dataset.column = columnName;
 
-            const shortNames = {
-                "To Do": "To Do",
-                "Doing": "Doing",
-                "Done": "Done"
-            };
-            tab.innerHTML = `${shortNames[columnName] || columnName}<span class="tab-count">${cardCount}</span>`;
+            tab.textContent = columnLabel(columnName);
+            const countEl = document.createElement("span");
+            countEl.className = "tab-count";
+            countEl.textContent = String(cardCount);
+            tab.appendChild(countEl);
 
             tab.addEventListener("click", () => {
                 setActiveColumn(columnName);
@@ -211,7 +211,7 @@ function initSwipeGestures() {
                                     updateMobileTabCounts();
                                     loadStats();
 
-                                    showToast(`Moved to ${newStatus}`, "success");
+                                    showToast(`Moved to ${columnLabel(newStatus)}`, "success");
                                 }
                             }, 300);
                         }

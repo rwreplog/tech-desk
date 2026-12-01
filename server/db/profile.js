@@ -81,7 +81,8 @@ const profileOps = {
                 RecurringChecklistDays: DEFAULT_RECURRING_CHECKLIST_DAYS_JSON,
                 RecurringChecklistHour: 9,
                 RecurringChecklistMinute: 0,
-                RecurringChecklistItems: DEFAULT_RECURRING_CHECKLIST_ITEMS_JSON
+                RecurringChecklistItems: DEFAULT_RECURRING_CHECKLIST_ITEMS_JSON,
+                TimeZone: '', HolidayRegion: 'US', ColumnLabels: '', LinkRules: ''
             };
         }
         return profiles[0];
@@ -170,6 +171,10 @@ const profileOps = {
                       prev.RecurringChecklistItems ?? DEFAULT_RECURRING_CHECKLIST_ITEMS_JSON
                   );
 
+        // Newer settings: keep the stored value unless the caller sends one (already normalized by the route).
+        const keep = (incoming, stored, fallback) =>
+            incoming !== undefined && incoming !== null ? incoming : (stored ?? fallback);
+
         setSheet(wb, 'Profile', [{
             Name: p.name, EnableStandup: p.enable_standup, EnableQuickWin: p.enable_quick_win,
             EnableFocus: p.enable_focus, EnableReview: p.enable_review, EnableXP: p.enable_xp,
@@ -191,7 +196,11 @@ const profileOps = {
             RecurringChecklistDays: recurringChecklistDays,
             RecurringChecklistHour: recurringChecklistHour,
             RecurringChecklistMinute: recurringChecklistMinute,
-            RecurringChecklistItems: recurringChecklistItems
+            RecurringChecklistItems: recurringChecklistItems,
+            TimeZone: keep(p.time_zone, prev.TimeZone, ''),
+            HolidayRegion: keep(p.holiday_region, prev.HolidayRegion, 'US'),
+            ColumnLabels: keep(p.column_labels, prev.ColumnLabels, ''),
+            LinkRules: keep(p.link_rules, prev.LinkRules, '')
         }]);
         saveWorkbook(wb);
     }

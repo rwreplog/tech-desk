@@ -1,16 +1,14 @@
 /** The rolling "Today's TODO" card. */
 const { cardOps, activityOps } = require("../db");
-const { newYorkDateString } = require("./weekly-export.js");
-const { cardToFrontend } = require("./cards.js");
+const { getAppTimeZone, zonedDateString } = require("./time-zone");
+const { cardToFrontend } = require("./cards");
 
 const DAILY_TODO_TITLE = "Today's TODO";
-
-const DAILY_TODO_TIMEZONE = "America/New_York";
 
 function formatDailyTodoArchiveTitle(createdAt) {
     const d = createdAt ? new Date(createdAt) : new Date();
     if (Number.isNaN(d.getTime())) return "TODO";
-    return `TODO — ${d.toLocaleDateString("en-US", { timeZone: DAILY_TODO_TIMEZONE })}`;
+    return `TODO — ${d.toLocaleDateString(undefined, { timeZone: getAppTimeZone() })}`;
 }
 
 /**
@@ -19,11 +17,11 @@ function formatDailyTodoArchiveTitle(createdAt) {
  */
 function createDailyTodoCard() {
     const now = new Date();
-    const todayYMD = newYorkDateString(now);
+    const todayYMD = zonedDateString(now);
     const existing = cardOps.getAll().filter((c) => c.Title === DAILY_TODO_TITLE);
     const createdTodayRow = existing.find((c) => {
         if (!c.CreatedAt) return false;
-        return newYorkDateString(new Date(c.CreatedAt)) === todayYMD;
+        return zonedDateString(new Date(c.CreatedAt)) === todayYMD;
     });
     if (createdTodayRow) {
         return { created: false, reason: "already_exists", renamed: [], card: cardToFrontend(createdTodayRow) };

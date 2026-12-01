@@ -55,7 +55,8 @@ test/                  node:test end-to-end tests
 - Drag-and-drop columns, card details, labels (with customizable palette on the profile sheet), tags, subtasks, due dates, and notes
 - Stats panel with column counts, filters, compact/table views, and a **burndown** view: last 14 days of cumulative “open” vs “completed” counts (completed uses the card’s completion date when present)
 - Quick wins, templates, daily standup helpers, and optional gamification (XP, streaks) driven by the workbook
-- Optional **weekly CSV export** (Fridays, US Eastern): configurable in **Settings**; set `DISABLE_WEEKLY_EXPORT=1` in the environment to force it off
+- Optional **weekly CSV export** (Fridays, in your Settings time zone): configurable in **Settings**; set `DISABLE_WEEKLY_EXPORT=1` in the environment to force it off
+- **Settings → Board & region**: rename the three columns, set the time zone, choose a public-holiday set (US, Canada, UK, or none) for the Calendar, and define link shortcuts that turn tracker URLs into short card labels (ClickUp, Jira and GitHub included by default)
 
 ## Scripts
 

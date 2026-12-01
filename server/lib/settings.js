@@ -94,7 +94,49 @@ function clampUIFontScalePct(v) {
     return Math.min(160, Math.max(85, n));
 }
 
+/** Server's own zone; used when Settings has no (or an invalid) time zone. */
+const SYSTEM_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+/** IANA zone name (e.g. "Europe/London"); falls back to the server's zone. */
+function normalizeTimeZone(raw) {
+    const tz = String(raw ?? "").trim();
+    if (!tz) return SYSTEM_TIME_ZONE;
+    try {
+        new Intl.DateTimeFormat("en-US", { timeZone: tz });
+        return tz;
+    } catch {
+        return SYSTEM_TIME_ZONE;
+    }
+}
+
+/** Status keys stay fixed in data; only their display names are configurable. */
+const DEFAULT_COLUMN_LABELS = { "To Do": "To Do", Doing: "Doing", Done: "Done" };
+
+/** Accepts an object or JSON string; returns { "To Do", Doing, Done } display names (max 24 chars each). */
+function parseColumnLabels(raw) {
+    let obj = raw;
+    if (typeof raw === "string") {
+        try {
+            obj = JSON.parse(raw);
+        } catch {
+            obj = null;
+        }
+    }
+    const out = { ...DEFAULT_COLUMN_LABELS };
+    if (obj && typeof obj === "object") {
+        for (const key of Object.keys(DEFAULT_COLUMN_LABELS)) {
+            const v = String(obj[key] ?? "").trim().slice(0, 24);
+            if (v) out[key] = v;
+        }
+    }
+    return out;
+}
+
 module.exports = {
+    SYSTEM_TIME_ZONE,
+    normalizeTimeZone,
+    DEFAULT_COLUMN_LABELS,
+    parseColumnLabels,
     clampAutoArchiveDays,
     clampWipLimitProfile,
     clampEndOfDayHour,

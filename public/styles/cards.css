@@ -862,14 +862,14 @@
     background: var(--bg-surface-hover);
 }
 
-.card-link-pill--clickup {
+.card-link-pill--tracked {
     border-color: color-mix(in srgb, var(--accent-info) 35%, var(--border-default));
     color: var(--accent-info);
     font-weight: 600;
     letter-spacing: 0.02em;
 }
 
-.card-link-pill--clickup:hover {
+.card-link-pill--tracked:hover {
     border-color: var(--accent-info);
     color: var(--accent-info);
     background: var(--accent-info-subtle);

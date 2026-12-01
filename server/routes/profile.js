@@ -11,17 +11,27 @@ const {
     clampRecurringChecklistMinute,
     parseRecurringChecklistDays,
     parseRecurringChecklistItems,
-    clampUIFontScalePct
-} = require("../lib/settings.js");
-const { parseLabelPalette } = require("../lib/labels.js");
-const { scheduleWeeklyExport } = require("../lib/weekly-export.js");
+    clampUIFontScalePct,
+    normalizeTimeZone,
+    parseColumnLabels
+} = require("../lib/settings");
+const { parseLabelPalette } = require("../lib/labels");
+const { normalizeHolidayRegion } = require("../lib/holidays");
+const { getCardLinksModule } = require("../lib/cards");
+const { scheduleWeeklyExport } = require("../lib/weekly-export");
 
 const router = express.Router();
 
 // Profile
-router.get("/profile", (req, res) => {
+router.get("/profile", async (req, res) => {
     const profile = profileOps.get();
+    const { normalizeLinkRules } = await getCardLinksModule();
     res.json({
+        timeZone: String(profile.TimeZone || "").trim() ? normalizeTimeZone(profile.TimeZone) : "",
+        effectiveTimeZone: normalizeTimeZone(profile.TimeZone),
+        holidayRegion: normalizeHolidayRegion(profile.HolidayRegion),
+        columnLabels: parseColumnLabels(profile.ColumnLabels),
+        linkRules: normalizeLinkRules(profile.LinkRules),
         name: profile.Name || "",
         enableStandup: profile.EnableStandup == 1,
         enableQuickWin: profile.EnableQuickWin == 1,
@@ -58,13 +68,15 @@ router.get("/profile", (req, res) => {
     });
 });
 
-router.post("/profile", (req, res) => {
+router.post("/profile", async (req, res) => {
     const { name, enableStandup, enableQuickWin, enableFocus, enableReview,
         enableXP, enableTheme, enableBreakReminder, enableBadges, theme, autoArchiveDoneDays, labelPalette,
         enableQuickCapture, wipLimitDoing, enableEndOfDayPrompt, endOfDayPromptHour,
         enableWeeklyCsvExport, weeklyCsvExportHour, weeklyCsvExportMinute, uiFontScalePct,
         enableRecurringChecklist, recurringChecklistTitle, recurringChecklistSchedule,
-        recurringChecklistDays, recurringChecklistHour, recurringChecklistMinute, recurringChecklistItems } = req.body;
+        recurringChecklistDays, recurringChecklistHour, recurringChecklistMinute, recurringChecklistItems,
+        timeZone, holidayRegion, columnLabels, linkRules } = req.body;
+    const { normalizeLinkRules } = await getCardLinksModule();
 
     profileOps.update({
         name: name !== undefined ? name : "",
@@ -93,7 +105,12 @@ router.post("/profile", (req, res) => {
         recurring_checklist_days: recurringChecklistDays,
         recurring_checklist_hour: clampRecurringChecklistHour(recurringChecklistHour),
         recurring_checklist_minute: clampRecurringChecklistMinute(recurringChecklistMinute),
-        recurring_checklist_items: recurringChecklistItems
+        recurring_checklist_items: recurringChecklistItems,
+        // Blank stays blank so the desk keeps following the server's zone if the machine moves.
+        time_zone: timeZone === undefined ? undefined : String(timeZone).trim() ? normalizeTimeZone(timeZone) : "",
+        holiday_region: holidayRegion !== undefined ? normalizeHolidayRegion(holidayRegion) : undefined,
+        column_labels: columnLabels !== undefined ? JSON.stringify(parseColumnLabels(columnLabels)) : undefined,
+        link_rules: linkRules !== undefined ? JSON.stringify(normalizeLinkRules(linkRules)) : undefined
     });
 
     scheduleWeeklyExport();

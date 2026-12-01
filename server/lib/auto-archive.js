@@ -1,6 +1,6 @@
 /** Moves cards that have sat in Done too long to Archive. */
 const { cardOps, activityOps, profileOps } = require("../db");
-const { clampAutoArchiveDays } = require("./settings.js");
+const { clampAutoArchiveDays } = require("./settings");
 
 /**
  * Uses Settings (Profile) unless AUTO_ARCHIVE_DONE_DAYS env is set (overrides for ops/deploy).

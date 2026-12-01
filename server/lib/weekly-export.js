@@ -9,7 +9,8 @@ const {
     quickWinOps,
     profileOps
 } = require("../db");
-const { clampWeeklyCsvExportHour, clampWeeklyCsvExportMinute } = require("./settings.js");
+const { clampWeeklyCsvExportHour, clampWeeklyCsvExportMinute } = require("./settings");
+const { getAppTimeZone, zonedDateString } = require("./time-zone");
 
 const EXPORTS_DIR = path.join(ROOT, "exports");
 
@@ -42,21 +43,6 @@ function csvEscapeField(val) {
     const s = String(val ?? "");
     if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
     return s;
-}
-
-function newYorkDateString(d = new Date()) {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/New_York",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    })
-        .formatToParts(d)
-        .reduce((acc, p) => {
-            if (p.type !== "literal") acc[p.type] = p.value;
-            return acc;
-        }, {});
-    return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 function weeklyExportQuickWinRow(w) {
@@ -115,7 +101,7 @@ function writeWeeklyCardsExport() {
             const o = weeklyExportQuickWinRow(w);
             lines.push(WEEKLY_EXPORT_COLUMNS.map((col) => csvEscapeField(o[col])).join(","));
         }
-        const fname = `kanban-weekly-${newYorkDateString(anchor)}.csv`;
+        const fname = `kanban-weekly-${zonedDateString(anchor)}.csv`;
         const fpath = path.join(EXPORTS_DIR, fname);
         fs.writeFileSync(fpath, lines.join("\n"), "utf8");
         console.log(
@@ -233,23 +219,23 @@ function scheduleWeeklyExport() {
     const hour = clampWeeklyCsvExportHour(profile.WeeklyCsvExportHour);
     const minute = clampWeeklyCsvExportMinute(profile.WeeklyCsvExportMinute);
     const cronExpr = `${minute} ${hour} * * 5`;
+    const tz = getAppTimeZone();
     weeklyExportCronTask = cron.schedule(
         cronExpr,
         () => {
             writeWeeklyCardsExport();
         },
-        { timezone: "America/New_York" }
+        { timezone: tz }
     );
     const hh = String(hour).padStart(2, "0");
     const mm = String(minute).padStart(2, "0");
     console.log(
-        `Weekly CSV export: Fridays ${hh}:${mm} America/New_York → ./exports/kanban-weekly-YYYY-MM-DD.csv`
+        `Weekly CSV export: Fridays ${hh}:${mm} ${tz} → ./exports/kanban-weekly-YYYY-MM-DD.csv`
     );
 }
 
 module.exports = {
     EXPORTS_DIR,
-    newYorkDateString,
     WEEKLY_EXPORT_FILENAME_RE,
     WEEKLY_PREVIEW_COLUMN_ORDER,
     isSafeWeeklyExportBasename,

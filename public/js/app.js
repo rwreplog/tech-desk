@@ -1,5 +1,5 @@
 import { initFocusTrapping, initMarkdown, initModalPriorityDropdowns } from './utils.js';
-import { initLabelsFromPage } from './labels.js';
+import { initLabelsFromPage, setLinkRules } from './labels.js';
 import { loadProfile, initProfile } from './profile.js';
 import { initNavTooltips } from './nav-tooltips.js';
 import { loadUserStats, initAchievements, initActivityLog } from './gamification.js';
@@ -49,6 +49,7 @@ initStatusBanners();
 initFocusTrapping();
 initMarkdown();
 initLabelsFromPage();
+setLinkRules(window.__linkRules);
 initProfile();
 initNavTooltips();
 initAchievements();
