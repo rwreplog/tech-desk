@@ -10,7 +10,7 @@ let teamRoster = [];
 /** @type {Date} */
 let gridAnchor = startOfMonth(new Date());
 /** @type {1|3|4} */
-let monthsVisible = 4;
+let monthsVisible = 1; // one readable month by default; 3 and 4 are a click away (remembered)
 
 /** @type {"all"|"pto"|"release"|"holiday"} */
 let filterMode = "all";

@@ -2,7 +2,6 @@ import { showToast, flashSuccess } from './ui.js';
 import { logActivity, addXP } from './gamification.js';
 import { celebrateTaskComplete } from './completion-celebrations.js';
 import { loadStats, updateCardCounts, onCardCountsUpdated } from './stats.js';
-import { openForm } from './board.js';
 import { finalizeCardMove } from './board-card-sync.js';
 import { syncCardMinimizedForStatus } from './cards.js';
 import { columnLabel } from './utils.js';
@@ -82,15 +81,7 @@ function initMobileNavigation() {
         columns[0]?.classList.add("active");
     }
 
-    let fab = document.querySelector(".fab-add");
-    if (!fab) {
-        fab = document.createElement("button");
-        fab.className = "fab-add";
-        fab.innerHTML = "+";
-        fab.setAttribute("aria-label", "Add new card");
-        fab.addEventListener("click", openForm);
-        document.body.appendChild(fab);
-    }
+    // Adding happens through the single New button (#newFab, new-menu.js).
 }
 
 /** Card swipe left/right moves it one column. Delegated on the board so cards added later work and resizes never stack listeners. */
@@ -274,7 +265,6 @@ function handleResize() {
         initColumnSwipe();
     } else if (!nowMobile && wasMobile) {
         document.querySelector(".mobile-column-tabs")?.remove();
-        document.querySelector(".fab-add")?.remove();
         document.querySelector(".board")?.classList.remove("mobile-view");
         document.querySelectorAll(".column").forEach(col => col.classList.remove("active"));
     }

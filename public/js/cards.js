@@ -500,8 +500,57 @@ function syncEditModalAccordionState(card) {
     else dNotes.removeAttribute("open");
 }
 
+/** The recurring rule whose latest card is `cardId`, if any (Repeat in the edit dialog). */
+async function findRepeatRule(cardId) {
+    if (!cardId) return null;
+    try {
+        const { rules } = await (await fetch("/recurring-cards", { cache: "no-store" })).json();
+        return rules.find((r) => String(r.lastCardId) === String(cardId)) || null;
+    } catch {
+        return null;
+    }
+}
+
+async function loadEditRepeat(cardId) {
+    const sel = document.getElementById("editCardRepeat");
+    if (!sel) return;
+    sel.value = "";
+    delete sel.dataset.ruleId;
+    sel.dataset.loadedFor = String(cardId || "");
+    const rule = await findRepeatRule(cardId);
+    if (sel.dataset.loadedFor !== String(cardId || "")) return; // another card was opened meanwhile
+    if (rule) {
+        sel.value = rule.schedule;
+        sel.dataset.ruleId = String(rule.id);
+    }
+}
+
+/** Creates, changes or removes the card's recurring rule to match the Repeat select. */
+async function saveEditRepeat(cardId, fields) {
+    const sel = document.getElementById("editCardRepeat");
+    if (!sel || !cardId) return;
+    const schedule = sel.value;
+    const ruleId = sel.dataset.ruleId;
+    const anchor = fields.dueDate ? new Date(`${fields.dueDate}T00:00:00`) : new Date();
+    const body = {
+        title: fields.title,
+        description: fields.description,
+        priority: fields.priority,
+        labels: fields.labels,
+        schedule,
+        weekday: anchor.getDay(),
+        monthDay: anchor.getDate()
+    };
+    const post = (url, data) =>
+        fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: data ? JSON.stringify(data) : undefined });
+    if (!schedule && ruleId) await post(`/recurring-cards/${ruleId}/delete`);
+    else if (schedule && ruleId) await post(`/recurring-cards/${ruleId}/update`, body);
+    else if (schedule) await post("/recurring-cards", { ...body, fromCardId: Number(cardId) });
+}
+
 export function openEditModal(card) {
     cardToEdit = card;
+    void loadEditRepeat(card?.dataset?.id);
 
     editForm.querySelector('[name="cardId"]').value = cardToEdit.dataset.id || "";
     editForm.querySelector('[name="originalTitle"]').value = cardToEdit.dataset.title;
@@ -860,6 +909,11 @@ export function initCards() {
 
             if (res.ok) {
                 const result = await res.json();
+                try {
+                    await saveEditRepeat(updateData.id, updateData);
+                } catch {
+                    showToast("Saved, but the Repeat setting could not be updated", "warning");
+                }
                 applyCardUpdate(cardToEdit, updateData, result);
                 showSaved();
                 showToast("Card updated", "success");

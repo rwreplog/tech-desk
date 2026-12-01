@@ -133,29 +133,19 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         </div>
     </div>
     <div class="side-nav-items">
-        <div class="side-nav-section-label">Home</div>
-        <button type="button" class="side-nav-item side-nav-view active" id="boardWorkspaceBtn" title="Kanban board"><i data-lucide="layout-dashboard" class="icon-sm"></i><span class="side-nav-label">Board</span></button>
-        <div class="side-nav-divider"></div>
-        <div class="side-nav-section-label">Daily</div>
-        <button type="button" class="side-nav-item side-nav-tool" id="quickWinBtn" title="Quick Win"><i data-lucide="trophy" class="icon-sm"></i><span class="side-nav-label">Quick Win</span></button>
-        <button type="button" class="side-nav-item side-nav-view" id="habitsWorkspaceBtn" title="Habits — daily check-ins and streaks" hidden><i data-lucide="flame" class="icon-sm"></i><span class="side-nav-label">Habits</span></button>
-        <div class="side-nav-divider"></div>
-        <div class="side-nav-section-label">Focus</div>
-        <button type="button" class="side-nav-item side-nav-view" id="focusTimerWorkspaceBtn" title="Focus Timer — timed work session"><i data-lucide="timer" class="icon-sm"></i><span class="side-nav-label">Focus Timer</span></button>
-        <div class="side-nav-divider"></div>
-        <div class="side-nav-section-label">Write</div>
-        <button type="button" class="side-nav-item side-nav-view" id="deskFilesBtn" title="Notebook — notes, snippets and scratchpad"><i data-lucide="file-text" class="icon-sm"></i><span class="side-nav-label">Notebook</span></button>
-        <div class="side-nav-divider"></div>
-        <div class="side-nav-section-label">Team</div>
-        <button type="button" class="side-nav-item side-nav-view" id="calendarWorkspaceBtn" title="Calendar — PTO, events, meetings and team"><i data-lucide="calendar" class="icon-sm"></i><span class="side-nav-label">Calendar</span><span class="side-nav-badge" id="calendarNavBadge" hidden aria-hidden="true"></span></button>
-        <div class="side-nav-divider"></div>
-        <div class="side-nav-section-label">Library</div>
-        <button type="button" class="side-nav-item side-nav-view" id="linkLibraryBtn" title="Links — saved URLs open in your browser"><i data-lucide="bookmark" class="icon-sm"></i><span class="side-nav-label">Links</span></button>
-        <button type="button" class="side-nav-item side-nav-view" id="musicPlayerBtn" title="Music — saved YouTube links"><i data-lucide="headphones" class="icon-sm"></i><span class="side-nav-label">Music</span></button>
-        <div class="side-nav-divider"></div>
-        <div class="side-nav-section-label">Progress</div>
+        <button type="button" class="side-nav-new" id="newMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="newMenu" title="New card, note, link or event (N for a card)"><i data-lucide="plus" class="icon-sm"></i><span class="side-nav-label">New</span></button>
+        <button type="button" class="side-nav-item side-nav-view active" id="boardWorkspaceBtn" title="Board"><i data-lucide="layout-dashboard" class="icon-sm"></i><span class="side-nav-label">Board</span></button>
         <button type="button" class="side-nav-item side-nav-view" id="reviewWorkspaceBtn" title="Review — today's standup, this week, history and saved CSVs"><i data-lucide="bar-chart-3" class="icon-sm"></i><span class="side-nav-label">Review</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="calendarWorkspaceBtn" title="Calendar — PTO, events, meetings and team"><i data-lucide="calendar" class="icon-sm"></i><span class="side-nav-label">Calendar</span><span class="side-nav-badge" id="calendarNavBadge" hidden aria-hidden="true"></span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="habitsWorkspaceBtn" title="Habits — daily check-ins and streaks" hidden><i data-lucide="flame" class="icon-sm"></i><span class="side-nav-label">Habits</span></button>
         <button type="button" class="side-nav-item side-nav-view" id="achievementsBtn" title="Achievements"><i data-lucide="award" class="icon-sm"></i><span class="side-nav-label">Achievements</span></button>
+        <div class="side-nav-divider"></div>
+        <button type="button" class="side-nav-item side-nav-view" id="deskFilesBtn" title="Notebook — notes, snippets and scratchpad"><i data-lucide="file-text" class="icon-sm"></i><span class="side-nav-label">Notebook</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="linkLibraryBtn" title="Links — saved URLs open in your browser"><i data-lucide="bookmark" class="icon-sm"></i><span class="side-nav-label">Links</span></button>
+    </div>
+    <div class="side-nav-tools" role="group" aria-label="Tools">
+        <button type="button" class="side-nav-item side-nav-view" id="focusTimerWorkspaceBtn" title="Focus Timer — timed work session"><i data-lucide="timer" class="icon-sm"></i><span class="side-nav-label">Focus Timer</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="musicPlayerBtn" title="Music — saved YouTube links"><i data-lucide="headphones" class="icon-sm"></i><span class="side-nav-label">Music</span></button>
     </div>
     <div id="musicMiniRailHint" class="music-mini-rail-hint" role="note" hidden>
         <p class="music-mini-rail-hint__text">Open <strong>Music</strong> and start a track — the mini player shows here while you work on the Board.</p>
@@ -205,7 +195,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
 </aside>
 <div class="main-content">
 
-<div id="workspaceOutTodayBar" class="workspace-pto-strip" role="region" aria-label="Team PTO" hidden></div>
 
 <div id="boardWorkspace" class="workspace-board" tabindex="-1">
 
@@ -224,6 +213,8 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
         <span class="stats-header-chevron" aria-hidden="true"><i data-lucide="chevron-down" class="icon-sm"></i></span>
     </div>
     <div class="stats-content">
+        <!-- Who's out / upcoming (Calendar); lives in the board dashboard rather than above every workspace -->
+        <div id="workspaceOutTodayBar" class="workspace-pto-strip workspace-pto-strip--dashboard" role="region" aria-label="Team PTO" hidden></div>
         <div class="stats-busy" id="statsBusy" hidden role="status" aria-live="polite">
             <div class="stats-busy-inner">
                 <span class="loading-spinner stats-busy-spinner" aria-hidden="true"></span>
@@ -305,8 +296,8 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                 </h2>
                 <div class="column-header-actions">
                     <% if (column === "To Do") { %>
-                    <button class="inline-secondary-btn" id="inlineAddBtn" type="button"><i data-lucide="plus" class="icon-sm"></i> Add</button>
-                    <button class="inline-secondary-btn" id="inlineTodoBtn" type="button" title="Create Today's TODO list (pinned)"><i data-lucide="list-todo" class="icon-sm"></i> TODO</button>
+                    <button class="inline-secondary-btn" id="inlineAddBtn" type="button" hidden><i data-lucide="plus" class="icon-sm"></i> Add</button>
+                    <button class="inline-secondary-btn" id="inlineTodoBtn" type="button" hidden title="Create Today's TODO list (pinned)"><i data-lucide="list-todo" class="icon-sm"></i> TODO</button>
                     <% } %>
                 </div>
             </div>
@@ -1083,9 +1074,9 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         <button type="button" class="workspace-toolbar-btn" id="calendarSeedHolidaysBtn" title="Add US federal holidays for this year"><i data-lucide="flag" class="icon-sm"></i> US holidays</button>
                     </div>
                     <div class="calendar-filter-bar" role="group" aria-label="Months shown">
-                        <button type="button" class="calendar-filter-chip" data-cal-months="1" title="Show 1 month">1 mo</button>
+                        <button type="button" class="calendar-filter-chip active" data-cal-months="1" title="Show 1 month">1 mo</button>
                         <button type="button" class="calendar-filter-chip" data-cal-months="3" title="Show 3 months">3 mo</button>
-                        <button type="button" class="calendar-filter-chip active" data-cal-months="4" title="Show 4 months">4 mo</button>
+                        <button type="button" class="calendar-filter-chip" data-cal-months="4" title="Show 4 months">4 mo</button>
                     </div>
                     <div class="calendar-filter-bar" role="group" aria-label="Calendar filters">
                         <button type="button" class="calendar-filter-chip active" data-cal-filter="all">All</button>
@@ -1780,6 +1771,14 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         <input id="editCardDue" type="date" name="dueDate" />
                     </div>
                 </div>
+                <label for="editCardRepeat">Repeat <span class="edit-form-label-hint">(creates the next card on schedule)</span></label>
+                <select id="editCardRepeat" name="repeat">
+                    <option value="">Doesn't repeat</option>
+                    <option value="daily">Every day</option>
+                    <option value="weekdays">Every weekday</option>
+                    <option value="weekly">Every week</option>
+                    <option value="monthly">Every month</option>
+                </select>
                 <label for="editSnoozeUntil">Snooze until <span class="edit-form-label-hint">(optional)</span></label>
                 <p class="modal-hint modal-field-hint">Hidden from the board until the start of this day (local). Leave empty for no snooze.</p>
                 <input type="date" name="snoozeUntil" id="editSnoozeUntil" />
@@ -2153,7 +2152,23 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
             <button class="modal-close" id="profileCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
         <form class="modal-form profile-modal-form" id="profileForm">
-            <div class="profile-settings-body">
+            <div class="profile-settings-body profile-settings-body--tabbed">
+            <nav class="settings-tabs" role="tablist" aria-label="Settings sections">
+                <button type="button" class="settings-tab is-active" role="tab" id="settingsTab-general" aria-controls="settingsPanel-general" aria-selected="true" data-settings-tab="general"><i data-lucide="user" class="icon-sm"></i><span>General</span></button>
+                <button type="button" class="settings-tab" role="tab" id="settingsTab-board" aria-controls="settingsPanel-board" aria-selected="false" data-settings-tab="board"><i data-lucide="layout-dashboard" class="icon-sm"></i><span>Board</span></button>
+                <button type="button" class="settings-tab" role="tab" id="settingsTab-daily" aria-controls="settingsPanel-daily" aria-selected="false" data-settings-tab="daily"><i data-lucide="sunrise" class="icon-sm"></i><span>Daily routine</span></button>
+                <button type="button" class="settings-tab" role="tab" id="settingsTab-calendar" aria-controls="settingsPanel-calendar" aria-selected="false" data-settings-tab="calendar"><i data-lucide="calendar" class="icon-sm"></i><span>Calendar &amp; links</span></button>
+                <button type="button" class="settings-tab" role="tab" id="settingsTab-data" aria-controls="settingsPanel-data" aria-selected="false" data-settings-tab="data"><i data-lucide="hard-drive-download" class="icon-sm"></i><span>Data</span></button>
+            </nav>
+            <select class="settings-tab-select" id="settingsTabSelect" aria-label="Settings section">
+                <option value="general">General</option>
+                <option value="board">Board</option>
+                <option value="daily">Daily routine</option>
+                <option value="calendar">Calendar &amp; links</option>
+                <option value="data">Data</option>
+            </select>
+            <div class="settings-panels">
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-general" aria-labelledby="settingsTab-general" data-settings-panel="general">
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionProfile" open>
                     <summary class="profile-card-summary" id="profileSectionProfile"><i data-lucide="user" class="icon-sm" aria-hidden="true"></i> Profile</summary>
                     <div class="profile-card-inner">
@@ -2162,71 +2177,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     <input type="text" id="profileName" name="name" placeholder="Your name" autocomplete="name" />
                     </div>
                 </details>
-
-                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionSidebar">
-                    <summary class="profile-card-summary" id="profileSectionSidebar"><i data-lucide="panel-left" class="icon-sm" aria-hidden="true"></i> Sidebar &amp; tools</summary>
-                    <div class="profile-card-inner">
-                    <p class="profile-card-desc">Choose which shortcuts appear in the left rail. Turning Music off hides the player and stops playback.</p>
-                    <div class="toggle-group profile-toggle-grid">
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleStandup" checked />
-                            <span><i data-lucide="sun" class="icon-sm"></i> Review: Today (standup)</span>
-                        </label>
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleQuickWin" checked />
-                            <span><i data-lucide="trophy" class="icon-sm"></i> Quick Wins</span>
-                        </label>
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleFocus" checked />
-                            <span><i data-lucide="moon" class="icon-sm"></i> Board modes (Deep, Plan)</span>
-                        </label>
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleReview" checked />
-                            <span><i data-lucide="bar-chart-3" class="icon-sm"></i> Review: This week</span>
-                        </label>
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleMusic" checked />
-                            <span><i data-lucide="headphones" class="icon-sm"></i> Music player</span>
-                        </label>
-                    </div>
-                    </div>
-                </details>
-
-                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionOptionalWorkspaces">
-                    <summary class="profile-card-summary" id="profileSectionOptionalWorkspaces"><i data-lucide="layout-grid" class="icon-sm" aria-hidden="true"></i> Optional workspaces</summary>
-                    <div class="profile-card-inner">
-                    <p class="profile-card-desc">Extra side-nav workspaces. Off by default — turn on when you want them.</p>
-                    <div class="toggle-group profile-toggle-grid">
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleHabitsWorkspace" />
-                            <span><i data-lucide="flame" class="icon-sm"></i> Habits — daily check-ins &amp; streaks</span>
-                        </label>
-                    </div>
-                    </div>
-                </details>
-
-                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionMotivation">
-                    <summary class="profile-card-summary" id="profileSectionMotivation"><i data-lucide="sparkles" class="icon-sm" aria-hidden="true"></i> Motivation &amp; wellness</summary>
-                    <div class="profile-card-inner">
-                    <p class="profile-card-desc">Off by default. Level &amp; XP also turns on completion celebrations (confetti and cheers when a card reaches Done).</p>
-                    <div class="toggle-group profile-toggle-grid">
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleXP" checked />
-                            <span><i data-lucide="star" class="icon-sm"></i> Level &amp; XP</span>
-                        </label>
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleBadges" checked />
-                            <span><i data-lucide="award" class="icon-sm"></i> Achievements</span>
-                        </label>
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleBreakReminder" checked />
-                            <span><i data-lucide="coffee" class="icon-sm"></i> Break reminders</span>
-                        </label>
-                    </div>
-                    </div>
-                </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionTheme">
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionTheme" open>
                     <summary class="profile-card-summary" id="profileSectionTheme"><i data-lucide="palette" class="icon-sm" aria-hidden="true"></i> Appearance</summary>
                     <div class="profile-card-inner">
                     <p class="profile-card-desc">Color theme and default text size for the whole desk.</p>
@@ -2304,8 +2255,81 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                 </div>
                     </div>
                 </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionProductivity">
+                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionSidebar" open>
+                    <summary class="profile-card-summary" id="profileSectionSidebar"><i data-lucide="panel-left" class="icon-sm" aria-hidden="true"></i> Sidebar &amp; tools</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Choose which shortcuts appear in the left rail. Turning Music off hides the player and stops playback.</p>
+                    <div class="toggle-group profile-toggle-grid">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleStandup" checked />
+                            <span><i data-lucide="sun" class="icon-sm"></i> Review: Today (standup)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleQuickWin" checked />
+                            <span><i data-lucide="trophy" class="icon-sm"></i> Quick Wins</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleFocus" checked />
+                            <span><i data-lucide="moon" class="icon-sm"></i> Board modes (Deep, Plan)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleReview" checked />
+                            <span><i data-lucide="bar-chart-3" class="icon-sm"></i> Review: This week</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleMusic" checked />
+                            <span><i data-lucide="headphones" class="icon-sm"></i> Music player</span>
+                        </label>
+                    </div>
+                    </div>
+                </details>
+                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionOptionalWorkspaces" open>
+                    <summary class="profile-card-summary" id="profileSectionOptionalWorkspaces"><i data-lucide="layout-grid" class="icon-sm" aria-hidden="true"></i> Optional workspaces</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Extra side-nav workspaces. Off by default — turn on when you want them.</p>
+                    <div class="toggle-group profile-toggle-grid">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleHabitsWorkspace" />
+                            <span><i data-lucide="flame" class="icon-sm"></i> Habits — daily check-ins &amp; streaks</span>
+                        </label>
+                    </div>
+                    </div>
+                </details>
+            </div>
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-board" aria-labelledby="settingsTab-board" data-settings-panel="board" hidden>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionColumns" open>
+                    <summary class="profile-card-summary" id="profileSectionColumns"><i data-lucide="columns-3" class="icon-sm" aria-hidden="true"></i> Column names</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Rename the three columns. Cards keep their place; only the displayed names change.</p>
+                    <div class="profile-subsection">
+                                                                        <label class="profile-field-label" for="columnLabelTodo">First column</label>
+                        <input type="text" id="columnLabelTodo" class="profile-text-input" maxlength="24" placeholder="To Do" />
+                        <label class="profile-field-label" for="columnLabelDoing">In-progress column</label>
+                        <input type="text" id="columnLabelDoing" class="profile-text-input" maxlength="24" placeholder="Doing" />
+                        <label class="profile-field-label" for="columnLabelDone">Finished column</label>
+                        <input type="text" id="columnLabelDone" class="profile-text-input" maxlength="24" placeholder="Done" />
+                    </div>
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionLabels" open>
+                    <summary class="profile-card-summary" id="profileSectionLabels"><i data-lucide="tags" class="icon-sm" aria-hidden="true"></i> Card labels</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">These names appear as chips on cards (add/edit card). Pick a color for each.</p>
+                    <div id="labelPaletteEditor" class="label-palette-editor"></div>
+                    <button type="button" class="label-palette-add-btn" id="addLabelPaletteRow" title="Add label"><i data-lucide="plus" class="icon-sm"></i> Add label</button>
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionRecurringCards" open>
+                    <summary class="profile-card-summary" id="profileSectionRecurringCards"><i data-lucide="repeat" class="icon-sm" aria-hidden="true"></i> Recurring cards</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Cards that create themselves on a schedule (set <strong>Repeat</strong> when adding a card). If the last one is still open, no duplicate is added.</p>
+                    <ul class="recurring-cards-list" id="recurringCardsList"></ul>
+                    <p class="input-hint" id="recurringCardsEmpty">No recurring cards yet.</p>
+                    </div>
+                </details>
+            </div>
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-daily" aria-labelledby="settingsTab-daily" data-settings-panel="daily" hidden>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionProductivity" open>
                     <summary class="profile-card-summary" id="profileSectionProductivity"><i data-lucide="gauge" class="icon-sm" aria-hidden="true"></i> Productivity</summary>
                     <div class="profile-card-inner">
                     <p class="profile-card-desc">Quick capture, Doing-column hints, and an optional end-of-day check-in (your local time).</p>
@@ -2392,31 +2416,44 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     </div>
                     </div>
                 </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionLabels">
-                    <summary class="profile-card-summary" id="profileSectionLabels"><i data-lucide="tags" class="icon-sm" aria-hidden="true"></i> Card labels</summary>
+                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionMotivation" open>
+                    <summary class="profile-card-summary" id="profileSectionMotivation"><i data-lucide="sparkles" class="icon-sm" aria-hidden="true"></i> Motivation &amp; wellness</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">These names appear as chips on cards (add/edit card). Pick a color for each.</p>
-                    <div id="labelPaletteEditor" class="label-palette-editor"></div>
-                    <button type="button" class="label-palette-add-btn" id="addLabelPaletteRow" title="Add label"><i data-lucide="plus" class="icon-sm"></i> Add label</button>
+                    <p class="profile-card-desc">Off by default. Level &amp; XP also turns on completion celebrations (confetti and cheers when a card reaches Done).</p>
+                    <div class="toggle-group profile-toggle-grid">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleXP" checked />
+                            <span><i data-lucide="star" class="icon-sm"></i> Level &amp; XP</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleBadges" checked />
+                            <span><i data-lucide="award" class="icon-sm"></i> Achievements</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleBreakReminder" checked />
+                            <span><i data-lucide="coffee" class="icon-sm"></i> Break reminders</span>
+                        </label>
+                    </div>
                     </div>
                 </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionBoardRegion">
-                    <summary class="profile-card-summary" id="profileSectionBoardRegion"><i data-lucide="globe" class="icon-sm" aria-hidden="true"></i> Board &amp; region</summary>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionReminders" open>
+                    <summary class="profile-card-summary" id="profileSectionReminders"><i data-lucide="bell" class="icon-sm" aria-hidden="true"></i> Due-date reminders</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">Column names, the time zone used for scheduled jobs, public holidays, and how tracker links are labeled.</p>
-                    <div class="profile-subsection">
-                        <h5 class="profile-subsection-title"><i data-lucide="columns-3" class="icon-sm"></i> Column names</h5>
-                        <p class="profile-subsection-lead">Rename the three columns. Cards keep their place; only the displayed names change.</p>
-                        <label class="profile-field-label" for="columnLabelTodo">First column</label>
-                        <input type="text" id="columnLabelTodo" class="profile-text-input" maxlength="24" placeholder="To Do" />
-                        <label class="profile-field-label" for="columnLabelDoing">In-progress column</label>
-                        <input type="text" id="columnLabelDoing" class="profile-text-input" maxlength="24" placeholder="Doing" />
-                        <label class="profile-field-label" for="columnLabelDone">Finished column</label>
-                        <input type="text" id="columnLabelDone" class="profile-text-input" maxlength="24" placeholder="Done" />
+                    <p class="profile-card-desc">A browser notification when a card is due today or overdue — once per card per day, while the desk is open in a tab (or installed as an app).</p>
+                    <label class="toggle-item">
+                        <input type="checkbox" id="toggleDueReminders" />
+                        <span><i data-lucide="bell-ring" class="icon-sm"></i> Notify me about due and overdue cards</span>
+                    </label>
+                    <p class="input-hint" id="dueRemindersPermissionHint"></p>
                     </div>
-                    <div class="profile-subsection profile-subsection-divider">
+                </details>
+            </div>
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-calendar" aria-labelledby="settingsTab-calendar" data-settings-panel="calendar" hidden>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionRegion" open>
+                    <summary class="profile-card-summary" id="profileSectionRegion"><i data-lucide="globe" class="icon-sm" aria-hidden="true"></i> Region &amp; links</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">The time zone used for scheduled jobs, the Calendar's public holidays, and how tracker links are labeled.</p>
+                    <div class="profile-subsection">
                         <h5 class="profile-subsection-title"><i data-lucide="clock" class="icon-sm"></i> Time zone</h5>
                         <p class="profile-subsection-lead">Used for the weekly CSV schedule and the daily TODO card. Leave blank to use the server's time zone.</p>
                         <label class="profile-field-label" for="profileTimeZone">IANA time zone</label>
@@ -2439,22 +2476,10 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                         <p class="profile-subsection-lead">Short labels for tracker links on cards, one per line: <code>Name | host | regex | label</code>. In the label, <code>{1}</code>, <code>{2}</code> are regex groups. Clear the box to restore the defaults (ClickUp, Jira, GitHub).</p>
                         <textarea id="profileLinkRules" class="profile-text-input profile-text-input--wide" rows="4" spellcheck="false" placeholder="Jira | atlassian.net | /browse/([A-Z]+-\d+) | {1}"></textarea>
                     </div>
+                    
                     </div>
                 </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionReminders">
-                    <summary class="profile-card-summary" id="profileSectionReminders"><i data-lucide="bell" class="icon-sm" aria-hidden="true"></i> Due-date reminders</summary>
-                    <div class="profile-card-inner">
-                    <p class="profile-card-desc">A browser notification when a card is due today or overdue — once per card per day, while the desk is open in a tab (or installed as an app).</p>
-                    <label class="toggle-item">
-                        <input type="checkbox" id="toggleDueReminders" />
-                        <span><i data-lucide="bell-ring" class="icon-sm"></i> Notify me about due and overdue cards</span>
-                    </label>
-                    <p class="input-hint" id="dueRemindersPermissionHint"></p>
-                    </div>
-                </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionCalendarFeeds">
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionCalendarFeeds" open>
                     <summary class="profile-card-summary" id="profileSectionCalendarFeeds"><i data-lucide="calendar-sync" class="icon-sm" aria-hidden="true"></i> Calendar feeds</summary>
                     <div class="profile-card-inner">
                     <p class="profile-card-desc">Subscribe to read-only calendars (Outlook, Google, iCloud) by their <strong>.ics</strong> link. Meetings show in the Calendar and the morning briefing. Up to 5 feeds.</p>
@@ -2463,31 +2488,9 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     <p class="input-hint">Outlook: Settings → Calendar → Shared calendars → Publish a calendar → ICS link. Google: Calendar settings → Secret address in iCal format. Anyone with the link can read the calendar, so treat it like a password.</p>
                     </div>
                 </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionRecurringCards">
-                    <summary class="profile-card-summary" id="profileSectionRecurringCards"><i data-lucide="repeat" class="icon-sm" aria-hidden="true"></i> Recurring cards</summary>
-                    <div class="profile-card-inner">
-                    <p class="profile-card-desc">Cards that create themselves on a schedule (set <strong>Repeat</strong> when adding a card). If the last one is still open, no duplicate is added.</p>
-                    <ul class="recurring-cards-list" id="recurringCardsList"></ul>
-                    <p class="input-hint" id="recurringCardsEmpty">No recurring cards yet.</p>
-                    </div>
-                </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionBackups">
-                    <summary class="profile-card-summary" id="profileSectionBackups"><i data-lucide="hard-drive-download" class="icon-sm" aria-hidden="true"></i> Backup &amp; restore</summary>
-                    <div class="profile-card-inner">
-                    <p class="profile-card-desc">Your whole desk is one workbook. A copy is saved to <code>backups/</code> once a day (last 14 kept).</p>
-                    <div class="backup-actions">
-                        <a class="desk-files-action-btn" id="backupDownloadBtn" href="/backup" download><i data-lucide="download" class="icon-sm"></i> Download backup</a>
-                        <button type="button" class="desk-files-action-btn" id="backupRestoreBtn"><i data-lucide="upload" class="icon-sm"></i> Restore from file…</button>
-                        <input type="file" id="backupRestoreInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
-                    </div>
-                    <p class="input-hint">Restoring replaces everything on the desk; the current workbook is kept in <code>backups/</code> first.</p>
-                    <ul class="backup-list" id="backupList"></ul>
-                    </div>
-                </details>
-
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionArchiveExport">
+            </div>
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-data" aria-labelledby="settingsTab-data" data-settings-panel="data" hidden>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionArchiveExport" open>
                     <summary class="profile-card-summary" id="profileSectionArchiveExport"><i data-lucide="server" class="icon-sm" aria-hidden="true"></i> Archive &amp; server export</summary>
                     <div class="profile-card-inner">
                     <p class="profile-card-desc">Housekeeping on the Done column and a scheduled full snapshot to disk.</p>
@@ -2516,11 +2519,26 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                     </div>
                     </div>
                 </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionBackups" open>
+                    <summary class="profile-card-summary" id="profileSectionBackups"><i data-lucide="hard-drive-download" class="icon-sm" aria-hidden="true"></i> Backup &amp; restore</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Your whole desk is one workbook. A copy is saved to <code>backups/</code> once a day (last 14 kept).</p>
+                    <div class="backup-actions">
+                        <a class="desk-files-action-btn" id="backupDownloadBtn" href="/backup" download><i data-lucide="download" class="icon-sm"></i> Download backup</a>
+                        <button type="button" class="desk-files-action-btn" id="backupRestoreBtn"><i data-lucide="upload" class="icon-sm"></i> Restore from file…</button>
+                        <input type="file" id="backupRestoreInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+                    </div>
+                    <p class="input-hint">Restoring replaces everything on the desk; the current workbook is kept in <code>backups/</code> first.</p>
+                    <ul class="backup-list" id="backupList"></ul>
+                    </div>
+                </details>
+            </div>
+            </div>
             </div>
 
             <div class="modal-buttons profile-modal-actions">
-                <button type="button" class="cancel-btn" id="profileCancel">Cancel</button>
-                <button type="submit" class="save-btn">Save Settings</button>
+                <span class="settings-save-status" id="settingsSaveStatus" role="status" aria-live="polite" data-state="idle">Changes save automatically</span>
+                <button type="button" class="save-btn" id="profileCancel">Done</button>
             </div>
         </form>
     </div>
@@ -2562,24 +2580,47 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<div id="mobileBoardToolsSheet" class="mobile-board-tools-sheet" hidden aria-hidden="true">
-    <button type="button" class="mobile-board-tools-backdrop" id="mobileBoardToolsBackdrop" aria-label="Close board tools"></button>
-    <div class="mobile-board-tools-panel" role="dialog" aria-modal="true" aria-label="Board tools">
+<!-- New menu: desktop popover under the sidebar "New" button; bottom sheet on phones -->
+<div id="newMenu" class="new-menu" hidden>
+    <button type="button" class="new-menu-backdrop" data-new-close aria-label="Close menu" tabindex="-1"></button>
+    <div class="new-menu-panel" role="menu" aria-label="Create">
         <div class="mobile-board-tools-handle" aria-hidden="true"></div>
-        <h3 class="mobile-board-tools-title">Board tools</h3>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="card"><i data-lucide="square-kanban" class="icon-sm"></i><span class="new-menu-item__text">Card<small>Add to the board · N</small></span></button>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="todo"><i data-lucide="list-todo" class="icon-sm"></i><span class="new-menu-item__text">Today's TODO<small>Pinned list for today</small></span></button>
+        <button type="button" class="new-menu-item side-nav-tool" role="menuitem" data-new="win" id="quickWinBtn"><i data-lucide="trophy" class="icon-sm"></i><span class="new-menu-item__text">Quick win<small>Log something you got done</small></span></button>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="note"><i data-lucide="file-text" class="icon-sm"></i><span class="new-menu-item__text">Note<small>In the Notebook</small></span></button>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="link"><i data-lucide="bookmark" class="icon-sm"></i><span class="new-menu-item__text">Link<small>Saved bookmark</small></span></button>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="event"><i data-lucide="calendar-plus" class="icon-sm"></i><span class="new-menu-item__text">Calendar event<small>PTO, release or event</small></span></button>
+    </div>
+</div>
+
+<!-- Phones: More sheet, bottom tab bar and the single New button -->
+<div id="mobileBoardToolsSheet" class="mobile-board-tools-sheet" hidden aria-hidden="true">
+    <button type="button" class="mobile-board-tools-backdrop" id="mobileBoardToolsBackdrop" aria-label="Close menu"></button>
+    <div class="mobile-board-tools-panel" role="dialog" aria-modal="true" aria-label="More">
+        <div class="mobile-board-tools-handle"></div>
+        <h3 class="mobile-board-tools-title">More</h3>
         <div class="mobile-board-tools-grid">
-            <button type="button" class="mobile-board-tools-item" data-tool-trigger="quickWinBtn"><i data-lucide="trophy" class="icon-sm"></i> Quick win</button>
-            <button type="button" class="mobile-board-tools-item" data-tool-trigger="inlineTodoBtn"><i data-lucide="list-todo" class="icon-sm"></i> Today's TODO</button>
-            <button type="button" class="mobile-board-tools-item" data-tool-trigger="reviewWorkspaceBtn"><i data-lucide="bar-chart-3" class="icon-sm"></i> Review</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="linkLibraryBtn"><i data-lucide="bookmark" class="icon-sm"></i> Links</button>
             <button type="button" class="mobile-board-tools-item" data-tool-trigger="focusTimerWorkspaceBtn"><i data-lucide="timer" class="icon-sm"></i> Focus timer</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="musicPlayerBtn"><i data-lucide="headphones" class="icon-sm"></i> Music</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="habitsWorkspaceBtn"><i data-lucide="flame" class="icon-sm"></i> Habits</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="achievementsBtn"><i data-lucide="award" class="icon-sm"></i> Achievements</button>
             <button type="button" class="mobile-board-tools-item" data-board-mode="deep-work"><i data-lucide="moon" class="icon-sm"></i> Deep work</button>
             <button type="button" class="mobile-board-tools-item" data-board-mode="planning"><i data-lucide="map" class="icon-sm"></i> Planning</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="profileBtn"><i data-lucide="settings" class="icon-sm"></i> Settings</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="kbdHintBtn"><i data-lucide="circle-help" class="icon-sm"></i> Help</button>
         </div>
     </div>
 </div>
-<button type="button" class="mobile-board-tools-fab" id="mobileBoardToolsFab" hidden aria-label="Board tools" title="Board tools">
-    <i data-lucide="layout-grid" class="icon-sm" aria-hidden="true"></i>
-</button>
+<nav class="mobile-tab-bar" id="mobileTabBar" aria-label="Workspaces">
+    <button type="button" class="mobile-tab-bar__item" data-tab-view="board"><i data-lucide="layout-dashboard" class="icon-sm"></i><span>Board</span></button>
+    <button type="button" class="mobile-tab-bar__item" data-tab-view="desk-files"><i data-lucide="file-text" class="icon-sm"></i><span>Notebook</span></button>
+    <button type="button" class="mobile-tab-bar__item" data-tab-view="calendar"><i data-lucide="calendar" class="icon-sm"></i><span>Calendar</span></button>
+    <button type="button" class="mobile-tab-bar__item" data-tab-view="review"><i data-lucide="bar-chart-3" class="icon-sm"></i><span>Review</span></button>
+    <button type="button" class="mobile-tab-bar__item" id="mobileMoreBtn" aria-haspopup="dialog"><i data-lucide="menu" class="icon-sm"></i><span>More</span></button>
+</nav>
+<button type="button" class="new-fab" id="newFab" aria-haspopup="menu" aria-controls="newMenu" aria-label="New card, note, link or event" title="New"><i data-lucide="plus" class="icon-sm"></i></button>
 
 <!-- Save Indicator -->
 <div class="save-indicator" id="saveIndicator">
@@ -2652,12 +2693,6 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
     </div>
 </div>
 
-<button type="button" class="quick-capture-fab" id="quickCaptureFab" hidden title="Quick capture (Ctrl+Shift+K)" aria-label="Quick capture">
-    <span class="quick-capture-fab-inner" aria-hidden="true">
-        <i data-lucide="zap" class="icon-md quick-capture-fab-icon"></i>
-    </span>
-    <span class="quick-capture-fab-label">Capture</span>
-</button>
 <div class="quick-capture-backdrop" id="quickCaptureBackdrop" aria-hidden="true"></div>
 <div class="quick-capture-drawer" id="quickCaptureDrawer" role="dialog" aria-modal="true" aria-labelledby="quickCaptureTitle">
     <form id="quickCaptureForm" class="quick-capture-inner">
@@ -2731,8 +2766,8 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
             <p class="help-modal-lead">Keyboard shortcuts and what card colors, borders, and icons mean on the board.</p>
             <div class="kbd-section">
                 <div class="kbd-section-title">Keyboard shortcuts</div>
-                <div class="kbd-row"><span class="kbd-row-label">New card</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>N</kbd></div></div>
-                <div class="kbd-row"><span class="kbd-row-label">Command palette</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>K</kbd></div></div>
+                <div class="kbd-row"><span class="kbd-row-label">New card</span><div class="kbd-row-keys"><kbd>N</kbd></div></div>
+                <div class="kbd-row"><span class="kbd-row-label">Search everything / command palette</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>K</kbd></div></div>
                 <div class="kbd-row"><span class="kbd-row-label">Quick capture (To Do)</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>K</kbd></div></div>
                 <div class="kbd-row"><span class="kbd-row-label">Search</span><div class="kbd-row-keys"><kbd>/</kbd></div></div>
                 <div class="kbd-row"><span class="kbd-row-label">Close, deselect, or exit writing room</span><div class="kbd-row-keys"><kbd>Esc</kbd></div></div>

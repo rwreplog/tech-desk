@@ -43,10 +43,18 @@ function syncMobileBackButton(view) {
     label.textContent = VIEW_LABELS[view] || "Board";
 }
 
-function setMobileBoardToolsFabVisible(show) {
-    const fab = document.getElementById("mobileBoardToolsFab");
-    if (!fab) return;
-    fab.hidden = !show || window.innerWidth > 768;
+/** Phones: highlight the bottom tab for the current workspace (People counts as Calendar, Compare as Notebook). */
+function syncMobileTabBar(view) {
+    const owner = { people: "calendar", "note-compare": "desk-files" }[view] || view;
+    let matched = false;
+    document.querySelectorAll("#mobileTabBar [data-tab-view]").forEach((btn) => {
+        const on = btn.dataset.tabView === owner;
+        matched ||= on;
+        btn.classList.toggle("is-active", on);
+        if (on) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+    });
+    document.getElementById("mobileMoreBtn")?.classList.toggle("is-active", !matched);
 }
 
 function closeMobileBoardToolsSheet() {
@@ -68,7 +76,9 @@ function openMobileBoardToolsSheet() {
 
 function syncMobileToolVisibility() {
     const map = {
-        quickWinBtn: userProfile.enableQuickWin !== false
+        musicPlayerBtn: userProfile.enableMusic !== false,
+        habitsWorkspaceBtn: userProfile.enableHabitsWorkspace === true,
+        achievementsBtn: userProfile.enableBadges === true
     };
     document.querySelectorAll(".mobile-board-tools-item[data-tool-trigger]").forEach((btn) => {
         const id = btn.getAttribute("data-tool-trigger");
@@ -84,7 +94,19 @@ export function initMobileNavEnhancements() {
         void ensureBoardPrimaryView();
     });
 
-    document.getElementById("mobileBoardToolsFab")?.addEventListener("click", openMobileBoardToolsSheet);
+    document.getElementById("mobileMoreBtn")?.addEventListener("click", openMobileBoardToolsSheet);
+    document.querySelectorAll("#mobileTabBar [data-tab-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            void import("./desk-files.js").then(async (m) => {
+                if (btn.dataset.tabView === "board") {
+                    await m.ensureBoardPrimaryView();
+                    m.setPrimaryView("board");
+                } else {
+                    m.openPrimaryView(btn.dataset.tabView);
+                }
+            });
+        });
+    });
     document.getElementById("mobileBoardToolsBackdrop")?.addEventListener("click", closeMobileBoardToolsSheet);
 
     document.querySelectorAll(".mobile-board-tools-item[data-tool-trigger]").forEach((btn) => {
@@ -106,7 +128,7 @@ export function initMobileNavEnhancements() {
         const view = e.detail?.view || document.body.dataset.primaryView || "board";
         syncNavbarWorkspaceLabel(view);
         syncMobileBackButton(view);
-        setMobileBoardToolsFabVisible(view === "board");
+        syncMobileTabBar(view);
     });
 
     document.addEventListener("kanban-profile-applied", () => {
@@ -115,7 +137,6 @@ export function initMobileNavEnhancements() {
 
     window.addEventListener("resize", () => {
         syncMobileBackButton(document.body.dataset.primaryView || "board");
-        setMobileBoardToolsFabVisible((document.body.dataset.primaryView || "board") === "board");
         if (window.innerWidth > 768) closeMobileBoardToolsSheet();
     });
 
@@ -123,5 +144,5 @@ export function initMobileNavEnhancements() {
     const initialView = document.body.dataset.primaryView || "board";
     syncNavbarWorkspaceLabel(initialView);
     syncMobileBackButton(initialView);
-    setMobileBoardToolsFabVisible(initialView === "board");
+    syncMobileTabBar(initialView);
 }

@@ -11,8 +11,15 @@ router.get("/recurring-cards", (req, res) => {
 });
 
 router.post("/recurring-cards", (req, res) => {
-    const { rule, error } = normalizeRuleInput(req.body, zonedDateString());
+    const today = zonedDateString();
+    const { rule, error } = normalizeRuleInput(req.body, today);
     if (error) return res.status(400).json({ error });
+    // "Repeat" set on an existing card: that card is this period's occurrence.
+    const fromCardId = Number(req.body.fromCardId);
+    if (Number.isInteger(fromCardId) && fromCardId > 0) {
+        rule.lastCreatedDate = today;
+        rule.lastCardId = fromCardId;
+    }
     const id = recurringOps.create(rule);
     const created = runRecurringCards();
     res.json({ rule: ruleToJson(recurringOps.getById(id)), cardsCreated: created });

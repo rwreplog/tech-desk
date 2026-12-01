@@ -98,6 +98,7 @@ function ruleToJson(row) {
         monthDay: row.MonthDay === "" || row.MonthDay == null ? null : Number(row.MonthDay),
         startDate: String(row.StartDate || ""),
         lastCreatedDate: String(row.LastCreatedDate || ""),
+        lastCardId: row.LastCardId === "" || row.LastCardId == null ? null : Number(row.LastCardId),
         paused: row.Paused == 1,
         summary: describeSchedule(row)
     };

@@ -54,7 +54,10 @@ test/                  node:test end-to-end tests
 ## Features (overview)
 
 - Drag-and-drop columns, card details, labels (with customizable palette on the profile sheet), tags, subtasks, due dates, and notes
-- Stats panel with column counts and filters; compact/table views
+- **New** button (sidebar, or the floating button on phones) for everything you create: card, Today's TODO, quick win, note, link, calendar event. Press `N` for a new card; `Ctrl/⌘+Shift+K` for quick capture
+- Dashboard with column counts and who's out today; starts collapsed to one row so cards stay above the fold. Card checklists collapse to their `0/3` ring — click it to expand
+- On phones: a bottom tab bar (Board, Notebook, Calendar, Review, More)
+- **Settings** in tabs (General, Board, Daily routine, Calendar & links, Data); changes save as you make them
 - **Review** workspace: *Today* (standup — yesterday, today, blockers), *This week* (summary, burndown, activity heatmap, text export), *History* (archive and activity log) and *Saved CSVs*
 - **Notebook** for all text: notes with folders and pinning, a *Snippets* folder with one-click Copy, a pinned *Scratchpad* note, and Compare (line diff against the open note)
 - **Calendar** with PTO, holidays, team roster (People) and read-only **calendar feeds** — subscribe to Outlook/Google `.ics` links in **Settings → Calendar feeds**; meetings appear on each day and in the morning briefing

@@ -1653,3 +1653,9 @@
     text-align: center;
     box-sizing: border-box;
 }
+
+/* Event bars: block layout so long names end in "…" (ellipsis doesn't apply to text in a flex container) */
+.calendar-span-bar {
+    display: block;
+    line-height: var(--cal-bar-h);
+}

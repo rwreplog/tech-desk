@@ -1,0 +1,276 @@
+/* ==========================================
+   Navigation: sidebar New button + tools row, New menu, phone tab bar and New button
+   ========================================== */
+
+/* --- Sidebar "New" --- */
+.side-nav-new {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: calc(100% - 16px);
+    margin: 4px 8px 10px;
+    padding: 8px 12px;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 45%, transparent);
+    border-radius: var(--radius-md);
+    background: var(--accent-primary);
+    color: var(--text-on-accent, #fff);
+    font: inherit;
+    font-size: var(--side-nav-font-size);
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.side-nav-new:hover {
+    background: var(--accent-primary-hover, var(--accent-primary));
+}
+
+.side-nav-new:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+.side-nav-new .lucide {
+    flex: 0 0 var(--side-nav-icon-size);
+    width: var(--side-nav-icon-size);
+    height: var(--side-nav-icon-size);
+}
+
+.side-nav.collapsed .side-nav-new {
+    justify-content: center;
+    width: 44px;
+    margin: 4px auto 10px;
+    padding: 8px 0;
+}
+
+/* --- Sidebar tools row (Focus Timer, Music) above Help / Settings --- */
+.side-nav-tools {
+    flex-shrink: 0;
+    padding: 6px 8px 0;
+    border-top: 1px solid var(--border-default);
+}
+
+.side-nav-tools ~ .side-nav-bottom > .side-nav-divider:first-child {
+    display: none;
+}
+
+/* --- New menu --- */
+.new-menu[hidden] {
+    display: none !important;
+}
+
+.new-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1900;
+}
+
+.new-menu-backdrop {
+    position: absolute;
+    inset: 0;
+    border: none;
+    background: transparent;
+    cursor: default;
+}
+
+.new-menu-panel {
+    position: absolute;
+    min-width: 260px;
+    padding: 6px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-xl, 0 12px 32px rgba(0, 0, 0, 0.35));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.new-menu .mobile-board-tools-handle {
+    display: none;
+}
+
+.new-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.84rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.new-menu-item[hidden],
+.new-menu-item.hidden {
+    display: none !important;
+}
+
+.new-menu-item .lucide {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--accent-primary);
+}
+
+.new-menu-item__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-weight: 600;
+}
+
+.new-menu-item__text small {
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.new-menu-item:hover,
+.new-menu-item:focus-visible {
+    background: var(--accent-primary-subtle);
+    outline: none;
+}
+
+/* Phones: bottom sheet */
+.new-menu--sheet .new-menu-backdrop {
+    background: var(--overlay-bg, rgba(0, 0, 0, 0.5));
+}
+
+.new-menu--sheet .new-menu-panel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-width: 0;
+    padding: 0.65rem 0.85rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: none;
+}
+
+.new-menu--sheet .mobile-board-tools-handle {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 0.5rem;
+    border-radius: 999px;
+    background: var(--border-hover);
+}
+
+.new-menu--sheet .new-menu-item {
+    padding: 11px 10px;
+}
+
+body.new-menu-open {
+    overflow: hidden;
+}
+
+/* --- Phone tab bar + New button (hidden on desktop) --- */
+.mobile-tab-bar,
+.new-fab {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    :root {
+        --mobile-tab-bar-h: 58px;
+    }
+
+    .mobile-tab-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1100;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        height: calc(var(--mobile-tab-bar-h) + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border-top: 1px solid var(--border-default);
+        background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+        backdrop-filter: blur(10px);
+    }
+
+    .mobile-tab-bar__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font: inherit;
+        font-size: 0.66rem;
+        font-weight: 600;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-tab-bar__item .lucide {
+        width: 20px;
+        height: 20px;
+    }
+
+    .mobile-tab-bar__item.is-active {
+        color: var(--accent-primary);
+    }
+
+    /* Content and anything pinned to the bottom clear the tab bar */
+    body {
+        padding-bottom: calc(var(--mobile-tab-bar-h) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .new-fab {
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right, 0px));
+        bottom: calc(var(--mobile-tab-bar-h) + 14px + env(safe-area-inset-bottom, 0px));
+        z-index: 1150;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border: none;
+        border-radius: 50%;
+        background: var(--accent-primary);
+        color: var(--text-on-accent, #fff);
+        box-shadow: var(--shadow-lg, 0 8px 20px rgba(0, 0, 0, 0.35));
+        cursor: pointer;
+    }
+
+    .new-fab .lucide {
+        width: 24px;
+        height: 24px;
+    }
+
+    /* Never over an open dialog, sheet or menu */
+    body:has(.modal-overlay.open) .new-fab,
+    body.mobile-board-tools-open .new-fab,
+    body.new-menu-open .new-fab {
+        display: none;
+    }
+
+    /* The tab bar replaces the header's shortcut icons (Music / Notebook / Links) */
+    .navbar-music-btn,
+    .navbar-desk-files-btn,
+    .navbar-link-library-btn {
+        display: none !important;
+    }
+
+    /* Sheets sit above the tab bar */
+    .mobile-board-tools-sheet {
+        z-index: 1950;
+    }
+}
+
+/* Column "Add" / "TODO" buttons live on as hidden action targets; New menu replaces them */
+.inline-secondary-btn[hidden] {
+    display: none !important;
+}

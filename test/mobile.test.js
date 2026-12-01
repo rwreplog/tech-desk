@@ -124,7 +124,7 @@ test("Done cards stay on the board and tab counts match the columns", async (t) 
     await page.close();
 });
 
-test("floating buttons hide under modals and outside the board", async (t) => {
+test("New button and bottom tab bar", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const { page } = await openPhonePage();
     const shown = (sel) => page.evaluate((s) => {
@@ -132,20 +132,29 @@ test("floating buttons hide under modals and outside the board", async (t) => {
         return !!el && !el.hidden && getComputedStyle(el).display !== "none";
     }, sel);
 
+    // One New button on every workspace, never over an open dialog or sheet.
+    assert.equal(await shown("#newFab"), true);
     await page.evaluate(() => document.getElementById("profileBtn").click());
     await sleep(400);
-    assert.equal(await shown("#mobileBoardToolsFab"), false, "board-tools button shows over the Settings modal");
+    assert.equal(await shown("#newFab"), false, "New button shows over the Settings modal");
     await page.evaluate(() => document.getElementById("profileCancel").click());
-    await sleep(400);
-    assert.equal(await shown("#mobileBoardToolsFab"), true, "board-tools button didn't come back");
+    await sleep(600);
+    assert.equal(await shown("#newFab"), true, "New button didn't come back");
 
-    assert.equal(await shown(".fab-add"), true);
-    await page.evaluate(() => document.getElementById("calendarWorkspaceBtn").click());
-    await sleep(600);
-    assert.equal(await shown(".fab-add"), false, '"+" button shows in the calendar workspace');
-    await page.evaluate(() => document.getElementById("boardWorkspaceBtn").click());
-    await sleep(600);
-    assert.equal(await shown(".fab-add"), true);
+    // Bottom tab bar switches workspaces and marks the current one.
+    await page.evaluate(() => document.querySelector('#mobileTabBar [data-tab-view="calendar"]').click());
+    await sleep(800);
+    assert.equal(await page.evaluate(() => document.body.dataset.primaryView), "calendar");
+    assert.equal(await page.evaluate(() => document.querySelector("#mobileTabBar .is-active")?.dataset.tabView), "calendar");
+    assert.equal(await shown("#newFab"), true, "New button should be available off the board too");
+
+    // New → Card opens the add-card dialog on the board.
+    await page.evaluate(() => document.getElementById("newFab").click());
+    await sleep(300);
+    await page.evaluate(() => document.querySelector('[data-new="card"]').click());
+    await sleep(800);
+    assert.equal(await page.evaluate(() => document.body.dataset.primaryView), "board");
+    assert.equal(await page.evaluate(() => document.getElementById("addModal").classList.contains("open")), true);
     await page.close();
 });
 

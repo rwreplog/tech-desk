@@ -953,3 +953,35 @@
 #statsDashboardDetails .stats-dash-layout--compact {
     grid-template-columns: minmax(0, 1fr);
 }
+
+/* Who's-out strip inside the dashboard (was a full-width band above every workspace) */
+.stats-panel .workspace-pto-strip--dashboard {
+    width: auto;
+    margin: 0 0 8px;
+    border: 1px solid color-mix(in srgb, var(--accent-info) 22%, var(--border-default));
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+/* Phones: the collapsed dashboard is one swipeable row of stats instead of a 4-row grid */
+@media (max-width: 768px) {
+    .stats-panel.collapsed .stats-snapshot-ribbon {
+        flex-direction: row;
+        align-items: stretch;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .stats-panel.collapsed .stats-snapshot-metrics {
+        display: flex;
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+    .stats-panel.collapsed .stats-snapshot-metrics .stat-pill {
+        flex: 0 0 auto;
+        min-width: 72px;
+    }
+    .stats-panel.collapsed .stats-snapshot-progress {
+        flex: 0 0 120px;
+    }
+}

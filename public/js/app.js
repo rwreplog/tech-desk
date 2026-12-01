@@ -25,6 +25,7 @@ import { initFocusTimerWorkspace } from './focus-timer-workspace.js';
 import { initHabitsWorkspace } from './habits-workspace.js';
 import { syncCalendarPresenceUi, initWorkspaceOutTodayBar } from './calendar-briefing.js';
 import { initReviewWorkspace } from './review-workspace.js';
+import { initNewMenu, isNewMenuOpen, closeNewMenu } from './new-menu.js';
 import { initSettingsData } from './settings-data.js';
 import { initDueReminders } from './due-reminders.js';
 import { initPwaUpdateAndRegister } from "./pwa-update.js";
@@ -87,6 +88,7 @@ initWeeklyExports();
 initLinkLibrary();
 initCalendarWorkspace();
 initReviewWorkspace();
+initNewMenu();
 initSettingsData();
 initDueReminders();
 initPeopleWorkspace();
@@ -189,6 +191,12 @@ if (kbdHintBtn && kbdModalOverlay) {
 
 // Global keyboard shortcuts
 document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && isNewMenuOpen()) {
+        e.preventDefault();
+        closeNewMenu();
+        return;
+    }
+
     if (e.key === "Escape" && isCommandPaletteOpen()) {
         e.preventDefault();
         closeCommandPalette();
@@ -248,9 +256,14 @@ document.addEventListener("keydown", e => {
         return;
     }
 
-    if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+    // "N" for a new card (browsers keep Ctrl+N for a new window).
+    if ((e.key === "n" || e.key === "N") && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        openForm();
+        void (async () => {
+            await ensureBoardPrimaryView();
+            openForm();
+        })();
+        return;
     }
 
     if (e.key === "/") {

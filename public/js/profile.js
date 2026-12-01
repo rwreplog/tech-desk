@@ -224,7 +224,7 @@ export function applyTheme(themeName) {
     });
 }
 
-export async function loadProfile() {
+export async function loadProfile({ keepForm = false } = {}) {
     readMorningPrefsFromStorage();
     readOptionalWorkspacePrefsFromStorage();
     try {
@@ -232,13 +232,13 @@ export async function loadProfile() {
         userProfile = { ...userProfile, ...(await res.json()) };
         readMorningPrefsFromStorage();
         readOptionalWorkspacePrefsFromStorage();
-        applyProfileSettings();
+        applyProfileSettings({ keepForm });
     } catch (error) {
         console.error("Failed to load profile:", error);
     }
 }
 
-function applyProfileSettings() {
+function applyProfileSettings({ keepForm = false } = {}) {
     const deskTitle = document.getElementById("deskTitle");
     if (deskTitle) {
         deskTitle.textContent = userProfile.name ? `${userProfile.name}'s Desk` : "My Desk";
@@ -269,7 +269,7 @@ function applyProfileSettings() {
     updateGreeting();
     syncLabelPaletteFromProfile();
     applyBoardRegionSettings();
-    updateProfileForm();
+    if (!keepForm) updateProfileForm();
     document.dispatchEvent(new CustomEvent("kanban-profile-applied"));
 }
 
@@ -622,6 +622,187 @@ function updateProfileForm() {
     syncRecurringChecklistSettingsUi();
 }
 
+/** Reads the Settings form into the POST /profile payload. */
+function collectProfileFromForm() {
+
+    const currentTheme = localStorage.getItem("kanban-theme") || "midnight";
+    const daysEl = document.getElementById("autoArchiveDoneDays");
+    let autoArchiveDoneDays = 14;
+    if (daysEl && daysEl.value !== "") {
+        const n = parseInt(daysEl.value, 10);
+        if (Number.isFinite(n)) autoArchiveDoneDays = Math.min(365, Math.max(0, n));
+    }
+
+    let wipLimitDoing = 0;
+    const wipEl = document.getElementById("wipLimitDoing");
+    if (wipEl && wipEl.value !== "") {
+        const w = parseInt(wipEl.value, 10);
+        if (Number.isFinite(w)) wipLimitDoing = Math.min(50, Math.max(0, w));
+    }
+
+    let endOfDayPromptHour = 17;
+    const eodTimeEl = document.getElementById("endOfDayPromptTime");
+    if (eodTimeEl && eodTimeEl.value) {
+        const parts = eodTimeEl.value.split(":");
+        const hh = parseInt(parts[0], 10);
+        if (Number.isFinite(hh)) endOfDayPromptHour = Math.min(23, Math.max(0, hh));
+    }
+
+    let weeklyCsvExportHour = 17;
+    let weeklyCsvExportMinute = 0;
+    const weeklyCsvTimeEl = document.getElementById("weeklyCsvExportTime");
+    if (weeklyCsvTimeEl && weeklyCsvTimeEl.value) {
+        const parts = weeklyCsvTimeEl.value.split(":");
+        const hh = parseInt(parts[0], 10);
+        const mm = parseInt(parts[1], 10);
+        if (Number.isFinite(hh)) weeklyCsvExportHour = Math.min(23, Math.max(0, hh));
+        if (Number.isFinite(mm)) weeklyCsvExportMinute = Math.min(59, Math.max(0, mm));
+    }
+
+    let uiFontScalePct = 100;
+    const uiFontEl = document.getElementById("uiFontScaleSelect");
+    if (uiFontEl && uiFontEl.value !== "") {
+        const u = parseInt(uiFontEl.value, 10);
+        uiFontScalePct = nearestUiFontScaleOption(Number.isFinite(u) ? u : 100);
+    }
+
+    const newProfile = {
+        name: document.getElementById("profileName")?.value.trim() || "",
+        enableStandup: document.getElementById("toggleStandup")?.checked ?? true,
+        enableQuickWin: document.getElementById("toggleQuickWin")?.checked ?? true,
+        enableFocus: document.getElementById("toggleFocus")?.checked ?? true,
+        enableReview: document.getElementById("toggleReview")?.checked ?? true,
+        enableXP: document.getElementById("toggleXP")?.checked ?? false,
+        enableBadges: document.getElementById("toggleBadges")?.checked ?? false,
+        enableTheme: true,
+        enableBreakReminder: document.getElementById("toggleBreakReminder")?.checked ?? false,
+        enableMusic: document.getElementById("toggleMusic")?.checked ?? true,
+        enableDueReminders: document.getElementById("toggleDueReminders")?.checked ?? false,
+        calendarFeeds: calendarFeedsFromText(document.getElementById("profileCalendarFeeds")?.value),
+        theme: currentTheme,
+        autoArchiveDoneDays,
+        labelPalette: collectLabelPaletteFromEditor(),
+        enableQuickCapture: document.getElementById("toggleQuickCapture")?.checked ?? true,
+        wipLimitDoing,
+        enableEndOfDayPrompt: document.getElementById("toggleEndOfDayPrompt")?.checked ?? false,
+        endOfDayPromptHour,
+        enableWeeklyCsvExport: document.getElementById("toggleWeeklyCsvExport")?.checked ?? true,
+        weeklyCsvExportHour,
+        weeklyCsvExportMinute,
+        uiFontScalePct,
+        enableRecurringChecklist: document.getElementById("toggleRecurringChecklist")?.checked ?? false,
+        recurringChecklistTitle:
+            document.getElementById("recurringChecklistTitle")?.value.trim() || "Routine check-in",
+        recurringChecklistSchedule:
+            document.getElementById("recurringChecklistSchedule")?.value === "weekly" ? "weekly" : "daily",
+        recurringChecklistDays: collectRecurringChecklistDaysFromForm(),
+        recurringChecklistItems: collectRecurringChecklistItemsForSave(),
+        columnLabels: {
+            "To Do": document.getElementById("columnLabelTodo")?.value.trim() || "To Do",
+            Doing: document.getElementById("columnLabelDoing")?.value.trim() || "Doing",
+            Done: document.getElementById("columnLabelDone")?.value.trim() || "Done"
+        },
+        timeZone: document.getElementById("profileTimeZone")?.value.trim() || "",
+        holidayRegion: document.getElementById("profileHolidayRegion")?.value || "US",
+        linkRules: linkRulesFromText(document.getElementById("profileLinkRules")?.value)
+    };
+    return newProfile;
+}
+
+let lastSavedProfilePayload = "";
+let profileSaveTimer = null;
+let profileSaving = null;
+let profileSaveAgain = false;
+
+function setSettingsSaveStatus(state) {
+    const el = document.getElementById("settingsSaveStatus");
+    if (!el) return;
+    const text = {
+        idle: "Changes save automatically",
+        saving: "Saving…",
+        saved: "All changes saved",
+        error: "Couldn't save — check the server and try again"
+    }[state];
+    el.textContent = text || "";
+    el.dataset.state = state;
+}
+
+function scheduleProfileSave(delay) {
+    clearTimeout(profileSaveTimer);
+    setSettingsSaveStatus("saving");
+    profileSaveTimer = setTimeout(() => void saveProfileFromForm(), delay);
+}
+
+/** Saves the form if it changed since the last save. Overlapping calls coalesce into one follow-up save. */
+async function saveProfileFromForm() {
+    clearTimeout(profileSaveTimer);
+    if (profileSaving) {
+        profileSaveAgain = true;
+        return profileSaving;
+    }
+    const newProfile = collectProfileFromForm();
+    const payload = JSON.stringify(newProfile);
+    if (payload === lastSavedProfilePayload) {
+        setSettingsSaveStatus("saved");
+        return;
+    }
+    setSettingsSaveStatus("saving");
+    profileSaving = (async () => {
+        try {
+            if (newProfile.enableDueReminders && !userProfile.enableDueReminders) {
+                const { requestReminderPermission } = await import("./due-reminders.js");
+                await requestReminderPermission();
+            }
+            const res = await fetch("/profile", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: payload
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            lastSavedProfilePayload = payload;
+            saveMorningPrefsToStorage();
+            saveOptionalWorkspacePrefsToStorage();
+            // Apply everywhere, but don't rewrite fields the user may still be typing in.
+            await loadProfile({ keepForm: true });
+            setSettingsSaveStatus("saved");
+        } catch (error) {
+            console.error("Failed to save profile:", error);
+            setSettingsSaveStatus("error");
+        }
+    })();
+    try {
+        await profileSaving;
+    } finally {
+        profileSaving = null;
+    }
+    if (profileSaveAgain) {
+        profileSaveAgain = false;
+        await saveProfileFromForm();
+    }
+}
+
+const LS_SETTINGS_TAB = "kanban-settings-tab";
+
+function showSettingsTab(key) {
+    const panels = [...document.querySelectorAll("[data-settings-panel]")];
+    if (!panels.some((p) => p.dataset.settingsPanel === key)) key = panels[0]?.dataset.settingsPanel;
+    panels.forEach((p) => (p.hidden = p.dataset.settingsPanel !== key));
+    document.querySelectorAll("[data-settings-tab]").forEach((t) => {
+        const on = t.dataset.settingsTab === key;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+    });
+    const sel = document.getElementById("settingsTabSelect");
+    if (sel) sel.value = key;
+    document.querySelector(".settings-panels")?.scrollTo?.(0, 0);
+    try {
+        localStorage.setItem(LS_SETTINGS_TAB, key);
+    } catch {
+        /* ignore */
+    }
+}
+
 export function initProfile() {
     const profileBtn = document.getElementById("profileBtn");
     const profileModal = document.getElementById("profileModal");
@@ -701,16 +882,45 @@ export function initProfile() {
     profileBtn?.addEventListener("click", () => {
         updateProfileForm();
         renderRecurringChecklistEditor();
+        lastSavedProfilePayload = JSON.stringify(collectProfileFromForm());
+        setSettingsSaveStatus("idle");
+        try {
+            showSettingsTab(localStorage.getItem(LS_SETTINGS_TAB) || "general");
+        } catch {
+            showSettingsTab("general");
+        }
         profileModal?.classList.add("open");
         if (typeof lucide !== "undefined" && profileModal) lucide.createIcons({ node: profileModal });
         void import("./settings-data.js").then((m) => m.refreshSettingsData());
     });
 
-    profileCancel?.addEventListener("click", () => {
-        updateProfileForm();
-        renderRecurringChecklistEditor();
-        applyUIFontScalePct(userProfile.uiFontScalePct ?? 100);
+    // "Done": settings are already saved; flush anything still pending, then close.
+    profileCancel?.addEventListener("click", async () => {
+        await saveProfileFromForm();
         profileModal?.classList.remove("open");
+    });
+
+    // Section headings inside tabs are titles; keep them from collapsing their section.
+    document.querySelectorAll("#profileModal .settings-panel details > summary").forEach((sum) => {
+        sum.tabIndex = -1;
+        sum.addEventListener("click", (e) => e.preventDefault());
+    });
+
+    document.querySelectorAll("[data-settings-tab]").forEach((tab) => {
+        tab.addEventListener("click", () => showSettingsTab(tab.dataset.settingsTab));
+    });
+    document.querySelector(".settings-tabs")?.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        const tabs = [...document.querySelectorAll("[data-settings-tab]")];
+        const i = tabs.findIndex((t) => t.classList.contains("is-active"));
+        const next = tabs[(i + (e.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length];
+        e.preventDefault();
+        showSettingsTab(next.dataset.settingsTab);
+        next.focus();
+    });
+    document.getElementById("settingsTabSelect")?.addEventListener("change", (e) => {
+        e.stopPropagation(); // not a setting — don't trigger autosave
+        showSettingsTab(e.target.value);
     });
 
     const themeGrid = document.getElementById("themeSelectGrid");
@@ -725,110 +935,22 @@ export function initProfile() {
         applyUIFontScalePct(Number.isFinite(v) ? v : 100);
     });
 
-    profileForm?.addEventListener("submit", async e => {
+    // Settings save as you change them: debounced autosave; the footer shows the state.
+    profileForm?.addEventListener("submit", (e) => {
         e.preventDefault();
-
-        const currentTheme = localStorage.getItem("kanban-theme") || "midnight";
-        const daysEl = document.getElementById("autoArchiveDoneDays");
-        let autoArchiveDoneDays = 14;
-        if (daysEl && daysEl.value !== "") {
-            const n = parseInt(daysEl.value, 10);
-            if (Number.isFinite(n)) autoArchiveDoneDays = Math.min(365, Math.max(0, n));
-        }
-
-        let wipLimitDoing = 0;
-        const wipEl = document.getElementById("wipLimitDoing");
-        if (wipEl && wipEl.value !== "") {
-            const w = parseInt(wipEl.value, 10);
-            if (Number.isFinite(w)) wipLimitDoing = Math.min(50, Math.max(0, w));
-        }
-
-        let endOfDayPromptHour = 17;
-        const eodTimeEl = document.getElementById("endOfDayPromptTime");
-        if (eodTimeEl && eodTimeEl.value) {
-            const parts = eodTimeEl.value.split(":");
-            const hh = parseInt(parts[0], 10);
-            if (Number.isFinite(hh)) endOfDayPromptHour = Math.min(23, Math.max(0, hh));
-        }
-
-        let weeklyCsvExportHour = 17;
-        let weeklyCsvExportMinute = 0;
-        const weeklyCsvTimeEl = document.getElementById("weeklyCsvExportTime");
-        if (weeklyCsvTimeEl && weeklyCsvTimeEl.value) {
-            const parts = weeklyCsvTimeEl.value.split(":");
-            const hh = parseInt(parts[0], 10);
-            const mm = parseInt(parts[1], 10);
-            if (Number.isFinite(hh)) weeklyCsvExportHour = Math.min(23, Math.max(0, hh));
-            if (Number.isFinite(mm)) weeklyCsvExportMinute = Math.min(59, Math.max(0, mm));
-        }
-
-        let uiFontScalePct = 100;
-        const uiFontEl = document.getElementById("uiFontScaleSelect");
-        if (uiFontEl && uiFontEl.value !== "") {
-            const u = parseInt(uiFontEl.value, 10);
-            uiFontScalePct = nearestUiFontScaleOption(Number.isFinite(u) ? u : 100);
-        }
-
-        const newProfile = {
-            name: document.getElementById("profileName")?.value.trim() || "",
-            enableStandup: document.getElementById("toggleStandup")?.checked ?? true,
-            enableQuickWin: document.getElementById("toggleQuickWin")?.checked ?? true,
-            enableFocus: document.getElementById("toggleFocus")?.checked ?? true,
-            enableReview: document.getElementById("toggleReview")?.checked ?? true,
-            enableXP: document.getElementById("toggleXP")?.checked ?? false,
-            enableBadges: document.getElementById("toggleBadges")?.checked ?? false,
-            enableTheme: true,
-            enableBreakReminder: document.getElementById("toggleBreakReminder")?.checked ?? false,
-            enableMusic: document.getElementById("toggleMusic")?.checked ?? true,
-            enableDueReminders: document.getElementById("toggleDueReminders")?.checked ?? false,
-            calendarFeeds: calendarFeedsFromText(document.getElementById("profileCalendarFeeds")?.value),
-            theme: currentTheme,
-            autoArchiveDoneDays,
-            labelPalette: collectLabelPaletteFromEditor(),
-            enableQuickCapture: document.getElementById("toggleQuickCapture")?.checked ?? true,
-            wipLimitDoing,
-            enableEndOfDayPrompt: document.getElementById("toggleEndOfDayPrompt")?.checked ?? false,
-            endOfDayPromptHour,
-            enableWeeklyCsvExport: document.getElementById("toggleWeeklyCsvExport")?.checked ?? true,
-            weeklyCsvExportHour,
-            weeklyCsvExportMinute,
-            uiFontScalePct,
-            enableRecurringChecklist: document.getElementById("toggleRecurringChecklist")?.checked ?? false,
-            recurringChecklistTitle:
-                document.getElementById("recurringChecklistTitle")?.value.trim() || "Routine check-in",
-            recurringChecklistSchedule:
-                document.getElementById("recurringChecklistSchedule")?.value === "weekly" ? "weekly" : "daily",
-            recurringChecklistDays: collectRecurringChecklistDaysFromForm(),
-            recurringChecklistItems: collectRecurringChecklistItemsForSave(),
-            columnLabels: {
-                "To Do": document.getElementById("columnLabelTodo")?.value.trim() || "To Do",
-                Doing: document.getElementById("columnLabelDoing")?.value.trim() || "Doing",
-                Done: document.getElementById("columnLabelDone")?.value.trim() || "Done"
-            },
-            timeZone: document.getElementById("profileTimeZone")?.value.trim() || "",
-            holidayRegion: document.getElementById("profileHolidayRegion")?.value || "US",
-            linkRules: linkRulesFromText(document.getElementById("profileLinkRules")?.value)
-        };
-
-        try {
-            if (newProfile.enableDueReminders && !userProfile.enableDueReminders) {
-                const { requestReminderPermission } = await import("./due-reminders.js");
-                await requestReminderPermission();
-            }
-            await fetch("/profile", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(newProfile)
-            });
-
-            saveMorningPrefsToStorage();
-            saveOptionalWorkspacePrefsToStorage();
-
-            await loadProfile();
-            renderRecurringChecklistEditor();
-            profileModal?.classList.remove("open");
-        } catch (error) {
-            console.error("Failed to save profile:", error);
+        void saveProfileFromForm();
+    });
+    profileForm?.addEventListener("change", () => scheduleProfileSave(250));
+    profileForm?.addEventListener("input", (e) => {
+        if (e.target.matches?.("textarea, input[type=text], input[type=search], input:not([type])")) scheduleProfileSave(900);
+    });
+    profileForm?.addEventListener("click", (e) => {
+        if (
+            e.target.closest?.(
+                ".label-palette-remove, .recurring-checklist-editor-remove, .profile-day-chip, .profile-day-preset, .recurring-schedule-segment-btn, .theme-select-option, #addLabelPaletteRow, #addRecurringChecklistRow"
+            )
+        ) {
+            scheduleProfileSave(400);
         }
     });
 

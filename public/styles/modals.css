@@ -3403,3 +3403,140 @@ body.writing-room-active {
 .backup-list__meta {
     color: var(--text-muted);
 }
+
+/* ==========================================
+   Settings: tabs (left rail on desktop, dropdown on phones) + autosave footer
+   ========================================== */
+.modal.modal--board.profile-modal {
+    max-width: 920px;
+    width: min(920px, 96vw);
+}
+
+.profile-settings-body--tabbed {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.settings-tabs {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.settings-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.settings-tab .lucide {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+}
+
+.settings-tab:hover {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+.settings-tab.is-active {
+    background: var(--accent-primary-subtle);
+    border-left-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.settings-tab.is-active .lucide {
+    color: var(--accent-primary);
+}
+
+.settings-tab:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+}
+
+.settings-tab-select {
+    display: none;
+}
+
+.settings-panel {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+
+.settings-panel[hidden] {
+    display: none;
+}
+
+/* Inside a tab every section is shown; headings are titles, not toggles */
+#profileModal .settings-panel details.profile-settings-section > summary.profile-card-summary {
+    cursor: default;
+    pointer-events: none;
+}
+
+#profileModal .settings-panel details.profile-settings-section > summary.profile-card-summary::before {
+    display: none;
+}
+
+/* Footer: save status on the left, Done on the right */
+.profile-modal-actions {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.settings-save-status {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.settings-save-status[data-state="saved"] {
+    color: var(--accent-success);
+}
+
+.settings-save-status[data-state="error"] {
+    color: var(--accent-danger);
+}
+
+@media (max-width: 768px) {
+    .profile-settings-body--tabbed {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .settings-tabs {
+        display: none;
+    }
+
+    .settings-tab-select {
+        display: block;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        background: var(--bg-inset);
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .profile-modal-actions {
+        flex-direction: row !important;
+    }
+}

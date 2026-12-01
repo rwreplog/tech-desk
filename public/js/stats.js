@@ -446,7 +446,8 @@ function initDashboardDetailsCollapse() {
     if (!statsHeader || !statsPanel) return;
 
     try {
-        if (localStorage.getItem(STATS_DETAILS_COLLAPSED_LS) === "true") {
+        // Collapsed (stat row only) unless the user expanded it before — keeps cards above the fold.
+        if (localStorage.getItem(STATS_DETAILS_COLLAPSED_LS) !== "false") {
             statsPanel.classList.add("collapsed");
         }
     } catch {

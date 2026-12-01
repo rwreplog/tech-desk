@@ -1179,3 +1179,26 @@
 .notes-indicator-inner .icon-sm {
     opacity: 0.85;
 }
+
+/* Checklists are collapsed to the n/m ring in the title row; the ring toggles them (card-ui.js) */
+.board .card:not(.card--checklist-open) .subtasks {
+    display: none;
+}
+
+.board .card .subtask-progress-ring[role="button"] {
+    cursor: pointer;
+    border-radius: 999px;
+}
+
+.board .card .subtask-progress-ring[role="button"]:hover {
+    background: var(--accent-primary-subtle);
+}
+
+.board .card .subtask-progress-ring[role="button"]:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+.board .card.card--checklist-open .subtask-progress-ring[role="button"] {
+    background: var(--accent-primary-subtle);
+}
