@@ -1,0 +1,201 @@
+/* ==========================================
+   FORMS
+   Inline form, add card form
+   ========================================== */
+
+/* Inline add button */
+.inline-add-btn {
+    padding: 4px 12px;
+    background: var(--accent-primary);
+    border: none;
+    border-radius: 12px;
+    color: var(--text-on-accent);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    letter-spacing: 0.02em;
+}
+.inline-add-btn:hover {
+    background: var(--accent-primary-hover);
+    box-shadow: var(--shadow-accent-glow);
+}
+.inline-add-btn:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+.inline-add-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+.inline-add-btn.hidden { display: none; }
+
+.inline-secondary-btn {
+    padding: 4px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    letter-spacing: 0.02em;
+}
+.inline-secondary-btn:hover {
+    border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-inset));
+}
+.inline-secondary-btn:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+.inline-secondary-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+.inline-secondary-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Inline form container */
+.inline-form {
+    display: none;
+    margin-bottom: 10px;
+    animation: slideDown 0.15s ease-out;
+}
+.inline-form.expanded { display: block; }
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Add card form */
+.add-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.add-card input, .add-card select, .add-card textarea {
+    padding: 8px 10px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    transition: border-color var(--transition-fast);
+}
+.add-card input:focus, .add-card select:focus, .add-card textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+}
+.add-card input:focus-visible,
+.add-card select:focus-visible,
+.add-card textarea:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+
+.form-row {
+    display: flex;
+    gap: 6px;
+}
+.form-row > * { flex: 1; }
+
+.inline-buttons {
+    display: flex;
+    gap: 6px;
+}
+.add-card button {
+    flex: 1;
+    padding: 8px 14px;
+    cursor: pointer;
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.8rem;
+    transition: background var(--transition-fast);
+}
+.add-card button:hover { background: var(--accent-primary-hover); }
+.add-card .cancel-btn { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-default); }
+.add-card .cancel-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+
+/* Template row in form */
+.template-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+.template-row select {
+    flex: 1;
+}
+.template-btn {
+    padding: 6px 8px;
+    background: transparent;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: border-color var(--transition-fast);
+}
+.template-btn:hover {
+    border-color: var(--accent-primary);
+}
+
+/* Template list in modal */
+.template-list {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 12px 20px;
+}
+.template-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    margin-bottom: 6px;
+    transition: border-color var(--transition-fast);
+}
+.template-item:hover {
+    border-color: var(--border-hover);
+}
+.template-item-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+}
+.template-item-details {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 3px;
+}
+.template-item-delete {
+    padding: 4px 8px;
+    background: var(--accent-danger);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-on-accent);
+    cursor: pointer;
+    font-size: 0.75rem;
+    transition: background var(--transition-fast);
+}
+.template-item-delete:hover {
+    background: var(--accent-danger-hover);
+}

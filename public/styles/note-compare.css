@@ -1,0 +1,284 @@
+/* ==========================================
+   NOTE COMPARE — three panes: left | diff | right
+   ========================================== */
+
+.workspace-note-compare:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-primary);
+}
+
+.note-compare-studio {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    width: 100%;
+}
+
+.note-compare-workspace-head {
+    flex-shrink: 0;
+}
+
+.note-compare-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.65rem 1rem 1rem;
+    max-width: min(100%, 92rem);
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+    gap: 0.65rem;
+}
+
+.note-compare-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    flex-shrink: 0;
+}
+
+.note-compare-lead {
+    margin: 0;
+    flex: 1;
+    min-width: min(100%, 16rem);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.note-compare-lead strong {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.note-compare-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.note-compare-panes {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: stretch;
+}
+
+.note-compare-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    gap: 0.35rem;
+}
+
+.note-compare-pane-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+label.note-compare-pane-label {
+    cursor: pointer;
+}
+
+.note-compare-textarea {
+    flex: 1;
+    min-height: 10rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--border-default) 88%, transparent);
+    background: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg-surface));
+    color: var(--text-primary);
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    resize: none;
+    tab-size: 4;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.note-compare-textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.note-compare-textarea:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 0 0 3px color-mix(in srgb, var(--accent-primary) 12%, transparent);
+}
+
+.note-compare-pane--diff {
+    border: 1px solid color-mix(in srgb, var(--border-default) 85%, transparent);
+    border-radius: 10px;
+    padding: 0.45rem 0.5rem 0.5rem;
+    background: color-mix(in srgb, var(--bg-surface) 60%, var(--bg-elevated));
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.note-compare-pane--diff .note-compare-pane-label {
+    display: block;
+    margin-bottom: 0.15rem;
+}
+
+.note-compare-swap-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+        background 0.12s ease,
+        border-color 0.12s ease,
+        color 0.12s ease;
+}
+
+.note-compare-swap-btn:hover {
+    color: var(--accent-primary);
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-elevated));
+}
+
+.note-compare-swap-btn:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+
+.note-compare-meta {
+    margin: 0 0 0.35rem;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+    flex-shrink: 0;
+}
+
+.note-compare-diff-out {
+    flex: 1;
+    min-height: 6rem;
+    overflow: auto;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
+    background: color-mix(in srgb, var(--bg-inset) 55%, var(--bg-elevated));
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    line-height: 1.55;
+    -webkit-overflow-scrolling: touch;
+}
+
+.note-compare-empty {
+    margin: 0;
+    padding: 1rem 0.75rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.note-compare-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 45%, transparent);
+}
+
+.note-compare-row:last-child {
+    border-bottom: none;
+}
+
+.note-compare-gutter {
+    flex: 0 0 1.5rem;
+    text-align: center;
+    padding: 0.15rem 0.2rem;
+    font-weight: 700;
+    user-select: none;
+    border-right: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
+    background: color-mix(in srgb, var(--bg-surface) 40%, transparent);
+    color: var(--text-muted);
+}
+
+.note-compare-row--eq .note-compare-gutter {
+    color: color-mix(in srgb, var(--text-muted) 70%, transparent);
+}
+
+.note-compare-row--ins {
+    background: color-mix(in srgb, #34c77e 12%, transparent);
+}
+
+.note-compare-row--ins .note-compare-gutter {
+    color: #34c77e;
+    background: color-mix(in srgb, #34c77e 10%, var(--bg-surface));
+}
+
+.note-compare-row--del {
+    background: color-mix(in srgb, #e05050 10%, transparent);
+}
+
+.note-compare-row--del .note-compare-gutter {
+    color: #e05050;
+    background: color-mix(in srgb, #e05050 8%, var(--bg-surface));
+}
+
+.note-compare-line {
+    margin: 0;
+    flex: 1;
+    padding: 0.15rem 0.65rem 0.15rem 0.5rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    color: var(--text-primary);
+}
+
+.note-compare-row--ins .note-compare-line {
+    color: color-mix(in srgb, #34c77e 25%, var(--text-primary));
+}
+
+.note-compare-row--del .note-compare-line {
+    color: color-mix(in srgb, #e05050 20%, var(--text-primary));
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, #e05050 45%, transparent);
+}
+
+@media (max-width: 900px) {
+    .note-compare-panes {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(10rem, 28vh) minmax(12rem, 32vh) minmax(10rem, 28vh);
+    }
+
+    .note-compare-pane--left {
+        order: 1;
+    }
+
+    .note-compare-pane--diff {
+        order: 2;
+    }
+
+    .note-compare-pane--right {
+        order: 3;
+    }
+}

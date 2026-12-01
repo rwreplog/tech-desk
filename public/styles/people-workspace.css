@@ -1,0 +1,162 @@
+/* People / roster workspace */
+.workspace-people:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+}
+
+.people-main {
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px 18px 28px;
+    box-sizing: border-box;
+}
+
+.people-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.people-toolbar h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.people-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.people-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+}
+
+.people-card--out {
+    border-color: color-mix(in srgb, var(--accent-info) 35%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-info) 6%, var(--bg-surface));
+}
+
+.people-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.people-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.people-card-id {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.people-card-name {
+    font-size: 0.88rem;
+    color: var(--text-primary);
+}
+
+.people-card-role {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+}
+
+.people-out-badge {
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-info) 16%, var(--bg-inset));
+    color: var(--accent-info);
+    border: 1px solid color-mix(in srgb, var(--accent-info) 28%, transparent);
+}
+
+.people-card-notes {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.people-card-bday {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.people-card-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.people-card-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.people-card-btn:hover {
+    color: var(--accent-primary);
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
+}
+
+.people-card-btn--danger:hover {
+    color: var(--accent-danger);
+    border-color: color-mix(in srgb, var(--accent-danger) 35%, var(--border-default));
+}
+
+.people-edit-modal .calendar-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}

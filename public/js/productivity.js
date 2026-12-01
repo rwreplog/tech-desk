@@ -1,0 +1,516 @@
+import { showToast, flashSuccess } from './ui.js';
+import { userProfile } from './profile.js';
+import { restoreWeeklyReviewModalTabs } from './weekly-exports.js';
+import { ensureBoardPrimaryView } from './desk-files.js';
+import { initDestructiveUndo } from './destructive-undo.js';
+import { setBoardFilter, getActiveFilter } from './stats.js';
+import { escapeHtml } from './labels.js';
+import { triggerConfetti } from './gamification.js';
+
+function formatShortDate(value) {
+    if (!value) return "";
+    const d = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function productivityEmptyHtml(message, { icon = "sparkles", cta = "" } = {}) {
+    const ctaHtml = cta
+        ? `<div class="productivity-empty__cta">${cta}</div>`
+        : "";
+    return `<li class="productivity-empty" role="status">
+        <span class="productivity-empty__icon" aria-hidden="true"><i data-lucide="${icon}" class="icon-sm"></i></span>
+        <span class="productivity-empty__text">${escapeHtml(message)}</span>
+        ${ctaHtml}
+    </li>`;
+}
+
+function productivityItemHtml({ text, meta = "", variant = "", icon = "circle", trailing = "" }) {
+    const variantCls = variant ? ` productivity-item--${variant}` : "";
+    return `<li class="productivity-item${variantCls}">
+        <span class="productivity-item__icon" aria-hidden="true"><i data-lucide="${icon}" class="icon-sm"></i></span>
+        <div class="productivity-item__body">
+            <div class="productivity-item__text">${escapeHtml(text)}</div>
+            ${meta ? `<div class="productivity-item__meta">${escapeHtml(meta)}</div>` : ""}
+        </div>
+        ${trailing}
+    </li>`;
+}
+
+function refreshProductivityIcons(root) {
+    if (typeof lucide !== "undefined" && root) lucide.createIcons({ node: root });
+}
+
+function setSideNavRitualAccent(btnId, className, on) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.classList.toggle(className, Boolean(on));
+}
+
+function setReviewWeekRangeLabel(weekStartIso, weekEndIso) {
+    const el = document.getElementById("reviewWeekRange");
+    if (!el) return;
+    const start = weekStartIso ? new Date(weekStartIso) : null;
+    const end = weekEndIso ? new Date(weekEndIso) : new Date();
+    if (start && !Number.isNaN(start.getTime())) {
+        el.textContent = `${formatShortDate(start)} – ${formatShortDate(end)} · this work week`;
+        return;
+    }
+    // Fallback: Mon–today local
+    const localStart = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    const day = localStart.getDay();
+    localStart.setDate(localStart.getDate() - (day === 0 ? 6 : day - 1));
+    el.textContent = `${formatShortDate(localStart)} – ${formatShortDate(end)} · this work week`;
+}
+
+export function initProductivity() {
+    initDestructiveUndo();
+
+    // Break reminders
+    const breakReminder = document.getElementById("breakReminder");
+    const breakDismiss = document.getElementById("breakDismiss");
+    let lastBreakTime = Date.now();
+
+    function checkBreakReminder() {
+        if (!userProfile.enableBreakReminder) return;
+
+        const workDuration = 45 * 60 * 1000;
+        if (Date.now() - lastBreakTime > workDuration) {
+            breakReminder?.classList.add("visible");
+        }
+    }
+
+    breakDismiss?.addEventListener("click", () => {
+        breakReminder?.classList.remove("visible");
+        lastBreakTime = Date.now();
+    });
+
+    setInterval(checkBreakReminder, 5 * 60 * 1000);
+
+    // --- Daily Standup ---
+    const standupBtn = document.getElementById("standupBtn");
+    const standupModal = document.getElementById("standupModal");
+    const standupClose = document.getElementById("standupClose");
+    const standupCopy = document.getElementById("standupCopy");
+
+    function closeStandupModal() {
+        standupModal?.classList.remove("open");
+        setSideNavRitualAccent("standupBtn", "side-nav-tool--ritual-sun", false);
+    }
+
+    function renderStandupList(el, items, emptyMessage, { variant, icon, emptyIcon, formatItem }) {
+        if (!el) return;
+        el.innerHTML =
+            items.length === 0
+                ? productivityEmptyHtml(emptyMessage, { icon: emptyIcon || "sparkles" })
+                : items.map((item) => formatItem(item, variant, icon)).join("");
+    }
+
+    standupBtn?.addEventListener("click", async () => {
+        try {
+            const res = await fetch("/standup");
+            const data = await res.json();
+
+            renderStandupList(
+                document.getElementById("standupYesterday"),
+                data.yesterday,
+                "No tasks completed yesterday — finish something today and it'll show here tomorrow.",
+                {
+                    variant: "done",
+                    icon: "check-circle-2",
+                    emptyIcon: "moon",
+                    formatItem: (t) =>
+                        productivityItemHtml({
+                            text: t.title,
+                            variant: "done",
+                            icon: "check-circle-2"
+                        })
+                }
+            );
+
+            renderStandupList(
+                document.getElementById("standupToday"),
+                data.today,
+                "Nothing in progress — pick a card from To Do.",
+                {
+                    variant: "doing",
+                    icon: "hammer",
+                    emptyIcon: "crosshair",
+                    formatItem: (t) =>
+                        productivityItemHtml({
+                            text: t.title,
+                            meta: t.dueDate ? `Due ${formatShortDate(t.dueDate)}` : "In Doing",
+                            variant: "doing",
+                            icon: "hammer"
+                        })
+                }
+            );
+
+            renderStandupList(
+                document.getElementById("standupBlockers"),
+                data.blockers,
+                "No blockers — you're clear!",
+                {
+                    variant: "danger",
+                    icon: "alert-circle",
+                    emptyIcon: "party-popper",
+                    formatItem: (t) =>
+                        productivityItemHtml({
+                            text: t.title,
+                            meta: t.dueDate ? `Overdue ${formatShortDate(t.dueDate)}` : "Overdue",
+                            variant: "danger",
+                            icon: "alert-circle"
+                        })
+                }
+            );
+
+            refreshProductivityIcons(standupModal);
+            standupModal?.classList.add("open");
+            setSideNavRitualAccent("standupBtn", "side-nav-tool--ritual-sun", true);
+        } catch (error) {
+            console.error("Failed to load standup:", error);
+            showToast("Could not load standup", "error");
+        }
+    });
+
+    standupClose?.addEventListener("click", closeStandupModal);
+    document.getElementById("standupCloseX")?.addEventListener("click", closeStandupModal);
+    standupModal?.addEventListener("click", (e) => {
+        if (e.target === standupModal) closeStandupModal();
+    });
+
+    document.getElementById("standupOpenTodayBtn")?.addEventListener("click", async () => {
+        closeStandupModal();
+        await ensureBoardPrimaryView();
+        if (getActiveFilter() !== "due-today") {
+            setBoardFilter("due-today");
+        }
+    });
+
+    standupCopy?.addEventListener("click", () => {
+        const itemText = (li) => li.querySelector(".productivity-item__text")?.textContent?.trim() || "";
+        const yesterday = Array.from(document.querySelectorAll("#standupYesterday .productivity-item")).map(itemText);
+        const today = Array.from(document.querySelectorAll("#standupToday .productivity-item")).map(itemText);
+        const blockers = Array.from(document.querySelectorAll("#standupBlockers .productivity-item")).map(itemText);
+
+        let text = "DAILY STANDUP\n\n";
+        text += "Yesterday:\n";
+        text += yesterday.length ? yesterday.map(t => `  - ${t}`).join('\n') : "  - (none)";
+        text += "\n\nToday:\n";
+        text += today.length ? today.map(t => `  - ${t}`).join('\n') : "  - (none)";
+        text += "\n\nBlockers:\n";
+        text += blockers.length ? blockers.map(t => `  - ${t}`).join('\n') : "  - None";
+
+        navigator.clipboard.writeText(text).then(() => {
+            showToast("Standup copied to clipboard", "success");
+            standupCopy.innerHTML = '<i data-lucide="check" class="icon-sm"></i> Copied!';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            setTimeout(() => {
+                standupCopy.innerHTML = '<i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard';
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }, 2000);
+        });
+    });
+
+    // --- Weekly Review ---
+    const weeklyReviewBtn = document.getElementById("weeklyReviewBtn");
+    const reviewModal = document.getElementById("reviewModal");
+    const reviewClose = document.getElementById("reviewClose");
+    const reviewExport = document.getElementById("reviewExport");
+    let currentReviewData = null;
+
+    function closeReviewModal() {
+        reviewModal?.classList.remove("open");
+        setSideNavRitualAccent("weeklyReviewBtn", "side-nav-tool--ritual-review", false);
+    }
+
+    weeklyReviewBtn?.addEventListener("click", async () => {
+        restoreWeeklyReviewModalTabs();
+        const res = await fetch("/weekly-review");
+        const data = await res.json();
+        currentReviewData = data;
+        setReviewWeekRangeLabel(data.weekStart, data.weekEnd);
+
+        document.getElementById("reviewCompleted").textContent = data.completedThisWeek.length;
+        document.getElementById("reviewQuickWins").textContent = data.quickWinsThisWeek.length;
+        document.getElementById("reviewCreated").textContent = data.createdCount;
+        document.getElementById("reviewAvgDays").textContent = data.avgDays;
+
+        const quickWinsList = document.getElementById("reviewQuickWinsList");
+        quickWinsList.innerHTML =
+            data.quickWinsThisWeek.length > 0
+                ? data.quickWinsThisWeek
+                      .map((item) =>
+                          productivityItemHtml({
+                              text: item.text,
+                              meta: formatShortDate(item.createdAt),
+                              variant: "win",
+                              icon: "trophy"
+                          })
+                      )
+                      .join("")
+                : productivityEmptyHtml("No quick wins this week — add some from the Quick Win tool.");
+
+        const completedList = document.getElementById("reviewCompletedList");
+        completedList.innerHTML =
+            data.completedThisWeek.length > 0
+                ? data.completedThisWeek
+                      .map((item) =>
+                          productivityItemHtml({
+                              text: item.title,
+                              meta: item.completedAt ? `Completed ${formatShortDate(item.completedAt)}` : "",
+                              variant: "done",
+                              icon: "check-circle-2"
+                          })
+                      )
+                      .join("")
+                : productivityEmptyHtml("No tasks completed this week.");
+
+        const inProgressList = document.getElementById("reviewInProgressList");
+        inProgressList.innerHTML =
+            data.inProgress.length > 0
+                ? data.inProgress
+                      .map((item) =>
+                          productivityItemHtml({
+                              text: item.title,
+                              meta: item.dueDate ? `Due ${formatShortDate(item.dueDate)}` : "In Doing",
+                              variant: "doing",
+                              icon: "hammer"
+                          })
+                      )
+                      .join("")
+                : productivityEmptyHtml("Nothing in progress right now.");
+
+        const agingList = document.getElementById("reviewAgingList");
+        const agingSection = document.getElementById("reviewAgingSection");
+        const agingSub = document.getElementById("reviewAgingSub");
+        const agingItems = Array.isArray(data.agingInDoing) ? data.agingInDoing : [];
+        const staleN = agingItems.filter((x) => x.stale).length;
+        if (agingSub) {
+            agingSub.textContent =
+                agingItems.length > 0
+                    ? staleN > 0
+                        ? `(${staleN} stale, ${agingItems.length - staleN} aging)`
+                        : `(${agingItems.length} aging)`
+                    : "";
+        }
+        if (agingList) {
+            agingList.innerHTML =
+                agingItems.length > 0
+                    ? agingItems
+                          .map((item) => {
+                              const badge = item.stale
+                                  ? `<span class="review-aging-badge review-aging-badge--stale">${item.days}d stale</span>`
+                                  : `<span class="review-aging-badge review-aging-badge--aging">${item.days}d aging</span>`;
+                              return productivityItemHtml({
+                                  text: item.title,
+                                  meta: item.stale ? "Needs attention" : "Aging in Doing",
+                                  variant: item.stale ? "danger" : "aging",
+                                  icon: "timer",
+                                  trailing: badge
+                              });
+                          })
+                          .join("")
+                    : productivityEmptyHtml("No aging cards in Doing — nice flow!");
+        }
+        if (agingSection) agingSection.hidden = false;
+
+        const overdueList = document.getElementById("reviewOverdueList");
+        overdueList.innerHTML =
+            data.overdue.length > 0
+                ? data.overdue
+                      .map((item) =>
+                          productivityItemHtml({
+                              text: item.title,
+                              meta: item.dueDate ? `Due ${formatShortDate(item.dueDate)}` : "Overdue",
+                              variant: "danger",
+                              icon: "alert-circle"
+                          })
+                      )
+                      .join("")
+                : productivityEmptyHtml("No overdue items — you're on track.");
+
+        refreshProductivityIcons(reviewModal);
+        reviewModal.classList.add("open");
+        setSideNavRitualAccent("weeklyReviewBtn", "side-nav-tool--ritual-review", true);
+    });
+
+    reviewClose?.addEventListener("click", closeReviewModal);
+    document.getElementById("reviewCloseX")?.addEventListener("click", closeReviewModal);
+
+    reviewModal?.addEventListener("click", e => {
+        if (e.target === reviewModal) closeReviewModal();
+    });
+
+    reviewExport?.addEventListener("click", () => {
+        if (!currentReviewData) return;
+
+        const now = new Date();
+        const weekStart = currentReviewData.weekStart
+            ? new Date(currentReviewData.weekStart)
+            : (() => {
+                  const s = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                  const day = s.getDay();
+                  s.setDate(s.getDate() - (day === 0 ? 6 : day - 1));
+                  return s;
+              })();
+
+        let text = `WEEKLY REVIEW\n`;
+        text += `${weekStart.toLocaleDateString()} - ${now.toLocaleDateString()} (this work week)\n`;
+        text += `${'='.repeat(50)}\n\n`;
+
+        text += `SUMMARY\n`;
+        text += `-`.repeat(30) + `\n`;
+        text += `Tasks Completed: ${currentReviewData.completedThisWeek.length}\n`;
+        text += `Quick Wins: ${currentReviewData.quickWinsThisWeek.length}\n`;
+        text += `Tasks Created: ${currentReviewData.createdCount}\n`;
+        text += `Avg Days to Complete: ${currentReviewData.avgDays}\n\n`;
+
+        if (currentReviewData.quickWinsThisWeek.length > 0) {
+            text += `QUICK WINS\n`;
+            text += `-`.repeat(30) + `\n`;
+            currentReviewData.quickWinsThisWeek.forEach(item => {
+                text += `• ${item.text} (${new Date(item.createdAt).toLocaleDateString()})\n`;
+            });
+            text += `\n`;
+        }
+
+        if (currentReviewData.completedThisWeek.length > 0) {
+            text += `COMPLETED TASKS\n`;
+            text += `-`.repeat(30) + `\n`;
+            currentReviewData.completedThisWeek.forEach(item => {
+                text += `• ${item.title} (${item.completedAt})\n`;
+            });
+            text += `\n`;
+        }
+
+        if (currentReviewData.inProgress.length > 0) {
+            text += `IN PROGRESS\n`;
+            text += `-`.repeat(30) + `\n`;
+            currentReviewData.inProgress.forEach(item => {
+                text += `• ${item.title}${item.dueDate ? ` (Due: ${new Date(item.dueDate).toLocaleDateString()})` : ''}\n`;
+            });
+            text += `\n`;
+        }
+
+        if (currentReviewData.overdue.length > 0) {
+            text += `OVERDUE\n`;
+            text += `-`.repeat(30) + `\n`;
+            currentReviewData.overdue.forEach(item => {
+                text += `• ${item.title} (Due: ${new Date(item.dueDate).toLocaleDateString()})\n`;
+            });
+            text += `\n`;
+        }
+
+        if (Array.isArray(currentReviewData.agingInDoing) && currentReviewData.agingInDoing.length > 0) {
+            text += `AGING IN DOING\n`;
+            text += `-`.repeat(30) + `\n`;
+            currentReviewData.agingInDoing.forEach(item => {
+                text += `• ${item.title} (${item.days}d${item.stale ? ", stale" : ", aging"})\n`;
+            });
+            text += `\n`;
+        }
+
+        const filename = `weekly-review-${now.toISOString().split('T')[0]}.txt`;
+
+        fetch("/save-review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content: text, filename })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`Weekly review saved to weekly_review/${filename}`, 'success');
+                }
+            })
+            .catch(err => {
+                console.error("Error saving review:", err);
+                showToast("Error saving review", 'error');
+            });
+    });
+
+    // --- Quick Wins ---
+    const quickWinBtn = document.getElementById("quickWinBtn");
+    const quickWinModal = document.getElementById("quickWinModal");
+    const quickWinForm = document.getElementById("quickWinForm");
+    const quickWinCancel = document.getElementById("quickWinCancel");
+
+    async function loadRecentQuickWins() {
+        const res = await fetch("/quick-wins");
+        const wins = await res.json();
+
+        const list = document.getElementById("recentQuickWins");
+        const countEl = document.getElementById("quickWinWeekCount");
+        if (countEl) {
+            countEl.textContent = wins.length > 0 ? `${wins.length} logged` : "";
+        }
+        if (!list) return;
+
+        list.innerHTML =
+            wins.length > 0
+                ? wins
+                      .map((w) =>
+                          productivityItemHtml({
+                              text: w.Text,
+                              meta: formatShortDate(w.CreatedAt),
+                              variant: "win",
+                              icon: "trophy",
+                              trailing: `<button type="button" class="productivity-item__delete delete-win" data-id="${w.ID}" title="Remove" aria-label="Remove quick win"><i data-lucide="trash-2" class="icon-sm"></i></button>`
+                          })
+                      )
+                      .join("")
+                : productivityEmptyHtml("No quick wins yet this week.", { icon: "trophy" });
+
+        refreshProductivityIcons(list);
+    }
+
+    function closeQuickWinModal() {
+        quickWinModal?.classList.remove("open");
+        setSideNavRitualAccent("quickWinBtn", "side-nav-tool--ritual-gold", false);
+    }
+
+    quickWinBtn?.addEventListener("click", async () => {
+        await loadRecentQuickWins();
+        quickWinModal.classList.add("open");
+        quickWinForm.querySelector("textarea")?.focus();
+        setSideNavRitualAccent("quickWinBtn", "side-nav-tool--ritual-gold", true);
+    });
+
+    quickWinCancel?.addEventListener("click", closeQuickWinModal);
+    document.getElementById("quickWinCloseX")?.addEventListener("click", closeQuickWinModal);
+
+    quickWinModal?.addEventListener("click", (e) => {
+        if (e.target === quickWinModal) closeQuickWinModal();
+    });
+
+    quickWinForm?.addEventListener("submit", async e => {
+        e.preventDefault();
+
+        const text = quickWinForm.querySelector("textarea").value.trim();
+        if (!text) return;
+
+        await fetch("/quick-wins", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+        });
+
+        quickWinForm.reset();
+        await loadRecentQuickWins();
+        showToast("Quick win logged!", "success");
+        triggerConfetti();
+        const firstWin = document.querySelector("#recentQuickWins .productivity-item");
+        if (firstWin) flashSuccess(firstWin);
+    });
+
+    document.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".delete-win");
+        if (!btn) return;
+
+        const id = btn.dataset.id;
+        if (!id) return;
+        await fetch(`/quick-wins/${id}`, { method: "DELETE" });
+        await loadRecentQuickWins();
+    });
+}

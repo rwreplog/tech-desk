@@ -1,0 +1,802 @@
+import { setLabelPalette, fillLabelPickers, getLabelPalette, refreshBoardCardLabels } from "./labels.js";
+
+export let userProfile = {
+    name: "",
+    enableStandup: true,
+    enableQuickWin: true,
+    enableFocus: true,
+    enableReview: true,
+    enableXP: true,
+    enableTheme: true,
+    enableBreakReminder: true,
+    enableBadges: true,
+    theme: "midnight",
+    autoArchiveDoneDays: 14,
+    labelPalette: [],
+    enableQuickCapture: true,
+    wipLimitDoing: 0,
+    enableEndOfDayPrompt: false,
+    endOfDayPromptHour: 17,
+    enableWeeklyCsvExport: true,
+    weeklyCsvExportHour: 17,
+    weeklyCsvExportMinute: 0,
+    uiFontScalePct: 100,
+    enableRecurringChecklist: false,
+    recurringChecklistTitle: "Routine check-in",
+    recurringChecklistSchedule: "daily",
+    recurringChecklistDays: [1, 2, 3, 4, 5],
+    recurringChecklistHour: 9,
+    recurringChecklistMinute: 0,
+    recurringChecklistItems: [],
+    enableMorningBriefing: true,
+    enableThemeMoments: true,
+    enableHabitsWorkspace: false,
+    enableScratchpadWorkspace: false
+};
+
+const LS_MORNING_BRIEFING = "kanbanEnableMorningBriefing";
+const LS_HABITS_WORKSPACE = "kanbanEnableHabitsWorkspace";
+const LS_SCRATCHPAD_WORKSPACE = "kanbanEnableScratchpadWorkspace";
+
+function readMorningPrefsFromStorage() {
+    try {
+        userProfile.enableMorningBriefing = localStorage.getItem(LS_MORNING_BRIEFING) !== "false";
+    } catch {
+        userProfile.enableMorningBriefing = true;
+    }
+}
+
+function readOptionalWorkspacePrefsFromStorage() {
+    try {
+        // Opt-in: only enabled when explicitly "true"
+        userProfile.enableHabitsWorkspace = localStorage.getItem(LS_HABITS_WORKSPACE) === "true";
+        userProfile.enableScratchpadWorkspace = localStorage.getItem(LS_SCRATCHPAD_WORKSPACE) === "true";
+    } catch {
+        userProfile.enableHabitsWorkspace = false;
+        userProfile.enableScratchpadWorkspace = false;
+    }
+}
+
+function saveOptionalWorkspacePrefsToStorage() {
+    try {
+        localStorage.setItem(
+            LS_HABITS_WORKSPACE,
+            document.getElementById("toggleHabitsWorkspace")?.checked ? "true" : "false"
+        );
+        localStorage.setItem(
+            LS_SCRATCHPAD_WORKSPACE,
+            document.getElementById("toggleScratchpadWorkspace")?.checked ? "true" : "false"
+        );
+    } catch {
+        /* ignore */
+    }
+    readOptionalWorkspacePrefsFromStorage();
+    syncOptionalWorkspaceNav();
+}
+
+function syncOptionalWorkspaceNav() {
+    const habitsOn = userProfile.enableHabitsWorkspace === true;
+    const scratchOn = userProfile.enableScratchpadWorkspace === true;
+    const habitsBtn = document.getElementById("habitsWorkspaceBtn");
+    const scratchBtn = document.getElementById("scratchpadWorkspaceBtn");
+    if (habitsBtn) habitsBtn.hidden = !habitsOn;
+    if (scratchBtn) scratchBtn.hidden = !scratchOn;
+
+    const view = document.body?.dataset?.primaryView || "board";
+    if ((!habitsOn && view === "habits") || (!scratchOn && view === "scratchpad")) {
+        void import("./desk-files.js").then((m) => {
+            m.setPrimaryView("board");
+        });
+    }
+}
+
+function saveMorningPrefsToStorage() {
+    try {
+        localStorage.setItem(
+            LS_MORNING_BRIEFING,
+            document.getElementById("toggleMorningBriefing")?.checked === false ? "false" : "true"
+        );
+    } catch {
+        /* ignore */
+    }
+    readMorningPrefsFromStorage();
+    void import("./theme-moments.js").then((m) => m.saveThemeMomentsPrefFromForm());
+}
+
+const UI_FONT_SCALE_OPTIONS = [85, 90, 95, 100, 105, 110, 115, 125, 135, 150];
+
+function clampUIFontScalePctValue(pct) {
+    const n = parseInt(String(pct), 10);
+    if (!Number.isFinite(n)) return 100;
+    return Math.min(160, Math.max(85, n));
+}
+
+function nearestUiFontScaleOption(pct) {
+    const n = clampUIFontScalePctValue(pct);
+    if (UI_FONT_SCALE_OPTIONS.includes(n)) return n;
+    return UI_FONT_SCALE_OPTIONS.reduce(
+        (best, x) => (Math.abs(x - n) < Math.abs(best - n) ? x : best),
+        100
+    );
+}
+
+/** Applies desk-wide rem scale (Settings → Appearance); persists to localStorage for fast first paint next load. */
+export function applyUIFontScalePct(pct) {
+    const n = nearestUiFontScaleOption(pct);
+    document.documentElement.style.setProperty("--ui-font-scale", String(n / 100));
+    try {
+        localStorage.setItem("kanban-ui-font-scale-pct", String(n));
+    } catch {
+        /* ignore */
+    }
+}
+
+const themeMetaColors = {
+    midnight: "#0a0e17",
+    slate: "#121212",
+    dawn: "#f4f5f7",
+    evergreen: "#0c1412",
+    ember: "#18120e"
+};
+
+export function applyTheme(themeName) {
+    const theme = themeName || "midnight";
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("kanban-theme", theme);
+
+    const meta = document.getElementById("metaThemeColor");
+    if (meta) meta.content = themeMetaColors[theme] || themeMetaColors.midnight;
+
+    document.querySelectorAll(".theme-select-option").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.theme === theme);
+    });
+}
+
+export async function loadProfile() {
+    readMorningPrefsFromStorage();
+    readOptionalWorkspacePrefsFromStorage();
+    try {
+        const res = await fetch("/profile");
+        userProfile = await res.json();
+        applyProfileSettings();
+    } catch (error) {
+        console.error("Failed to load profile:", error);
+    }
+}
+
+function applyProfileSettings() {
+    const deskTitle = document.getElementById("deskTitle");
+    if (deskTitle) {
+        deskTitle.textContent = userProfile.name ? `${userProfile.name}'s Desk` : "My Desk";
+    }
+
+    document.title = userProfile.name ? `${userProfile.name}'s Desk` : "My Desk";
+
+    const savedTheme = localStorage.getItem("kanban-theme") || userProfile.theme || "midnight";
+    applyTheme(savedTheme);
+
+    const fs =
+        typeof userProfile.uiFontScalePct === "number"
+            ? userProfile.uiFontScalePct
+            : parseInt(String(userProfile.uiFontScalePct ?? 100), 10);
+    applyUIFontScalePct(Number.isFinite(fs) ? fs : 100);
+
+    const standupBtn = document.getElementById("standupBtn");
+    const quickWinBtn = document.getElementById("quickWinBtn");
+    const weeklyReviewBtn = document.getElementById("weeklyReviewBtn");
+    const gamificationBarMobile = document.getElementById("gamificationBarMobile");
+    const achievementsBtn = document.getElementById("achievementsBtn");
+
+    if (standupBtn) standupBtn.classList.toggle("hidden", !userProfile.enableStandup);
+    if (quickWinBtn) quickWinBtn.classList.toggle("hidden", !userProfile.enableQuickWin);
+    document.getElementById("boardModeGroup")?.classList.toggle("hidden", !userProfile.enableFocus);
+    if (weeklyReviewBtn) weeklyReviewBtn.classList.toggle("hidden", !userProfile.enableReview);
+    if (gamificationBarMobile) gamificationBarMobile.classList.toggle("hidden", !userProfile.enableXP);
+    if (achievementsBtn) achievementsBtn.classList.toggle("hidden", !userProfile.enableBadges);
+    syncOptionalWorkspaceNav();
+
+    updateGreeting();
+    syncLabelPaletteFromProfile();
+    updateProfileForm();
+    document.dispatchEvent(new CustomEvent("kanban-profile-applied"));
+}
+
+function syncLabelPaletteFromProfile() {
+    const lp = Array.isArray(userProfile.labelPalette) ? userProfile.labelPalette : [];
+    setLabelPalette(lp);
+    fillLabelPickers();
+    refreshBoardCardLabels();
+}
+
+function createLabelPaletteRow(name = "", color = "#4f6bff") {
+    const row = document.createElement("div");
+    row.className = "label-palette-row";
+    const safeColor = /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#4f6bff";
+    row.innerHTML = `
+        <input type="text" class="label-palette-name" placeholder="Label name" />
+        <input type="color" class="label-palette-color" value="${safeColor}" title="Color" />
+        <button type="button" class="label-palette-remove icon-btn" aria-label="Remove label"><i data-lucide="x" class="icon-sm"></i></button>
+    `;
+    row.querySelector(".label-palette-name").value = name;
+    return row;
+}
+
+function renderLabelPaletteEditor() {
+    const el = document.getElementById("labelPaletteEditor");
+    if (!el) return;
+    el.innerHTML = "";
+    const list =
+        Array.isArray(userProfile.labelPalette) && userProfile.labelPalette.length > 0
+            ? userProfile.labelPalette
+            : getLabelPalette();
+    list.forEach((def) => {
+        el.appendChild(createLabelPaletteRow(def.name, def.color));
+    });
+    if (typeof lucide !== "undefined" && el.closest("#profileModal")) {
+        lucide.createIcons({ node: el });
+    }
+}
+
+function collectLabelPaletteFromEditor() {
+    const el = document.getElementById("labelPaletteEditor");
+    if (!el) return [];
+    const out = [];
+    el.querySelectorAll(".label-palette-row").forEach((row) => {
+        const name = row.querySelector(".label-palette-name")?.value.trim();
+        const color = row.querySelector(".label-palette-color")?.value;
+        if (name) {
+            out.push({
+                name,
+                color: /^#[0-9a-fA-F]{6}$/i.test(color) ? color : "#4f6bff"
+            });
+        }
+    });
+    return out;
+}
+
+function createRecurringChecklistRow(text = "") {
+    const row = document.createElement("div");
+    row.className = "recurring-checklist-editor-row";
+    row.innerHTML = `
+        <span class="recurring-checklist-editor-index">1</span>
+        <span class="recurring-checklist-editor-grip" aria-hidden="true"><i data-lucide="grip-vertical" class="icon-sm"></i></span>
+        <input type="text" class="recurring-checklist-editor-text" placeholder="Checklist item" maxlength="120" />
+        <button type="button" class="recurring-checklist-editor-remove icon-btn" aria-label="Remove item"><i data-lucide="x" class="icon-sm"></i></button>
+    `;
+    row.querySelector(".recurring-checklist-editor-text").value = text;
+    return row;
+}
+
+function renumberRecurringChecklistEditor() {
+    const el = document.getElementById("recurringChecklistEditor");
+    if (!el) return;
+    el.querySelectorAll(".recurring-checklist-editor-row").forEach((row, i) => {
+        const indexEl = row.querySelector(".recurring-checklist-editor-index");
+        if (indexEl) indexEl.textContent = String(i + 1);
+    });
+}
+
+function setRecurringScheduleMode(mode) {
+    const weekly = mode === "weekly";
+    const hidden = document.getElementById("recurringChecklistSchedule");
+    if (hidden) hidden.value = weekly ? "weekly" : "daily";
+    document.querySelectorAll(".recurring-schedule-segment-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.schedule === (weekly ? "weekly" : "daily"));
+    });
+}
+
+function applyRecurringDayPreset(daysCsv) {
+    const days = String(daysCsv || "")
+        .split(",")
+        .map((d) => parseInt(d.trim(), 10))
+        .filter((d) => d >= 0 && d <= 6);
+    const picker = document.getElementById("recurringChecklistDays");
+    if (!picker) return;
+    picker.querySelectorAll(".profile-day-chip[data-day]").forEach((chip) => {
+        const dayNum = parseInt(chip.dataset.day, 10);
+        chip.setAttribute("aria-pressed", days.includes(dayNum) ? "true" : "false");
+    });
+}
+
+function renderRecurringChecklistEditor() {
+    const el = document.getElementById("recurringChecklistEditor");
+    if (!el) return;
+    el.innerHTML = "";
+    const list = Array.isArray(userProfile.recurringChecklistItems) ? userProfile.recurringChecklistItems : [];
+    list.forEach((text) => {
+        el.appendChild(createRecurringChecklistRow(text));
+    });
+    renumberRecurringChecklistEditor();
+    el.dataset.synced = "true";
+    if (typeof lucide !== "undefined" && el.closest("#profileModal")) {
+        lucide.createIcons({ node: el });
+    }
+}
+
+function collectRecurringChecklistFromEditor() {
+    const el = document.getElementById("recurringChecklistEditor");
+    if (!el) return [];
+    const out = [];
+    el.querySelectorAll(".recurring-checklist-editor-row").forEach((row) => {
+        const text = row.querySelector(".recurring-checklist-editor-text")?.value.trim();
+        if (text) out.push(text);
+    });
+    return out.slice(0, 40);
+}
+
+function collectRecurringChecklistItemsForSave() {
+    const el = document.getElementById("recurringChecklistEditor");
+    if (el?.dataset.synced === "true") return collectRecurringChecklistFromEditor();
+    return Array.isArray(userProfile.recurringChecklistItems) ? userProfile.recurringChecklistItems : [];
+}
+
+function collectRecurringChecklistItemsLive() {
+    const fromEditor = collectRecurringChecklistFromEditor();
+    if (fromEditor.length > 0) return fromEditor;
+    return Array.isArray(userProfile.recurringChecklistItems) ? userProfile.recurringChecklistItems : [];
+}
+
+function collectRecurringChecklistDaysFromForm() {
+    const picker = document.getElementById("recurringChecklistDays");
+    if (!picker) return [1, 2, 3, 4, 5];
+    const days = [];
+    picker.querySelectorAll(".profile-day-chip[data-day]").forEach((chip) => {
+        if (chip.getAttribute("aria-pressed") === "true") {
+            days.push(parseInt(chip.dataset.day, 10));
+        }
+    });
+    return days.length ? days.sort((a, b) => a - b) : [1, 2, 3, 4, 5];
+}
+
+function syncRecurringChecklistSettingsUi() {
+    const enabled = Boolean(document.getElementById("toggleRecurringChecklist")?.checked);
+    const schedule = document.getElementById("recurringChecklistSchedule")?.value || "daily";
+    const weekly = schedule === "weekly";
+    const fields = document.getElementById("recurringChecklistFields");
+    const dayWrap = document.getElementById("recurringChecklistDaysWrap");
+    if (fields) fields.hidden = !enabled;
+    if (dayWrap) dayWrap.hidden = !enabled || !weekly;
+
+    ["recurringChecklistTitle", "recurringChecklistTime"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !enabled;
+    });
+    document.querySelectorAll(".recurring-schedule-segment-btn").forEach((btn) => {
+        btn.disabled = !enabled;
+    });
+    document.getElementById("recurringChecklistDays")?.querySelectorAll(".profile-day-chip").forEach((chip) => {
+        chip.disabled = !enabled || !weekly;
+    });
+    document.querySelectorAll(".profile-day-preset").forEach((btn) => {
+        btn.disabled = !enabled || !weekly;
+    });
+    document.getElementById("addRecurringChecklistRow")?.toggleAttribute("disabled", !enabled);
+    document.getElementById("previewRecurringChecklist")?.toggleAttribute("disabled", !enabled);
+    document.querySelectorAll("#recurringChecklistEditor .recurring-checklist-editor-text").forEach((input) => {
+        input.disabled = !enabled;
+    });
+    document.querySelectorAll("#recurringChecklistEditor .recurring-checklist-editor-remove").forEach((btn) => {
+        btn.disabled = !enabled;
+    });
+}
+
+export function updateGreeting() {
+    const hour = new Date().getHours();
+    const greetingEl = document.getElementById("greeting");
+    if (!greetingEl) return;
+
+    let greeting = "Good evening";
+
+    if (hour >= 5 && hour < 12) {
+        greeting = "Good morning";
+    } else if (hour >= 12 && hour < 17) {
+        greeting = "Good afternoon";
+    }
+
+    const name = userProfile.name || "";
+    greetingEl.textContent = name ? `${greeting}, ${name}` : greeting;
+}
+
+function updateProfileForm() {
+    const profileName = document.getElementById("profileName");
+    const toggleStandup = document.getElementById("toggleStandup");
+    const toggleQuickWin = document.getElementById("toggleQuickWin");
+    const toggleFocus = document.getElementById("toggleFocus");
+    const toggleReview = document.getElementById("toggleReview");
+    const toggleXP = document.getElementById("toggleXP");
+    const toggleBadges = document.getElementById("toggleBadges");
+    const toggleBreakReminder = document.getElementById("toggleBreakReminder");
+
+    if (profileName) profileName.value = userProfile.name || "";
+    if (toggleStandup) toggleStandup.checked = userProfile.enableStandup;
+    if (toggleQuickWin) toggleQuickWin.checked = userProfile.enableQuickWin;
+    if (toggleFocus) toggleFocus.checked = userProfile.enableFocus;
+    if (toggleReview) toggleReview.checked = userProfile.enableReview;
+    if (toggleXP) toggleXP.checked = userProfile.enableXP;
+    if (toggleBadges) toggleBadges.checked = userProfile.enableBadges;
+    if (toggleBreakReminder) toggleBreakReminder.checked = userProfile.enableBreakReminder;
+
+    const autoArchiveInput = document.getElementById("autoArchiveDoneDays");
+    if (autoArchiveInput) {
+        const d =
+            typeof userProfile.autoArchiveDoneDays === "number"
+                ? userProfile.autoArchiveDoneDays
+                : parseInt(String(userProfile.autoArchiveDoneDays ?? 14), 10);
+        autoArchiveInput.value = Number.isFinite(d) ? String(Math.min(365, Math.max(0, d))) : "14";
+    }
+
+    const savedTheme = localStorage.getItem("kanban-theme") || userProfile.theme || "midnight";
+    document.querySelectorAll(".theme-select-option").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.theme === savedTheme);
+    });
+
+    // Do not rebuild label rows while Settings is open — async loadProfile() would undo removes/edits.
+    if (!document.getElementById("profileModal")?.classList.contains("open")) {
+        renderLabelPaletteEditor();
+    }
+
+    const toggleQuickCapture = document.getElementById("toggleQuickCapture");
+    const toggleEndOfDay = document.getElementById("toggleEndOfDayPrompt");
+    const wipEl = document.getElementById("wipLimitDoing");
+    const eodTimeEl = document.getElementById("endOfDayPromptTime");
+    if (toggleQuickCapture) toggleQuickCapture.checked = userProfile.enableQuickCapture !== false;
+    if (toggleEndOfDay) toggleEndOfDay.checked = Boolean(userProfile.enableEndOfDayPrompt);
+    const toggleMorningBriefing = document.getElementById("toggleMorningBriefing");
+    if (toggleMorningBriefing) toggleMorningBriefing.checked = userProfile.enableMorningBriefing !== false;
+    const toggleHabitsWorkspace = document.getElementById("toggleHabitsWorkspace");
+    const toggleScratchpadWorkspace = document.getElementById("toggleScratchpadWorkspace");
+    if (toggleHabitsWorkspace) toggleHabitsWorkspace.checked = userProfile.enableHabitsWorkspace === true;
+    if (toggleScratchpadWorkspace) toggleScratchpadWorkspace.checked = userProfile.enableScratchpadWorkspace === true;
+    const toggleThemeMoments = document.getElementById("toggleThemeMoments");
+    if (toggleThemeMoments) {
+        void import("./theme-moments.js").then((m) => {
+            toggleThemeMoments.checked = m.readThemeMomentsPref();
+        });
+    }
+    if (wipEl) {
+        const w =
+            typeof userProfile.wipLimitDoing === "number"
+                ? userProfile.wipLimitDoing
+                : parseInt(String(userProfile.wipLimitDoing ?? 0), 10);
+        wipEl.value = Number.isFinite(w) ? String(Math.min(50, Math.max(0, w))) : "0";
+    }
+    if (eodTimeEl) {
+        const h =
+            typeof userProfile.endOfDayPromptHour === "number"
+                ? userProfile.endOfDayPromptHour
+                : parseInt(String(userProfile.endOfDayPromptHour ?? 17), 10);
+        const hh = Number.isFinite(h) ? Math.min(23, Math.max(0, h)) : 17;
+        eodTimeEl.value = `${String(hh).padStart(2, "0")}:00`;
+        eodTimeEl.disabled = toggleEndOfDay ? !toggleEndOfDay.checked : false;
+    }
+
+    const toggleWeeklyCsv = document.getElementById("toggleWeeklyCsvExport");
+    const weeklyCsvTime = document.getElementById("weeklyCsvExportTime");
+    if (toggleWeeklyCsv) toggleWeeklyCsv.checked = userProfile.enableWeeklyCsvExport !== false;
+    if (weeklyCsvTime) {
+        const h =
+            typeof userProfile.weeklyCsvExportHour === "number"
+                ? userProfile.weeklyCsvExportHour
+                : parseInt(String(userProfile.weeklyCsvExportHour ?? 17), 10);
+        const m =
+            typeof userProfile.weeklyCsvExportMinute === "number"
+                ? userProfile.weeklyCsvExportMinute
+                : parseInt(String(userProfile.weeklyCsvExportMinute ?? 0), 10);
+        const hh = Number.isFinite(h) ? Math.min(23, Math.max(0, h)) : 17;
+        const mm = Number.isFinite(m) ? Math.min(59, Math.max(0, m)) : 0;
+        weeklyCsvTime.value = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+        weeklyCsvTime.disabled = toggleWeeklyCsv ? !toggleWeeklyCsv.checked : false;
+    }
+
+    const uiFontSel = document.getElementById("uiFontScaleSelect");
+    if (uiFontSel) {
+        const fp =
+            typeof userProfile.uiFontScalePct === "number"
+                ? userProfile.uiFontScalePct
+                : parseInt(String(userProfile.uiFontScalePct ?? 100), 10);
+        const opt = nearestUiFontScaleOption(Number.isFinite(fp) ? fp : 100);
+        uiFontSel.value = String(opt);
+    }
+
+    const toggleRecurring = document.getElementById("toggleRecurringChecklist");
+    const recurringTitle = document.getElementById("recurringChecklistTitle");
+    const recurringSchedule = document.getElementById("recurringChecklistSchedule");
+    const recurringTime = document.getElementById("recurringChecklistTime");
+    if (toggleRecurring) toggleRecurring.checked = Boolean(userProfile.enableRecurringChecklist);
+    if (recurringTitle) recurringTitle.value = userProfile.recurringChecklistTitle || "Routine check-in";
+    if (recurringSchedule) {
+        const mode = userProfile.recurringChecklistSchedule === "weekly" ? "weekly" : "daily";
+        recurringSchedule.value = mode;
+        setRecurringScheduleMode(mode);
+    }
+    if (recurringTime) {
+        const h =
+            typeof userProfile.recurringChecklistHour === "number"
+                ? userProfile.recurringChecklistHour
+                : parseInt(String(userProfile.recurringChecklistHour ?? 9), 10);
+        const m =
+            typeof userProfile.recurringChecklistMinute === "number"
+                ? userProfile.recurringChecklistMinute
+                : parseInt(String(userProfile.recurringChecklistMinute ?? 0), 10);
+        const hh = Number.isFinite(h) ? Math.min(23, Math.max(0, h)) : 9;
+        const mm = Number.isFinite(m) ? Math.min(59, Math.max(0, m)) : 0;
+        recurringTime.value = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    }
+
+    const dayPicker = document.getElementById("recurringChecklistDays");
+    if (dayPicker) {
+        const days = Array.isArray(userProfile.recurringChecklistDays)
+            ? userProfile.recurringChecklistDays
+            : [1, 2, 3, 4, 5];
+        const today = new Date().getDay();
+        dayPicker.querySelectorAll(".profile-day-chip[data-day]").forEach((chip) => {
+            const dayNum = parseInt(chip.dataset.day, 10);
+            chip.setAttribute("aria-pressed", days.includes(dayNum) ? "true" : "false");
+            chip.classList.toggle("profile-day-chip--today", dayNum === today);
+        });
+    }
+
+    renderRecurringChecklistEditor();
+
+    syncRecurringChecklistSettingsUi();
+}
+
+export function initProfile() {
+    const profileBtn = document.getElementById("profileBtn");
+    const profileModal = document.getElementById("profileModal");
+    const profileCancel = document.getElementById("profileCancel");
+    const profileForm = document.getElementById("profileForm");
+
+    const labelPaletteEditor = document.getElementById("labelPaletteEditor");
+    labelPaletteEditor?.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest(".label-palette-remove");
+        if (!removeBtn || !labelPaletteEditor.contains(removeBtn)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        removeBtn.closest(".label-palette-row")?.remove();
+    });
+
+    document.getElementById("addLabelPaletteRow")?.addEventListener("click", () => {
+        const el = document.getElementById("labelPaletteEditor");
+        if (!el) return;
+        el.appendChild(createLabelPaletteRow("New label", "#4f6bff"));
+        if (typeof lucide !== "undefined") lucide.createIcons({ node: el });
+    });
+
+    document.getElementById("toggleWeeklyCsvExport")?.addEventListener("change", (e) => {
+        const timeEl = document.getElementById("weeklyCsvExportTime");
+        if (timeEl) timeEl.disabled = !e.target.checked;
+    });
+
+    document.getElementById("toggleEndOfDayPrompt")?.addEventListener("change", (e) => {
+        const timeEl = document.getElementById("endOfDayPromptTime");
+        if (timeEl) timeEl.disabled = !e.target.checked;
+    });
+
+    const recurringEditor = document.getElementById("recurringChecklistEditor");
+    recurringEditor?.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest(".recurring-checklist-editor-remove");
+        if (!removeBtn || !recurringEditor.contains(removeBtn)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        removeBtn.closest(".recurring-checklist-editor-row")?.remove();
+        renumberRecurringChecklistEditor();
+    });
+
+    document.getElementById("addRecurringChecklistRow")?.addEventListener("click", () => {
+        const el = document.getElementById("recurringChecklistEditor");
+        if (!el) return;
+        const row = createRecurringChecklistRow("");
+        el.appendChild(row);
+        renumberRecurringChecklistEditor();
+        el.dataset.synced = "true";
+        if (typeof lucide !== "undefined") lucide.createIcons({ node: row });
+        row.querySelector(".recurring-checklist-editor-text")?.focus();
+    });
+
+    document.querySelector(".recurring-schedule-segment")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".recurring-schedule-segment-btn");
+        if (!btn || btn.disabled) return;
+        setRecurringScheduleMode(btn.dataset.schedule === "weekly" ? "weekly" : "daily");
+        syncRecurringChecklistSettingsUi();
+    });
+
+    document.getElementById("recurringChecklistDays")?.closest(".recurring-checklist-settings-panel")?.addEventListener("click", (e) => {
+        const preset = e.target.closest(".profile-day-preset");
+        if (preset && !preset.disabled) {
+            applyRecurringDayPreset(preset.dataset.days);
+            return;
+        }
+        const chip = e.target.closest(".profile-day-chip");
+        if (!chip || chip.disabled) return;
+        const pressed = chip.getAttribute("aria-pressed") === "true";
+        chip.setAttribute("aria-pressed", pressed ? "false" : "true");
+    });
+
+    document.getElementById("previewRecurringChecklist")?.addEventListener("click", async () => {
+        const { previewRecurringChecklist } = await import("./recurring-checklist.js");
+        previewRecurringChecklist({
+            title: document.getElementById("recurringChecklistTitle")?.value.trim() || "Routine check-in",
+            items: collectRecurringChecklistItemsLive()
+        });
+    });
+
+    document.getElementById("toggleRecurringChecklist")?.addEventListener("change", () => {
+        syncRecurringChecklistSettingsUi();
+    });
+
+    profileBtn?.addEventListener("click", () => {
+        updateProfileForm();
+        renderRecurringChecklistEditor();
+        profileModal?.classList.add("open");
+        if (typeof lucide !== "undefined" && profileModal) lucide.createIcons({ node: profileModal });
+    });
+
+    profileCancel?.addEventListener("click", () => {
+        updateProfileForm();
+        renderRecurringChecklistEditor();
+        applyUIFontScalePct(userProfile.uiFontScalePct ?? 100);
+        profileModal?.classList.remove("open");
+    });
+
+    const themeGrid = document.getElementById("themeSelectGrid");
+    themeGrid?.addEventListener("click", e => {
+        const btn = e.target.closest("[data-theme]");
+        if (!btn) return;
+        applyTheme(btn.dataset.theme);
+    });
+
+    document.getElementById("uiFontScaleSelect")?.addEventListener("change", (e) => {
+        const v = parseInt(e.target.value, 10);
+        applyUIFontScalePct(Number.isFinite(v) ? v : 100);
+    });
+
+    profileForm?.addEventListener("submit", async e => {
+        e.preventDefault();
+
+        const currentTheme = localStorage.getItem("kanban-theme") || "midnight";
+        const daysEl = document.getElementById("autoArchiveDoneDays");
+        let autoArchiveDoneDays = 14;
+        if (daysEl && daysEl.value !== "") {
+            const n = parseInt(daysEl.value, 10);
+            if (Number.isFinite(n)) autoArchiveDoneDays = Math.min(365, Math.max(0, n));
+        }
+
+        let wipLimitDoing = 0;
+        const wipEl = document.getElementById("wipLimitDoing");
+        if (wipEl && wipEl.value !== "") {
+            const w = parseInt(wipEl.value, 10);
+            if (Number.isFinite(w)) wipLimitDoing = Math.min(50, Math.max(0, w));
+        }
+
+        let endOfDayPromptHour = 17;
+        const eodTimeEl = document.getElementById("endOfDayPromptTime");
+        if (eodTimeEl && eodTimeEl.value) {
+            const parts = eodTimeEl.value.split(":");
+            const hh = parseInt(parts[0], 10);
+            if (Number.isFinite(hh)) endOfDayPromptHour = Math.min(23, Math.max(0, hh));
+        }
+
+        let weeklyCsvExportHour = 17;
+        let weeklyCsvExportMinute = 0;
+        const weeklyCsvTimeEl = document.getElementById("weeklyCsvExportTime");
+        if (weeklyCsvTimeEl && weeklyCsvTimeEl.value) {
+            const parts = weeklyCsvTimeEl.value.split(":");
+            const hh = parseInt(parts[0], 10);
+            const mm = parseInt(parts[1], 10);
+            if (Number.isFinite(hh)) weeklyCsvExportHour = Math.min(23, Math.max(0, hh));
+            if (Number.isFinite(mm)) weeklyCsvExportMinute = Math.min(59, Math.max(0, mm));
+        }
+
+        let uiFontScalePct = 100;
+        const uiFontEl = document.getElementById("uiFontScaleSelect");
+        if (uiFontEl && uiFontEl.value !== "") {
+            const u = parseInt(uiFontEl.value, 10);
+            uiFontScalePct = nearestUiFontScaleOption(Number.isFinite(u) ? u : 100);
+        }
+
+        let recurringChecklistHour = 9;
+        let recurringChecklistMinute = 0;
+        const recurringTimeEl = document.getElementById("recurringChecklistTime");
+        if (recurringTimeEl && recurringTimeEl.value) {
+            const parts = recurringTimeEl.value.split(":");
+            const hh = parseInt(parts[0], 10);
+            const mm = parseInt(parts[1], 10);
+            if (Number.isFinite(hh)) recurringChecklistHour = Math.min(23, Math.max(0, hh));
+            if (Number.isFinite(mm)) recurringChecklistMinute = Math.min(59, Math.max(0, mm));
+        }
+
+        const newProfile = {
+            name: document.getElementById("profileName")?.value.trim() || "",
+            enableStandup: document.getElementById("toggleStandup")?.checked ?? true,
+            enableQuickWin: document.getElementById("toggleQuickWin")?.checked ?? true,
+            enableFocus: document.getElementById("toggleFocus")?.checked ?? true,
+            enableReview: document.getElementById("toggleReview")?.checked ?? true,
+            enableXP: document.getElementById("toggleXP")?.checked ?? true,
+            enableBadges: document.getElementById("toggleBadges")?.checked ?? true,
+            enableTheme: true,
+            enableBreakReminder: document.getElementById("toggleBreakReminder")?.checked ?? true,
+            theme: currentTheme,
+            autoArchiveDoneDays,
+            labelPalette: collectLabelPaletteFromEditor(),
+            enableQuickCapture: document.getElementById("toggleQuickCapture")?.checked ?? true,
+            wipLimitDoing,
+            enableEndOfDayPrompt: document.getElementById("toggleEndOfDayPrompt")?.checked ?? false,
+            endOfDayPromptHour,
+            enableWeeklyCsvExport: document.getElementById("toggleWeeklyCsvExport")?.checked ?? true,
+            weeklyCsvExportHour,
+            weeklyCsvExportMinute,
+            uiFontScalePct,
+            enableRecurringChecklist: document.getElementById("toggleRecurringChecklist")?.checked ?? false,
+            recurringChecklistTitle:
+                document.getElementById("recurringChecklistTitle")?.value.trim() || "Routine check-in",
+            recurringChecklistSchedule:
+                document.getElementById("recurringChecklistSchedule")?.value === "weekly" ? "weekly" : "daily",
+            recurringChecklistDays: collectRecurringChecklistDaysFromForm(),
+            recurringChecklistHour,
+            recurringChecklistMinute,
+            recurringChecklistItems: collectRecurringChecklistItemsForSave()
+        };
+
+        try {
+            await fetch("/profile", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newProfile)
+            });
+
+            saveMorningPrefsToStorage();
+            saveOptionalWorkspacePrefsToStorage();
+
+            await loadProfile();
+            renderRecurringChecklistEditor();
+            profileModal?.classList.remove("open");
+        } catch (error) {
+            console.error("Failed to save profile:", error);
+        }
+    });
+
+    // Side navigation collapse/expand
+    const sideNav = document.getElementById("sideNav");
+    const sideNavToggle = document.getElementById("sideNavToggle");
+    const sideNavToggleIcon = document.getElementById("sideNavToggleIcon");
+
+    function syncSideNavToggleUi(isCollapsed) {
+        if (sideNavToggleIcon) {
+            sideNavToggleIcon.setAttribute("data-lucide", isCollapsed ? "panel-left-open" : "panel-left-close");
+        }
+        if (sideNavToggle) {
+            sideNavToggle.title = isCollapsed ? "Expand sidebar" : "Collapse sidebar";
+            sideNavToggle.setAttribute("aria-label", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
+            sideNavToggle.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+        }
+        if (typeof lucide !== "undefined") {
+            lucide.createIcons({ node: sideNavToggle || sideNav });
+        }
+        document.dispatchEvent(new CustomEvent("kanban:side-nav-changed", { detail: { collapsed: isCollapsed } }));
+    }
+
+    const sideNavExpanded = localStorage.getItem("sideNavExpanded");
+    if (sideNavExpanded === "false" && sideNav) {
+        sideNav.classList.add("collapsed");
+        syncSideNavToggleUi(true);
+    } else {
+        syncSideNavToggleUi(false);
+    }
+
+    sideNavToggle?.addEventListener("click", () => {
+        const isCollapsed = sideNav?.classList.toggle("collapsed");
+        localStorage.setItem("sideNavExpanded", isCollapsed ? "false" : "true");
+        syncSideNavToggleUi(Boolean(isCollapsed));
+    });
+
+    // Friday review reminder
+    const today = new Date();
+    const isFriday = today.getDay() === 5;
+    const reviewBtn = document.getElementById("weeklyReviewBtn");
+
+    if (reviewBtn && isFriday) {
+        reviewBtn.classList.add("friday-reminder");
+        reviewBtn.title = "It's Friday! Time to export your weekly review";
+    }
+}

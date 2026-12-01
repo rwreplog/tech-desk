@@ -1,0 +1,290 @@
+import { initFocusTrapping, initMarkdown, initModalPriorityDropdowns } from './utils.js';
+import { initLabelsFromPage } from './labels.js';
+import { loadProfile, initProfile } from './profile.js';
+import { initNavTooltips } from './nav-tooltips.js';
+import { loadUserStats, initAchievements, initActivityLog } from './gamification.js';
+import { loadTemplates, initTemplates } from './templates.js';
+import { loadStats, initStats, setStatsPanelLoading } from './stats.js';
+import { initCards, openEditModal, openDeleteModal } from './cards.js';
+import { openForm, closeForm, initBoard, reconcileBoardWithServer } from './board.js';
+import { initProductivity } from './productivity.js';
+import { initMobile } from './mobile.js';
+import { initHistoryWorkspace } from './history-workspace.js';
+import { initWritingRoom, isWritingRoomOpen, closeWritingRoom } from './writing-room.js';
+import { initDeskProductivity, toggleQuickCaptureDrawer, closeQuickCaptureDrawer, isQuickCaptureDrawerOpen } from './desk-productivity.js';
+import { userProfile } from './profile.js';
+import { initSnooze } from './snooze.js';
+import { initDeskFiles, ensureBoardPrimaryView } from './desk-files.js';
+import { initMusicPlayer } from './music-player.js';
+import { initNoteCompare } from './note-compare.js';
+import { initWeeklyExports } from './weekly-exports.js';
+import { initLinkLibrary } from './link-library.js';
+import { initCalendarWorkspace } from './calendar-workspace.js';
+import { initSnippetsWorkspace } from './snippets-workspace.js';
+import { initPeopleWorkspace } from './people-workspace.js';
+import { initFocusTimerWorkspace } from './focus-timer-workspace.js';
+import { initHabitsWorkspace } from './habits-workspace.js';
+import { initScratchpadWorkspace } from './scratchpad-workspace.js';
+import { syncCalendarPresenceUi, initWorkspaceOutTodayBar } from './calendar-briefing.js';
+import { initRecurringChecklist } from './recurring-checklist.js';
+import { initPwaUpdateAndRegister } from "./pwa-update.js";
+import { initBoardViews } from "./board-views.js";
+import { initCardUi } from "./card-ui.js";
+import { initMobileNavEnhancements } from "./workspace-ui.js";
+import { initSubtasksInline } from "./subtasks-inline.js";
+import { initMorningRoutine, runMorningRoutine } from "./morning-routine.js";
+import { initStatusBanners } from "./status-banners.js";
+import { initCommandPalette, isCommandPaletteOpen, closeCommandPalette } from "./command-palette.js";
+import { initThemeMoments } from "./theme-moments.js";
+
+// Reload board from server (SSR page)
+document.getElementById("navbarRefreshBtn")?.addEventListener("click", () => {
+    window.location.reload();
+});
+
+initPwaUpdateAndRegister();
+initStatusBanners();
+
+// Initialize all modules
+initFocusTrapping();
+initMarkdown();
+initLabelsFromPage();
+initProfile();
+initNavTooltips();
+initAchievements();
+initActivityLog();
+initTemplates();
+initStats();
+initCards();
+initBoard();
+void reconcileBoardWithServer();
+initModalPriorityDropdowns();
+initDeskProductivity();
+initRecurringChecklist();
+initSnooze();
+initBoardViews();
+initCardUi();
+initSubtasksInline();
+initMorningRoutine();
+initThemeMoments();
+initCommandPalette();
+initMobileNavEnhancements();
+initProductivity();
+initMobile();
+initHistoryWorkspace();
+initWritingRoom();
+initDeskFiles();
+initMusicPlayer();
+initNoteCompare();
+initWeeklyExports();
+initLinkLibrary();
+initCalendarWorkspace();
+initSnippetsWorkspace();
+initPeopleWorkspace();
+initFocusTimerWorkspace();
+initHabitsWorkspace();
+initScratchpadWorkspace();
+initWorkspaceOutTodayBar();
+void syncCalendarPresenceUi();
+
+// Load async data
+loadProfile();
+loadUserStats();
+void (async () => {
+    setStatsPanelLoading(true);
+    try {
+        await loadStats();
+    } finally {
+        setStatsPanelLoading(false);
+    }
+    void runMorningRoutine();
+})();
+loadTemplates();
+
+// Keyboard navigation state
+let selectedCard = null;
+
+function selectCard(card) {
+    if (selectedCard) selectedCard.classList.remove("kb-selected");
+    selectedCard = card;
+    if (card) {
+        card.classList.add("kb-selected");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+}
+
+function getVisibleCards() {
+    return Array.from(document.querySelectorAll(".card:not(.filtered-out)"));
+}
+
+function navigateCards(direction) {
+    const cards = getVisibleCards();
+    if (cards.length === 0) return;
+
+    if (!selectedCard || !document.body.contains(selectedCard)) {
+        selectCard(cards[0]);
+        return;
+    }
+
+    const idx = cards.indexOf(selectedCard);
+    if (direction === "down" && idx < cards.length - 1) selectCard(cards[idx + 1]);
+    else if (direction === "up" && idx > 0) selectCard(cards[idx - 1]);
+    else if (direction === "left" || direction === "right") {
+        const currentCol = selectedCard.closest(".column");
+        const columns = Array.from(document.querySelectorAll(".column"));
+        const colIdx = columns.indexOf(currentCol);
+        const nextColIdx = direction === "right" ? colIdx + 1 : colIdx - 1;
+        if (nextColIdx >= 0 && nextColIdx < columns.length) {
+            const nextColCards = Array.from(columns[nextColIdx].querySelectorAll(".card:not(.filtered-out)"));
+            if (nextColCards.length > 0) selectCard(nextColCards[0]);
+        }
+    }
+}
+
+// Modal X-button close handlers
+document.querySelectorAll(".modal-close").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const overlay = btn.closest(".modal-overlay");
+        if (overlay) overlay.classList.remove("open");
+        const kbdOverlay = btn.closest(".kbd-modal-overlay");
+        if (kbdOverlay) kbdOverlay.classList.remove("open");
+    });
+});
+
+// Click-on-overlay to close. Some modals only dismiss via Cancel / Save / × (no backdrop close).
+const MODAL_NO_BACKDROP_CLOSE = new Set(["editModal", "linkLibraryEditModal", "linkLibraryListModal"]);
+document.querySelectorAll(".modal-overlay").forEach(overlay => {
+    if (MODAL_NO_BACKDROP_CLOSE.has(overlay.id)) return;
+    overlay.addEventListener("click", e => {
+        if (e.target === overlay) overlay.classList.remove("open");
+    });
+});
+
+// Help modal
+function toggleHelpModal() {
+    const kbdOvl = document.getElementById("kbdModalOverlay");
+    if (!kbdOvl) return;
+    kbdOvl.classList.toggle("open");
+    if (kbdOvl.classList.contains("open") && typeof lucide !== "undefined") {
+        lucide.createIcons({ node: kbdOvl });
+    }
+}
+
+const kbdHintBtn = document.getElementById("kbdHintBtn");
+const kbdModalOverlay = document.getElementById("kbdModalOverlay");
+if (kbdHintBtn && kbdModalOverlay) {
+    kbdHintBtn.addEventListener("click", () => toggleHelpModal());
+    kbdModalOverlay.addEventListener("click", e => {
+        if (e.target === kbdModalOverlay) kbdModalOverlay.classList.remove("open");
+    });
+}
+
+// Global keyboard shortcuts
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && isCommandPaletteOpen()) {
+        e.preventDefault();
+        closeCommandPalette();
+        return;
+    }
+
+    if (e.key === "Escape" && isWritingRoomOpen()) {
+        e.preventDefault();
+        closeWritingRoom();
+        return;
+    }
+
+    if (e.key === "Escape" && isQuickCaptureDrawerOpen()) {
+        e.preventDefault();
+        closeQuickCaptureDrawer();
+        return;
+    }
+
+    if (e.key === "Escape") {
+        const focusComplete = document.getElementById("focusCompleteModal");
+        if (focusComplete?.classList.contains("open")) {
+            e.preventDefault();
+            focusComplete.classList.remove("open");
+            return;
+        }
+        const morning = document.getElementById("morningBriefingModal");
+        if (morning?.classList.contains("open")) {
+            e.preventDefault();
+            morning.classList.remove("open");
+            return;
+        }
+    }
+
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "k" || e.key === "K")) {
+        if (userProfile.enableQuickCapture !== false) {
+            e.preventDefault();
+            toggleQuickCaptureDrawer();
+        }
+        return;
+    }
+
+    const kbTarget = e.target instanceof Element ? e.target : e.target?.parentElement;
+    const inNativeField =
+        kbTarget &&
+        (kbTarget.tagName === "INPUT" || kbTarget.tagName === "TEXTAREA" || kbTarget.tagName === "SELECT");
+    /** TipTap / ProseMirror uses contenteditable, not textarea — skip board shortcuts so j k l h type normally */
+    const inRichText = kbTarget && kbTarget.isContentEditable;
+
+    if (inNativeField) {
+        if (e.key === "Escape") {
+            kbTarget.blur();
+            closeForm();
+        }
+        return;
+    }
+    if (inRichText && e.key !== "Escape") {
+        return;
+    }
+
+    if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+        e.preventDefault();
+        openForm();
+    }
+
+    if (e.key === "/") {
+        e.preventDefault();
+        const pv = document.body?.dataset?.primaryView || "board";
+        const boardSearch = document.getElementById("searchInput");
+        const deskSearch = document.getElementById("deskFilesSearch");
+        const linkSearch = document.getElementById("linkLibrarySearch");
+        const historyArchiveSearch = document.getElementById("historySearchInput");
+        const historyActivitySearch = document.getElementById("historyActivitySearchInput");
+        if (pv === "history") {
+            const archivePanel = document.getElementById("historyPanelArchive");
+            if (archivePanel && !archivePanel.hidden) historyArchiveSearch?.focus();
+            else historyActivitySearch?.focus();
+        } else if (boardSearch && !boardSearch.disabled) boardSearch.focus();
+        else if (pv === "link-library") linkSearch?.focus();
+        else deskSearch?.focus();
+    }
+
+    if (e.key === "?") {
+        toggleHelpModal();
+        return;
+    }
+
+    if (e.key === "Escape") {
+        const kbdOvl = document.getElementById("kbdModalOverlay");
+        if (kbdOvl?.classList.contains("open")) { kbdOvl.classList.remove("open"); return; }
+        if (document.body?.dataset?.primaryView && document.body.dataset.primaryView !== "board") {
+            e.preventDefault();
+            void ensureBoardPrimaryView();
+            return;
+        }
+        if (selectedCard) { selectCard(null); return; }
+        closeForm();
+        document.querySelectorAll(".modal-overlay.open").forEach(m => m.classList.remove("open"));
+    }
+
+    // Arrow key card navigation
+    if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); navigateCards("down"); }
+    if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); navigateCards("up"); }
+    if (e.key === "ArrowLeft" || e.key === "h") { e.preventDefault(); navigateCards("left"); }
+    if (e.key === "ArrowRight" || e.key === "l") { e.preventDefault(); navigateCards("right"); }
+
+    if (e.key === "Enter" && selectedCard) { e.preventDefault(); openEditModal(selectedCard); }
+});

@@ -1,0 +1,33 @@
+/* Slate theme — flat surfaces for remaining workspaces (Trackline-style) */
+
+[data-theme="slate"] .desk-files-list-wrap,
+[data-theme="slate"] .desk-files-editor-panel,
+[data-theme="slate"] .note-compare-pane,
+[data-theme="slate"] .link-library-panel,
+[data-theme="slate"] .link-library-list-wrap {
+    box-shadow: none;
+    border-color: var(--border-hover);
+}
+
+[data-theme="slate"] .quick-capture-drawer,
+[data-theme="slate"] .quick-capture-backdrop.open {
+    box-shadow: none;
+}
+
+[data-theme="slate"] .stats-panel,
+[data-theme="slate"] .burndown-chart {
+    box-shadow: none;
+    border-color: var(--border-hover);
+}
+
+[data-theme="slate"] .music-player-workspace,
+[data-theme="slate"] .music-mini-dock {
+    box-shadow: none;
+    border-color: var(--border-hover);
+}
+
+[data-theme="slate"] .end-of-day-modal,
+[data-theme="slate"] .review-modal,
+[data-theme="slate"] .recurring-checklist-modal {
+    box-shadow: none;
+}

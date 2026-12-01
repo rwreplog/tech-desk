@@ -1,0 +1,2105 @@
+/* ==========================================
+   NOTEBOOK — split editor studio (main workspace; .workspace-desk-files)
+   ========================================== */
+
+.workspace-desk-files:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* Same canvas as the board area (body uses --bg-primary) */
+    background: var(--bg-primary);
+}
+
+.desk-files-studio {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--bg-primary);
+}
+
+/* 2×2 grid: chrome row shares one height so the horizontal rule lines up across panes */
+.desk-files-studio-split {
+    display: grid;
+    grid-template-columns: minmax(252px, min(336px, 40vw)) 1fr;
+    grid-template-rows: auto 1fr;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.desk-files-split-cell--sidebar-top,
+.desk-files-split-cell--sidebar-main {
+    background: color-mix(in srgb, var(--bg-surface) 92%, var(--bg-elevated));
+    border-right: 1px solid var(--border-default);
+    box-shadow: inset -1px 0 0 color-mix(in srgb, var(--border-default) 40%, transparent);
+    min-width: 0;
+}
+
+.desk-files-split-cell--sidebar-top {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 85%, transparent);
+}
+
+.desk-files-split-cell--sidebar-main {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: 0 0 0 14px;
+    overflow: hidden;
+}
+
+/* Right column: note chrome + editor — spans both grid rows so the pane can grow under the header */
+.desk-files-split-cell--editor-column {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0 0 14px 0;
+    background: color-mix(in srgb, var(--bg-surface) 35%, var(--bg-elevated));
+    box-shadow: inset 1px 0 0 var(--border-default);
+}
+
+.desk-files-split-cell--editor-column .desk-files-editor-header {
+    flex-shrink: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 85%, transparent);
+}
+
+.desk-files-split-cell--editor-column .desk-files-editor-panel {
+    flex: 1;
+    min-height: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Notes list: flat against sidebar (no inset card / rounded panel) */
+.desk-files-sidebar-list-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0 0.3rem 0.5rem;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+/* Shared workspace toolbar (calendar, etc.) */
+.workspace-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.workspace-toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 0.74rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.workspace-toolbar-btn:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-surface-hover);
+}
+
+.workspace-toolbar-btn--primary {
+    border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
+    background: var(--accent-primary-subtle);
+    color: var(--accent-primary);
+}
+
+.workspace-toolbar-btn--primary:hover {
+    border-color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-surface));
+}
+
+.desk-files-kicker {
+    margin: 0 0 0.15rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.desk-files-brand-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, var(--text-primary), color-mix(in srgb, var(--accent-primary) 75%, var(--text-primary)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.desk-files-sidebar-hint {
+    flex-shrink: 0;
+    align-self: center;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0.35rem 0.5rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--bg-elevated) 100%, transparent);
+    border: 1px solid var(--border-default);
+    white-space: nowrap;
+}
+
+.desk-files-sidebar-top {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.85rem 0.9rem 0.75rem;
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--bg-elevated) 100%, transparent) 0%,
+        color-mix(in srgb, var(--bg-surface) 40%, var(--bg-elevated)) 100%
+    );
+}
+
+.desk-files-sidebar-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 1.1rem;
+}
+
+.desk-files-sidebar-title-left {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+    min-width: 0;
+}
+
+.desk-files-sidebar-title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.desk-files-sidebar-count {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Sidebar: note search */
+.desk-files-sidebar-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.5rem 0.55rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--bg-surface) 50%, var(--bg-elevated));
+    border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.desk-files-sidebar-controls .desk-files-search {
+    background: var(--bg-inset);
+    border-color: color-mix(in srgb, var(--border-default) 85%, transparent);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.desk-files-new-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+}
+
+.desk-files-new-row .desk-files-new {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Custom folder filter (replaces native select) */
+.desk-files-folder-dd {
+    position: relative;
+    z-index: 5;
+}
+
+/* Per-note folder (editor): same pattern; list above editor chrome */
+.desk-files-note-folder-dd {
+    flex: 1;
+    min-width: 0;
+    z-index: 8;
+}
+
+.desk-files-editor-meta .desk-files-note-folder-dd {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: min(100%, 20rem);
+}
+
+.desk-files-note-folder-dd .desk-files-folder-dd-trigger {
+    width: 100%;
+    min-height: 2.35rem;
+    padding: 0.5rem 0.7rem 0.5rem 0.58rem;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.25;
+    border-radius: 11px;
+    box-sizing: border-box;
+}
+
+.desk-files-note-folder-dd .desk-files-folder-dd-lead {
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    flex-shrink: 0;
+    opacity: 0.92;
+}
+
+.desk-files-note-folder-dd .desk-files-folder-dd-value {
+    letter-spacing: -0.015em;
+    padding-right: 0.15rem;
+}
+
+.desk-files-note-folder-dd .desk-files-folder-dd-chevron {
+    margin-left: 0.1rem;
+    opacity: 0.88;
+    transition: transform 0.2s ease, opacity 0.15s ease;
+}
+
+.desk-files-note-folder-dd .desk-files-folder-dd-list {
+    z-index: 30;
+}
+
+.desk-files-note-folder-dd-new-wrap {
+    margin: 0;
+    padding: 0.35rem 0.25rem 0.15rem;
+    border-top: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
+    list-style: none;
+}
+
+.desk-files-note-folder-dd-new {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.42rem 0.55rem;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--border-default) 85%, transparent);
+    background: var(--bg-inset);
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    font-family: inherit;
+}
+
+.desk-files-note-folder-dd-new::placeholder {
+    color: var(--text-muted);
+}
+
+.desk-files-note-folder-dd-new:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-default));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 14%, transparent);
+}
+
+.desk-files-note-folder-dd--open .desk-files-folder-dd-chevron {
+    transform: rotate(-180deg);
+}
+
+.desk-files-folder-dd-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.48rem 0.55rem 0.48rem 0.5rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        background 0.15s ease;
+}
+
+.desk-files-folder-dd-trigger:hover {
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 5%, var(--bg-elevated));
+}
+
+.desk-files-folder-dd-trigger:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-default));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
+}
+
+.desk-files-folder-dd-lead {
+    display: flex;
+    color: var(--accent-primary);
+    flex-shrink: 0;
+    opacity: 0.9;
+}
+
+.desk-files-folder-dd-value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.desk-files-folder-dd-chevron {
+    display: flex;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.desk-files-folder-dd--open .desk-files-folder-dd-chevron {
+    transform: rotate(-180deg);
+}
+
+.desk-files-folder-dd-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    margin: 0;
+    padding: 0.3rem;
+    list-style: none;
+    max-height: min(240px, 42vh);
+    overflow-y: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.18),
+        0 0 0 1px color-mix(in srgb, var(--border-default) 50%, transparent);
+    z-index: 20;
+    -webkit-overflow-scrolling: touch;
+}
+
+.desk-files-folder-dd-option {
+    margin: 0;
+    padding: 0.42rem 0.55rem;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background 0.12s ease;
+}
+
+.desk-files-folder-dd-option:hover {
+    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-surface));
+}
+
+.desk-files-folder-dd-option[aria-selected="true"] {
+    background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-elevated));
+    font-weight: 600;
+    color: color-mix(in srgb, var(--accent-primary) 15%, var(--text-primary));
+}
+
+.desk-files-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.desk-files-search-wrap .desk-files-search-icon {
+    position: absolute;
+    left: 0.55rem;
+    color: var(--text-muted);
+    pointer-events: none;
+    display: flex;
+}
+
+.desk-files-search {
+    width: 100%;
+    padding: 0.5rem 0.65rem 0.5rem 2rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-family: inherit;
+}
+
+.desk-files-search:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-default));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 18%, transparent);
+}
+
+.desk-files-new {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--text-on-accent);
+    background: var(--accent-primary);
+    box-shadow: none;
+    transition: background var(--transition-fast);
+}
+
+.desk-files-new:hover {
+    background: var(--accent-primary-hover);
+}
+
+.desk-files-new:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+
+.desk-files-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.45rem 0.28rem 0.65rem;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.desk-files-tree.desk-files-list {
+    padding: 0.35rem 0.2rem 0.55rem;
+}
+
+.desk-files-folder-block {
+    margin-bottom: 0.35rem;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
+    background: color-mix(in srgb, var(--bg-surface) 40%, var(--bg-elevated));
+    overflow: hidden;
+}
+
+.desk-files-folder-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.42rem 0.45rem 0.42rem 0.4rem;
+    border: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 65%, transparent);
+    background: color-mix(in srgb, var(--bg-inset) 35%, transparent);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.desk-files-folder-toggle:hover {
+    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-inset));
+    color: var(--text-primary);
+}
+
+.desk-files-folder-toggle:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: -1px;
+}
+
+.desk-files-folder-toggle-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.1rem;
+    color: var(--text-muted);
+}
+
+.desk-files-folder-toggle-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.desk-files-folder-toggle-count {
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    padding: 0.1rem 0.35rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
+}
+
+.desk-files-folder-block.is-collapsed .desk-files-folder-toggle {
+    border-bottom: none;
+}
+
+.desk-files-folder-notes {
+    list-style: none;
+    margin: 0;
+    padding: 0.2rem 0.15rem 0.35rem 0.35rem;
+}
+
+.desk-files-folder-notes .desk-files-list-row {
+    margin-bottom: 2px;
+}
+
+.desk-files-folder-notes .desk-files-list-row:last-child {
+    margin-bottom: 0;
+}
+
+.desk-files-list-row {
+    margin-bottom: 3px;
+}
+
+.desk-files-list-item-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    border-left: 3px solid transparent;
+    background: transparent;
+    overflow: hidden;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.desk-files-list-item-wrap:hover {
+    background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-elevated));
+}
+
+.desk-files-list-item-wrap.is-active {
+    background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--accent-primary) 28%, transparent);
+    border-left-color: color-mix(in srgb, var(--accent-primary) 72%, var(--border-default));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-primary) 14%, transparent);
+}
+
+.desk-files-list-item {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    padding: 0.45rem 0.4rem 0.45rem 0.55rem;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.18rem;
+}
+
+.desk-files-list-item-top {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+    min-width: 0;
+}
+
+.desk-files-list-pin-slot {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    color: color-mix(in srgb, var(--accent-warning) 88%, var(--text-muted));
+}
+
+.desk-files-list-item-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.35rem;
+    font-size: 0.62rem;
+    color: var(--text-secondary);
+}
+
+.desk-files-list-meta-sep {
+    color: var(--text-muted);
+    user-select: none;
+}
+
+.desk-files-list-chip {
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 0.06rem 0.22rem;
+    border-radius: 4px;
+    max-width: 7rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-inset));
+    border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
+}
+
+.desk-files-list-delete {
+    flex-shrink: 0;
+    align-self: center;
+    width: 30px;
+    height: 30px;
+    margin-right: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0.4;
+    transition:
+        color 0.15s ease,
+        background 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.desk-files-list-item-wrap:hover .desk-files-list-delete,
+.desk-files-list-item-wrap:focus-within .desk-files-list-delete {
+    opacity: 1;
+}
+
+.desk-files-list-delete:hover {
+    color: var(--accent-danger);
+    background: var(--accent-danger-subtle);
+}
+
+.desk-files-list-delete:focus-visible {
+    outline: 2px solid var(--accent-danger);
+    outline-offset: 1px;
+}
+
+.desk-files-list-delete .lucide {
+    width: 15px;
+    height: 15px;
+}
+
+.desk-files-list-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.81rem;
+    font-weight: 600;
+    line-height: 1.28;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.desk-files-list-date {
+    font-size: 0.62rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.desk-files-list-empty {
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+/* Editor pane: flexes to fill `.desk-files-split-cell--editor-column` under the note header */
+.desk-files-editor-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: color-mix(in srgb, var(--bg-surface) 35%, var(--bg-elevated));
+    box-shadow: inset 1px 0 0 var(--border-default);
+    border-radius: 0 0 14px 0;
+}
+
+.desk-files-editor-empty {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 1.5rem 1.25rem 2rem;
+    text-align: center;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg-primary) 55%, transparent);
+}
+
+.desk-files-editor-empty[hidden] {
+    display: none !important;
+}
+
+.desk-files-editor-empty-title {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 650;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.desk-files-editor-empty-text {
+    margin: 0;
+    max-width: 18rem;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.desk-files-kbd {
+    display: inline-block;
+    padding: 0.08rem 0.28rem;
+    margin: 0 0.06rem;
+    font-size: 0.62rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+}
+
+/* No note open: hide title/folder/save row, toolbars, editor, footer — only empty-state copy */
+.desk-files-editor-column--no-note .desk-files-editor-header {
+    display: none;
+}
+
+.desk-files-editor-column--no-note .desk-files-editor-frame .desk-files-body-area,
+.desk-files-editor-column--no-note .desk-files-editor-frame .desk-files-editor-footer {
+    display: none;
+}
+
+.desk-files-editor-column--no-note .desk-files-editor-empty {
+    background: color-mix(in srgb, var(--bg-primary) 40%, transparent);
+}
+
+.desk-files-busy {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+    backdrop-filter: blur(2px);
+}
+.desk-files-busy[hidden] {
+    display: none !important;
+}
+.desk-files-busy-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 1rem;
+    text-align: center;
+}
+.desk-files-busy-spinner {
+    width: 26px;
+    height: 26px;
+    border-width: 2px;
+    flex-shrink: 0;
+}
+.desk-files-busy-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.desk-files-list-loading {
+    pointer-events: none;
+}
+.desk-files-list-loading .desk-files-list-loading-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 1.25rem 0.75rem;
+    width: 100%;
+}
+.desk-files-list-spinner {
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+    flex-shrink: 0;
+}
+
+.desk-files-editor-header {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.45rem 0.65rem 0.5rem;
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--bg-elevated) 100%, transparent) 0%,
+        color-mix(in srgb, var(--bg-surface) 22%, var(--bg-elevated)) 100%
+    );
+}
+
+/* Single card: title row + folder / status / preview / file actions */
+.desk-files-editor-meta {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.42rem 0.65rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--bg-surface) 50%, var(--bg-elevated));
+    border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.desk-files-meta-row--title {
+    padding-bottom: 0.35rem;
+    min-width: 0;
+}
+
+.desk-files-meta-row--controls {
+    display: grid;
+    grid-template-columns: minmax(0, min(13rem, 34vw)) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.6rem;
+    row-gap: 0.38rem;
+    padding-top: 0.38rem;
+    border-top: 1px solid color-mix(in srgb, var(--border-default) 65%, transparent);
+    min-width: 0;
+}
+
+.desk-files-meta-row--controls .desk-files-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem 0.55rem;
+    min-width: 0;
+    width: 100%;
+}
+
+.desk-files-title-pin-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+}
+
+/* One bar: title field + pin / close (aligned, single border) */
+.desk-files-title-shell {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: stretch;
+    border-radius: 10px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    overflow: hidden;
+}
+
+.desk-files-title-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    flex-shrink: 0;
+    padding: 0 0.28rem 0 0.2rem;
+    border-left: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
+    background: color-mix(in srgb, var(--bg-surface) 40%, transparent);
+}
+
+.desk-files-pin-btn,
+.desk-files-close-note-btn {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 7px;
+}
+
+.desk-files-close-note-btn {
+    color: var(--text-muted);
+}
+
+.desk-files-close-note-btn:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--bg-surface) 55%, var(--bg-inset));
+    border-color: var(--border-hover);
+}
+
+.desk-files-close-note-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.desk-files-pin-btn.is-pinned {
+    color: var(--accent-warning);
+    border-color: color-mix(in srgb, var(--accent-warning) 45%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-warning) 12%, var(--bg-elevated));
+}
+
+.desk-files-folder-assign {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 8px) var(--space-2, 8px);
+    flex-wrap: wrap;
+}
+
+.desk-files-editor-meta .desk-files-folder-assign {
+    max-width: min(100%, 22rem);
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.desk-files-meta-row--controls .desk-files-folder-assign--note {
+    max-width: none;
+    width: 100%;
+}
+
+.desk-files-folder-assign--note {
+    gap: 0;
+}
+
+.desk-files-folder-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.desk-files-folder-input {
+    flex: 1;
+    min-width: 140px;
+    padding: 0.45rem 0.65rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-family: inherit;
+}
+
+.desk-files-editor-meta .desk-files-folder-input {
+    background: var(--bg-inset);
+    border-color: color-mix(in srgb, var(--border-default) 85%, transparent);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.desk-files-folder-input:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent-primary) 50%, var(--border-default));
+}
+
+.desk-files-folder-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.desk-files-title-input {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.48rem 0.72rem;
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-family: inherit;
+    line-height: 1.25;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.desk-files-title-shell .desk-files-title-input {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+
+.desk-files-title-shell:focus-within {
+    border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-default));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.04) inset,
+        0 0 0 2px color-mix(in srgb, var(--accent-primary) 14%, transparent);
+}
+
+.desk-files-title-shell .desk-files-title-input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.desk-files-title-shell .desk-files-title-input:focus-visible {
+    outline: none;
+}
+
+.desk-files-editor-meta .desk-files-title-shell {
+    background: color-mix(in srgb, var(--bg-inset) 100%, transparent);
+    border-color: color-mix(in srgb, var(--border-default) 85%, transparent);
+}
+
+.desk-files-editor-meta .desk-files-title-input {
+    background: var(--bg-inset);
+    border-color: color-mix(in srgb, var(--border-default) 85%, transparent);
+}
+
+.desk-files-editor-meta .desk-files-title-shell .desk-files-title-input {
+    background: transparent;
+    border-color: transparent;
+}
+
+.desk-files-editor-meta .desk-files-note-folder-dd .desk-files-folder-dd-trigger {
+    background: color-mix(in srgb, var(--bg-inset) 88%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--border-default) 78%, transparent);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.desk-files-editor-meta .desk-files-note-folder-dd .desk-files-folder-dd-trigger:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--accent-primary) 38%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 7%, var(--bg-inset));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.desk-files-editor-meta .desk-files-note-folder-dd .desk-files-folder-dd-trigger:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.desk-files-title-input:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent-primary) 50%, var(--border-default));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
+}
+
+.desk-files-title-shell .desk-files-title-input:focus {
+    border-color: transparent;
+}
+
+.desk-files-title-input:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+
+.desk-files-title-shell .desk-files-title-input:focus-visible {
+    outline: none;
+}
+
+.desk-files-title-input:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.desk-files-title-input::placeholder {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.desk-files-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.desk-files-toolbar-cluster {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.desk-files-last-saved {
+    font-size: 0.65rem;
+    line-height: 1.3;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.desk-files-last-saved[hidden] {
+    display: none !important;
+}
+
+.desk-files-zoom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.45rem;
+    margin: 0;
+    min-width: 0;
+    flex: 0 1 auto;
+    max-width: min(100%, 17rem);
+    cursor: default;
+}
+
+.desk-files-zoom__label {
+    flex-shrink: 0;
+    font-size: 0.58rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 0.2rem 0;
+}
+
+.desk-files-zoom__range {
+    flex: 1 1 5.5rem;
+    min-width: 4rem;
+    max-width: 11rem;
+    height: 6px;
+    accent-color: var(--accent-primary);
+    cursor: pointer;
+}
+
+.desk-files-zoom__value {
+    flex-shrink: 0;
+    font-size: 0.65rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    min-width: 2.5rem;
+}
+
+.desk-files-zoom-reset {
+    flex-shrink: 0;
+    padding: 0.22rem 0.45rem;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--border-default) 82%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--bg-inset) 55%, transparent);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.65rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        border-color 0.12s ease,
+        color 0.12s ease,
+        background 0.12s ease;
+}
+
+.desk-files-zoom-reset:hover {
+    border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-inset));
+}
+
+.desk-files-toolbar-cluster--file {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    margin-left: auto;
+}
+
+.desk-files-editor-toolbar .desk-files-action-btn {
+    padding: 0.3rem 0.82rem;
+    min-height: 1.68rem;
+    font-size: 0.73rem;
+    border-radius: 8px;
+}
+
+/* Rich format + emoji insert — one row above the editor, left-aligned */
+.desk-files-body-toolbars {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.35rem 0.65rem;
+    width: 100%;
+    flex-shrink: 0;
+    padding: 0 0.15rem 0.45rem;
+    margin: 0;
+    border-bottom: 1px dashed color-mix(in srgb, var(--border-default) 70%, transparent);
+}
+
+/* Insert strip: emoji cluster (after format bar on the same row) */
+.desk-files-body-insert-bar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0;
+    margin: 0;
+}
+
+.desk-files-insert-btn {
+    margin: 0;
+    padding: 0.2rem 0.35rem;
+    min-width: 1.85rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background 0.12s ease,
+        border-color 0.12s ease,
+        transform 0.12s ease;
+}
+
+.desk-files-insert-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+}
+
+.desk-files-insert-btn:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 1px;
+}
+
+.desk-files-insert-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.desk-files-insert-btn--icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    padding: 0.25rem 0.4rem;
+    color: var(--text-secondary);
+}
+
+.desk-files-insert-btn--icon .lucide {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Rich mode only — compact formatting bar (TipTap), same row as emoji insert */
+.desk-files-rich-toolbar {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    flex: 0 1 auto;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+.desk-files-editor-frame.desk-files--rich-on .desk-files-rich-toolbar {
+    display: flex;
+}
+
+/* Separator between format strip and emoji strip (rich mode only) */
+.desk-files-editor-frame.desk-files--rich-on .desk-files-body-insert-bar {
+    padding-left: 0.55rem;
+    margin-left: 0.15rem;
+    border-left: 1px solid color-mix(in srgb, var(--border-default) 82%, transparent);
+}
+
+.desk-files-rich-toolbar-label {
+    font-size: 0.58rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-right: 0.35rem;
+    padding: 0.2rem 0;
+}
+
+.desk-files-rich-toolbar-sep {
+    width: 1px;
+    height: 1.1rem;
+    margin: 0 0.15rem;
+    background: color-mix(in srgb, var(--border-default) 88%, transparent);
+    flex-shrink: 0;
+}
+
+.desk-files-rich-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.35rem;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+        background 0.12s ease,
+        border-color 0.12s ease,
+        color 0.12s ease;
+}
+
+.desk-files-rich-tool:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+    color: var(--text-primary);
+}
+
+.desk-files-rich-tool.is-active {
+    background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-inset));
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
+    color: var(--accent-primary);
+}
+
+.desk-files-rich-tool:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 1px;
+}
+
+.desk-files-rich-font-size {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+.desk-files-rich-font-size-select {
+    height: 2rem;
+    max-width: 7.5rem;
+    padding: 0 1.65rem 0 0.45rem;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+    color: var(--text-primary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+        linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+    background-position: calc(100% - 0.65rem) 0.62rem, calc(100% - 0.45rem) 0.62rem;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+}
+
+.desk-files-rich-font-size-select:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
+    background-color: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-elevated));
+}
+
+.desk-files-rich-font-size-select:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 1px;
+}
+
+.desk-files-rich-font-size-select:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.desk-files-rich-tool:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.desk-files-rich-tool .lucide {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (max-width: 680px) {
+    .desk-files-meta-row--controls {
+        grid-template-columns: 1fr;
+    }
+
+    .desk-files-meta-row--controls .desk-files-editor-toolbar {
+        justify-content: flex-end;
+        width: 100%;
+    }
+
+    .desk-files-toolbar-cluster--file {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+.desk-files-save-chip.desk-files-save-state {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.05rem;
+    min-width: 5.5rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--bg-inset) 100%, transparent);
+    border: 1px solid color-mix(in srgb, var(--border-default) 90%, transparent);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.desk-files-save-chip.desk-files-save-state.is-dirty {
+    color: color-mix(in srgb, #d4a244 90%, var(--text-muted));
+    border-color: color-mix(in srgb, #d4a244 35%, var(--border-default));
+    background: color-mix(in srgb, #d4a244 10%, var(--bg-inset));
+}
+
+.desk-files-save-chip.desk-files-save-state.is-saving {
+    color: var(--accent-primary);
+    border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-inset));
+}
+
+.desk-files-save-chip.desk-files-save-state.is-saved {
+    color: color-mix(in srgb, var(--accent-success) 55%, var(--text-secondary));
+    border-color: color-mix(in srgb, var(--accent-success) 22%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-success) 6%, var(--bg-inset));
+    font-weight: 600;
+}
+
+.desk-files-action-btn {
+    padding: 0.44rem 1rem;
+    min-height: 2.05rem;
+    margin: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        filter 0.15s ease;
+}
+
+.desk-files-action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.desk-files-action-btn--danger {
+    color: var(--accent-danger);
+    background: transparent;
+    border-color: color-mix(in srgb, var(--accent-danger) 38%, var(--border-default));
+}
+
+.desk-files-action-btn--danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent-danger) 10%, transparent);
+    border-color: color-mix(in srgb, var(--accent-danger) 55%, var(--border-default));
+}
+
+.desk-files-action-btn--primary {
+    color: var(--text-on-accent);
+    background: var(--accent-primary);
+    border: none;
+    box-shadow: none;
+}
+
+.desk-files-action-btn--primary:hover:not(:disabled) {
+    background: var(--accent-primary-hover);
+}
+
+.desk-files-action-btn--primary:focus-visible,
+.desk-files-action-btn--danger:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+
+.desk-files-action-btn--secondary {
+    color: var(--text-secondary);
+    background: transparent;
+    border-color: color-mix(in srgb, var(--border-default) 88%, transparent);
+}
+
+.desk-files-action-btn--secondary:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--bg-elevated) 60%, transparent);
+    border-color: color-mix(in srgb, var(--accent-primary) 25%, var(--border-default));
+}
+
+.desk-files-action-btn--secondary:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+
+.desk-files-editor-frame {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3, 12px) var(--space-3, 12px) calc(var(--space-3, 12px) + 2px);
+    gap: 0;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        color-mix(in srgb, var(--bg-inset) 22%, transparent) 100%
+    );
+}
+
+/* Single content region: raw editor OR rendered Markdown (not side-by-side) */
+.desk-files-body-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+}
+
+.desk-files-body-input {
+    flex: 1;
+    min-height: 12rem;
+    width: 100%;
+    padding: 1.35rem 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--border-default) 94%, transparent);
+    border-radius: 14px 14px 0 0;
+    border-bottom: none;
+    resize: none;
+    background: color-mix(in srgb, var(--bg-elevated) 92%, var(--bg-surface));
+    color: var(--text-primary);
+    font-size: 0.80rem;
+    line-height: 1.72;
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    tab-size: 4;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 12px 40px rgba(0, 0, 0, 0.12);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* TipTap mount: same shell as the textarea; content serializes to Markdown */
+.desk-files-rich-root {
+    --desk-tiptap-scale: 1;
+    display: none;
+    flex: 1;
+    min-height: 12rem;
+    width: 100%;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--border-default) 94%, transparent);
+    border-radius: 14px 14px 0 0;
+    border-bottom: none;
+    background: color-mix(in srgb, var(--bg-inset) 55%, var(--bg-elevated));
+    color: var(--text-primary);
+    overflow: auto;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.04) inset,
+        0 12px 40px rgba(0, 0, 0, 0.08);
+}
+
+.desk-files-rich-root:not([hidden]) {
+    display: block;
+}
+
+.desk-files-rich-root .tiptap,
+.desk-files-rich-root .desk-files-tiptap {
+    min-height: 12rem;
+    padding: 1.35rem 1.5rem;
+    font-size: calc(0.94rem * var(--desk-tiptap-scale, 1));
+    line-height: 1.72;
+    font-family: inherit;
+    outline: none;
+    text-align: left;
+}
+
+.desk-files-rich-root .tiptap h1,
+.desk-files-rich-root .tiptap h2,
+.desk-files-rich-root .tiptap h3,
+.desk-files-rich-root .desk-files-tiptap h1,
+.desk-files-rich-root .desk-files-tiptap h2,
+.desk-files-rich-root .desk-files-tiptap h3 {
+    margin: 0.75rem 0 0.4rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+
+.desk-files-rich-root .tiptap h1,
+.desk-files-rich-root .desk-files-tiptap h1 {
+    font-size: calc(1.35rem * var(--desk-tiptap-scale, 1));
+}
+.desk-files-rich-root .tiptap h2,
+.desk-files-rich-root .desk-files-tiptap h2 {
+    font-size: calc(1.15rem * var(--desk-tiptap-scale, 1));
+}
+.desk-files-rich-root .tiptap h3,
+.desk-files-rich-root .desk-files-tiptap h3 {
+    font-size: calc(1rem * var(--desk-tiptap-scale, 1));
+}
+
+.desk-files-rich-root .tiptap p,
+.desk-files-rich-root .desk-files-tiptap p {
+    margin: 0 0 0.65rem;
+}
+
+.desk-files-rich-root .tiptap p:last-child,
+.desk-files-rich-root .desk-files-tiptap p:last-child {
+    margin-bottom: 0;
+}
+
+.desk-files-rich-root .tiptap ul,
+.desk-files-rich-root .tiptap ol,
+.desk-files-rich-root .desk-files-tiptap ul,
+.desk-files-rich-root .desk-files-tiptap ol {
+    margin: 0 0 0.65rem;
+    padding-left: 1.35rem;
+}
+
+.desk-files-rich-root .tiptap li,
+.desk-files-rich-root .desk-files-tiptap li {
+    margin-bottom: 0.25rem;
+}
+
+.desk-files-rich-root .tiptap ul[data-type="taskList"],
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0;
+    margin-left: 0;
+    width: 100%;
+    text-align: left;
+}
+
+.desk-files-rich-root .tiptap ul[data-type="taskList"] ul[data-type="taskList"],
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] ul[data-type="taskList"] {
+    margin: 0.35rem 0 0.15rem;
+    padding-left: 1.1rem;
+    border-left: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
+}
+
+.desk-files-rich-root .tiptap ul[data-type="taskList"] li,
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    list-style: none;
+    text-align: left;
+    width: 100%;
+}
+
+/*
+ * TipTap task items render as: li > label (checkbox + span) + div (paragraphs).
+ * Do NOT flex-grow the label — only the content div — or text sits in the far half of the row.
+ */
+.desk-files-rich-root .tiptap ul[data-type="taskList"] li label,
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] li label {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    cursor: pointer;
+    margin: 0;
+    padding-top: 0.12rem;
+    text-align: left;
+}
+
+.desk-files-rich-root .tiptap ul[data-type="taskList"] li label input[type="checkbox"],
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] li label input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: 0.15rem 0.55rem 0 0;
+    accent-color: var(--accent-primary);
+    cursor: pointer;
+}
+
+.desk-files-rich-root .tiptap ul[data-type="taskList"] li > div,
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] li > div {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.desk-files-rich-root .tiptap ul[data-type="taskList"] li > div > p,
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] li > div > p {
+    margin: 0 0 0.25rem;
+    text-align: left;
+}
+
+.desk-files-rich-root .tiptap ul[data-type="taskList"] li > div > p:last-child,
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] li > div > p:last-child {
+    margin-bottom: 0;
+}
+
+.desk-files-rich-root .tiptap ul[data-type="taskList"] li p,
+.desk-files-rich-root .desk-files-tiptap ul[data-type="taskList"] li p {
+    text-align: left;
+}
+
+/* parseMarkdownDocument() task lists (same - [ ] / - [x] markup as editor) */
+.desk-md-task-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0 0 0.65rem;
+    width: 100%;
+    text-align: left;
+}
+.desk-md-task-li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    list-style: none;
+    text-align: left;
+    margin-bottom: 0.25rem;
+}
+.desk-md-task-label {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin: 0;
+    text-align: left;
+    cursor: pointer;
+}
+.desk-md-task-text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.desk-files-rich-root .tiptap a,
+.desk-files-rich-root .desk-files-tiptap a {
+    color: var(--accent-primary);
+}
+
+.desk-files-rich-root .tiptap code,
+.desk-files-rich-root .desk-files-tiptap code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.86em;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+}
+
+.desk-files-rich-root .tiptap pre,
+.desk-files-rich-root .desk-files-tiptap pre {
+    margin: 0 0 0.65rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: calc(0.82rem * var(--desk-tiptap-scale, 1));
+    overflow-x: auto;
+}
+
+.desk-files-rich-root .tiptap blockquote,
+.desk-files-rich-root .desk-files-tiptap blockquote {
+    margin: 0 0 0.65rem;
+    padding-left: 0.85rem;
+    border-left: 3px solid color-mix(in srgb, var(--accent-primary) 45%, var(--border-default));
+    color: var(--text-secondary);
+}
+
+.desk-files-rich-root .tiptap hr,
+.desk-files-rich-root .desk-files-tiptap hr {
+    border: none;
+    border-top: 1px solid var(--border-default);
+    margin: 1rem 0;
+}
+
+.desk-files-body-input:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent-primary) 28%, var(--border-default));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 10px 32px rgba(0, 0, 0, 0.12);
+}
+.desk-files-body-input:focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--accent-primary) 42%, var(--border-default));
+    outline-offset: 1px;
+}
+
+.desk-files-body-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.desk-files-body-input::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 0.9;
+}
+
+/* Sync-only field for TipTap ↔ stored Markdown (no Markdown pane) */
+.desk-files-body-input.desk-files-body-input--sync {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    resize: none !important;
+    box-shadow: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.desk-files-editor-footer {
+    max-width: 52rem;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0.45rem 1rem 0.52rem;
+    border: 1px solid color-mix(in srgb, var(--border-default) 94%, transparent);
+    border-top: 1px dashed color-mix(in srgb, var(--border-default) 75%, transparent);
+    border-radius: 0 0 14px 14px;
+    background: color-mix(in srgb, var(--bg-surface) 30%, var(--bg-elevated));
+    font-size: 0.66rem;
+    color: color-mix(in srgb, var(--text-secondary) 70%, var(--text-muted));
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.45rem 0.75rem;
+}
+
+.desk-files-footer-zoom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.4rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+}
+
+.desk-files-footer-save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.55rem;
+    min-width: 0;
+    font-family: inherit;
+}
+
+.desk-files-footer-stats {
+    margin-left: auto;
+    font-size: 0.62rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: color-mix(in srgb, var(--text-secondary) 75%, var(--text-muted));
+    white-space: nowrap;
+}
+
+html[data-theme="dawn"] .desk-files-body-input {
+    background: var(--bg-elevated);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+}
+
+html[data-theme="dawn"] .desk-files-body-input:focus {
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.8) inset,
+        0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="dawn"] .desk-files-sidebar-controls,
+html[data-theme="dawn"] .desk-files-editor-meta {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search,
+html[data-theme="dawn"] .desk-files-editor-meta .desk-files-title-shell,
+html[data-theme="dawn"] .desk-files-editor-meta .desk-files-note-folder-dd .desk-files-folder-dd-trigger {
+    background: var(--bg-elevated);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset;
+}
+
+@media (max-width: 768px) {
+    .desk-files-workspace-icon-lead {
+        display: none;
+    }
+
+    .desk-files-back-board {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        margin-top: 0;
+        padding: 0;
+        border: 1px solid var(--border-default);
+        border-radius: 10px;
+        background: var(--bg-elevated);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .desk-files-back-board:hover {
+        color: var(--accent-primary);
+        border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-default));
+        background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-elevated));
+    }
+
+    .desk-files-studio-split {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 38vh) 1fr;
+    }
+
+    .desk-files-split-cell--sidebar-top {
+        grid-column: 1;
+        grid-row: 1;
+        border-right: none;
+        box-shadow: none;
+        border-bottom: 1px solid var(--border-default);
+    }
+
+    .desk-files-split-cell--sidebar-main {
+        grid-column: 1;
+        grid-row: 2;
+        border-right: none;
+        border-radius: 0;
+        box-shadow: none;
+        border-bottom: 1px solid var(--border-default);
+        min-height: 0;
+    }
+
+    .desk-files-split-cell--editor-column {
+        grid-column: 1;
+        grid-row: 3;
+        border-radius: 0;
+        box-shadow: none;
+        border-bottom: 1px solid var(--border-default);
+    }
+
+    .desk-files-split-cell--editor-column .desk-files-editor-header {
+        border-bottom: 1px solid var(--border-default);
+    }
+
+    .desk-files-sidebar-list-shell {
+        margin: 0 0.28rem 0.5rem;
+    }
+
+    .desk-files-editor-panel {
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .desk-files-title-input {
+        font-size: 1rem;
+    }
+
+    /* Keep Notebook (desk-files) as a contained workspace on mobile (main.css sets main-content overflow: visible) */
+    body[data-primary-view="desk-files"] .app-shell {
+        height: calc(100vh - 83px);
+        max-height: calc(100vh - 83px);
+        overflow: hidden;
+    }
+
+    body[data-primary-view="desk-files"] .main-content {
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    body[data-primary-view="note-compare"] .app-shell {
+        height: calc(100vh - 83px);
+        max-height: calc(100vh - 83px);
+        overflow: hidden;
+    }
+
+    body[data-primary-view="note-compare"] .main-content {
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    body[data-primary-view="music"] .app-shell {
+        height: calc(100vh - 83px);
+        max-height: calc(100vh - 83px);
+        overflow: hidden;
+    }
+
+    body[data-primary-view="music"] .main-content {
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    body[data-primary-view="link-library"] .app-shell {
+        height: calc(100vh - 83px);
+        max-height: calc(100vh - 83px);
+        overflow: hidden;
+    }
+
+    body[data-primary-view="link-library"] .main-content {
+        overflow: hidden;
+        min-height: 0;
+    }
+}

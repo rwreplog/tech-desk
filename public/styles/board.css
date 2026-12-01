@@ -1,0 +1,565 @@
+/* ==========================================
+   BOARD & COLUMNS
+   Board layout, columns, headers, empty states
+   ========================================== */
+
+.board { 
+    display: flex; 
+    gap: var(--space-4, 16px); 
+    padding: var(--space-3, 12px) var(--space-4, 16px); 
+    justify-content: center; 
+    flex-wrap: nowrap;
+    max-width: calc(3 * 400px + 2 * var(--space-4, 16px) + 2 * var(--space-4, 16px));
+    margin: 0 auto;
+}
+
+.column { 
+    flex: 1; 
+    min-width: 280px; 
+    max-width: 400px; 
+    padding: var(--space-3, 12px); 
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    animation: columnFadeIn 0.35s ease-out forwards;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+.column:nth-child(1) { animation-delay: 0ms; }
+.column:nth-child(2) { animation-delay: 60ms; }
+.column:nth-child(3) { animation-delay: 120ms; }
+@keyframes columnFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.column[data-column="To Do"] { 
+    border-top: 2px solid var(--column-todo);
+}
+.column[data-column="Doing"] { 
+    border-top: 2px solid var(--column-doing);
+}
+.column[data-column="Done"] { 
+    border-top: 2px solid var(--column-done);
+}
+
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-2, 8px);
+    padding-bottom: var(--space-2, 8px);
+    border-bottom: 1px solid var(--border-default);
+    position: sticky;
+    top: 0;
+    background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 10;
+    margin: calc(-1 * var(--space-3, 12px)) calc(-1 * var(--space-3, 12px)) var(--space-2, 8px) calc(-1 * var(--space-3, 12px));
+    padding: var(--space-3, 12px) var(--space-3, 12px) var(--space-2, 8px) var(--space-3, 12px);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.column-header h2 {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.column-aging-hint,
+.column-meta-hint {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent-orange) 35%, transparent);
+    background: color-mix(in srgb, var(--accent-orange) 12%, var(--bg-inset));
+    color: var(--accent-orange);
+    white-space: nowrap;
+}
+
+.column-aging-hint--stale,
+.column-meta-hint--stale {
+    border-color: color-mix(in srgb, var(--accent-danger) 35%, transparent);
+    background: color-mix(in srgb, var(--accent-danger) 12%, var(--bg-inset));
+    color: var(--accent-danger);
+}
+
+.column-aging-hint--wip,
+.column-meta-hint--wip {
+    border-color: color-mix(in srgb, var(--warning, #d4a244) 40%, transparent);
+    background: color-mix(in srgb, var(--warning, #d4a244) 14%, var(--bg-inset));
+    color: var(--accent-warning, #f97316);
+}
+
+.column-meta-hint--aging,
+.column-aging-hint--aging {
+    border-color: color-mix(in srgb, var(--accent-orange) 35%, transparent);
+    background: color-mix(in srgb, var(--accent-orange) 12%, var(--bg-inset));
+    color: var(--accent-orange);
+}
+
+.column-meta-hint--overdue {
+    border-color: color-mix(in srgb, var(--accent-danger) 30%, transparent);
+    background: color-mix(in srgb, var(--accent-danger) 10%, var(--bg-inset));
+    color: var(--accent-danger);
+}
+
+.column-meta-hint--week {
+    border-color: color-mix(in srgb, var(--column-done) 35%, transparent);
+    background: color-mix(in srgb, var(--column-done) 12%, var(--bg-inset));
+    color: var(--column-done-text);
+}
+
+.column-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 8px);
+}
+.card-count {
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    min-width: 20px;
+    text-align: center;
+    display: inline-block;
+    transition: transform 0.15s ease;
+}
+.card-count.count-bump {
+    animation: countBump 0.45s ease-out;
+}
+@keyframes countBump {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+.column[data-column="To Do"] .card-count {
+    background: var(--column-todo-subtle);
+    border-color: var(--column-todo-border);
+    color: var(--column-todo-text);
+}
+.column[data-column="Doing"] .card-count {
+    background: var(--column-doing-subtle);
+    border-color: var(--column-doing-border);
+    color: var(--column-doing-text);
+}
+.column[data-column="Done"] .card-count {
+    background: var(--column-done-subtle);
+    border-color: var(--column-done-border);
+    color: var(--column-done-text);
+}
+.cards { 
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 120px;
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+    border-radius: var(--radius-md);
+}
+
+/* Invisible flex tail so the list box fills the column and accepts drops below the last card */
+.cards::after {
+    content: "";
+    flex: 1 1 auto;
+    min-height: 48px;
+}
+
+.column.column--drop-ready .cards {
+    border: 1px dashed color-mix(in srgb, var(--border-default) 80%, transparent);
+}
+
+.column.column--drop-target .column-header {
+    color: var(--accent-primary);
+}
+
+.column.column--drop-target .cards.cards--drop-active {
+    border: 1px dashed var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-inset));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 18%, transparent);
+}
+
+.column.column--drop-target .cards-drop-hint,
+.column.column--drop-ready.column--drop-target .cards-drop-hint {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.cards-drop-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    align-self: center;
+    margin: 8px auto 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-surface));
+    border: 1px dashed color-mix(in srgb, var(--accent-primary) 35%, transparent);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+body.kanban-dragging .column.column--drop-ready .cards-drop-hint {
+    opacity: 0.55;
+}
+
+.column.column--drop-landed .cards.cards--drop-active,
+.column.column--drop-landed .cards {
+    animation: column-drop-landed 0.55s ease;
+}
+
+@keyframes column-drop-landed {
+    0% {
+        box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+        background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-inset));
+    }
+    100% {
+        box-shadow: none;
+        background: transparent;
+    }
+}
+
+body.kanban-dragging .empty-state {
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-inset));
+}
+
+/* Empty state for columns */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-md);
+    text-align: center;
+    background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 8px,
+        var(--empty-stripe) 8px,
+        var(--empty-stripe) 9px
+    );
+}
+.empty-state .empty-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    opacity: 0.35;
+    color: var(--text-muted);
+}
+.empty-state .empty-text {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-bottom: 6px;
+    max-width: 220px;
+    line-height: 1.35;
+}
+.empty-state .empty-hint {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    opacity: 0.85;
+    margin-bottom: 12px;
+    max-width: 220px;
+    line-height: 1.35;
+}
+.empty-state .empty-cta-btn {
+    padding: 5px 14px;
+    background: var(--accent-primary-subtle);
+    border: 1px solid var(--accent-primary);
+    border-radius: 12px;
+    color: var(--accent-primary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.empty-state .empty-cta-btn:hover {
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+}
+
+.empty-state .empty-cta-btn--subtle {
+    background: transparent;
+    border-color: var(--border-default);
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.empty-state .empty-cta-btn--subtle:hover {
+    background: var(--bg-inset);
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+}
+
+.column-filter-empty {
+    flex: 0 0 auto;
+    margin: 0 0 var(--space-2, 8px);
+    padding: 14px 12px;
+    border-radius: var(--radius-md);
+    border: 1px dashed color-mix(in srgb, var(--accent-primary) 28%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 5%, var(--bg-inset));
+    text-align: center;
+}
+
+.column-filter-empty[hidden] {
+    display: none !important;
+}
+
+.column-filter-empty-text {
+    margin: 0;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.column--filtered-view {
+    background: color-mix(in srgb, var(--accent-primary) 4%, var(--bg-primary));
+}
+
+.column--filtered-view .column-header {
+    border-bottom-color: color-mix(in srgb, var(--accent-primary) 22%, var(--border-default));
+}
+
+/* Table View — same horizontal span as .stats-panel (dashboard) */
+.table-view-container {
+    max-width: calc(3 * 400px + 2 * 16px);
+    width: calc(100% - 32px);
+    margin: 16px auto 12px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    box-sizing: border-box;
+}
+.card-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+.card-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+.card-table th {
+    text-align: left;
+    padding: 8px 10px;
+    background: var(--bg-inset);
+    border-bottom: 2px solid var(--border-default);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+.card-table th:hover {
+    color: var(--text-primary);
+}
+.card-table th.sorted-asc::after { content: " ▲"; font-size: 0.55rem; }
+.card-table th.sorted-desc::after { content: " ▼"; font-size: 0.55rem; }
+.card-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-default);
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+.card-table tbody tr.table-row-card {
+    background: var(--bg-surface);
+    transition:
+        background var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+    cursor: pointer;
+}
+.card-table tbody tr.table-row-card:nth-child(even) {
+    background: color-mix(in srgb, var(--bg-inset) 35%, var(--bg-surface));
+}
+.card-table tbody tr.table-row-card:hover {
+    background: var(--bg-surface-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-color, #000) 8%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+    .card-table tbody tr.table-row-card:hover {
+        transform: none;
+    }
+}
+.card-table tbody tr.table-row-card:nth-child(even):hover {
+    background: color-mix(in srgb, var(--bg-surface-hover) 70%, var(--bg-inset));
+}
+.card-table .table-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.card-table .table-status.status-todo { background: var(--column-todo-subtle); color: var(--column-todo-text); }
+.card-table .table-status.status-doing { background: var(--column-doing-subtle); color: var(--column-doing-text); }
+.card-table .table-status.status-done { background: var(--column-done-subtle); color: var(--column-done-text); }
+.card-table .table-title {
+    font-weight: 600;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.card-table .table-labels-cell .card-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+}
+.card-table .table-labels-cell .card-label {
+    font-size: 0.62rem;
+    padding: 2px 7px;
+}
+.card-table .table-actions {
+    display: flex;
+    gap: 4px;
+    cursor: default;
+    white-space: nowrap;
+}
+.card-table .table-action-btn {
+    padding: 3px 8px;
+    background: transparent;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.card-table .table-action-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+.card-table .table-action-btn.danger:hover {
+    border-color: var(--accent-danger);
+    color: var(--accent-danger);
+}
+
+/* Empty column CTA */
+.empty-cta {
+    display: none;
+    text-align: center;
+    padding: 12px;
+}
+.cards:empty + .empty-cta { display: block; }
+.empty-cta button {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.empty-cta button:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+    background: var(--accent-primary-subtle);
+}
+
+/* While dragging a card: every column list reads as a drop target */
+body.kanban-dragging {
+    cursor: grabbing !important;
+}
+body.kanban-dragging .board .card {
+    cursor: grabbing !important;
+}
+body.kanban-dragging .board .cards {
+    min-height: 160px;
+    outline: 2px dashed var(--border-hover);
+    outline-offset: 3px;
+    border-radius: var(--radius-md);
+    transition: outline-color 0.2s ease, background 0.2s ease;
+}
+body.kanban-dragging .board .column[data-column="To Do"] .cards {
+    outline-color: var(--column-todo);
+    background: var(--column-todo-subtle);
+}
+body.kanban-dragging .board .column[data-column="Doing"] .cards {
+    outline-color: var(--column-doing);
+    background: var(--column-doing-subtle);
+}
+body.kanban-dragging .board .column[data-column="Done"] .cards {
+    outline-color: var(--column-done);
+    background: var(--column-done-subtle);
+}
+
+/* Card hover while dragging — same lift + tint as link library & music library row hover */
+body.kanban-dragging .board .column .cards > .card:not(.sortable-ghost):not(.sortable-drag) {
+    transition:
+        background-color 0.14s ease,
+        box-shadow 0.14s ease,
+        border-color 0.14s ease,
+        opacity 0.14s ease;
+    opacity: 0.86;
+}
+body.kanban-dragging .board .column .cards > .card:not(.sortable-ghost):not(.sortable-drag):hover {
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-surface));
+    box-shadow:
+        0 2px 14px -5px color-mix(in srgb, var(--bg-primary) 55%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--border-default) 55%, transparent);
+}
+
+/* Grip hover while dragging a card — matches link library “reorder” handle hover */
+body.kanban-dragging .board .card-drag-handle:hover {
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.kanban-dragging .board .cards {
+        transition: none;
+    }
+    body.kanban-dragging .board .column .cards > .card:not(.sortable-ghost):not(.sortable-drag) {
+        transition: none;
+    }
+    .column {
+        animation: none;
+    }
+    .column.column--drop-landed .cards {
+        animation: none;
+    }
+    .cards-drop-hint {
+        transition: none;
+    }
+    .empty-state {
+        background: var(--bg-inset);
+    }
+}

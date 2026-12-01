@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="My Desk">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07080d"/>
+      <stop offset="42%" stop-color="#0f1624"/>
+      <stop offset="100%" stop-color="#0a111c"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="colShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="accentOrb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <!-- Base -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="url(#frame)" stroke-width="2.5" opacity="0.85"/>
+  <!-- Kanban columns -->
+  <rect x="86" y="118" width="98" height="276" rx="16" fill="url(#colShade)" stroke="#334155" stroke-width="1.5"/>
+  <rect x="207" y="118" width="98" height="276" rx="16" fill="url(#colShade)" stroke="#334155" stroke-width="1.5"/>
+  <rect x="328" y="118" width="98" height="276" rx="16" fill="url(#colShade)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- To Do cards -->
+  <rect x="100" y="138" width="70" height="42" rx="8" fill="#1e293b" stroke="#818cf8" stroke-opacity="0.65" stroke-width="1.25"/>
+  <rect x="100" y="192" width="70" height="34" rx="8" fill="#1e293b" stroke="#6366f1" stroke-opacity="0.5" stroke-width="1"/>
+  <rect x="100" y="238" width="70" height="38" rx="8" fill="#1e293b" stroke="#818cf8" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Doing cards -->
+  <rect x="221" y="138" width="70" height="48" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="1.25"/>
+  <rect x="221" y="198" width="70" height="36" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.4" stroke-width="1"/>
+  <!-- Done cards -->
+  <rect x="342" y="138" width="70" height="40" rx="8" fill="#134e4a" stroke="#34d399" stroke-opacity="0.7" stroke-width="1.25"/>
+  <rect x="342" y="190" width="70" height="44" rx="8" fill="#134e4a" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1"/>
+  <rect x="342" y="246" width="70" height="34" rx="8" fill="#134e4a" stroke="#34d399" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- Done badge -->
+  <circle cx="404" cy="404" r="64" fill="#0f172a" stroke="url(#accentOrb)" stroke-width="3"/>
+  <circle cx="404" cy="404" r="52" fill="url(#accentOrb)" opacity="0.22"/>
+  <path d="M372 404 L392 424 L436 380" stroke="#ecfdf5" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+</svg>
