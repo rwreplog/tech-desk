@@ -64,7 +64,7 @@ test/                  node:test end-to-end tests
 | ---------- | ------------------ |
 | `npm start` | Run the web server |
 | `npm run dev` | Run with auto-restart on server file changes |
-| `npm test` | Boot the server against a temp copy of `kanban.sample.xlsx` and run the API tests |
+| `npm test` | Boot the server against a temp copy of `kanban.sample.xlsx` and run the API tests, plus phone-sized browser checks (skipped unless Puppeteer has a browser: `npx puppeteer browsers install chrome-headless-shell`) |
 | `npm run build:desk-editor` | Rebuild the bundled WYSIWYG editor |
 
 ## License

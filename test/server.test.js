@@ -1,26 +1,10 @@
 // End-to-end tests: boots the real server on a free port against a temp copy of the sample workbook.
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
-const { spawn } = require("node:child_process");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-const net = require("node:net");
+const { startServer } = require("./support/start-server");
 
-const ROOT = path.join(__dirname, "..");
-let server;
 let base;
-let tmpDir;
-
-function freePort() {
-    return new Promise((resolve, reject) => {
-        const s = net.createServer().listen(0, "127.0.0.1", () => {
-            const { port } = s.address();
-            s.close(() => resolve(port));
-        });
-        s.on("error", reject);
-    });
-}
+let stopServer;
 
 async function api(method, url, body) {
     const res = await fetch(base + url, {
@@ -39,34 +23,10 @@ async function api(method, url, body) {
 }
 
 before(async () => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "desk-test-"));
-    const dataFile = path.join(tmpDir, "kanban.xlsx");
-    fs.copyFileSync(path.join(ROOT, "kanban.sample.xlsx"), dataFile);
-    const port = await freePort();
-    base = `http://127.0.0.1:${port}`;
-    server = spawn(process.execPath, ["app.js"], {
-        cwd: ROOT,
-        env: { ...process.env, PORT: String(port), KANBAN_DATA_FILE: dataFile, DISABLE_WEEKLY_EXPORT: "1" },
-        stdio: ["ignore", "pipe", "pipe"]
-    });
-    let log = "";
-    server.stdout.on("data", (d) => (log += d));
-    server.stderr.on("data", (d) => (log += d));
-    for (let i = 0; i < 80; i++) {
-        try {
-            if ((await fetch(base + "/board-sync")).ok) return;
-        } catch {
-            /* not up yet */
-        }
-        await new Promise((r) => setTimeout(r, 100));
-    }
-    throw new Error("server did not start:\n" + log);
+    ({ base, stop: stopServer } = await startServer());
 });
 
-after(() => {
-    server?.kill();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-});
+after(() => stopServer?.());
 
 test("every GET data route responds without a server error", async () => {
     const routes = [

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node app.js",
     "dev": "node --watch-path=app.js --watch-path=server app.js",
-    "test": "node --test",
+    "test": "node --test \"test/*.test.js\"",
     "build:desk-editor": "esbuild public/js/desk-wysiwyg-editor.js --bundle --format=esm --outfile=public/js/desk-wysiwyg-editor.bundle.js --platform=browser --legal-comments=none",
     "postinstall": "npm run build:desk-editor"
   },
