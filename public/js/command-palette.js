@@ -360,6 +360,27 @@ function searchCommands(data, onBoardIds) {
             }
         });
     }
+    for (const ev of data.events || []) {
+        const when = ev.endDate && ev.endDate !== ev.startDate ? `${ev.startDate} → ${ev.endDate}` : ev.startDate;
+        out.push({
+            id: `search-event-${ev.id}`,
+            label: ev.title,
+            hint: [ev.type === "pto" ? "PTO" : ev.type, when].filter(Boolean).join(" · "),
+            icon: "calendar",
+            group: "Search · Calendar",
+            run: () => goWorkspace(() => import("./calendar-workspace.js").then((m) => m.openCalendarWorkspace()))
+        });
+    }
+    for (const p of data.people || []) {
+        out.push({
+            id: `search-person-${p.id}`,
+            label: p.name,
+            hint: p.role || "Team",
+            icon: "user",
+            group: "Search · People",
+            run: () => goWorkspace(() => import("./people-workspace.js").then((m) => m.openPeopleWorkspace()))
+        });
+    }
     for (const l of data.links || []) {
         out.push({
             id: `search-link-${l.id}`,

@@ -146,7 +146,8 @@ test("search covers cards (including archived), notes and links", async () => {
     const { json } = await api("GET", "/search?q=zebra");
     assert.deepEqual(json.cards.map((c) => [c.title, c.status]), [["Quarterly zebra audit", "Archive"]]);
     assert.deepEqual(json.notes.map((n) => n.title), ["Zebra notes"]);
-    assert.deepEqual((await api("GET", "/search?q=z")).json, { cards: [], notes: [], links: [] });
+    assert.deepEqual((await api("GET", "/search?q=z")).json, { cards: [], notes: [], links: [], events: [], people: [] });
+    assert.deepEqual((await api("GET", "/search?q=zebar")).json.notes.map((n) => n.title), ["Zebra notes"], "one-typo match");
 });
 
 test("recurring cards: repeat on create, scheduled creation, no duplicates while open", async () => {

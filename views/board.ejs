@@ -794,6 +794,13 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp
                 <p class="productivity-section-subtitle">What you're working on</p>
                 <ul class="productivity-item-list" id="standupToday"></ul>
             </section>
+            <section class="productivity-section" id="standupMeetingsSection" aria-labelledby="standupMeetingsHeading" hidden>
+                <div class="productivity-section-head">
+                    <h4 id="standupMeetingsHeading"><i data-lucide="calendar-clock" class="icon-sm"></i> Meetings</h4>
+                </div>
+                <p class="productivity-section-subtitle">From your calendar feeds</p>
+                <ul class="productivity-item-list" id="standupMeetings"></ul>
+            </section>
             <section class="productivity-section" aria-labelledby="standupBlockersHeading">
                 <div class="productivity-section-head">
                     <h4 id="standupBlockersHeading"><i data-lucide="construction" class="icon-sm"></i> Blockers</h4>
