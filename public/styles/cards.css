@@ -104,8 +104,8 @@
 }
 
 /* Column-specific card styles */
-.column[data-column="To Do"] .card { border-left-color: var(--column-todo); }
-.column[data-column="Doing"] .card { border-left-color: var(--column-doing); }
+.column[data-kind="todo"] .card { border-left-color: var(--column-todo); }
+.column[data-kind="doing"] .card { border-left-color: var(--column-doing); }
 
 /* Doing: extra non-color cue (icon + label) + slightly stronger column accent */
 .card--doing:not(.aging):not(.stale):not(.blocker) {
@@ -130,8 +130,8 @@
     flex-shrink: 0;
     opacity: 0.95;
 }
-.column[data-column="Done"] .card { border-left-color: var(--column-done); opacity: 0.7; }
-.column[data-column="Done"] .card:hover { opacity: 1; }
+.column[data-kind="done"] .card { border-left-color: var(--column-done); opacity: 0.7; }
+.column[data-kind="done"] .card:hover { opacity: 1; }
 
 /* Pinned cards */
 .card.pinned {

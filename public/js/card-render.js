@@ -105,7 +105,8 @@ export function cardSignature(card, column) {
 export function renderCardHtml(card, { column, columnLabels = {}, palette = [], now = new Date() }) {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const done = column === "Done";
-    const doing = column === "Doing";
+    // Every column between To Do and Done is an in-progress column (Settings → Board → Columns).
+    const doing = column !== "To Do" && !done;
 
     const enteredRaw = card.StatusEnteredAt || card.CreatedAt || "";
     const enteredMs = enteredRaw ? new Date(enteredRaw).getTime() : NaN;

@@ -82,7 +82,7 @@ const profileOps = {
                 RecurringChecklistHour: 9,
                 RecurringChecklistMinute: 0,
                 RecurringChecklistItems: DEFAULT_RECURRING_CHECKLIST_ITEMS_JSON,
-                TimeZone: '', HolidayRegion: 'US', ColumnLabels: '', LinkRules: '',
+                TimeZone: '', HolidayRegion: 'US', ColumnLabels: '', Columns: '', LinkRules: '',
                 EnableMusic: 1, EnableDueReminders: 0, CalendarFeeds: '', AppliedMigrations: ''
             };
         }
@@ -202,6 +202,7 @@ const profileOps = {
             HolidayRegion: keep(p.holiday_region, prev.HolidayRegion, 'US'),
             ColumnLabels: keep(p.column_labels, prev.ColumnLabels, ''),
             LinkRules: keep(p.link_rules, prev.LinkRules, ''),
+            Columns: keep(p.columns, prev.Columns, ''),
             EnableMusic: keep(p.enable_music, prev.EnableMusic, 1),
             EnableDueReminders: keep(p.enable_due_reminders, prev.EnableDueReminders, 0),
             CalendarFeeds: keep(p.calendar_feeds, prev.CalendarFeeds, ''),

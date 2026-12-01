@@ -962,22 +962,22 @@ body.board-mode-deep-work .stats-panel,
 body.board-mode-deep-work .board-lens-context {
     display: none !important;
 }
-body.board-mode-deep-work .column[data-column="Done"] {
+body.board-mode-deep-work .column[data-kind="done"] {
     opacity: 0.18 !important;
     pointer-events: none;
     transform: scale(0.97);
     filter: grayscale(0.55);
 }
-body.board-mode-deep-work .column[data-column="To Do"],
-body.board-mode-deep-work .column[data-column="Doing"] {
+body.board-mode-deep-work .column[data-kind="todo"],
+body.board-mode-deep-work .column[data-kind="doing"] {
     box-shadow: var(--shadow-md);
 }
 
 /* Planning — backlog-first; hide Done and surface planning tools */
-body.board-mode-planning .column[data-column="Done"] {
+body.board-mode-planning .column[data-kind="done"] {
     display: none !important;
 }
-body.board-mode-planning .column[data-column="To Do"] {
+body.board-mode-planning .column[data-kind="todo"] {
     min-width: 320px;
     max-width: 480px;
     box-shadow: var(--shadow-md);

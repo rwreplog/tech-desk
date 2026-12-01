@@ -98,9 +98,121 @@ function applyMusicSetting() {
     }
 }
 
+// --- Columns editor (Settings → Board → Columns) ---
+
+function columnsFromProfile() {
+    return Array.isArray(userProfile.columns) && userProfile.columns.length
+        ? userProfile.columns
+        : [
+              { key: "To Do", label: (userProfile.columnLabels || {})["To Do"] || "To Do", kind: "todo" },
+              { key: "Doing", label: (userProfile.columnLabels || {}).Doing || "Doing", kind: "doing" },
+              { key: "Done", label: (userProfile.columnLabels || {}).Done || "Done", kind: "done" }
+          ];
+}
+
+const COLUMN_KIND_NOTE = { todo: "First — new cards land here", doing: "In progress", done: "Last — finished work" };
+
+function columnRowHtml(col) {
+    const fixed = col.kind !== "doing";
+    const key = col.key ? ` data-key="${escapeAttrLocal(col.key)}"` : "";
+    return `<li class="columns-editor-row columns-editor-row--${col.kind}"${key} data-kind="${col.kind}">
+        <input type="text" class="profile-text-input columns-editor-label" maxlength="24" value="${escapeAttrLocal(col.label || "")}" placeholder="${col.kind === "doing" ? "Column name" : escapeAttrLocal(col.key)}" aria-label="Column name" />
+        <span class="columns-editor-note">${COLUMN_KIND_NOTE[col.kind]}</span>
+        ${
+            fixed
+                ? ""
+                : `<span class="columns-editor-actions">
+            <button type="button" class="icon-btn columns-editor-up" title="Move left" aria-label="Move column left"><i data-lucide="arrow-up" class="icon-sm"></i></button>
+            <button type="button" class="icon-btn columns-editor-down" title="Move right" aria-label="Move column right"><i data-lucide="arrow-down" class="icon-sm"></i></button>
+            <button type="button" class="icon-btn columns-editor-remove" title="Remove column" aria-label="Remove column"><i data-lucide="x" class="icon-sm"></i></button>
+        </span>`
+        }
+    </li>`;
+}
+
+function escapeAttrLocal(v) {
+    return String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function renderColumnsEditor() {
+    const list = document.getElementById("columnsEditor");
+    if (!list) return;
+    list.innerHTML = columnsFromProfile().map(columnRowHtml).join("");
+    syncColumnsEditorButtons();
+    if (typeof lucide !== "undefined") lucide.createIcons({ node: list });
+}
+
+function syncColumnsEditorButtons() {
+    const list = document.getElementById("columnsEditor");
+    if (!list) return;
+    const middles = [...list.querySelectorAll('.columns-editor-row[data-kind="doing"]')];
+    middles.forEach((row, i) => {
+        row.querySelector(".columns-editor-up").disabled = i === 0;
+        row.querySelector(".columns-editor-down").disabled = i === middles.length - 1;
+    });
+    const add = document.getElementById("addColumnBtn");
+    if (add) add.disabled = middles.length >= 6;
+}
+
+/** [{ key?, label }] in board order; unnamed new rows are skipped until they get a name. */
+function collectColumnsFromEditor() {
+    const list = document.getElementById("columnsEditor");
+    if (!list || !list.children.length) return undefined;
+    return [...list.querySelectorAll(".columns-editor-row")]
+        .map((row) => ({
+            key: row.dataset.key || undefined,
+            label: row.querySelector(".columns-editor-label")?.value.trim() || row.dataset.key || ""
+        }))
+        .filter((c) => c.label);
+}
+
+/** True when the saved column set/order differs from what the board was rendered with. */
+function columnsStructureChanged() {
+    const rendered = (window.__columns || []).map((c) => c.key).join("\u241f");
+    const saved = columnsFromProfile().map((c) => c.key).join("\u241f");
+    return Boolean(rendered) && rendered !== saved;
+}
+
+function wireColumnsEditor() {
+    const list = document.getElementById("columnsEditor");
+    if (!list) return;
+    document.getElementById("addColumnBtn")?.addEventListener("click", () => {
+        const last = list.querySelector('.columns-editor-row[data-kind="done"]');
+        const tpl = document.createElement("template");
+        tpl.innerHTML = columnRowHtml({ key: "", label: "", kind: "doing" }).trim();
+        const row = tpl.content.firstElementChild;
+        list.insertBefore(row, last);
+        syncColumnsEditorButtons();
+        if (typeof lucide !== "undefined") lucide.createIcons({ node: row });
+        row.querySelector("input")?.focus();
+    });
+    list.addEventListener("click", (e) => {
+        const row = e.target.closest(".columns-editor-row");
+        if (!row) return;
+        if (e.target.closest(".columns-editor-remove")) {
+            const key = row.dataset.key;
+            const count = key ? document.querySelectorAll(`.board .cards[data-status="${CSS.escape(key)}"] .card`).length : 0;
+            const label = row.querySelector("input")?.value || key || "this column";
+            if (count && !window.confirm(`Remove "${label}"? Its ${count} card(s) move to the column before it.`)) return;
+            row.remove();
+        } else if (e.target.closest(".columns-editor-up")) {
+            const prev = row.previousElementSibling;
+            if (prev?.dataset.kind === "doing") list.insertBefore(row, prev);
+        } else if (e.target.closest(".columns-editor-down")) {
+            const next = row.nextElementSibling;
+            if (next?.dataset.kind === "doing") list.insertBefore(next, row);
+        } else {
+            return;
+        }
+        syncColumnsEditorButtons();
+    });
+}
+
 /** Column names, link pills and the Calendar holiday button follow Settings without a reload. */
 function applyBoardRegionSettings() {
     window.__columnLabels = userProfile.columnLabels || {};
+    // Renames apply live; added/removed/reordered columns need the board re-rendered (on closing Settings).
+    if (!columnsStructureChanged() && Array.isArray(userProfile.columns)) window.__columns = userProfile.columns;
     refreshColumnLabels();
     setLinkRules(userProfile.linkRules);
     refreshBoardCardLinks();
@@ -480,13 +592,7 @@ function updateProfileForm() {
 
     if (profileName) profileName.value = userProfile.name || "";
 
-    const labels = userProfile.columnLabels || {};
-    const colTodo = document.getElementById("columnLabelTodo");
-    const colDoing = document.getElementById("columnLabelDoing");
-    const colDone = document.getElementById("columnLabelDone");
-    if (colTodo) colTodo.value = labels["To Do"] || "To Do";
-    if (colDoing) colDoing.value = labels.Doing || "Doing";
-    if (colDone) colDone.value = labels.Done || "Done";
+    renderColumnsEditor();
     const tzEl = document.getElementById("profileTimeZone");
     if (tzEl) {
         tzEl.value = userProfile.timeZone || "";
@@ -697,11 +803,7 @@ function collectProfileFromForm() {
             document.getElementById("recurringChecklistSchedule")?.value === "weekly" ? "weekly" : "daily",
         recurringChecklistDays: collectRecurringChecklistDaysFromForm(),
         recurringChecklistItems: collectRecurringChecklistItemsForSave(),
-        columnLabels: {
-            "To Do": document.getElementById("columnLabelTodo")?.value.trim() || "To Do",
-            Doing: document.getElementById("columnLabelDoing")?.value.trim() || "Doing",
-            Done: document.getElementById("columnLabelDone")?.value.trim() || "Done"
-        },
+        columns: collectColumnsFromEditor(),
         timeZone: document.getElementById("profileTimeZone")?.value.trim() || "",
         holidayRegion: document.getElementById("profileHolidayRegion")?.value || "US",
         linkRules: linkRulesFromText(document.getElementById("profileLinkRules")?.value)
@@ -899,6 +1001,21 @@ export function initProfile() {
         await saveProfileFromForm();
         profileModal?.classList.remove("open");
     });
+    wireColumnsEditor();
+
+    // However Settings closes (Done, ✕, backdrop, Esc): save anything pending, and rebuild the board
+    // if columns were added, removed or reordered.
+    if (profileModal) {
+        let wasOpen = profileModal.classList.contains("open");
+        new MutationObserver(async () => {
+            const open = profileModal.classList.contains("open");
+            if (wasOpen && !open) {
+                await saveProfileFromForm();
+                if (columnsStructureChanged()) window.location.reload();
+            }
+            wasOpen = open;
+        }).observe(profileModal, { attributes: true, attributeFilter: ["class"] });
+    }
 
     // Section headings inside tabs are titles; keep them from collapsing their section.
     document.querySelectorAll("#profileModal .settings-panel details > summary").forEach((sum) => {
@@ -947,7 +1064,7 @@ export function initProfile() {
     profileForm?.addEventListener("click", (e) => {
         if (
             e.target.closest?.(
-                ".label-palette-remove, .recurring-checklist-editor-remove, .profile-day-chip, .profile-day-preset, .recurring-schedule-segment-btn, .theme-select-option, #addLabelPaletteRow, #addRecurringChecklistRow"
+                ".columns-editor-remove, .columns-editor-up, .columns-editor-down, .label-palette-remove, .recurring-checklist-editor-remove, .profile-day-chip, .profile-day-preset, .recurring-schedule-segment-btn, .theme-select-option, #addLabelPaletteRow, #addRecurringChecklistRow"
             )
         ) {
             scheduleProfileSave(400);

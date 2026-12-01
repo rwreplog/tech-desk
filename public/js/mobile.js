@@ -5,9 +5,11 @@ import { loadStats, updateCardCounts, onCardCountsUpdated } from './stats.js';
 import { finalizeCardMove } from './board-card-sync.js';
 import { syncCardMinimizedForStatus } from './cards.js';
 import { columnLabel } from './utils.js';
+import { columnKeys } from './utils.js';
 
 const isMobile = () => window.innerWidth <= 768;
-const columnOrder = ["To Do", "Doing", "Done"];
+/** Column keys in board order (configurable; see utils.getBoardColumns). */
+const columnOrderNow = () => columnKeys();
 
 function updateMobileTabCounts() {
     const tabs = document.querySelectorAll(".mobile-column-tab");
@@ -96,13 +98,13 @@ function resetSwipedCard(card) {
 
 async function moveSwipedCard(card, diffX) {
     const currentColumn = card.closest(".column")?.dataset.column;
-    const currentIndex = columnOrder.indexOf(currentColumn);
+    const currentIndex = columnOrderNow().indexOf(currentColumn);
     let newIndex;
     if (diffX > 0 && currentIndex > 0) newIndex = currentIndex - 1;
-    else if (diffX < 0 && currentIndex < columnOrder.length - 1) newIndex = currentIndex + 1;
+    else if (diffX < 0 && currentIndex < columnOrderNow().length - 1) newIndex = currentIndex + 1;
     if (newIndex === undefined) return;
 
-    const newStatus = columnOrder[newIndex];
+    const newStatus = columnOrderNow()[newIndex];
     const title = card.dataset.title;
 
     card.style.transition = "transform 0.3s ease-out, opacity 0.3s ease-out";
@@ -138,7 +140,7 @@ async function moveSwipedCard(card, diffX) {
         const prevBtn = card.querySelector('.move-btn[data-direction="prev"]');
         const nextBtn = card.querySelector('.move-btn[data-direction="next"]');
         if (prevBtn) prevBtn.disabled = newIndex === 0;
-        if (nextBtn) nextBtn.disabled = newIndex === columnOrder.length - 1;
+        if (nextBtn) nextBtn.disabled = newIndex === columnOrderNow().length - 1;
 
         if (currentColumn !== "Done" && newStatus === "Done" && data.completedAt) {
             flashSuccess(card);
@@ -240,17 +242,17 @@ function initColumnSwipe() {
         const activeColumn = document.querySelector(".column.active");
         if (!activeColumn) return;
 
-        const currentIndex = columnOrder.indexOf(activeColumn.dataset.column);
+        const currentIndex = columnOrderNow().indexOf(activeColumn.dataset.column);
         let newIndex;
 
         if (diffX > 0 && currentIndex > 0) {
             newIndex = currentIndex - 1;
-        } else if (diffX < 0 && currentIndex < columnOrder.length - 1) {
+        } else if (diffX < 0 && currentIndex < columnOrderNow().length - 1) {
             newIndex = currentIndex + 1;
         }
 
         if (newIndex !== undefined) {
-            setActiveColumn(columnOrder[newIndex]);
+            setActiveColumn(columnOrderNow()[newIndex]);
         }
     });
 }

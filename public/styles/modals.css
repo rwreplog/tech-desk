@@ -2772,3 +2772,54 @@ body.writing-room-active {
         flex-direction: row !important;
     }
 }
+
+/* Settings → Board → Columns editor */
+.columns-editor {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.columns-editor-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--bg-inset) 45%, var(--bg-surface));
+}
+
+.columns-editor-row--doing {
+    margin-left: 16px;
+    border-left: 3px solid var(--accent-warning, #e8a33e);
+}
+
+.columns-editor-row .profile-text-input {
+    margin: 0;
+}
+
+.columns-editor-note {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.columns-editor-actions {
+    display: inline-flex;
+    gap: 2px;
+}
+
+@media (max-width: 600px) {
+    .columns-editor-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .columns-editor-note {
+        grid-column: 1 / -1;
+        order: 3;
+    }
+}

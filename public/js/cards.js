@@ -11,6 +11,7 @@ import { ensureBoardPrimaryView } from './desk-files.js';
 import { syncCardDomAfterStatusChange, CARD_DRAG_HANDLE_HTML, finalizeCardMove } from './board-card-sync.js';
 import { buildSubtaskRingHtml, syncSubtaskRingOnCard, parseSubtaskCounts, setSubtaskDoneInDataset } from './card-ui.js';
 import { buildSubtasksBlockHtml, parseSubtaskListFromStored } from './subtasks-inline.js';
+import { isDoingStatus } from './utils.js';
 
 function applyCardUpdate(card, updateData, result) {
     const column = card.closest(".column")?.dataset.column || "";
@@ -66,7 +67,7 @@ async function moveCardTo(card, newStatus) {
                 const emptyState = document.createElement('div');
                 emptyState.className = 'empty-state';
                 const cta = sourceColumn === 'To Do' ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>` : '';
-                emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[sourceColumn] || 'clipboard'}" class="icon-xl"></i></span><span class="empty-text">${msgs[sourceColumn] || 'No items'}</span>${cta}`;
+                emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? 'Doing' : sourceColumn] || 'clipboard'}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? 'Doing' : sourceColumn] || 'No items'}</span>${cta}`;
                 sourceContainer.appendChild(emptyState);
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -99,7 +100,7 @@ async function moveCardTo(card, newStatus) {
             const emptyState = document.createElement('div');
             emptyState.className = 'empty-state';
             const cta = sourceColumn === 'To Do' ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>` : '';
-            emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[sourceColumn] || 'clipboard'}" class="icon-xl"></i></span><span class="empty-text">${msgs[sourceColumn] || 'No items'}</span>${cta}`;
+            emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? 'Doing' : sourceColumn] || 'clipboard'}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? 'Doing' : sourceColumn] || 'No items'}</span>${cta}`;
             sourceContainer.appendChild(emptyState);
         }
 
@@ -583,7 +584,7 @@ export function initCards() {
 
             const focusItem = contextMenu.querySelector('[data-action="focus-timer"]');
             if (focusItem) {
-                const inDoing = card.closest('.cards[data-status="Doing"]');
+                const inDoing = card.closest('.cards[data-kind="doing"]');
                 focusItem.hidden = !inDoing;
             }
 
@@ -613,7 +614,7 @@ export function initCards() {
                 openEditModal(card);
                 break;
             case 'focus-timer':
-                if (card.closest('.cards[data-status="Doing"]')) {
+                if (card.closest('.cards[data-kind="doing"]')) {
                     void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerForCard(card));
                 }
                 break;
@@ -635,11 +636,11 @@ export function initCards() {
             case 'delete':
                 openDeleteModal(card);
                 break;
-            case 'move-doing':
-            case 'move-done':
-                const newStatus = action.replace('move-', '').replace('doing', 'Doing').replace('done', 'Done');
-                await moveCardTo(card, newStatus);
+            case 'move': {
+                const target = e.target.closest('[data-move-to]')?.dataset.moveTo;
+                if (target && target !== card.closest('.cards')?.dataset.status) await moveCardTo(card, target);
                 break;
+            }
             case 'archive':
                 await moveCardTo(card, 'Archive');
                 break;
@@ -741,7 +742,7 @@ export function initCards() {
         e.preventDefault();
         e.stopPropagation();
         const card = btn.closest(".card");
-        if (!card?.closest('.cards[data-status="Doing"]')) return;
+        if (!card?.closest('.cards[data-kind="doing"]')) return;
         void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerForCard(card));
     });
 
@@ -884,7 +885,7 @@ export function initCards() {
                 emptyState.className = "empty-state";
                 const cta = columnStatus === "To Do" ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>` : '';
                 emptyState.innerHTML = `
-                    <span class="empty-icon"><i data-lucide="${icons[columnStatus] || "clipboard"}" class="icon-xl"></i></span>
+                    <span class="empty-icon"><i data-lucide="${icons[isDoingStatus(columnStatus) ? 'Doing' : columnStatus] || "clipboard"}" class="icon-xl"></i></span>
                     <span class="empty-text">${messages[columnStatus] || "No items"}</span>
                     ${cta}
                 `;

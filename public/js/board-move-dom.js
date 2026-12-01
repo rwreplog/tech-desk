@@ -3,6 +3,7 @@ import { formatDisplayDate } from "./utils.js";
 import { syncCardMinimizedForStatus } from "./cards.js";
 import { updateCardCounts } from "./stats.js";
 import { ensureBoardPrimaryView } from "./desk-files.js";
+import { isDoingStatus } from "./utils.js";
 
 export const EMPTY_CONFIG = {
     "To Do": {
@@ -27,7 +28,8 @@ export const EMPTY_CONFIG = {
 
 /** @param {string} status */
 export function emptyStateHtml(status) {
-    const cfg = EMPTY_CONFIG[status] || { icon: "clipboard", text: "No items", hint: "" };
+    // Any in-progress column (Settings → Board → Columns) uses Doing's empty state.
+    const cfg = EMPTY_CONFIG[status] || (isDoingStatus(status) ? EMPTY_CONFIG.Doing : null) || { icon: "clipboard", text: "No items", hint: "" };
     let cta = "";
     if (cfg.addBtn) {
         cta = `<button type="button" class="empty-cta-btn" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`;
@@ -118,7 +120,7 @@ export function relocateCardToColumn(card, newStatus, options = {}) {
 /** Scroll to Doing and briefly highlight aging/stale cards. */
 export async function scrollToDoingAndHighlight() {
     await ensureBoardPrimaryView();
-    const column = document.querySelector('.column[data-column="Doing"]');
+    const column = document.querySelector('.column[data-kind="doing"]');
     column?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
     const targets = column?.querySelectorAll(".card.aging, .card.stale") || [];

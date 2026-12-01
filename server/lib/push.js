@@ -5,6 +5,7 @@
  * Browsers only allow push on secure origins: localhost or HTTPS (not http://<LAN IP>).
  */
 const fs = require("fs");
+const { isOpenStatus } = require("./columns");
 const path = require("path");
 const webpush = require("web-push");
 const { DATA_FILE } = require("../paths");
@@ -104,7 +105,7 @@ async function sendToAll(payload) {
 function dueCards(today) {
     return cardOps.getAll().filter((r) => {
         const st = normalizeCardStatus(r.Status);
-        if (st !== "To Do" && st !== "Doing") return false;
+        if (!isOpenStatus(st)) return false;
         if (isSnoozeActiveOnCard(r)) return false;
         const due = String(r.DueDate || "").slice(0, 10);
         return /^\d{4}-\d{2}-\d{2}$/.test(due) && due <= today;

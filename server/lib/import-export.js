@@ -1,7 +1,7 @@
 /** Whole-desk JSON export, and card import from a Trello board export (.json) or a CSV. */
 const { cardOps, activityOps } = require("../db");
 const { loadWorkbook, getSheet } = require("../db/workbook");
-const { KANBAN_COLUMNS } = require("./cards");
+const { getColumns, doingKeys } = require("./columns");
 
 const MAX_IMPORT = 2000;
 
@@ -15,10 +15,10 @@ function exportAll() {
 /** List/column names → board status. Anything unrecognised lands in the first column. */
 function statusFromName(raw) {
     const n = String(raw || "").trim().toLowerCase();
-    const exact = KANBAN_COLUMNS.find((c) => c.toLowerCase() === n);
-    if (exact) return exact;
+    const exact = getColumns().find((c) => c.key.toLowerCase() === n || c.label.toLowerCase() === n);
+    if (exact) return exact.key;
     if (/\b(done|complete[d]?|finished|shipped|closed)\b/.test(n)) return "Done";
-    if (/\b(doing|in[ -]?progress|wip|active|review|testing|started)\b/.test(n)) return "Doing";
+    if (/\b(doing|in[ -]?progress|wip|active|review|testing|started)\b/.test(n)) return doingKeys()[0] || "To Do";
     if (/\barchiv/.test(n)) return "Archive";
     return "To Do";
 }

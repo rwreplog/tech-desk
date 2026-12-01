@@ -11,12 +11,12 @@ import { collectCardLinkUrls } from './labels.js';
 import { emptyStateHtml } from './board-move-dom.js';
 import { createCardElement } from './card-dom.js';
 import { syncSubtaskRingOnCard } from './card-ui.js';
+import { columnKeys } from './utils.js';
 
 const addModal = document.getElementById("addModal");
 const addForm = document.getElementById("addForm");
 const addCancel = document.getElementById("addCancel");
 const addTemplateSelect = document.getElementById("addTemplateSelect");
-const columnOrder = ["To Do", "Doing", "Done"];
 const TODAYS_TODO_TITLE = "Today's TODO";
 
 function clearDragDropUi() {
@@ -530,6 +530,7 @@ export function initBoard() {
         const sourceCardsContainer = card.closest(".cards");
         const currentColumn = card.closest(".column").dataset.column;
         const direction = e.target.dataset.direction;
+        const columnOrder = columnKeys();
         const currentIndex = columnOrder.indexOf(currentColumn);
 
         let newIndex;

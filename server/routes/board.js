@@ -5,7 +5,7 @@ const { runAutoArchiveStaleDone } = require("../lib/auto-archive");
 const {
     getCardLinksModule,
     getCardRenderModule,
-    KANBAN_COLUMNS,
+    isValidStatus,
     normalizeCardStatus,
     isBoardKanbanRow,
     normalizeSnoozeUntilValue,
@@ -15,7 +15,7 @@ const {
     archiveRowRecencyMs
 } = require("../lib/cards");
 const { parseLabelPalette, labelChipStyle, findPaletteColorForLabelName } = require("../lib/labels");
-const { parseColumnLabels } = require("../lib/settings");
+const { getColumns, columnLabels } = require("../lib/columns");
 const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo");
 const { normalizeRuleInput, ruleToJson, runRecurringCards } = require("../lib/recurring");
 const { zonedDateString } = require("../lib/time-zone");
@@ -40,8 +40,9 @@ router.get("/", async (req, res) => {
         console.error("[kanban] Recurring cards failed:", e.message);
     }
 
+    const columns = getColumns();
     const board = {};
-    KANBAN_COLUMNS.forEach(col => (board[col] = []));
+    columns.forEach((c) => (board[c.key] = []));
 
     const rows = cardOps.getAll();
     rows.forEach(row => {
@@ -51,7 +52,7 @@ router.get("/", async (req, res) => {
         }
     });
 
-    KANBAN_COLUMNS.forEach(col => {
+    columns.forEach(({ key: col }) => {
         board[col].sort((a, b) => {
             if (a.Pinned && !b.Pinned) return -1;
             if (!a.Pinned && b.Pinned) return 1;
@@ -61,7 +62,7 @@ router.get("/", async (req, res) => {
 
     const boardVisibleCounts = {};
     let snoozedCount = 0;
-    KANBAN_COLUMNS.forEach((col) => {
+    columns.forEach(({ key: col }) => {
         boardVisibleCounts[col] = board[col].filter((c) => !isSnoozeActiveOnCard(c)).length;
         snoozedCount += board[col].filter((c) => isSnoozeActiveOnCard(c)).length;
     });
@@ -75,7 +76,8 @@ router.get("/", async (req, res) => {
     const name = String(profile.Name || "").trim();
     res.render("board", {
         deskTitle: name ? `${name}'s Desk` : "My Desk",
-        columnLabels: parseColumnLabels(profile.ColumnLabels),
+        columns,
+        columnLabels: columnLabels(columns),
         linkRules,
         board,
         boardVisibleCounts,
@@ -91,6 +93,9 @@ router.get("/", async (req, res) => {
 
 router.post("/move", (req, res) => {
     const { title, newStatus } = req.body;
+    if (!isValidStatus(newStatus)) {
+        return res.status(400).json({ error: "Unknown column" });
+    }
 
     const row = findCard(req.body);
     if (!row) {

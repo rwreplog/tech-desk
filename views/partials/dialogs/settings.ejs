@@ -152,16 +152,13 @@
             </div>
             <div class="settings-panel" role="tabpanel" id="settingsPanel-board" aria-labelledby="settingsTab-board" data-settings-panel="board" hidden>
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionColumns" open>
-                    <summary class="profile-card-summary" id="profileSectionColumns"><i data-lucide="columns-3" class="icon-sm" aria-hidden="true"></i> Column names</summary>
+                    <summary class="profile-card-summary" id="profileSectionColumns"><i data-lucide="columns-3" class="icon-sm" aria-hidden="true"></i> Columns</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">Rename the three columns. Cards keep their place; only the displayed names change.</p>
+                    <p class="profile-card-desc">Rename columns, or add in-progress columns between the first and last (e.g. <em>Review</em>, <em>Blocked</em>). They all behave like Doing: aging, the WIP hint and the standup's "Today". Removing one moves its cards to the column before it.</p>
                     <div class="profile-subsection">
-                                                                        <label class="profile-field-label" for="columnLabelTodo">First column</label>
-                        <input type="text" id="columnLabelTodo" class="profile-text-input" maxlength="24" placeholder="To Do" />
-                        <label class="profile-field-label" for="columnLabelDoing">In-progress column</label>
-                        <input type="text" id="columnLabelDoing" class="profile-text-input" maxlength="24" placeholder="Doing" />
-                        <label class="profile-field-label" for="columnLabelDone">Finished column</label>
-                        <input type="text" id="columnLabelDone" class="profile-text-input" maxlength="24" placeholder="Done" />
+                        <ol class="columns-editor" id="columnsEditor" aria-label="Board columns"></ol>
+                        <button type="button" class="label-palette-add-btn" id="addColumnBtn"><i data-lucide="plus" class="icon-sm"></i> Add column</button>
+                        <p class="input-hint" id="columnsEditorHint">Adding, removing or reordering columns applies when you close Settings (the board reloads).</p>
                     </div>
                     </div>
                 </details>

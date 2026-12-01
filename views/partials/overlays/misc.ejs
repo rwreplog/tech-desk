@@ -16,8 +16,9 @@
     <button class="context-item" data-action="snooze"><i data-lucide="moon" class="icon-sm"></i> Snooze…</button>
     <div class="context-divider"></div>
     <div class="context-group-label">Move</div>
-    <button class="context-item" data-action="move-doing"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="Doing"><%= (locals.columnLabels || {}).Doing || "Doing" %></span></button>
-    <button class="context-item" data-action="move-done"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="Done"><%= (locals.columnLabels || {}).Done || "Done" %></span></button>
+    <% (locals.columns || []).forEach((c) => { %>
+    <button class="context-item" data-action="move" data-move-to="<%= c.key %>"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="<%= c.key %>"><%= c.label %></span></button>
+    <% }) %>
     <div class="context-divider"></div>
     <button class="context-item" data-action="archive"><i data-lucide="archive" class="icon-sm"></i> Archive</button>
     <button class="context-item danger" data-action="delete"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>

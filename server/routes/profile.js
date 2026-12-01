@@ -12,9 +12,10 @@ const {
     parseRecurringChecklistDays,
     parseRecurringChecklistItems,
     clampUIFontScalePct,
-    normalizeTimeZone,
-    parseColumnLabels
+    normalizeTimeZone
 } = require("../lib/settings");
+const { getColumns, columnLabels: labelsOf, normalizeColumnsInput, fallbackFor } = require("../lib/columns");
+const { cardOps, activityOps } = require("../db");
 const { parseLabelPalette } = require("../lib/labels");
 const { normalizeHolidayRegion } = require("../lib/holidays");
 const { getCardLinksModule } = require("../lib/cards");
@@ -31,7 +32,8 @@ router.get("/profile", async (req, res) => {
         timeZone: String(profile.TimeZone || "").trim() ? normalizeTimeZone(profile.TimeZone) : "",
         effectiveTimeZone: normalizeTimeZone(profile.TimeZone),
         holidayRegion: normalizeHolidayRegion(profile.HolidayRegion),
-        columnLabels: parseColumnLabels(profile.ColumnLabels),
+        columns: getColumns().map(({ key, label, kind }) => ({ key, label, kind })),
+        columnLabels: labelsOf(),
         linkRules: normalizeLinkRules(profile.LinkRules),
         enableMusic: (profile.EnableMusic ?? 1) == 1,
         enableDueReminders: profile.EnableDueReminders == 1,
@@ -79,9 +81,43 @@ router.post("/profile", async (req, res) => {
         enableWeeklyCsvExport, weeklyCsvExportHour, weeklyCsvExportMinute, uiFontScalePct,
         enableRecurringChecklist, recurringChecklistTitle, recurringChecklistSchedule,
         recurringChecklistDays, recurringChecklistHour, recurringChecklistMinute, recurringChecklistItems,
-        timeZone, holidayRegion, columnLabels, linkRules,
+        timeZone, holidayRegion, columnLabels, columns, linkRules,
         enableMusic, enableDueReminders, calendarFeeds } = req.body;
     const { normalizeLinkRules } = await getCardLinksModule();
+
+    // Columns: [{ key?, label }] in board order (first To Do, last Done). Cards in removed columns
+    // move to the nearest column before them. Older clients send only columnLabels (renames).
+    let columnsJson;
+    let labelsJson;
+    if (Array.isArray(columns)) {
+        const before = getColumns();
+        // columnLabels alongside columns (older clients echo GET /profile back): its renames win.
+        const withRenames =
+            columnLabels && typeof columnLabels === "object"
+                ? columns.map((c) => (c && c.key && columnLabels[c.key] ? { ...c, label: columnLabels[c.key] } : c))
+                : columns;
+        const { columns: next, removed } = normalizeColumnsInput(withRenames, before);
+        for (const key of removed) {
+            const target = fallbackFor(key, before, next);
+            const moved = cardOps.getAll().filter((r) => String(r.Status || "").trim() === key);
+            for (const r of moved) cardOps.updateStatus(r.ID, target, r.CompletedAt || "", {});
+            if (moved.length) {
+                activityOps.create({
+                    action: "Column removed",
+                    card_title: key,
+                    details: `${moved.length} card(s) moved to ${target}`,
+                    timestamp: new Date().toISOString()
+                });
+            }
+        }
+        columnsJson = JSON.stringify(next.map(({ key, label }) => ({ key, label })));
+        labelsJson = JSON.stringify(labelsOf(next));
+    } else if (columnLabels && typeof columnLabels === "object") {
+        const renamed = getColumns().map((c) => ({ key: c.key, label: columnLabels[c.key] ?? c.label }));
+        const { columns: next } = normalizeColumnsInput(renamed);
+        columnsJson = JSON.stringify(next.map(({ key, label }) => ({ key, label })));
+        labelsJson = JSON.stringify(labelsOf(next));
+    }
 
     profileOps.update({
         name: name !== undefined ? name : "",
@@ -114,7 +150,8 @@ router.post("/profile", async (req, res) => {
         // Blank stays blank so the desk keeps following the server's zone if the machine moves.
         time_zone: timeZone === undefined ? undefined : String(timeZone).trim() ? normalizeTimeZone(timeZone) : "",
         holiday_region: holidayRegion !== undefined ? normalizeHolidayRegion(holidayRegion) : undefined,
-        column_labels: columnLabels !== undefined ? JSON.stringify(parseColumnLabels(columnLabels)) : undefined,
+        column_labels: labelsJson,
+        columns: columnsJson,
         link_rules: linkRules !== undefined ? JSON.stringify(normalizeLinkRules(linkRules)) : undefined,
         enable_music: enableMusic !== undefined ? (enableMusic ? 1 : 0) : undefined,
         enable_due_reminders: enableDueReminders !== undefined ? (enableDueReminders ? 1 : 0) : undefined,

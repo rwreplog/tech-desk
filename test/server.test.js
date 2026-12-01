@@ -251,3 +251,32 @@ test("web push: key, subscription validation, unreachable endpoints don't break 
     await api("POST", "/push/unsubscribe", { endpoint: sub.endpoint });
     assert.equal((await api("POST", "/push/status", { endpoint: sub.endpoint })).json.subscribed, false);
 });
+
+test("columns: add an in-progress column, use it, rename it, remove it (cards move back)", async () => {
+    const base = (await api("GET", "/profile")).json;
+    const cols = base.columns.map(({ key, label }) => ({ key, label }));
+    const withReview = [...cols.slice(0, -1), { label: "Review" }, cols[cols.length - 1]];
+    await api("POST", "/profile", { ...base, columns: withReview });
+    const after = (await api("GET", "/profile")).json.columns;
+    assert.deepEqual(after.map((c) => [c.key, c.kind]), [["To Do", "todo"], ["Doing", "doing"], ["Review", "doing"], ["Done", "done"]]);
+
+    const card = await api("POST", "/create", { title: "Needs review", status: "To Do" });
+    assert.equal((await api("POST", "/move", { id: card.json.id, newStatus: "Review" })).status, 200);
+    assert.equal((await api("POST", "/move", { id: card.json.id, newStatus: "Nope" })).status, 400);
+    const page = (await api("GET", "/")).text;
+    assert.match(page, /data-column="Review" data-kind="doing"/);
+    const stats = (await api("GET", "/stats")).json;
+    assert.ok(stats.doing >= 1, "in-progress count includes the new column");
+
+    // rename keeps the key (cards stay put)
+    const renamed = after.map((c) => ({ key: c.key, label: c.key === "Review" ? "Code review" : c.label }));
+    await api("POST", "/profile", { ...base, columns: renamed });
+    const r2 = (await api("GET", "/profile")).json;
+    assert.equal(r2.columnLabels.Review, "Code review");
+    assert.equal((await api("GET", "/board-sync")).json.cards.find((c) => c.id === card.json.id).status, "Review");
+
+    // remove → its cards move to the column before it
+    await api("POST", "/profile", { ...base, columns: renamed.filter((c) => c.key !== "Review") });
+    assert.deepEqual((await api("GET", "/profile")).json.columns.map((c) => c.key), ["To Do", "Doing", "Done"]);
+    assert.equal((await api("GET", "/board-sync")).json.cards.find((c) => c.id === card.json.id).status, "Doing");
+});

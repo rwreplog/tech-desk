@@ -560,3 +560,31 @@ export function positionFloatingMenu(el, clientX, clientY, padding = 8) {
     el.style.top = `${Math.round(top)}px`;
     el.style.visibility = prevVisibility;
 }
+
+
+/** Board columns in order: [{ key, label, kind: "todo"|"doing"|"done" }] (Settings → Board → Columns). */
+export function getBoardColumns() {
+    const cols = typeof window !== "undefined" ? window.__columns : null;
+    if (Array.isArray(cols) && cols.length) return cols;
+    return [
+        { key: "To Do", label: "To Do", kind: "todo" },
+        { key: "Doing", label: "Doing", kind: "doing" },
+        { key: "Done", label: "Done", kind: "done" }
+    ];
+}
+
+/** Column keys in board order. */
+export function columnKeys() {
+    return getBoardColumns().map((c) => c.key);
+}
+
+/** Keys of the in-progress columns (everything between To Do and Done). */
+export function doingKeys() {
+    return getBoardColumns()
+        .filter((c) => c.kind === "doing")
+        .map((c) => c.key);
+}
+
+export function isDoingStatus(status) {
+    return doingKeys().includes(String(status ?? ""));
+}

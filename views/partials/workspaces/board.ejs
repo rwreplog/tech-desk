@@ -33,9 +33,10 @@
                     <span class="stat-pill__value" id="statToDo">-</span>
                     <span class="stat-pill__label" data-column-label="To Do"><%= (locals.columnLabels || {})["To Do"] || "To Do" %></span>
                 </div>
-                <div class="stat-pill" title="Cards in the Doing column.">
+                <% const _doingCols = (locals.columns || []).filter((c) => c.kind === "doing"); %>
+                <div class="stat-pill" title="Cards in progress (<%= _doingCols.map((c) => c.label).join(", ") || "no in-progress columns" %>).">
                     <span class="stat-pill__value" id="statDoing">-</span>
-                    <span class="stat-pill__label" data-column-label="Doing"><%= (locals.columnLabels || {}).Doing || "Doing" %></span>
+                    <span class="stat-pill__label"<%- _doingCols.length === 1 ? ` data-column-label="${_doingCols[0].key.replace(/"/g, "&quot;")}"` : "" %>><%= _doingCols.length === 1 ? _doingCols[0].label : "In progress" %></span>
                 </div>
                 <div class="stat-pill" title="Cards in the Done column.">
                     <span class="stat-pill__value" id="statDone">-</span>
@@ -86,14 +87,15 @@
     </div>
 </div>
 
-<main class="board" id="mainContent" role="main" aria-label="Kanban board">
-    <% for (const column in board) { %>
-        <div class="column" data-column="<%= column %>">
+<main class="board" id="mainContent" role="main" aria-label="Kanban board" style="--board-columns: <%= Object.keys(board).length %>">
+    <% const _kinds = Object.fromEntries((locals.columns || []).map((c) => [c.key, c.kind])); %>
+    <% for (const column in board) { const kind = _kinds[column] || (column === "To Do" ? "todo" : column === "Done" ? "done" : "doing"); %>
+        <div class="column" data-column="<%= column %>" data-kind="<%= kind %>">
             <div class="column-header">
                 <h2>
-                    <% if (column === "To Do") { %><i data-lucide="clipboard-list" class="icon-md"></i><% } %>
-                    <% if (column === "Doing") { %><i data-lucide="hammer" class="icon-md"></i><% } %>
-                    <% if (column === "Done") { %><i data-lucide="check-circle-2" class="icon-md"></i><% } %>
+                    <% if (kind === "todo") { %><i data-lucide="clipboard-list" class="icon-md"></i><% } %>
+                    <% if (kind === "doing") { %><i data-lucide="hammer" class="icon-md"></i><% } %>
+                    <% if (kind === "done") { %><i data-lucide="check-circle-2" class="icon-md"></i><% } %>
                     <span class="column-title-text" data-column-label="<%= column %>"><%= (locals.columnLabels || {})[column] || column %></span> <span class="card-count"><%= typeof boardVisibleCounts !== 'undefined' ? boardVisibleCounts[column] : board[column].length %></span><% const _sn = board[column].length - (typeof boardVisibleCounts !== 'undefined' ? boardVisibleCounts[column] : board[column].length); if (_sn > 0) { %><span class="column-snoozed-badge" title="<%= _sn %> snoozed (hidden)">+<%= _sn %></span><% } %>
                 </h2>
                 <div class="column-header-actions">
@@ -108,28 +110,28 @@
                 <p class="column-filter-empty-text">No cards match this filter</p>
             </div>
 
-            <div class="cards" data-status="<%= column %>">
+            <div class="cards" data-status="<%= column %>" data-kind="<%= kind %>">
                 <div class="cards-drop-hint" aria-hidden="true"><i data-lucide="arrow-down" class="icon-sm"></i> Drop here</div>
                 <% if (board[column].length === 0) { %>
                 <div class="empty-state">
                     <span class="empty-icon">
-                        <% if (column === "To Do") { %><i data-lucide="sparkles" class="icon-xl"></i><% } %>
-                        <% if (column === "Doing") { %><i data-lucide="rocket" class="icon-xl"></i><% } %>
-                        <% if (column === "Done") { %><i data-lucide="party-popper" class="icon-xl"></i><% } %>
+                        <% if (kind === "todo") { %><i data-lucide="sparkles" class="icon-xl"></i><% } %>
+                        <% if (kind === "doing") { %><i data-lucide="rocket" class="icon-xl"></i><% } %>
+                        <% if (kind === "done") { %><i data-lucide="party-popper" class="icon-xl"></i><% } %>
                     </span>
                     <span class="empty-text">
-                        <% if (column === "To Do") { %>Your board is clear — add something to get started.<% } %>
-                        <% if (column === "Doing") { %>Nothing in progress yet.<% } %>
-                        <% if (column === "Done") { %>No wins yet — finish a card to see it here.<% } %>
+                        <% if (kind === "todo") { %>Your board is clear — add something to get started.<% } %>
+                        <% if (kind === "doing") { %>Nothing in progress yet.<% } %>
+                        <% if (kind === "done") { %>No wins yet — finish a card to see it here.<% } %>
                     </span>
                     <span class="empty-hint">
-                        <% if (column === "To Do") { %>Capture ideas, tasks, or links as cards.<% } %>
-                        <% if (column === "Doing") { %>Drag a card here when you start working.<% } %>
-                        <% if (column === "Done") { %>Small tasks count. Try a quick win.<% } %>
+                        <% if (kind === "todo") { %>Capture ideas, tasks, or links as cards.<% } %>
+                        <% if (kind === "doing") { %>Drag a card here when you start working.<% } %>
+                        <% if (kind === "done") { %>Small tasks count. Try a quick win.<% } %>
                     </span>
-                    <% if (column === "To Do") { %><button type="button" class="empty-cta-btn" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button><% } %>
-                    <% if (column === "Doing") { %><button type="button" class="empty-cta-btn empty-cta-btn--subtle" data-empty-scroll-todo><i data-lucide="clipboard-list" class="icon-sm"></i> Pick from To Do</button><% } %>
-                    <% if (column === "Done") { %><button type="button" class="empty-cta-btn empty-cta-btn--subtle" data-empty-quick-win><i data-lucide="trophy" class="icon-sm"></i> Find a quick win</button><% } %>
+                    <% if (kind === "todo") { %><button type="button" class="empty-cta-btn" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button><% } %>
+                    <% if (kind === "doing") { %><button type="button" class="empty-cta-btn empty-cta-btn--subtle" data-empty-scroll-todo><i data-lucide="clipboard-list" class="icon-sm"></i> Pick from To Do</button><% } %>
+                    <% if (kind === "done") { %><button type="button" class="empty-cta-btn empty-cta-btn--subtle" data-empty-quick-win><i data-lucide="trophy" class="icon-sm"></i> Find a quick win</button><% } %>
                 </div>
                 <% } %>
                 <% 

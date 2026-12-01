@@ -3,6 +3,7 @@
  * today or overdue, at most once per card per day, while the desk is open in a tab or installed as an app.
  */
 import { userProfile } from "./profile.js";
+import { isDoingStatus } from "./utils.js";
 
 const LS_SENT = "kanban-due-reminders-sent";
 const CHECK_MS = 5 * 60 * 1000;
@@ -137,7 +138,7 @@ export async function checkDueReminders() {
     const sent = readSent(today);
     const due = cards.filter(
         (c) =>
-            (c.status === "To Do" || c.status === "Doing") &&
+            (c.status === "To Do" || isDoingStatus(c.status)) &&
             !c.snoozed &&
             /^\d{4}-\d{2}-\d{2}/.test(c.dueDate || "") &&
             c.dueDate.slice(0, 10) <= today &&

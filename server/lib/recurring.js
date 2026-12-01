@@ -3,6 +3,7 @@
  * If the previous card from a rule is still open, no duplicate is added; the day is skipped.
  */
 const { cardOps, recurringOps, activityOps } = require("../db");
+const { isOpenStatus } = require("./columns");
 const { zonedDateString } = require("./time-zone");
 const { normalizeCardStatus } = require("./cards");
 
@@ -128,7 +129,7 @@ function lastCardStillOpen(row) {
     const card = cardOps.getById(Number(row.LastCardId));
     if (!card) return false;
     const st = normalizeCardStatus(card.Status);
-    return st === "To Do" || st === "Doing";
+    return isOpenStatus(st);
 }
 
 /** Creates today's cards for every due rule. Returns the number of cards created. */

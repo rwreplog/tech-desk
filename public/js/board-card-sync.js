@@ -1,8 +1,8 @@
 import { activeDaysFromCardDataset } from "./utils.js";
 import { syncCardStatusBadges } from "./labels.js";
+import { columnKeys, isDoingStatus } from "./utils.js";
 
 /** Column order for board quick-move buttons (must match board.js). */
-const COLUMN_ORDER = ["To Do", "Doing", "Done"];
 
 /** Left grip — same Lucide icon as link library / music library drag handles. */
 export const CARD_DRAG_HANDLE_HTML = `<span class="card-drag-handle" data-drag-handle aria-label="Drag to move" title="Drag to move"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>`;
@@ -56,12 +56,12 @@ export function syncCardDomAfterStatusChange(card, newStatus) {
     const isParked = card.classList.contains("parked") || card.dataset.parked === "1";
     card.classList.toggle("aging", !isParked && dayCount >= 7 && notDone);
     card.classList.toggle("stale", !isParked && dayCount >= 14 && notDone);
-    card.classList.toggle("card--doing", newStatus === "Doing");
+    card.classList.toggle("card--doing", isDoingStatus(newStatus));
 
     const header = card.querySelector(".card-header");
     const titleRow = card.querySelector(".card-title-row");
     const existingCue = header?.querySelector(".card-flow-cue--doing");
-    if (newStatus === "Doing" && header && titleRow && !existingCue) {
+    if (isDoingStatus(newStatus) && header && titleRow && !existingCue) {
         const div = document.createElement("div");
         div.className = "card-flow-cue card-flow-cue--doing";
         div.setAttribute("aria-label", "In Doing column, in progress");
@@ -70,15 +70,16 @@ export function syncCardDomAfterStatusChange(card, newStatus) {
             '<i data-lucide="hammer" class="icon-sm" aria-hidden="true"></i><span>In progress</span>';
         header.insertBefore(div, titleRow);
         if (typeof lucide !== "undefined") lucide.createIcons({ node: div });
-    } else if (newStatus !== "Doing" && existingCue) {
+    } else if (!isDoingStatus(newStatus) && existingCue) {
         existingCue.remove();
     }
 
-    const colIdx = COLUMN_ORDER.indexOf(newStatus);
+    const order = columnKeys();
+    const colIdx = order.indexOf(newStatus);
     const prevBtn = card.querySelector('.move-btn[data-direction="prev"]');
     const nextBtn = card.querySelector('.move-btn[data-direction="next"]');
     if (prevBtn) prevBtn.disabled = colIdx <= 0;
-    if (nextBtn) nextBtn.disabled = colIdx < 0 || colIdx >= COLUMN_ORDER.length - 1;
+    if (nextBtn) nextBtn.disabled = colIdx < 0 || colIdx >= order.length - 1;
 
     const subtasksEl = card.querySelector(".card-content .subtasks");
     if (subtasksEl) subtasksEl.hidden = newStatus === "Done";
@@ -99,7 +100,7 @@ export function syncCardDomAfterStatusChange(card, newStatus) {
     }
 
     const existingFocusBtn = card.querySelector(".focus-timer-btn");
-    if (newStatus === "Doing" && !existingFocusBtn) {
+    if (isDoingStatus(newStatus) && !existingFocusBtn) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "focus-timer-btn";
@@ -110,7 +111,7 @@ export function syncCardDomAfterStatusChange(card, newStatus) {
         if (minimizeBtn) card.insertBefore(btn, minimizeBtn);
         else card.prepend(btn);
         if (typeof lucide !== "undefined") lucide.createIcons({ node: btn });
-    } else if (newStatus !== "Doing" && existingFocusBtn) {
+    } else if (!isDoingStatus(newStatus) && existingFocusBtn) {
         existingFocusBtn.remove();
     }
 }
