@@ -227,3 +227,14 @@ test("export everything as JSON; import cards from CSV and Trello", async () => 
     assert.equal(bad.status, 400);
     assert.match(bad.json.error, /Trello/);
 });
+
+test("board HTML escapes card text and board-sync?full=1 returns whole rows", async () => {
+    const created = await api("POST", "/create", { title: '<script>alert("x")</script>', status: "To Do" });
+    assert.ok(created.json.card && created.json.card.ID === created.json.id, "create returns the stored row");
+    const page = await api("GET", "/");
+    assert.ok(!page.text.includes('<script>alert("x")</script>'));
+    assert.ok(page.text.includes("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;"));
+    const sync = await api("GET", "/board-sync?full=1");
+    const row = sync.json.cards.find((c) => c.id === created.json.id)?.row;
+    assert.equal(row?.Title, '<script>alert("x")</script>');
+});

@@ -623,7 +623,7 @@ function highlightText(el, query) {
     });
 }
 
-function applyFilters() {
+export function applyFilters() {
     const searchInput = document.getElementById("searchInput");
     const query = searchInput.value.toLowerCase().trim();
     const cards = document.querySelectorAll(".card");

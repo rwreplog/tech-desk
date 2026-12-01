@@ -1,7 +1,14 @@
-/** Inline emphasis, links, code (no block structure). */
+/**
+ * Inline emphasis, links, code (no block structure). Escapes HTML first: callers assign the result to
+ * innerHTML, and descriptions / notes are user text (a literal "<img onerror=…>" must stay text).
+ */
 export function parseInlineMarkdown(text) {
     if (!text) return '';
-    return text
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
         .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>')

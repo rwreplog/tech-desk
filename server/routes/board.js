@@ -4,6 +4,7 @@ const { mergeCardLinkFields, cardOps, profileOps, recurringOps } = require("../d
 const { runAutoArchiveStaleDone } = require("../lib/auto-archive");
 const {
     getCardLinksModule,
+    getCardRenderModule,
     KANBAN_COLUMNS,
     normalizeCardStatus,
     isBoardKanbanRow,
@@ -68,6 +69,7 @@ router.get("/", async (req, res) => {
     const profile = profileOps.get();
     const labelPalette = parseLabelPalette(profile.LabelPalette);
     const cardLinks = await getCardLinksModule();
+    const { renderCardHtml } = await getCardRenderModule();
     const linkRules = cardLinks.normalizeLinkRules(profile.LinkRules);
     cardLinks.setLinkRules(linkRules);
     const name = String(profile.Name || "").trim();
@@ -82,7 +84,8 @@ router.get("/", async (req, res) => {
         labelChipStyle,
         resolveLabelColor: (labelName) => findPaletteColorForLabelName(labelPalette, labelName),
         buildCardLinksHtml: cardLinks.buildCardLinksHtml,
-        collectCardLinkUrls: cardLinks.collectCardLinkUrls
+        collectCardLinkUrls: cardLinks.collectCardLinkUrls,
+        renderCard: (card, column, columnLabels) => renderCardHtml(card, { column, columnLabels, palette: labelPalette })
     });
 });
 
@@ -206,6 +209,7 @@ router.post("/create", (req, res) => {
 
     res.json({
         id: result.lastInsertRowid,
+        card: cardToFrontend(cardOps.getById(result.lastInsertRowid)),
         recurringRule,
         createdAt,
         statusEnteredAt: createdAt,
@@ -358,7 +362,9 @@ router.get("/board-sync", (req, res) => {
             title: row.Title,
             status: normalizeCardStatus(row.Status),
             dueDate: row.DueDate ? String(row.DueDate) : "",
-            snoozed: isSnoozeActiveOnCard(row)
+            snoozed: isSnoozeActiveOnCard(row),
+            // ?full=1: the whole row, for live board updates (card-render.js draws it)
+            ...(req.query.full === "1" ? { row: cardToFrontend(row) } : {})
         }));
     res.json({ cards });
 });

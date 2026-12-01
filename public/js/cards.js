@@ -1,6 +1,7 @@
 import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from './ui.js';
 import { logActivity, addXP } from './gamification.js';
 import { celebrateTaskComplete } from './completion-celebrations.js';
+import { rerenderCardInPlace } from './card-dom.js';
 import { loadStats, updateCardCounts } from './stats.js';
 import { recordCardDeleteUndo } from './destructive-undo.js';
 import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from './utils.js';
@@ -12,114 +13,15 @@ import { buildSubtaskRingHtml, syncSubtaskRingOnCard, parseSubtaskCounts, setSub
 import { buildSubtasksBlockHtml, parseSubtaskListFromStored } from './subtasks-inline.js';
 
 function applyCardUpdate(card, updateData, result) {
-    if (result?.card) {
-        const fc = result.card;
-        if (fc.IsParked !== undefined) {
-            card.dataset.parked = fc.IsParked === "1" ? "1" : "";
-            card.dataset.parkedAt = fc.ParkedAt || "";
-            card.dataset.parkedMsAccum = fc.ParkedMsAccum != null ? String(fc.ParkedMsAccum) : "0";
-        }
-    }
-    card.dataset.title = updateData.title;
-    card.dataset.description = updateData.description;
-    card.dataset.priority = updateData.priority;
-    card.dataset.dueDate = updateData.dueDate || '';
-    card.dataset.notes = updateData.notes;
-    card.dataset.subtasks = result.card.Subtasks || '';
-    card.dataset.labels = updateData.labels || '';
-    card.dataset.links = updateData.links || '';
-    card.dataset.snoozeUntil = updateData.snoozeUntil || "";
-    card.dataset.tags = result.card.Tags != null ? String(result.card.Tags) : "";
-    card.dataset.completedAt = result.card.CompletedAt != null ? String(result.card.CompletedAt) : "";
-
-    const priorityBadge = priorityBadgeHtml(updateData.priority);
-
-    let dueDateHtml = '';
-    if (updateData.dueDate) {
-        const dueDate = new Date(updateData.dueDate);
-        const now = new Date();
-        const isOverdue = dueDate < now;
-        const isDueSoon = !isOverdue && (dueDate - now) < (3 * 24 * 60 * 60 * 1000);
-        const dueDateClass = isOverdue ? 'overdue' : isDueSoon ? 'due-soon' : 'on-track';
-        dueDateHtml = `<div class="due-date ${dueDateClass}">Due ${dueDate.toLocaleDateString()}</div>`;
-    }
-
-    const labelsHtml = buildCardLabelsHtml(updateData.labels || '');
-    const linksHtml = buildCardLinksHtml(updateData.links || '');
-    const column = card.closest('.column')?.dataset.column || '';
-
-    let subtasksHtml = '';
-    if (column !== 'Done') {
-        const subtaskList = parseSubtaskListFromStored(result.card.Subtasks || '');
-        subtasksHtml = buildSubtasksBlockHtml(subtaskList);
-    }
-    const subCounts = parseSubtaskCounts(result.card.Subtasks || '');
-    const subtaskRingHtml = column !== 'Done' ? buildSubtaskRingHtml(subCounts.completed, subCounts.total) : '';
-
-    const moveBtns = card.querySelector('.card-move-btns');
-    const isPinned = card.dataset.pinned === '1';
-    const isBlocker = card.dataset.blocker === '1';
-    const isParked = card.dataset.parked === '1';
-    const isMinimized = card.classList.contains('minimized');
-    const hasNotes = cardHasNotes(updateData.notes);
-    const signalsBlock = buildCardSignalsBlockHtml({
-        isBlocker,
-        isParked,
-        hasNotes,
-        isSnoozed: isSnoozeActiveOnClient(card),
-        isPinned: card.dataset.pinned === "1"
-    });
-    const hasAttachments = Boolean((labelsHtml && labelsHtml.length) || (linksHtml && linksHtml.length));
-    const descTrim = (updateData.description || '').trim();
-    const metaParts = [];
-    if (!isMinimized && signalsBlock) metaParts.push(signalsBlock);
-    if (dueDateHtml) metaParts.push(dueDateHtml);
-    const timeInColumnEl = card.querySelector('.time-in-column');
-    if (timeInColumnEl) metaParts.push(timeInColumnEl.outerHTML);
-    if (card.dataset.created) {
-        metaParts.push(
-            `<div class="card-date"><i data-lucide="calendar-plus" class="icon-sm"></i> ${new Date(card.dataset.created).toLocaleDateString()}</div>`
-        );
-    }
-    const completedEl = card.querySelector('.completed-date');
-    if (completedEl) metaParts.push(completedEl.outerHTML);
-    const metaStripHtml = metaParts.length ? `<div class="card-meta-strip">${metaParts.join('')}</div>` : '';
-
-    card.innerHTML = `
-        ${CARD_DRAG_HANDLE_HTML}
-        ${column === "Doing" ? `<button type="button" class="focus-timer-btn" title="Focus timer" aria-label="Open focus timer for this card"><i data-lucide="timer" class="icon-sm" aria-hidden="true"></i></button>` : ""}
-        <button class="minimize-btn" title="${isMinimized ? 'Maximize' : 'Minimize'}">${isMinimized ? '+' : '−'}</button>
-        <div class="card-actions">
-            <button class="hidden card-action-btn blocker-btn" title="${isBlocker ? 'Remove blocker' : 'Mark as blocker'}">B</button>
-            <button class="hidden card-action-btn pin-btn" title="${isPinned ? 'Unpin' : 'Pin to top'}">P</button>
-            <button class="hidden card-action-btn snooze-btn" type="button" title="Snooze (hide until date)">Z</button>
-            <button class="hidden card-action-btn edit-btn" title="Edit">E</button>
-            <button class="hidden card-action-btn delete-btn" title="Delete">×</button>
-        </div>
-        <div class="card-header">
-            <div class="card-title-row">
-                <strong class="card-title-text">${updateData.title}</strong>
-                ${subtaskRingHtml}
-                ${isMinimized ? signalsBlock : ''}
-                <div class="card-title-badges">${priorityBadge}</div>
-            </div>
-        </div>
-        <div class="card-content">
-            ${hasAttachments ? `<div class="card-attachments">${labelsHtml}${linksHtml}</div>` : ''}
-            ${descTrim ? `<p class="card-description">${parseMarkdown(updateData.description)}</p>` : ''}
-            ${subtasksHtml}
-            ${metaStripHtml}
-        </div>
-        ${moveBtns ? moveBtns.outerHTML : ''}
-    `;
-
-    if (isMinimized) card.classList.add('minimized');
-    card.classList.toggle('parked', card.dataset.parked === '1');
-    card.classList.toggle('card--has-notes', hasNotes);
+    const column = card.closest(".column")?.dataset.column || "";
+    if (!result?.card) return;
+    const wasMinimized = card.classList.contains("minimized");
+    rerenderCardInPlace(card, result.card, column);
+    applyCardMinimizedUI(card, wasMinimized);
     syncCardSnoozeClass(card);
     refreshSnoozedBanner();
     updateColumnHeaderCounts();
-    if (typeof lucide !== 'undefined') lucide.createIcons();
+    if (typeof lucide !== "undefined") lucide.createIcons({ node: card });
     if (column) syncCardDomAfterStatusChange(card, column);
     loadStats();
 }

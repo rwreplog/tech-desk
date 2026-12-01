@@ -7,6 +7,15 @@ const CARD_LINKS_MODULE_URL = pathToFileURL(path.join(PUBLIC_DIR, "js/card-links
 
 let cardLinksModulePromise = null;
 
+let cardRenderModulePromise = null;
+/** public/js/card-render.js — the shared card template (server + browser). */
+function getCardRenderModule() {
+    if (!cardRenderModulePromise) {
+        cardRenderModulePromise = import(CARD_LINKS_MODULE_URL.replace(/card-links\.js$/, "card-render.js"));
+    }
+    return cardRenderModulePromise;
+}
+
 function getCardLinksModule() {
     if (!cardLinksModulePromise) {
         cardLinksModulePromise = import(CARD_LINKS_MODULE_URL);
@@ -157,6 +166,7 @@ function activeDaysInColumnFromRow(row) {
 }
 
 module.exports = {
+    getCardRenderModule,
     getCardLinksModule,
     KANBAN_COLUMNS,
     normalizeCardStatus,
