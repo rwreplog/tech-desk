@@ -928,6 +928,59 @@ function deskNoteRowHtml(f) {
         </li>`;
 }
 
+/** The note titled "Scratchpad" (made from the old scratchpad) is pinned above the folders as a sticky. */
+function isScratchpadNote(f) {
+    return String(f?.title || "").trim().toLowerCase() === "scratchpad";
+}
+
+/** First line of a note's text, without Markdown markers, for the sticky's preview. */
+function notePreviewLine(body) {
+    const line = String(body || "")
+        .split("\n")
+        .map((l) => l.replace(/^\s*(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?|\d+\.\s+|>\s*)/, "").replace(/[*_`~]/g, "").trim())
+        .find(Boolean);
+    return line ? (line.length > 90 ? `${line.slice(0, 90)}…` : line) : "";
+}
+
+function scratchpadStickyHtml(f) {
+    if (!f) {
+        return `<button type="button" class="desk-files-scratchpad desk-files-scratchpad--new" data-scratch-create>
+            <span class="desk-files-scratchpad-icon" aria-hidden="true"><i data-lucide="sticky-note" class="icon-sm"></i></span>
+            <span class="desk-files-scratchpad-body">
+                <span class="desk-files-scratchpad-title">New scratchpad</span>
+                <span class="desk-files-scratchpad-preview">A quick place for loose thoughts</span>
+            </span>
+        </button>`;
+    }
+    const active = Number(f.id) === Number(currentId);
+    const preview = notePreviewLine(f.body);
+    return `<button type="button" class="desk-files-list-item desk-files-scratchpad${active ? " is-active" : ""}" data-id="${f.id}" aria-label="Scratchpad${preview ? `: ${escapeAttr(preview)}` : ""}">
+        <span class="desk-files-scratchpad-icon" aria-hidden="true"><i data-lucide="sticky-note" class="icon-sm"></i></span>
+        <span class="desk-files-scratchpad-body">
+            <span class="desk-files-scratchpad-title">${escapeHtml(f.title || "Scratchpad")}<span class="desk-files-scratchpad-date">${escapeHtml(formatRelative(f.updatedAt) || "")}</span></span>
+            <span class="desk-files-scratchpad-preview">${preview ? escapeHtml(preview) : "Empty — jot something down"}</span>
+        </span>
+    </button>`;
+}
+
+async function createScratchpad() {
+    try {
+        const res = await fetch("/desk-files/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: "Scratchpad", body: "", folder: "" })
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        fileSummaries.push(mergeSummaryFromData(data));
+        sortSummariesInPlace();
+        renderList();
+        await selectFile(data.id);
+    } catch {
+        showToast("Could not create the scratchpad", "error");
+    }
+}
+
 function groupSummariesByFolder(filtered) {
     const unfiled = [];
     const named = new Map();
@@ -990,8 +1043,11 @@ function renderList() {
         return;
     }
 
-    const { unfiled, names, named } = groupSummariesByFolder(filtered);
+    // The scratchpad sits above the folders (shown while searching only if it matches)
+    const scratch = fileSummaries.find(isScratchpadNote);
     const blocks = [];
+    if (!q || (scratch && filtered.includes(scratch))) blocks.push(scratchpadStickyHtml(scratch));
+    const { unfiled, names, named } = groupSummariesByFolder(filtered.filter((f) => f !== scratch));
     let panelIdx = 0;
 
     function pushGroup(key, label, files) {
@@ -1358,6 +1414,10 @@ export function initDeskFiles() {
             e.stopPropagation();
             const id = delBtn.getAttribute("data-id");
             if (id) void deleteFileById(id);
+            return;
+        }
+        if (e.target.closest("[data-scratch-create]")) {
+            void createScratchpad();
             return;
         }
         const btn = e.target.closest(".desk-files-list-item");
