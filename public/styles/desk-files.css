@@ -2133,3 +2133,17 @@ html[data-theme="dawn"] .desk-files-editor-meta .desk-files-note-folder-dd .desk
 .desk-files-tiptap a[href^="note:"] {
     --note-link-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3C/svg%3E");
 }
+
+/* Images in notes */
+.desk-files-tiptap img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0.6rem 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+}
+.desk-files-tiptap img.ProseMirror-selectednode {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}

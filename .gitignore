@@ -157,3 +157,6 @@ backups/
 
 # Web Push keys and subscriptions (server/lib/push.js)
 push.json
+
+# Images pasted into Notebook notes (stored next to the workbook)
+note-images/

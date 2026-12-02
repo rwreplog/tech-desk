@@ -16924,6 +16924,537 @@ function wrappingInputRule(config) {
     undoable: config.undoable
   });
 }
+var isTouchEvent = (e) => {
+  return "touches" in e;
+};
+var ResizableNodeView = class {
+  /**
+   * Creates a new ResizableNodeView instance.
+   *
+   * The constructor sets up the resize handles, applies initial sizing from
+   * node attributes, and configures all resize behavior options.
+   *
+   * @param options - Configuration options for the resizable node view
+   */
+  constructor(options) {
+    this.directions = ["bottom-left", "bottom-right", "top-left", "top-right"];
+    this.minSize = {
+      height: 8,
+      width: 8
+    };
+    this.preserveAspectRatio = false;
+    this.classNames = {
+      container: "",
+      wrapper: "",
+      handle: "",
+      resizing: ""
+    };
+    this.initialWidth = 0;
+    this.initialHeight = 0;
+    this.aspectRatio = 1;
+    this.isResizing = false;
+    this.activeHandle = null;
+    this.startX = 0;
+    this.startY = 0;
+    this.startWidth = 0;
+    this.startHeight = 0;
+    this.isShiftKeyPressed = false;
+    this.lastEditableState = void 0;
+    this.handleMap = /* @__PURE__ */ new Map();
+    this.handleMouseMove = (event) => {
+      if (!this.isResizing || !this.activeHandle) {
+        return;
+      }
+      const deltaX = event.clientX - this.startX;
+      const deltaY = event.clientY - this.startY;
+      this.handleResize(deltaX, deltaY);
+    };
+    this.handleTouchMove = (event) => {
+      if (!this.isResizing || !this.activeHandle) {
+        return;
+      }
+      const touch = event.touches[0];
+      if (!touch) {
+        return;
+      }
+      const deltaX = touch.clientX - this.startX;
+      const deltaY = touch.clientY - this.startY;
+      this.handleResize(deltaX, deltaY);
+    };
+    this.handleMouseUp = () => {
+      if (!this.isResizing) {
+        return;
+      }
+      const finalWidth = this.element.offsetWidth;
+      const finalHeight = this.element.offsetHeight;
+      this.onCommit(finalWidth, finalHeight);
+      this.isResizing = false;
+      this.activeHandle = null;
+      this.container.dataset.resizeState = "false";
+      if (this.classNames.resizing) {
+        this.container.classList.remove(this.classNames.resizing);
+      }
+      document.removeEventListener("mousemove", this.handleMouseMove);
+      document.removeEventListener("mouseup", this.handleMouseUp);
+      document.removeEventListener("keydown", this.handleKeyDown);
+      document.removeEventListener("keyup", this.handleKeyUp);
+    };
+    this.handleKeyDown = (event) => {
+      if (event.key === "Shift") {
+        this.isShiftKeyPressed = true;
+      }
+    };
+    this.handleKeyUp = (event) => {
+      if (event.key === "Shift") {
+        this.isShiftKeyPressed = false;
+      }
+    };
+    var _a, _b, _c, _d, _e2, _f;
+    this.node = options.node;
+    this.editor = options.editor;
+    this.element = options.element;
+    this.contentElement = options.contentElement;
+    this.getPos = options.getPos;
+    this.onResize = options.onResize;
+    this.onCommit = options.onCommit;
+    this.onUpdate = options.onUpdate;
+    if ((_a = options.options) == null ? void 0 : _a.min) {
+      this.minSize = {
+        ...this.minSize,
+        ...options.options.min
+      };
+    }
+    if ((_b = options.options) == null ? void 0 : _b.max) {
+      this.maxSize = options.options.max;
+    }
+    if ((_c = options == null ? void 0 : options.options) == null ? void 0 : _c.directions) {
+      this.directions = options.options.directions;
+    }
+    if ((_d = options.options) == null ? void 0 : _d.preserveAspectRatio) {
+      this.preserveAspectRatio = options.options.preserveAspectRatio;
+    }
+    if ((_e2 = options.options) == null ? void 0 : _e2.className) {
+      this.classNames = {
+        container: options.options.className.container || "",
+        wrapper: options.options.className.wrapper || "",
+        handle: options.options.className.handle || "",
+        resizing: options.options.className.resizing || ""
+      };
+    }
+    if ((_f = options.options) == null ? void 0 : _f.createCustomHandle) {
+      this.createCustomHandle = options.options.createCustomHandle;
+    }
+    this.wrapper = this.createWrapper();
+    this.container = this.createContainer();
+    this.applyInitialSize();
+    this.attachHandles();
+    this.editor.on("update", this.handleEditorUpdate.bind(this));
+  }
+  /**
+   * Returns the top-level DOM node that should be placed in the editor.
+   *
+   * This is required by the ProseMirror NodeView interface. The container
+   * includes the wrapper, handles, and the actual content element.
+   *
+   * @returns The container element to be inserted into the editor
+   */
+  get dom() {
+    return this.container;
+  }
+  get contentDOM() {
+    var _a;
+    return (_a = this.contentElement) != null ? _a : null;
+  }
+  handleEditorUpdate() {
+    const isEditable = this.editor.isEditable;
+    if (isEditable === this.lastEditableState) {
+      return;
+    }
+    this.lastEditableState = isEditable;
+    if (!isEditable) {
+      this.removeHandles();
+    } else if (isEditable && this.handleMap.size === 0) {
+      this.attachHandles();
+    }
+  }
+  /**
+   * Called when the node's content or attributes change.
+   *
+   * Updates the internal node reference. If a custom `onUpdate` callback
+   * was provided, it will be called to handle additional update logic.
+   *
+   * @param node - The new/updated node
+   * @param decorations - Node decorations
+   * @param innerDecorations - Inner decorations
+   * @returns `false` if the node type has changed (requires full rebuild), otherwise the result of `onUpdate` or `true`
+   */
+  update(node, decorations, innerDecorations) {
+    if (node.type !== this.node.type) {
+      return false;
+    }
+    this.node = node;
+    if (this.onUpdate) {
+      return this.onUpdate(node, decorations, innerDecorations);
+    }
+    return true;
+  }
+  /**
+   * Cleanup method called when the node view is being removed.
+   *
+   * Removes all event listeners to prevent memory leaks. This is required
+   * by the ProseMirror NodeView interface. If a resize is active when
+   * destroy is called, it will be properly cancelled.
+   */
+  destroy() {
+    if (this.isResizing) {
+      this.container.dataset.resizeState = "false";
+      if (this.classNames.resizing) {
+        this.container.classList.remove(this.classNames.resizing);
+      }
+      document.removeEventListener("mousemove", this.handleMouseMove);
+      document.removeEventListener("mouseup", this.handleMouseUp);
+      document.removeEventListener("keydown", this.handleKeyDown);
+      document.removeEventListener("keyup", this.handleKeyUp);
+      this.isResizing = false;
+      this.activeHandle = null;
+    }
+    this.editor.off("update", this.handleEditorUpdate.bind(this));
+    this.container.remove();
+  }
+  /**
+   * Creates the outer container element.
+   *
+   * The container is the top-level element returned by the NodeView and
+   * wraps the entire resizable node. It's set up with flexbox to handle
+   * alignment and includes data attributes for styling and identification.
+   *
+   * @returns The container element
+   */
+  createContainer() {
+    const element = document.createElement("div");
+    element.dataset.resizeContainer = "";
+    element.dataset.node = this.node.type.name;
+    element.style.display = this.node.type.isInline ? "inline-flex" : "flex";
+    if (this.classNames.container) {
+      element.className = this.classNames.container;
+    }
+    element.appendChild(this.wrapper);
+    return element;
+  }
+  /**
+   * Creates the wrapper element that contains the content and handles.
+   *
+   * The wrapper uses relative positioning so that resize handles can be
+   * positioned absolutely within it. This is the direct parent of the
+   * content element being made resizable.
+   *
+   * @returns The wrapper element
+   */
+  createWrapper() {
+    const element = document.createElement("div");
+    element.style.position = "relative";
+    element.style.display = "block";
+    element.dataset.resizeWrapper = "";
+    if (this.classNames.wrapper) {
+      element.className = this.classNames.wrapper;
+    }
+    element.appendChild(this.element);
+    return element;
+  }
+  /**
+   * Creates a resize handle element for a specific direction.
+   *
+   * Each handle is absolutely positioned and includes a data attribute
+   * identifying its direction for styling purposes.
+   *
+   * @param direction - The resize direction for this handle
+   * @returns The handle element
+   */
+  createHandle(direction) {
+    const handle = document.createElement("div");
+    handle.dataset.resizeHandle = direction;
+    handle.style.position = "absolute";
+    if (this.classNames.handle) {
+      handle.className = this.classNames.handle;
+    }
+    return handle;
+  }
+  /**
+   * Positions a handle element according to its direction.
+   *
+   * Corner handles (e.g., 'top-left') are positioned at the intersection
+   * of two edges. Edge handles (e.g., 'top') span the full width or height.
+   *
+   * @param handle - The handle element to position
+   * @param direction - The direction determining the position
+   */
+  positionHandle(handle, direction) {
+    const isTop = direction.includes("top");
+    const isBottom = direction.includes("bottom");
+    const isLeft = direction.includes("left");
+    const isRight = direction.includes("right");
+    if (isTop) {
+      handle.style.top = "0";
+    }
+    if (isBottom) {
+      handle.style.bottom = "0";
+    }
+    if (isLeft) {
+      handle.style.left = "0";
+    }
+    if (isRight) {
+      handle.style.right = "0";
+    }
+    if (direction === "top" || direction === "bottom") {
+      handle.style.left = "0";
+      handle.style.right = "0";
+    }
+    if (direction === "left" || direction === "right") {
+      handle.style.top = "0";
+      handle.style.bottom = "0";
+    }
+  }
+  /**
+   * Creates and attaches all resize handles to the wrapper.
+   *
+   * Iterates through the configured directions, creates a handle for each,
+   * positions it, attaches the mousedown listener, and appends it to the DOM.
+   */
+  attachHandles() {
+    this.directions.forEach((direction) => {
+      let handle;
+      if (this.createCustomHandle) {
+        handle = this.createCustomHandle(direction);
+      } else {
+        handle = this.createHandle(direction);
+      }
+      if (!(handle instanceof HTMLElement)) {
+        console.warn(
+          `[ResizableNodeView] createCustomHandle("${direction}") did not return an HTMLElement. Falling back to default handle.`
+        );
+        handle = this.createHandle(direction);
+      }
+      if (!this.createCustomHandle) {
+        this.positionHandle(handle, direction);
+      }
+      handle.addEventListener("mousedown", (event) => this.handleResizeStart(event, direction));
+      handle.addEventListener("touchstart", (event) => this.handleResizeStart(event, direction));
+      this.handleMap.set(direction, handle);
+      this.wrapper.appendChild(handle);
+    });
+  }
+  /**
+   * Removes all resize handles from the wrapper.
+   *
+   * Cleans up the handle map and removes each handle element from the DOM.
+   */
+  removeHandles() {
+    this.handleMap.forEach((el) => el.remove());
+    this.handleMap.clear();
+  }
+  /**
+   * Applies initial sizing from node attributes to the element.
+   *
+   * If width/height attributes exist on the node, they're applied to the element.
+   * Otherwise, the element's natural/current dimensions are measured. The aspect
+   * ratio is calculated for later use in aspect-ratio-preserving resizes.
+   */
+  applyInitialSize() {
+    const width = this.node.attrs.width;
+    const height = this.node.attrs.height;
+    if (width) {
+      this.element.style.width = `${width}px`;
+      this.initialWidth = width;
+    } else {
+      this.initialWidth = this.element.offsetWidth;
+    }
+    if (height) {
+      this.element.style.height = `${height}px`;
+      this.initialHeight = height;
+    } else {
+      this.initialHeight = this.element.offsetHeight;
+    }
+    if (this.initialWidth > 0 && this.initialHeight > 0) {
+      this.aspectRatio = this.initialWidth / this.initialHeight;
+    }
+  }
+  /**
+   * Initiates a resize operation when a handle is clicked.
+   *
+   * Captures the starting mouse position and element dimensions, sets up
+   * the resize state, adds the resizing class and state attribute, and
+   * attaches document-level listeners for mouse movement and keyboard input.
+   *
+   * @param event - The mouse down event
+   * @param direction - The direction of the handle being dragged
+   */
+  handleResizeStart(event, direction) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isResizing = true;
+    this.activeHandle = direction;
+    if (isTouchEvent(event)) {
+      this.startX = event.touches[0].clientX;
+      this.startY = event.touches[0].clientY;
+    } else {
+      this.startX = event.clientX;
+      this.startY = event.clientY;
+    }
+    this.startWidth = this.element.offsetWidth;
+    this.startHeight = this.element.offsetHeight;
+    if (this.startWidth > 0 && this.startHeight > 0) {
+      this.aspectRatio = this.startWidth / this.startHeight;
+    }
+    const pos = this.getPos();
+    if (pos !== void 0) {
+    }
+    this.container.dataset.resizeState = "true";
+    if (this.classNames.resizing) {
+      this.container.classList.add(this.classNames.resizing);
+    }
+    document.addEventListener("mousemove", this.handleMouseMove);
+    document.addEventListener("touchmove", this.handleTouchMove);
+    document.addEventListener("mouseup", this.handleMouseUp);
+    document.addEventListener("keydown", this.handleKeyDown);
+    document.addEventListener("keyup", this.handleKeyUp);
+  }
+  handleResize(deltaX, deltaY) {
+    if (!this.activeHandle) {
+      return;
+    }
+    const shouldPreserveAspectRatio = this.preserveAspectRatio || this.isShiftKeyPressed;
+    const { width, height } = this.calculateNewDimensions(this.activeHandle, deltaX, deltaY);
+    const constrained = this.applyConstraints(width, height, shouldPreserveAspectRatio);
+    this.element.style.width = `${constrained.width}px`;
+    this.element.style.height = `${constrained.height}px`;
+    if (this.onResize) {
+      this.onResize(constrained.width, constrained.height);
+    }
+  }
+  /**
+   * Calculates new dimensions based on mouse delta and resize direction.
+   *
+   * Takes the starting dimensions and applies the mouse movement delta
+   * according to the handle direction. For corner handles, both dimensions
+   * are affected. For edge handles, only one dimension changes. If aspect
+   * ratio should be preserved, delegates to applyAspectRatio.
+   *
+   * @param direction - The active resize handle direction
+   * @param deltaX - Horizontal mouse movement since resize start
+   * @param deltaY - Vertical mouse movement since resize start
+   * @returns The calculated width and height
+   */
+  calculateNewDimensions(direction, deltaX, deltaY) {
+    let newWidth = this.startWidth;
+    let newHeight = this.startHeight;
+    const isRight = direction.includes("right");
+    const isLeft = direction.includes("left");
+    const isBottom = direction.includes("bottom");
+    const isTop = direction.includes("top");
+    if (isRight) {
+      newWidth = this.startWidth + deltaX;
+    } else if (isLeft) {
+      newWidth = this.startWidth - deltaX;
+    }
+    if (isBottom) {
+      newHeight = this.startHeight + deltaY;
+    } else if (isTop) {
+      newHeight = this.startHeight - deltaY;
+    }
+    if (direction === "right" || direction === "left") {
+      newWidth = this.startWidth + (isRight ? deltaX : -deltaX);
+    }
+    if (direction === "top" || direction === "bottom") {
+      newHeight = this.startHeight + (isBottom ? deltaY : -deltaY);
+    }
+    const shouldPreserveAspectRatio = this.preserveAspectRatio || this.isShiftKeyPressed;
+    if (shouldPreserveAspectRatio) {
+      return this.applyAspectRatio(newWidth, newHeight, direction);
+    }
+    return { width: newWidth, height: newHeight };
+  }
+  /**
+   * Applies min/max constraints to dimensions.
+   *
+   * When aspect ratio is NOT preserved, constraints are applied independently
+   * to width and height. When aspect ratio IS preserved, constraints are
+   * applied while maintaining the aspect ratio—if one dimension hits a limit,
+   * the other is recalculated proportionally.
+   *
+   * This ensures that aspect ratio is never broken when constrained.
+   *
+   * @param width - The unconstrained width
+   * @param height - The unconstrained height
+   * @param preserveAspectRatio - Whether to maintain aspect ratio while constraining
+   * @returns The constrained dimensions
+   */
+  applyConstraints(width, height, preserveAspectRatio) {
+    var _a, _b, _c, _d;
+    if (!preserveAspectRatio) {
+      let constrainedWidth2 = Math.max(this.minSize.width, width);
+      let constrainedHeight2 = Math.max(this.minSize.height, height);
+      if ((_a = this.maxSize) == null ? void 0 : _a.width) {
+        constrainedWidth2 = Math.min(this.maxSize.width, constrainedWidth2);
+      }
+      if ((_b = this.maxSize) == null ? void 0 : _b.height) {
+        constrainedHeight2 = Math.min(this.maxSize.height, constrainedHeight2);
+      }
+      return { width: constrainedWidth2, height: constrainedHeight2 };
+    }
+    let constrainedWidth = width;
+    let constrainedHeight = height;
+    if (constrainedWidth < this.minSize.width) {
+      constrainedWidth = this.minSize.width;
+      constrainedHeight = constrainedWidth / this.aspectRatio;
+    }
+    if (constrainedHeight < this.minSize.height) {
+      constrainedHeight = this.minSize.height;
+      constrainedWidth = constrainedHeight * this.aspectRatio;
+    }
+    if (((_c = this.maxSize) == null ? void 0 : _c.width) && constrainedWidth > this.maxSize.width) {
+      constrainedWidth = this.maxSize.width;
+      constrainedHeight = constrainedWidth / this.aspectRatio;
+    }
+    if (((_d = this.maxSize) == null ? void 0 : _d.height) && constrainedHeight > this.maxSize.height) {
+      constrainedHeight = this.maxSize.height;
+      constrainedWidth = constrainedHeight * this.aspectRatio;
+    }
+    return { width: constrainedWidth, height: constrainedHeight };
+  }
+  /**
+   * Adjusts dimensions to maintain the original aspect ratio.
+   *
+   * For horizontal handles (left/right), uses width as the primary dimension
+   * and calculates height from it. For vertical handles (top/bottom), uses
+   * height as primary and calculates width. For corner handles, uses width
+   * as the primary dimension.
+   *
+   * @param width - The new width
+   * @param height - The new height
+   * @param direction - The active resize direction
+   * @returns Dimensions adjusted to preserve aspect ratio
+   */
+  applyAspectRatio(width, height, direction) {
+    const isHorizontal = direction === "left" || direction === "right";
+    const isVertical = direction === "top" || direction === "bottom";
+    if (isHorizontal) {
+      return {
+        width,
+        height: width / this.aspectRatio
+      };
+    }
+    if (isVertical) {
+      return {
+        width: height * this.aspectRatio,
+        height
+      };
+    }
+    return {
+      width,
+      height: width / this.aspectRatio
+    };
+  }
+};
 function canInsertNode(state, nodeType) {
   const { selection } = state;
   const { $from } = selection;
@@ -22543,8 +23074,159 @@ var index_default2 = TaskList;
 // node_modules/@tiptap/extension-task-item/dist/index.js
 var index_default3 = TaskItem;
 
+// node_modules/@tiptap/extension-image/dist/index.js
+var inputRegex5 = /(?:^|\s)(!\[(.+|:?)]\((\S+)(?:(?:\s+)["'](\S+)["'])?\))$/;
+var Image = Node3.create({
+  name: "image",
+  addOptions() {
+    return {
+      inline: false,
+      allowBase64: false,
+      HTMLAttributes: {},
+      resize: false
+    };
+  },
+  inline() {
+    return this.options.inline;
+  },
+  group() {
+    return this.options.inline ? "inline" : "block";
+  },
+  draggable: true,
+  addAttributes() {
+    return {
+      src: {
+        default: null
+      },
+      alt: {
+        default: null
+      },
+      title: {
+        default: null
+      },
+      width: {
+        default: null
+      },
+      height: {
+        default: null
+      }
+    };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: this.options.allowBase64 ? "img[src]" : 'img[src]:not([src^="data:"])'
+      }
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ["img", mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)];
+  },
+  parseMarkdown: (token, helpers) => {
+    return helpers.createNode("image", {
+      src: token.href,
+      title: token.title,
+      alt: token.text
+    });
+  },
+  renderMarkdown: (node) => {
+    var _a, _b, _c, _d, _e2, _f;
+    const src = (_b = (_a = node.attrs) == null ? void 0 : _a.src) != null ? _b : "";
+    const alt = (_d = (_c = node.attrs) == null ? void 0 : _c.alt) != null ? _d : "";
+    const title = (_f = (_e2 = node.attrs) == null ? void 0 : _e2.title) != null ? _f : "";
+    return title ? `![${alt}](${src} "${title}")` : `![${alt}](${src})`;
+  },
+  addNodeView() {
+    if (!this.options.resize || !this.options.resize.enabled || typeof document === "undefined") {
+      return null;
+    }
+    const { directions, minWidth, minHeight, alwaysPreserveAspectRatio } = this.options.resize;
+    return ({ node, getPos, HTMLAttributes, editor }) => {
+      const el = document.createElement("img");
+      Object.entries(HTMLAttributes).forEach(([key, value]) => {
+        if (value != null) {
+          switch (key) {
+            case "width":
+            case "height":
+              break;
+            default:
+              el.setAttribute(key, value);
+              break;
+          }
+        }
+      });
+      el.src = HTMLAttributes.src;
+      const nodeView = new ResizableNodeView({
+        element: el,
+        editor,
+        node,
+        getPos,
+        onResize: (width, height) => {
+          el.style.width = `${width}px`;
+          el.style.height = `${height}px`;
+        },
+        onCommit: (width, height) => {
+          const pos = getPos();
+          if (pos === void 0) {
+            return;
+          }
+          this.editor.chain().setNodeSelection(pos).updateAttributes(this.name, {
+            width,
+            height
+          }).run();
+        },
+        onUpdate: (updatedNode, _decorations, _innerDecorations) => {
+          if (updatedNode.type !== node.type) {
+            return false;
+          }
+          return true;
+        },
+        options: {
+          directions,
+          min: {
+            width: minWidth,
+            height: minHeight
+          },
+          preserveAspectRatio: alwaysPreserveAspectRatio === true
+        }
+      });
+      const dom = nodeView.dom;
+      dom.style.visibility = "hidden";
+      dom.style.pointerEvents = "none";
+      el.onload = () => {
+        dom.style.visibility = "";
+        dom.style.pointerEvents = "";
+      };
+      return nodeView;
+    };
+  },
+  addCommands() {
+    return {
+      setImage: (options) => ({ commands }) => {
+        return commands.insertContent({
+          type: this.name,
+          attrs: options
+        });
+      }
+    };
+  },
+  addInputRules() {
+    return [
+      nodeInputRule({
+        find: inputRegex5,
+        type: this.type,
+        getAttributes: (match) => {
+          const [, , alt, src, title] = match;
+          return { src, alt, title };
+        }
+      })
+    ];
+  }
+});
+var index_default4 = Image;
+
 // node_modules/@tiptap/extension-placeholder/dist/index.js
-var index_default4 = Placeholder;
+var index_default5 = Placeholder;
 
 // node_modules/marked/lib/marked.esm.js
 function M() {
@@ -24878,7 +25560,9 @@ function mountDeskRichEditor(opts) {
         defaultProtocol: "https",
         protocols: [{ scheme: "card", optionalSlashes: true }, { scheme: "note", optionalSlashes: true }]
       }),
-      index_default4.configure({
+      // Pasted / dropped images are uploaded to /note-images and stored as ![](/note-images/…)
+      index_default4.configure({ inline: false, allowBase64: false }),
+      index_default5.configure({
         placeholder: placeholder || "Start writing\u2026"
       })
     ],

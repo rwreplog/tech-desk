@@ -323,3 +323,21 @@ test("note links: [[ picks a card, the card lists the note, and the link opens t
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("note images: the image button uploads into the note and the Markdown keeps it", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const note = await http.post("/desk-files/create", { title: "Screenshot note", body: "Before", folder: "" });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    await page.evaluate(async (id) => (await import("/js/desk-files.js")).openDeskFileById(id), note.id);
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await sleep(400);
+    const input = await page.$("#deskFilesImageInput");
+    await input.uploadFile(require("node:path").join(__dirname, "fixtures", "pixel.png"));
+    const src = await waitFor(page, () => document.querySelector(".desk-files-tiptap img")?.getAttribute("src"));
+    assert.match(src, /^\/note-images\/[a-f0-9]{64}\.png$/);
+    await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved", undefined, { timeout: 6000 });
+    const saved = (await http.get("/desk-files")).find?.((n) => n.id === note.id) || (await http.get(`/desk-files/${note.id}`));
+    assert.match(saved.body, /!\[[^\]]*\]\(\/note-images\/[a-f0-9]{64}\.png\)/);
+    assert.deepEqual(errors, []);
+    await page.close();
+});

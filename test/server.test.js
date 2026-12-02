@@ -339,3 +339,25 @@ test("card mentions: notes that link to a card are listed", async () => {
     assert.deepEqual(m.notes.map((n) => n.title), ["Mentions it"]);
     assert.equal((await api("GET", "/card-mentions")).status, 400);
 });
+
+test("note images: PNG uploads are stored by hash and served safely; SVG and junk are refused", async () => {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const png = fs.readFileSync(path.join(__dirname, "fixtures", "pixel.png"));
+    const up = await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png });
+    assert.equal(up.status, 200);
+    const { url } = await up.json();
+    assert.match(url, /^\/note-images\/[a-f0-9]{64}\.png$/);
+    const again = await (await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png })).json();
+    assert.equal(again.url, url, "same bytes, same file");
+    const got = await fetch(base + url);
+    assert.equal(got.status, 200);
+    assert.equal(got.headers.get("content-type"), "image/png");
+    assert.equal(got.headers.get("x-content-type-options"), "nosniff");
+    const svg = await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/svg+xml" }, body: "<svg onload=alert(1)></svg>" });
+    assert.equal(svg.status, 415);
+    const fake = await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: "not really a png file" });
+    assert.equal(fake.status, 415);
+    assert.equal((await fetch(base + "/note-images/../kanban.xlsx")).status, 404);
+    assert.equal((await fetch(base + "/note-images/abc.png")).status, 404);
+});
