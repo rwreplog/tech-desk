@@ -1,6 +1,5 @@
 import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from './ui.js';
-import { logActivity, addXP } from './gamification.js';
-import { celebrateTaskComplete } from './completion-celebrations.js';
+import { logActivity } from './activity-log.js';
 import { templates, updateTemplateSelect, renderTemplateList } from './templates.js';
 import { loadStats, updateCardCounts } from './stats.js';
 import { recordMoveUndo } from './destructive-undo.js';
@@ -204,7 +203,6 @@ async function createTodaysTodoCard() {
             showSaved();
             showToast("Today's TODO created", "success");
             logActivity("Daily TODO created", TODAYS_TODO_TITLE);
-            addXP(5, "task_create");
         }
     } catch {
         dismissSaveIndicator();
@@ -305,7 +303,6 @@ export async function createCardOnBoard(fields, options = {}) {
         }
 
         logActivity("Created card", trimmedTitle);
-        addXP(5, "task_create");
         if (data.recurringRule) showToast(`Repeats: ${data.recurringRule.summary.toLowerCase()}`, "success");
         if (closeAddModal) closeForm();
         return { ok: true };
@@ -496,8 +493,6 @@ export function initBoard() {
                         completedEl.textContent = `Completed: ${formatDisplayDate(data.completedAt)}`;
                         if (oldStatus !== "Done" && newStatus === "Done") {
                             flashSuccess(card);
-                            celebrateTaskComplete(card, title);
-                            addXP(25, "task_complete");
                             logActivity("Completed task", title);
                         }
                     } else if (completedEl) {
@@ -596,8 +591,6 @@ export function initBoard() {
             if (strip && !strip.contains(completedEl)) strip.appendChild(completedEl);
             if (currentColumn !== "Done" && newStatus === "Done") {
                 flashSuccess(card);
-                celebrateTaskComplete(card, title);
-                addXP(25, "task_complete");
                 logActivity("Completed task", title);
             }
         } else if (completedEl) {

@@ -13,7 +13,7 @@ function currentHash() {
 /**
  * Primary view named by the URL hash. Old links (#snippets, #scratchpad, #history, #standup…) land on the
  * workspace that absorbed them.
- * @returns {"board"|"desk-files"|"note-compare"|"music"|"link-library"|"calendar"|"review"|"people"|"focus-timer"|"habits"|null}
+ * @returns {"board"|"desk-files"|"note-compare"|"music"|"link-library"|"calendar"|"review"|"people"|"focus-timer"|null}
  */
 function primaryViewFromHash() {
     const h = currentHash();
@@ -26,7 +26,6 @@ function primaryViewFromHash() {
     if (reviewTabFromHash()) return "review";
     if (h === "people" || h === "roster" || h === "team") return "people";
     if (h === "focus-timer" || h === "timer" || h === "pomodoro") return "focus-timer";
-    if (h === "habits" || h === "habit") return "habits";
     if (h === "board") return "board";
     return null;
 }
@@ -80,8 +79,6 @@ export function openPrimaryView(view) {
             return void import("./people-workspace.js").then((m) => m.openPeopleWorkspace());
         case "focus-timer":
             return void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerWorkspace());
-        case "habits":
-            return void import("./habits-workspace.js").then((m) => m.openHabitsWorkspace());
         default:
             return setPrimaryView("board");
     }
@@ -100,8 +97,7 @@ function syncUrlHashForPrimaryView(view) {
                 "link-library": "#links",
                 calendar: "#calendar",
                 people: "#people",
-                "focus-timer": "#focus-timer",
-                habits: "#habits"
+                "focus-timer": "#focus-timer"
             };
             const next = map[view];
             // The review workspace keeps its own #review/<tab> hash in sync.
@@ -117,6 +113,7 @@ const RICH_FONT_SCALE_ALLOWED = new Set(["0.85", "1", "1.15", "1.3"]);
 const EDITOR_ZOOM_LS_KEY = "kanban-desk-editor-zoom-pct";
 const EDITOR_ZOOM_MIN = 80;
 const EDITOR_ZOOM_MAX = 200;
+const EDITOR_ZOOM_STEP = 10;
 
 let boardWorkspace;
 let deskWorkspace;
@@ -286,17 +283,27 @@ function clampDeskEditorZoomPct(raw) {
     return Math.min(EDITOR_ZOOM_MAX, Math.max(EDITOR_ZOOM_MIN, v));
 }
 
-/** Whole editor frame zoom (CSS `zoom`); separate from rich-text font size. */
+let editorZoomPct = 100;
+
+/** Next step up (1) or down (-1); in-between values saved by the old slider snap to a step. */
+function stepDeskEditorZoom(dir) {
+    const n = editorZoomPct / EDITOR_ZOOM_STEP;
+    applyDeskEditorZoom((dir > 0 ? Math.floor(n) + 1 : Math.ceil(n) - 1) * EDITOR_ZOOM_STEP);
+}
+
+/** Zooms the note text only, so the toolbar and these buttons stay put; separate from rich-text font size. */
 function applyDeskEditorZoom(pct) {
     const p = clampDeskEditorZoomPct(pct);
-    if (editorFrame) editorFrame.style.zoom = `${p}%`;
-    const zr = document.getElementById("deskFilesZoomRange");
-    if (zr instanceof HTMLInputElement) {
-        zr.value = String(p);
-        zr.setAttribute("aria-valuetext", `${p}%`);
+    editorFrame?.style.setProperty("--desk-editor-zoom", String(p / 100));
+    const value = document.getElementById("deskFilesZoomValue");
+    if (value) {
+        value.textContent = `${p}%`;
+        value.setAttribute("aria-label", `Zoom ${p}%, reset to 100%`);
     }
-    const zv = document.getElementById("deskFilesZoomValue");
-    if (zv) zv.textContent = `${p}%`;
+    // aria-disabled (not disabled) so keyboard focus isn't lost on reaching a limit
+    document.getElementById("deskFilesZoomOut")?.setAttribute("aria-disabled", String(p <= EDITOR_ZOOM_MIN));
+    document.getElementById("deskFilesZoomIn")?.setAttribute("aria-disabled", String(p >= EDITOR_ZOOM_MAX));
+    editorZoomPct = p;
     try {
         localStorage.setItem(EDITOR_ZOOM_LS_KEY, String(p));
     } catch {
@@ -715,7 +722,6 @@ export function setPrimaryView(view) {
     const isReview = view === "review";
     const isPeople = view === "people";
     const isFocusTimer = view === "focus-timer";
-    const isHabits = view === "habits";
     document.body.dataset.primaryView = view;
     try {
         localStorage.setItem(PRIMARY_VIEW_KEY, view);
@@ -738,8 +744,6 @@ export function setPrimaryView(view) {
     if (peopleEl) peopleEl.hidden = !isPeople;
     const focusTimerEl = document.getElementById("focusTimerWorkspace");
     if (focusTimerEl) focusTimerEl.hidden = !isFocusTimer;
-    const habitsEl = document.getElementById("habitsWorkspace");
-    if (habitsEl) habitsEl.hidden = !isHabits;
     try {
         /* After hidden flags so music embed layout sees the correct workspace visibility. */
         window.dispatchEvent(new CustomEvent("kanban:music-view-visibility", { detail: { visible: isMusic } }));
@@ -753,7 +757,6 @@ export function setPrimaryView(view) {
     document.getElementById("calendarWorkspaceBtn")?.classList.toggle("active", isCalendar || isPeople);
     document.getElementById("reviewWorkspaceBtn")?.classList.toggle("active", isReview);
     document.getElementById("focusTimerWorkspaceBtn")?.classList.toggle("active", isFocusTimer);
-    document.getElementById("habitsWorkspaceBtn")?.classList.toggle("active", isHabits);
     document.getElementById("boardWorkspaceBtn")?.classList.toggle("active", isBoard);
     try {
         window.dispatchEvent(new CustomEvent("kanban:primary-view-changed", { detail: { view, prev: prevView } }));
@@ -785,7 +788,7 @@ export async function ensureBoardPrimaryView() {
         await closeDeskFiles();
         return;
     }
-    if (v === "link-library" || v === "review" || v === "calendar" || v === "people" || v === "focus-timer" || v === "habits") {
+    if (v === "link-library" || v === "review" || v === "calendar" || v === "people" || v === "focus-timer") {
         setPrimaryView("board");
         return;
     }
@@ -1326,11 +1329,9 @@ export function initDeskFiles() {
         /* ignore */
     }
     applyDeskEditorZoom(savedZoomPct);
-    const zoomRange = document.getElementById("deskFilesZoomRange");
-    if (zoomRange instanceof HTMLInputElement) {
-        zoomRange.addEventListener("input", () => applyDeskEditorZoom(zoomRange.value));
-    }
-    document.getElementById("deskFilesZoomReset")?.addEventListener("click", () => applyDeskEditorZoom(100));
+    document.getElementById("deskFilesZoomOut")?.addEventListener("click", () => stepDeskEditorZoom(-1));
+    document.getElementById("deskFilesZoomIn")?.addEventListener("click", () => stepDeskEditorZoom(1));
+    document.getElementById("deskFilesZoomValue")?.addEventListener("click", () => applyDeskEditorZoom(100));
     // Toolbar: Insert image (file picker); paste and drop are handled in note-images.js
     const imageInput = document.getElementById("deskFilesImageInput");
     document.getElementById("deskFilesImageBtn")?.addEventListener("click", () => imageInput?.click());
@@ -1358,7 +1359,7 @@ export function initDeskFiles() {
         }
     });
 
-    const KNOWN_VIEWS = ["board", "desk-files", "note-compare", "music", "link-library", "calendar", "review", "people", "focus-timer", "habits"];
+    const KNOWN_VIEWS = ["board", "desk-files", "note-compare", "music", "link-library", "calendar", "review", "people", "focus-timer"];
     let initial = "board";
     try {
         const saved = localStorage.getItem(PRIMARY_VIEW_KEY);
@@ -1371,12 +1372,6 @@ export function initDeskFiles() {
 
     const fromHash = primaryViewFromHash();
     if (fromHash) initial = fromHash;
-
-    try {
-        if (initial === "habits" && localStorage.getItem("kanbanEnableHabitsWorkspace") !== "true") initial = "board";
-    } catch {
-        /* ignore */
-    }
 
     openPrimaryView(initial);
     syncBoardSearchForPrimaryView();

@@ -1,6 +1,6 @@
 import { showToast, tableLoadingSkeletonHtml } from "./ui.js";
 import { formatDisplayDate } from "./utils.js";
-import { logActivity } from "./gamification.js";
+import { logActivity } from "./activity-log.js";
 import { loadStats } from "./stats.js";
 import { escapeHtml, escapeAttr, buildCardLabelsHtml, buildCardLinksHtml } from "./labels.js";
 

@@ -1,12 +1,11 @@
 import { parseDateLocal } from './utils.js';
 import { openEditModal, openDeleteModal } from './cards.js';
-import { buildCardLabelsHtml, escapeAttr, escapeHtml, getLabelPalette, resolveColorForLabelName } from './labels.js';
+import { buildCardLabelsHtml, escapeAttr, escapeHtml } from './labels.js';
 import { ensureBoardPrimaryView } from './desk-files.js';
 import { bumpCountIfChanged } from "./ambient-counts.js";
 import { isDoingStatus, formatDisplayDate } from "./utils.js";
 
 let activeFilter = null;
-let activeLabelFilter = null;
 let cardCountCallbacks = [];
 let activityHeatmapDetailData = {};
 let activityHeatmapCounts = {};
@@ -35,38 +34,6 @@ function animateStatValue(el, newValue) {
     }
 }
 
-/** When /stats JSON is missing labelMix (cached SW response, etc.), mirror server logic from visible cards. */
-function buildLabelMixFromBoardDom() {
-    const cards = document.querySelectorAll(".board .card:not(.filtered-out)");
-    if (cards.length === 0) return null;
-
-    const palette = getLabelPalette();
-    const counts = new Map();
-    cards.forEach((card) => {
-        const labels = (card.dataset.labels || "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        if (labels.length === 0) {
-            counts.set("Unlabeled", (counts.get("Unlabeled") || 0) + 1);
-        } else {
-            labels.forEach((lab) => counts.set(lab, (counts.get(lab) || 0) + 1));
-        }
-    });
-
-    const totalCards = cards.length;
-    const totalAssignments = [...counts.values()].reduce((a, b) => a + b, 0);
-    const items = [...counts.entries()]
-        .map(([name, count]) => ({
-            name,
-            count,
-            color: resolveColorForLabelName(palette, name)
-        }))
-        .sort((a, b) => b.count - a.count);
-
-    return { items, totalCards, totalAssignments };
-}
-
 /** Full-panel overlay in #statsBusy; use for initial dashboard fetch only (not every card update). */
 export function setStatsPanelLoading(on) {
     const panel = document.getElementById("statsPanel");
@@ -77,12 +44,7 @@ export function setStatsPanelLoading(on) {
 
 export async function loadStats() {
     const res = await fetch("/stats", { cache: "no-store" });
-    if (!res.ok) {
-        let mix = buildLabelMixFromBoardDom();
-        if (!mix) mix = { totalCards: 0, totalAssignments: 0, items: [] };
-        renderLabelMix(mix);
-        return;
-    }
+    if (!res.ok) return;
     const stats = await res.json();
 
     animateStatValue(document.getElementById("statTotal"), stats.total);
@@ -99,17 +61,6 @@ export async function loadStats() {
     const progressTrack = document.getElementById("progressBarTrack");
     if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(progress));
 
-    let mix = stats.labelMix;
-    if (!mix) {
-        mix = buildLabelMixFromBoardDom();
-    }
-    if (!mix) {
-        const tc = Number(stats.total);
-        if (!Number.isFinite(tc) || tc === 0) {
-            mix = { totalCards: 0, totalAssignments: 0, items: [] };
-        }
-    }
-    renderLabelMix(mix);
     updateFilterCounts();
     loadBurndown();
     loadActivityHeatmap();
@@ -380,8 +331,6 @@ function wireBurndownInteractivity(chart, popover, data) {
     });
 }
 
-/** localStorage key kept stable so existing users keep their collapsed state. */
-const STATS_DETAILS_COLLAPSED_LS = "statsCollapsed";
 const LS_BOARD_FILTER = "kanban-board-filter";
 const LS_TABLE_SORT = "kanban-table-sort";
 
@@ -412,111 +361,6 @@ function restoreBoardFilter() {
     } catch {
         /* ignore */
     }
-}
-
-function syncStatsDashboardCollapsedUi() {
-    const statsHeader = document.getElementById("statsHeader");
-    const statsPanel = document.getElementById("statsPanel");
-    if (!statsHeader || !statsPanel) return;
-    const collapsed = statsPanel.classList.contains("collapsed");
-    statsHeader.setAttribute("aria-expanded", collapsed ? "false" : "true");
-}
-
-function initDashboardDetailsCollapse() {
-    const statsHeader = document.getElementById("statsHeader");
-    const statsPanel = document.getElementById("statsPanel");
-    if (!statsHeader || !statsPanel) return;
-
-    try {
-        // Collapsed (stat row only) unless the user expanded it before — keeps cards above the fold.
-        if (localStorage.getItem(STATS_DETAILS_COLLAPSED_LS) !== "false") {
-            statsPanel.classList.add("collapsed");
-        }
-    } catch {
-        /* ignore */
-    }
-    syncStatsDashboardCollapsedUi();
-
-    statsHeader.addEventListener("click", () => {
-        statsPanel.classList.toggle("collapsed");
-        try {
-            localStorage.setItem(STATS_DETAILS_COLLAPSED_LS, statsPanel.classList.contains("collapsed") ? "true" : "false");
-        } catch {
-            /* ignore */
-        }
-        syncStatsDashboardCollapsedUi();
-        if (typeof lucide !== "undefined") lucide.createIcons();
-    });
-
-    statsHeader.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            statsHeader.click();
-        }
-    });
-}
-
-function labelMixContrastColor(bgHex) {
-    const raw = String(bgHex || "").trim();
-    if (!/^#?[0-9a-fA-F]{6}$/i.test(raw)) return "var(--text-primary)";
-    const hex = raw.startsWith("#") ? raw.slice(1) : raw;
-    const n = parseInt(hex, 16);
-    if (!Number.isFinite(n)) return "var(--text-primary)";
-    const r = (n >> 16) & 255;
-    const g = (n >> 8) & 255;
-    const b = n & 255;
-    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    return lum > 0.58 ? "#0f172a" : "#f8fafc";
-}
-
-function renderLabelMix(labelMix) {
-    const host = document.getElementById("labelMixChart");
-    const hint = document.getElementById("labelMixHint");
-    if (!host) return;
-
-    if (!labelMix) {
-        host.className = "label-mix-chart label-mix-chart--empty";
-        host.innerHTML = `<p class="label-mix-empty-msg">Label mix could not be loaded. Try refreshing the page.</p>`;
-        if (hint) hint.textContent = "";
-        return;
-    }
-    const totalCards = Number(labelMix.totalCards);
-    if (!Number.isFinite(totalCards) || totalCards < 1) {
-        host.className = "label-mix-chart label-mix-chart--empty";
-        host.innerHTML = `<p class="label-mix-empty-msg">No cards in To Do, Doing, or Done.</p>`;
-        if (hint) hint.textContent = "";
-        return;
-    }
-
-    const total = labelMix.totalAssignments || 1;
-    const summary = `${labelMix.totalCards} active card${labelMix.totalCards === 1 ? "" : "s"} · ${labelMix.totalAssignments} label slot${labelMix.totalAssignments === 1 ? "" : "s"}`;
-    if (hint) hint.textContent = summary;
-
-    if (labelMix.items.length === 0) {
-        host.className = "label-mix-chart label-mix-chart--empty";
-        host.innerHTML = `<p class="label-mix-empty-msg">No labels on active cards.</p>`;
-        if (typeof lucide !== "undefined") lucide.createIcons();
-        return;
-    }
-
-    host.className = "label-mix-chart label-mix-chart--strip";
-    const frs = labelMix.items.map((item) => `${Math.max(Number(item.count) || 0, 1)}fr`).join(" ");
-    const segments = labelMix.items
-        .map((item) => {
-            const pct = Math.round((item.count / total) * 100);
-            const name = escapeHtml(item.name);
-            const tip = `${item.name}: ${item.count} (${pct}% of label slots)`;
-            const col = /^#[0-9a-fA-F]{6}$/.test(String(item.color || "").trim())
-                ? String(item.color).trim()
-                : "#4f6bff";
-            const fg = labelMixContrastColor(col);
-            return `<button type="button" class="label-mix-strip-seg" data-label="${escapeAttr(item.name)}" style="background:${col};color:${fg}" title="${escapeAttr(tip)} — click to filter board" aria-pressed="false"><span class="label-mix-strip-seg-inner">${name} <span class="label-mix-pct">${pct}%</span></span></button>`;
-        })
-        .join("");
-    host.innerHTML = `<div class="label-mix-strip" style="grid-template-columns:${frs}">${segments}</div>`;
-    syncLabelMixActiveState();
-
-    if (typeof lucide !== "undefined") lucide.createIcons();
 }
 
 export function updateFilterCounts() {
@@ -652,18 +496,6 @@ export function applyFilters() {
                 (card.classList.contains("aging") || card.classList.contains("stale"));
         }
 
-        if (matchesFilter && activeLabelFilter) {
-            const cardLabels = (card.dataset.labels || "")
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean);
-            if (activeLabelFilter === "Unlabeled") {
-                matchesFilter = cardLabels.length === 0;
-            } else {
-                matchesFilter = cardLabels.includes(activeLabelFilter);
-            }
-        }
-
         if (matchesSearch && matchesFilter) {
             card.classList.remove("filtered-out");
             if (query) {
@@ -686,7 +518,7 @@ export function applyFilters() {
 function syncColumnFilterTint() {
     const searchInput = document.getElementById("searchInput");
     const query = searchInput?.value?.trim() || "";
-    const filtering = Boolean(activeFilter) || Boolean(activeLabelFilter) || query.length > 0;
+    const filtering = Boolean(activeFilter) || query.length > 0;
 
     document.querySelectorAll(".column").forEach((column) => {
         const total = column.querySelectorAll(".cards .card").length;
@@ -725,34 +557,6 @@ function syncColumnFilterEmptyStates() {
 
         el.hidden = !show;
     });
-}
-
-function syncLabelMixActiveState() {
-    const host = document.getElementById("labelMixChart");
-    if (!host) return;
-    host.querySelectorAll(".label-mix-strip-seg").forEach((seg) => {
-        const active = seg.dataset.label === activeLabelFilter;
-        seg.classList.toggle("is-active", active);
-        seg.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-    const clearBtn = document.getElementById("labelMixClearBtn");
-    if (clearBtn) clearBtn.hidden = !activeLabelFilter;
-}
-
-function setBoardLabelFilter(label) {
-    if (!label || activeLabelFilter === label) {
-        activeLabelFilter = null;
-    } else {
-        activeLabelFilter = label;
-    }
-    syncLabelMixActiveState();
-    applyFilters();
-}
-
-export function clearBoardLabelFilter() {
-    activeLabelFilter = null;
-    syncLabelMixActiveState();
-    applyFilters();
 }
 
 function clearActiveFilter() {
@@ -839,20 +643,6 @@ export function initStats() {
 
     restoreBoardFilter();
 
-    const labelMixChart = document.getElementById("labelMixChart");
-    if (labelMixChart && labelMixChart.dataset.labelMixWired !== "1") {
-        labelMixChart.dataset.labelMixWired = "1";
-        labelMixChart.addEventListener("click", (e) => {
-            const seg = e.target.closest(".label-mix-strip-seg");
-            if (!seg?.dataset.label) return;
-            setBoardLabelFilter(seg.dataset.label);
-        });
-    }
-    document.getElementById("labelMixClearBtn")?.addEventListener("click", () => {
-        clearBoardLabelFilter();
-    });
-
-    initDashboardDetailsCollapse();
     updateFilterCounts();
 
     // View toggle (normal / table). "Compact" control is collapse-all cards — see cards.js.

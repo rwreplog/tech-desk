@@ -7,10 +7,8 @@ export let userProfile = {
     enableQuickWin: true,
     enableFocus: true,
     enableReview: true,
-    enableXP: false,
     enableTheme: true,
     enableBreakReminder: false,
-    enableBadges: false,
     theme: "midnight",
     autoArchiveDoneDays: 14,
     labelPalette: [],
@@ -31,7 +29,6 @@ export let userProfile = {
     recurringChecklistItems: [],
     enableMorningBriefing: true,
     enableThemeMoments: true,
-    enableHabitsWorkspace: false,
     enableMusic: true,
     enableDueReminders: false,
     calendarFeeds: [],
@@ -229,48 +226,12 @@ function applyBoardRegionSettings() {
 }
 
 const LS_MORNING_BRIEFING = "kanbanEnableMorningBriefing";
-const LS_HABITS_WORKSPACE = "kanbanEnableHabitsWorkspace";
 
 function readMorningPrefsFromStorage() {
     try {
         userProfile.enableMorningBriefing = localStorage.getItem(LS_MORNING_BRIEFING) !== "false";
     } catch {
         userProfile.enableMorningBriefing = true;
-    }
-}
-
-function readOptionalWorkspacePrefsFromStorage() {
-    try {
-        // Opt-in: only enabled when explicitly "true"
-        userProfile.enableHabitsWorkspace = localStorage.getItem(LS_HABITS_WORKSPACE) === "true";
-    } catch {
-        userProfile.enableHabitsWorkspace = false;
-    }
-}
-
-function saveOptionalWorkspacePrefsToStorage() {
-    try {
-        localStorage.setItem(
-            LS_HABITS_WORKSPACE,
-            document.getElementById("toggleHabitsWorkspace")?.checked ? "true" : "false"
-        );
-    } catch {
-        /* ignore */
-    }
-    readOptionalWorkspacePrefsFromStorage();
-    syncOptionalWorkspaceNav();
-}
-
-function syncOptionalWorkspaceNav() {
-    const habitsOn = userProfile.enableHabitsWorkspace === true;
-    const habitsBtn = document.getElementById("habitsWorkspaceBtn");
-    if (habitsBtn) habitsBtn.hidden = !habitsOn;
-
-    const view = document.body?.dataset?.primaryView || "board";
-    if (!habitsOn && view === "habits") {
-        void import("./desk-files.js").then((m) => {
-            m.setPrimaryView("board");
-        });
     }
 }
 
@@ -347,12 +308,10 @@ export function applyTheme(themeName) {
 
 export async function loadProfile({ keepForm = false } = {}) {
     readMorningPrefsFromStorage();
-    readOptionalWorkspacePrefsFromStorage();
     try {
         const res = await fetch("/profile");
         userProfile = { ...userProfile, ...(await res.json()) };
         readMorningPrefsFromStorage();
-        readOptionalWorkspacePrefsFromStorage();
         applyProfileSettings({ keepForm });
     } catch (error) {
         console.error("Failed to load profile:", error);
@@ -377,15 +336,10 @@ function applyProfileSettings({ keepForm = false } = {}) {
     applyUIFontScalePct(Number.isFinite(fs) ? fs : 0);
 
     const quickWinBtn = document.getElementById("quickWinBtn");
-    const gamificationBarMobile = document.getElementById("gamificationBarMobile");
-    const achievementsBtn = document.getElementById("achievementsBtn");
 
     if (quickWinBtn) quickWinBtn.classList.toggle("hidden", !userProfile.enableQuickWin);
     document.getElementById("boardModeGroup")?.classList.toggle("hidden", !userProfile.enableFocus);
     applyMusicSetting();
-    if (gamificationBarMobile) gamificationBarMobile.classList.toggle("hidden", !userProfile.enableXP);
-    if (achievementsBtn) achievementsBtn.classList.toggle("hidden", !userProfile.enableBadges);
-    syncOptionalWorkspaceNav();
 
     updateGreeting();
     syncLabelPaletteFromProfile();
@@ -595,8 +549,6 @@ function updateProfileForm() {
     const toggleQuickWin = document.getElementById("toggleQuickWin");
     const toggleFocus = document.getElementById("toggleFocus");
     const toggleReview = document.getElementById("toggleReview");
-    const toggleXP = document.getElementById("toggleXP");
-    const toggleBadges = document.getElementById("toggleBadges");
     const toggleBreakReminder = document.getElementById("toggleBreakReminder");
 
     if (profileName) profileName.value = userProfile.name || "";
@@ -619,8 +571,6 @@ function updateProfileForm() {
     if (toggleQuickWin) toggleQuickWin.checked = userProfile.enableQuickWin;
     if (toggleFocus) toggleFocus.checked = userProfile.enableFocus;
     if (toggleReview) toggleReview.checked = userProfile.enableReview;
-    if (toggleXP) toggleXP.checked = userProfile.enableXP;
-    if (toggleBadges) toggleBadges.checked = userProfile.enableBadges;
     if (toggleBreakReminder) toggleBreakReminder.checked = userProfile.enableBreakReminder;
 
     const autoArchiveInput = document.getElementById("autoArchiveDoneDays");
@@ -650,8 +600,6 @@ function updateProfileForm() {
     if (toggleEndOfDay) toggleEndOfDay.checked = Boolean(userProfile.enableEndOfDayPrompt);
     const toggleMorningBriefing = document.getElementById("toggleMorningBriefing");
     if (toggleMorningBriefing) toggleMorningBriefing.checked = userProfile.enableMorningBriefing !== false;
-    const toggleHabitsWorkspace = document.getElementById("toggleHabitsWorkspace");
-    if (toggleHabitsWorkspace) toggleHabitsWorkspace.checked = userProfile.enableHabitsWorkspace === true;
     const toggleMusic = document.getElementById("toggleMusic");
     if (toggleMusic) toggleMusic.checked = userProfile.enableMusic !== false;
     const toggleDueReminders = document.getElementById("toggleDueReminders");
@@ -787,8 +735,6 @@ function collectProfileFromForm() {
         enableQuickWin: document.getElementById("toggleQuickWin")?.checked ?? true,
         enableFocus: document.getElementById("toggleFocus")?.checked ?? true,
         enableReview: document.getElementById("toggleReview")?.checked ?? true,
-        enableXP: document.getElementById("toggleXP")?.checked ?? false,
-        enableBadges: document.getElementById("toggleBadges")?.checked ?? false,
         enableTheme: true,
         enableBreakReminder: document.getElementById("toggleBreakReminder")?.checked ?? false,
         enableMusic: document.getElementById("toggleMusic")?.checked ?? true,
@@ -872,7 +818,6 @@ async function saveProfileFromForm() {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             lastSavedProfilePayload = payload;
             saveMorningPrefsToStorage();
-            saveOptionalWorkspacePrefsToStorage();
             // Apply everywhere, but don't rewrite fields the user may still be typing in.
             await loadProfile({ keepForm: true });
             setSettingsSaveStatus("saved");

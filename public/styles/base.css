@@ -534,9 +534,7 @@ body {
     .modal {
         animation: none !important;
     }
-    .card--celebrate-sparkle,
-    .card.success-flash,
-    .nav-xp-card__flame.celebration-streak-pulse {
+    .card.success-flash {
         animation: none !important;
     }
     .card.stale,

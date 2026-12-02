@@ -21,9 +21,6 @@ function loadWorkbook() {
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'Cards');
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'QuickWins');
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'Templates');
-        xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([{
-            Streak: 0, XP: 0, Level: 1, LastCompletionDate: '', Achievements: '', TotalCompleted: 0
-        }]), 'UserStats');
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'ActivityLog');
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'DeskFiles');
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'MusicTracks');
@@ -32,12 +29,10 @@ function loadWorkbook() {
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([{ ID: 1, Name: 'General', SortOrder: 0 }]), 'SavedLinkLists');
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'CalendarEvents');
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'CalendarTeam');
-        xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'Habits');
-        xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), 'HabitLogs');
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([{
             Name: '', EnableStandup: 1, EnableQuickWin: 1, EnableFocus: 1,
-            EnableReview: 1, EnableXP: 0, EnableTheme: 1, EnableBreakReminder: 0,
-            EnableBadges: 0, Theme: 'default', AutoArchiveDoneDays: 14,
+            EnableReview: 1, EnableTheme: 1, EnableBreakReminder: 0,
+            Theme: 'default', AutoArchiveDoneDays: 14,
             LabelPalette: DEFAULT_LABEL_PALETTE_JSON,
             EnableQuickCapture: 1, WipLimitDoing: 0, EnableEndOfDayPrompt: 0, EndOfDayPromptHour: 17,
             EnableWeeklyCsvExport: 1, WeeklyCsvExportHour: 17, WeeklyCsvExportMinute: 0,
@@ -68,14 +63,6 @@ function loadWorkbook() {
     }
     if (!wb.SheetNames.includes("CalendarTeam")) {
         xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), "CalendarTeam");
-        saveWorkbook(wb);
-    }
-    if (!wb.SheetNames.includes("Habits")) {
-        xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), "Habits");
-        saveWorkbook(wb);
-    }
-    if (!wb.SheetNames.includes("HabitLogs")) {
-        xlsx.utils.book_append_sheet(wb, xlsx.utils.json_to_sheet([]), "HabitLogs");
         saveWorkbook(wb);
     }
     ensureSavedLinkListInfrastructure(wb);

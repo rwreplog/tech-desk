@@ -37,12 +37,6 @@
     padding: 8px 14px;
     background: var(--bg-inset);
     border-bottom: 1px solid var(--border-default);
-    cursor: pointer;
-    user-select: none;
-}
-.stats-header:focus-visible {
-    outline: 2px solid var(--border-focus, var(--accent-primary));
-    outline-offset: -2px;
 }
 .stats-header h3 {
     margin: 0;
@@ -55,21 +49,6 @@
     gap: 6px;
     flex: 1;
     min-width: 0;
-}
-.stats-header-chevron {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    color: var(--text-muted);
-}
-.stats-header-chevron svg {
-    transition: transform 0.2s ease;
-}
-.stats-panel.collapsed .stats-header-chevron svg {
-    transform: rotate(-90deg);
-}
-.stats-panel.collapsed .stats-dashboard-details {
-    display: none;
 }
 .stats-content {
     position: relative;
@@ -220,14 +199,6 @@
     100% { transform: scale(1); }
 }
 
-/* ---- Expanded dashboard: card grid ---- */
-.stats-dashboard-details {
-    width: 100%;
-    min-width: 0;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border-default);
-}
 
 .stats-dash-layout {
     display: grid;
@@ -271,9 +242,6 @@
     text-overflow: ellipsis;
 }
 
-.stats-dash-layout--compact .label-mix-strip {
-    min-height: 32px;
-}
 
 .stats-dash-layout--compact .burndown-chart {
     min-height: 72px;
@@ -401,39 +369,9 @@
     transition: width 0.5s ease-out;
 }
 
-/* Label mix (active cards) */
-.label-mix-container {
-    width: 100%;
-    min-width: 0;
-}
 
 
 
-.label-mix-chart {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    min-width: 0;
-}
-/* One-row: proportional segments (share of label “slots”, same basis as stacked bars) */
-.label-mix-chart.label-mix-chart--strip {
-    flex-direction: column;
-    gap: 0;
-}
-.label-mix-strip {
-    display: grid;
-    width: 100%;
-    min-width: 0;
-    min-height: 40px;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid var(--border-default);
-    background: var(--bg-inset);
-}
-.label-mix-chart-wrap {
-    position: relative;
-}
 
 .activity-heatmap-chart-wrap {
     position: relative;
@@ -441,85 +379,15 @@
     z-index: 1;
 }
 
-.label-mix-clear {
-    display: inline-flex;
-    align-items: center;
-    margin-top: 8px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border-default);
-    background: var(--bg-inset);
-    color: var(--text-secondary);
-    font-family: inherit;
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
-}
 
-.label-mix-clear:hover {
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-    background: var(--accent-primary-subtle);
-}
 
-.label-mix-clear[hidden] {
-    display: none !important;
-}
 
-.label-mix-strip-seg {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px 6px;
-    box-sizing: border-box;
-    overflow: hidden;
-    border: none;
-    cursor: pointer;
-    font: inherit;
-    transition: filter var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
-}
 
-.label-mix-strip-seg:hover {
-    filter: brightness(1.06);
-    z-index: 1;
-}
 
-.label-mix-strip-seg.is-active {
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 35%, transparent);
-    z-index: 2;
-}
-.label-mix-strip-seg-inner {
-    font-size: var(--fs-2xs);
-    font-weight: 700;
-    color: inherit;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-    line-height: 1.25;
-    text-align: center;
-}
-.label-mix-strip-seg .label-mix-pct {
-    font-weight: 700;
-    opacity: 0.88;
-}
-.label-mix-chart--empty {
-    padding: 8px 0 4px;
-}
-.label-mix-empty-msg {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
-    text-align: center;
-    padding: 12px 8px;
-}
 
 /* Burndown chart */
 .stats-dash-card.burndown-container,
-.stats-dash-card.activity-heatmap-container,
-.stats-dash-card.label-mix-container {
+.stats-dash-card.activity-heatmap-container {
     margin-top: 0;
     padding-top: 12px;
     border-top: none;
@@ -857,10 +725,6 @@
     }
 }
 
-/* Board dashboard: charts moved to Review → This week, so the label mix spans the row */
-#statsDashboardDetails .stats-dash-layout--compact {
-    grid-template-columns: minmax(0, 1fr);
-}
 
 /* Who's-out strip inside the dashboard (was a full-width band above every workspace) */
 /* On the board it's one plain line, like the stats under it: names and dates as text, no chips or tint */

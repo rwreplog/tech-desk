@@ -1,6 +1,5 @@
 import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from './ui.js';
-import { logActivity, addXP } from './gamification.js';
-import { celebrateTaskComplete } from './completion-celebrations.js';
+import { logActivity } from './activity-log.js';
 import { rerenderCardInPlace, animateCardMove } from './card-dom.js';
 import { renderCardHistory } from './card-history.js';
 import { loadStats, updateCardCounts } from './stats.js';
@@ -64,7 +63,7 @@ async function moveCardTo(card, newStatus) {
             card.remove();
             if (sourceContainer && sourceContainer.querySelectorAll('.card').length === 0) {
                 const icons = { 'To Do': 'sparkles', 'Doing': 'rocket', 'Done': 'party-popper' };
-                const msgs = { 'To Do': 'Add your first task!', 'Doing': 'Drag a task here to start', 'Done': 'Complete tasks to celebrate!' };
+                const msgs = { 'To Do': 'Add your first task!', 'Doing': 'Drag a task here to start', 'Done': 'Finished cards land here' };
                 const emptyState = document.createElement('div');
                 emptyState.className = 'empty-state';
                 const cta = sourceColumn === 'To Do' ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>` : '';
@@ -97,7 +96,7 @@ async function moveCardTo(card, newStatus) {
 
         if (sourceContainer.querySelectorAll('.card').length === 0) {
             const icons = { 'To Do': 'sparkles', 'Doing': 'rocket', 'Done': 'party-popper' };
-            const msgs = { 'To Do': 'Add your first task!', 'Doing': 'Drag a task here to start', 'Done': 'Complete tasks to celebrate!' };
+            const msgs = { 'To Do': 'Add your first task!', 'Doing': 'Drag a task here to start', 'Done': 'Finished cards land here' };
             const emptyState = document.createElement('div');
             emptyState.className = 'empty-state';
             const cta = sourceColumn === 'To Do' ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>` : '';
@@ -122,8 +121,6 @@ async function moveCardTo(card, newStatus) {
             if (strip && !strip.contains(completedEl)) strip.appendChild(completedEl);
             if (oldStatus !== 'Done' && newStatus === 'Done') {
                 flashSuccess(card);
-                celebrateTaskComplete(card, title);
-                addXP(25, 'task_complete');
                 logActivity('Completed task', title);
             }
         } else if (completedEl) {
@@ -990,7 +987,7 @@ export function initCards() {
                 const messages = {
                     "To Do": "Add your first task!",
                     "Doing": "Drag a task here to start",
-                    "Done": "Complete tasks to celebrate!"
+                    "Done": "Finished cards land here"
                 };
                 const emptyState = document.createElement("div");
                 emptyState.className = "empty-state";

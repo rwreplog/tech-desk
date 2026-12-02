@@ -2,17 +2,8 @@
 
 
 <div class="stats-panel" id="statsPanel">
-    <div
-        class="stats-header"
-        id="statsHeader"
-        role="button"
-        tabindex="0"
-        aria-controls="statsDashboardDetails"
-        aria-expanded="true"
-        title="Show or hide charts and trends"
-    >
+    <div class="stats-header" id="statsHeader">
         <h3 aria-level="2"><i data-lucide="trending-up" class="icon-sm"></i> Dashboard</h3>
-        <span class="stats-header-chevron" aria-hidden="true"><i data-lucide="chevron-down" class="icon-sm"></i></span>
     </div>
     <div class="stats-content">
         <!-- Who's out / upcoming (Calendar); lives in the board dashboard rather than above every workspace -->
@@ -47,24 +38,6 @@
                 <div class="progress-bar progress-bar--ribbon" role="progressbar" aria-label="Share of open work done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
                     <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
                 </div>
-            </div>
-        </div>
-        <div class="stats-dashboard-details" id="statsDashboardDetails">
-            <div class="stats-dash-layout stats-dash-layout--compact">
-                <section class="stats-dash-card stats-dash-card--labels label-mix-container" aria-labelledby="statsDashLabelsTitle" title="Label usage on active cards. Click a segment to filter the board.">
-                    <header class="stats-dash-card__head">
-                        <h4 class="stats-dash-card__title" id="statsDashLabelsTitle" aria-level="3"><i data-lucide="tags" class="icon-sm" aria-hidden="true"></i> Labels</h4>
-                        <p class="stats-dash-card__lead" id="labelMixHint"></p>
-                    </header>
-                    <div class="stats-dash-card__body">
-                        <div class="label-mix-chart-wrap">
-                            <div class="label-mix-chart" id="labelMixChart"></div>
-                            <button type="button" class="label-mix-clear" id="labelMixClearBtn" hidden title="Clear label filter">Clear</button>
-                        </div>
-                    </div>
-                </section>
-
-
             </div>
         </div>
     </div>

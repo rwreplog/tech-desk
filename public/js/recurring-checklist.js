@@ -1,5 +1,5 @@
 /**
- * Recurring checklist (Settings → Board habits): shown as a section of the morning briefing on scheduled days.
+ * Recurring checklist (Settings → Daily routine): shown as a section of the morning briefing on scheduled days.
  * Ticks are remembered for the day so reopening the briefing keeps progress.
  */
 import { userProfile } from "./profile.js";

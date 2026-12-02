@@ -160,20 +160,6 @@ function staticCommands() {
             run: () =>
                 goWorkspace(() => import("./focus-timer-workspace.js").then((m) => m.openFocusTimerWorkspace()))
         },
-        ...(userProfile.enableHabitsWorkspace
-            ? [
-                  {
-                      id: "ws-habits",
-                      label: "Habits",
-                      hint: "Daily check-ins",
-                      keywords: "streak habit routine",
-                      icon: "flame",
-                      group: "Workspaces",
-                      run: () =>
-                          goWorkspace(() => import("./habits-workspace.js").then((m) => m.openHabitsWorkspace()))
-                  }
-              ]
-            : []),
         {
             id: "act-standup",
             label: "Daily Standup",
@@ -187,7 +173,7 @@ function staticCommands() {
             id: "act-quickwin",
             label: "Quick Win",
             hint: "Log a win",
-            keywords: "trophy celebrate",
+            keywords: "trophy",
             icon: "trophy",
             group: "Actions",
             run: () => clickNav("quickWinBtn")

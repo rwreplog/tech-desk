@@ -7,8 +7,7 @@ const { ROOT } = require("../paths");
 const {
     cardOps,
     startOfWorkWeekLocal,
-    quickWinOps,
-    userStatsOps
+    quickWinOps
 } = require("../db");
 const {
     normalizeCardStatus,
@@ -17,7 +16,6 @@ const {
     activeDaysInColumnFromRow,
     deskToday
 } = require("../lib/cards");
-const { computeLabelMix } = require("../lib/labels");
 
 const router = express.Router();
 
@@ -91,7 +89,6 @@ router.get("/stats", (req, res) => {
         stats.avgCompletionDays = 0;
     }
 
-    stats.labelMix = computeLabelMix(rows);
 
     res.json(stats);
 });

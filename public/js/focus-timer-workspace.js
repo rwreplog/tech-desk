@@ -1,6 +1,6 @@
 import { setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
-import { showToast, showSaving, showSaved, dismissSaveIndicator } from "./ui.js";
+import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from "./ui.js";
 
 const LS_DURATION = "kanban-focus-timer-minutes";
 const LS_SESSIONS = "kanban-focus-timer-sessions";
@@ -215,8 +215,7 @@ async function moveCompletedCardToDone() {
         const data = await res.json();
         const { relocateCardToColumn } = await import("./board-move-dom.js");
         relocateCardToColumn(card, "Done", data);
-        const { celebrateTaskComplete } = await import("./completion-celebrations.js");
-        celebrateTaskComplete(card, title);
+        flashSuccess(card);
         const { loadStats } = await import("./stats.js");
         loadStats();
         showSaved();
@@ -247,8 +246,6 @@ async function logCompletedCardQuickWin() {
         if (!res.ok) throw new Error("quick win failed");
         showSaved();
         showToast("Quick win logged", "success");
-        const { triggerConfetti } = await import("./gamification.js");
-        triggerConfetti();
         const btn = document.getElementById("focusCompleteQuickWinBtn");
         if (btn) {
             btn.disabled = true;

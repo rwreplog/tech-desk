@@ -1,6 +1,5 @@
 import { showToast, flashSuccess } from './ui.js';
-import { logActivity, addXP } from './gamification.js';
-import { celebrateTaskComplete } from './completion-celebrations.js';
+import { logActivity } from './activity-log.js';
 import { loadStats, updateCardCounts, onCardCountsUpdated } from './stats.js';
 import { finalizeCardMove } from './board-card-sync.js';
 import { syncCardMinimizedForStatus } from './cards.js';
@@ -140,8 +139,6 @@ async function moveSwipedCard(card, diffX) {
 
         if (currentColumn !== "Done" && newStatus === "Done" && data.completedAt) {
             flashSuccess(card);
-            celebrateTaskComplete(card, title);
-            addXP(25, "task_complete");
             logActivity("Completed task", title);
         }
 

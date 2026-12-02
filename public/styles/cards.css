@@ -163,16 +163,6 @@
     box-shadow: 0 0 0 4px var(--accent-primary-subtle);
 }
 
-.card.card--celebrate-sparkle {
-    animation: cardCelebrateSparkle 0.85s ease-out;
-}
-
-@keyframes cardCelebrateSparkle {
-    0% { box-shadow: 0 0 0 0 var(--accent-success-subtle, rgba(52, 211, 153, 0.35)); }
-    40% { box-shadow: 0 0 0 6px var(--accent-success-subtle, rgba(52, 211, 153, 0.25)); }
-    100% { box-shadow: none; }
-}
-
 @keyframes stalePulse {
     0%, 100% { border-color: var(--accent-danger); }
     50% { border-color: var(--accent-danger-subtle); }

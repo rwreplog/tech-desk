@@ -160,12 +160,12 @@ function migrateSnippetsAndScratchpadIntoNotes(wb) {
     return moved;
 }
 
-/** XP, badges, celebrations and break reminders became opt-in; switch them off once for existing desks. */
+/** Break reminders became opt-in; switch them off once for existing desks. */
 function migrateQuietDefaults(wb) {
     if (appliedMigrations(wb).has("quiet-defaults")) return false;
     const rows = getSheet(wb, "Profile");
     if (rows[0]) {
-        Object.assign(rows[0], { EnableXP: 0, EnableBadges: 0, EnableBreakReminder: 0 });
+        Object.assign(rows[0], { EnableBreakReminder: 0 });
         setSheet(wb, "Profile", rows);
     }
     markMigration(wb, "quiet-defaults");
@@ -206,7 +206,7 @@ function initializeDatabase() {
         console.log(`[kanban] Moved snippets and scratchpad into ${notesMoved} Notebook note(s).`);
     }
     if (migrateQuietDefaults(loadWorkbook())) {
-        console.log("[kanban] XP, badges and break reminders are now opt-in (turned off once; re-enable in Settings).");
+        console.log("[kanban] Break reminders are now opt-in (turned off once; re-enable in Settings).");
     }
     migrateUiScaleAuto(loadWorkbook());
 }

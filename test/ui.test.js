@@ -380,3 +380,67 @@ test("calendar drag: across days opens the form; event edges and middle change i
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("notebook zoom: − and + step by 10 within 80–200%, the value resets, and it's remembered", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const note = await http.post("/desk-files/create", { title: "Zoom note", body: "Text", folder: "" });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    const open = () => page.evaluate(async (id) => (await import("/js/desk-files.js")).openDeskFileById(id), note.id);
+    const value = () => page.$eval("#deskFilesZoomValue", (e) => e.textContent);
+    await open();
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await page.click("#deskFilesZoomIn");
+    await page.click("#deskFilesZoomIn");
+    assert.equal(await value(), "120%");
+    await page.reload({ waitUntil: "networkidle0" });
+    assert.equal(await value(), "120%");
+    await open();
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await page.click("#deskFilesZoomValue");
+    assert.equal(await value(), "100%");
+    for (let i = 0; i < 4; i++) await page.click("#deskFilesZoomOut");
+    assert.equal(await value(), "80%");
+    assert.equal(await page.$eval("#deskFilesZoomOut", (b) => b.getAttribute("aria-disabled")), "true");
+    // A value saved by the old slider snaps to the next step
+    await page.evaluate(() => localStorage.setItem("kanban-desk-editor-zoom-pct", "85"));
+    await page.reload({ waitUntil: "networkidle0" });
+    await open();
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await page.click("#deskFilesZoomIn");
+    assert.equal(await value(), "90%");
+    await page.click("#deskFilesZoomValue");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("dashboard: no labels section or expand toggle; the stats line stays", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    const r = await page.evaluate(() => ({
+        labels: !!document.querySelector("#labelMixChart, .label-mix-container, #statsDashboardDetails"),
+        toggle: document.getElementById("statsHeader").getAttribute("role"),
+        active: document.getElementById("statTotal").textContent
+    }));
+    assert.equal(r.labels, false);
+    assert.equal(r.toggle, null);
+    assert.match(r.active, /^\d+$/);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("no gamification: XP, achievements and confetti are gone; finishing a card is still logged", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    assert.equal((await fetch(base + "/user-stats")).status, 404);
+    await http.post("/create", { title: "Finish me", status: "Doing" });
+    const { page, errors } = await openDesk(browser, base);
+    const left = await page.$$eval("#achievementsBtn, #achievementsModal, #levelUpPopup, #confettiCanvas, #gamificationBarMobile, #toggleXP, #toggleBadges", (e) => e.length);
+    assert.equal(left, 0);
+    await page.hover(cardSel("Finish me"));
+    await page.click(`${cardSel("Finish me")} .move-btn[data-direction="next"]`);
+    await waitFor(page, (s) => document.querySelector(s)?.closest(".cards")?.dataset.kind === "done", cardSel("Finish me"));
+    await sleep(500);
+    const log = await http.get("/activity-log");
+    assert.ok(log.some((l) => l.Action === "Completed task" && l.CardTitle === "Finish me"));
+    assert.deepEqual(errors, []);
+    await page.close();
+});

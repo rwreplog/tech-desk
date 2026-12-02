@@ -11,8 +11,7 @@ const VIEW_LABELS = {
     calendar: "Calendar",
     review: "Review",
     people: "People",
-    "focus-timer": "Focus Timer",
-    habits: "Habits"
+    "focus-timer": "Focus Timer"
 };
 
 function syncNavbarWorkspaceLabel(view) {
@@ -76,9 +75,7 @@ function openMobileBoardToolsSheet() {
 
 function syncMobileToolVisibility() {
     const map = {
-        musicPlayerBtn: userProfile.enableMusic !== false,
-        habitsWorkspaceBtn: userProfile.enableHabitsWorkspace === true,
-        achievementsBtn: userProfile.enableBadges === true
+        musicPlayerBtn: userProfile.enableMusic !== false
     };
     document.querySelectorAll(".mobile-board-tools-item[data-tool-trigger]").forEach((btn) => {
         const id = btn.getAttribute("data-tool-trigger");

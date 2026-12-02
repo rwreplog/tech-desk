@@ -68,7 +68,7 @@ test/                  node:test end-to-end tests
 - **Import & export** (Settings → Data): import cards from a Trello board export or a CSV; export everything as JSON
 - No third-party requests on page load: fonts are self-hosted and link icons are fetched from each site by the server (cached in `.favicon-cache/`)
 - **Backup & restore**: the workbook is copied to `backups/` once a day (last 14 kept); download or restore from **Settings → Backup & restore** (the current workbook is kept before a restore)
-- Quick wins, templates, a morning briefing (with an optional daily checklist), and opt-in XP / achievements / celebrations / break reminders; the Music player can be switched off in **Settings → Sidebar & tools**
+- Quick wins, templates, a morning briefing (with an optional daily checklist), and opt-in break reminders; the Music player can be switched off in **Settings → Sidebar & tools**
 - Optional **weekly CSV export** (Fridays, in your Settings time zone): configurable in **Settings**; set `DISABLE_WEEKLY_EXPORT=1` in the environment to force it off
 - **Columns** (Settings → Board): rename them, or add in-progress columns between To Do and Done (e.g. Review, Blocked) — they behave like Doing; removing one moves its cards to the column before it
 - **Settings → Calendar & links**: set the time zone, choose a public-holiday set (US, Canada, UK, or none) for the Calendar, and define link shortcuts that turn tracker URLs into short card labels (ClickUp, Jira and GitHub included by default)
