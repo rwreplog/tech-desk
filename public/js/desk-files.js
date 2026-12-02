@@ -119,12 +119,18 @@ let boardWorkspace;
 let deskWorkspace;
 let listEl;
 let searchEl;
-/** Folder section keys (`__unfiled__` or folder name); presence = expanded in sidebar tree (default: all collapsed). */
-let expandedFolderKeys = new Set();
+const COLLAPSED_FOLDERS_LS_KEY = "kanban-desk-collapsed-folders";
+/** Folder section keys (`__unfiled__` or folder name) the user closed; everything else is open. Remembered. */
+let collapsedFolderKeys = new Set();
+try {
+    const saved = JSON.parse(localStorage.getItem(COLLAPSED_FOLDERS_LS_KEY) || "[]");
+    if (Array.isArray(saved)) collapsedFolderKeys = new Set(saved);
+} catch {
+    /* ignore */
+}
 let folderInput;
 let titleInput;
 let bodyInput;
-let saveBtn;
 let deleteBtn;
 let saveStateEl;
 /** "Last saved … ago" next to the save chip */
@@ -531,7 +537,8 @@ function updateFooterStats() {
     const lines = text === "" ? 0 : text.split(/\n/).length;
     const chars = text.length;
     const words = text.trim() === "" ? 0 : text.trim().split(/\s+/).filter(Boolean).length;
-    statsEl.textContent = `${words} words · ${chars} chars · ${lines} lines`;
+    statsEl.textContent = `${words} word${words === 1 ? "" : "s"}`;
+    statsEl.title = `${chars} characters · ${lines} lines`;
 }
 
 function refreshDeskFolderMenus() {
@@ -539,12 +546,17 @@ function refreshDeskFolderMenus() {
 }
 
 function isFolderGroupExpanded(key) {
-    return expandedFolderKeys.has(key);
+    return !collapsedFolderKeys.has(key);
 }
 
 function toggleFolderGroup(key) {
-    if (expandedFolderKeys.has(key)) expandedFolderKeys.delete(key);
-    else expandedFolderKeys.add(key);
+    if (collapsedFolderKeys.has(key)) collapsedFolderKeys.delete(key);
+    else collapsedFolderKeys.add(key);
+    try {
+        localStorage.setItem(COLLAPSED_FOLDERS_LS_KEY, JSON.stringify([...collapsedFolderKeys]));
+    } catch {
+        /* ignore */
+    }
     renderList();
 }
 
@@ -612,10 +624,31 @@ function applyNoteFolderChoice(raw) {
     }
 }
 
+/** "No note open" shows the five notes changed last. */
+function renderRecentNotes() {
+    const list = document.getElementById("deskFilesRecent");
+    const wrap = document.getElementById("deskFilesRecentWrap");
+    if (!list || !wrap) return;
+    const recent = fileSummaries
+        .filter((f) => !isScratchpadNote(f))
+        .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+        .slice(0, 5);
+    wrap.hidden = recent.length === 0;
+    list.innerHTML = recent
+        .map(
+            (f) => `<li><button type="button" class="desk-files-recent-item" data-id="${f.id}">
+            <span class="desk-files-recent-title">${escapeHtml(f.title || "Untitled")}</span>
+            <span class="desk-files-recent-meta">${escapeHtml([f.folder, formatRelative(f.updatedAt)].filter(Boolean).join(" · "))}</span>
+        </button></li>`
+        )
+        .join("");
+}
+
 function syncDeskEditorEmptyOverlay() {
     const emptyEl = document.getElementById("deskFilesEditorEmpty");
     const on = currentId != null;
     if (emptyEl) emptyEl.hidden = on;
+    if (!on) renderRecentNotes();
     editorFrame?.classList.toggle("desk-files-editor-frame--no-note", !on);
     document.getElementById("deskFilesEditorColumn")?.classList.toggle("desk-files-editor-column--no-note", !on);
 }
@@ -636,7 +669,6 @@ function syncEditorEnabled() {
             ? "Note body (synced with editor — Ctrl+S to save)"
             : "Select a note to edit, or choose New note…";
     }
-    if (saveBtn) saveBtn.disabled = !on;
     if (folderInput) folderInput.disabled = !on;
     if (noteFolderDdTrigger) noteFolderDdTrigger.disabled = !on;
     if (!on) setNoteFolderDdOpen(false);
@@ -849,7 +881,7 @@ function updateDeskLastSavedLabel() {
         return;
     }
     deskLastSavedEl.hidden = false;
-    deskLastSavedEl.textContent = `Last saved ${formatDeskSavedAgo(deskLastSavedAt)}`;
+    deskLastSavedEl.textContent = `· ${formatDeskSavedAgo(deskLastSavedAt)}`;
 }
 
 function startDeskLastSavedTicker() {
@@ -1073,7 +1105,7 @@ function renderList() {
 
     function pushGroup(key, label, files) {
         if (files.length === 0) return;
-        const expanded = isFolderGroupExpanded(key);
+        const expanded = Boolean(q) || isFolderGroupExpanded(key); // a search shows every match
         const panelId = `deskFilesFolderPanel-${panelIdx++}`;
         const chevronIcon = expanded ? "chevron-down" : "chevron-right";
         blocks.push(`
@@ -1099,6 +1131,9 @@ function renderList() {
     syncSidebarCount();
 }
 
+/** Autosave retries on its own after a failure; only the first failure shows a toast. */
+let saveFailing = false;
+
 async function saveCurrent() {
     if (!currentId) return false;
     clearAutoSaveTimer();
@@ -1120,6 +1155,7 @@ async function saveCurrent() {
         else fileSummaries.push(merged);
         sortSummariesInPlace();
         dirty = false;
+        saveFailing = false;
         setSaveState("saved", { serverUpdatedAt: data.updatedAt });
         updateFooterStats();
         refreshDeskFolderMenus();
@@ -1128,18 +1164,20 @@ async function saveCurrent() {
         return true;
     } catch {
         setSaveState("dirty");
-        showToast("Could not save file", "error");
+        if (!saveFailing) showToast("Could not save this note. Trying again every 10 seconds.", "error");
+        saveFailing = true;
+        scheduleAutoSave(10000);
         return false;
     }
 }
 
-function scheduleAutoSave() {
+function scheduleAutoSave(delay = AUTOSAVE_MS) {
     if (!currentId) return;
     clearAutoSaveTimer();
     autoSaveTimer = setTimeout(() => {
         autoSaveTimer = null;
         if (dirty && currentId) void saveCurrent();
-    }, AUTOSAVE_MS);
+    }, delay);
 }
 
 async function togglePinDesk() {
@@ -1292,7 +1330,6 @@ export function initDeskFiles() {
     noteFolderDdValueEl = document.getElementById("deskFilesNoteFolderDdValue");
     titleInput = document.getElementById("deskFilesTitleInput");
     bodyInput = document.getElementById("deskFilesBodyInput");
-    saveBtn = document.getElementById("deskFilesSaveBtn");
     deleteBtn = document.getElementById("deskFilesDeleteBtn");
     saveStateEl = document.getElementById("deskFilesSaveState");
     deskLastSavedEl = document.getElementById("deskFilesLastSaved");
@@ -1444,6 +1481,11 @@ export function initDeskFiles() {
     searchEl?.addEventListener("input", () => renderList());
 
     document.getElementById("deskFilesNewBtn")?.addEventListener("click", () => void createNew());
+    document.getElementById("deskFilesEmptyNewBtn")?.addEventListener("click", () => void createNew());
+    document.getElementById("deskFilesRecent")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-id]");
+        if (btn) void selectFile(btn.dataset.id);
+    });
 
     listEl?.addEventListener("click", (e) => {
         const foldBtn = e.target.closest(".desk-files-folder-toggle");
@@ -1470,8 +1512,6 @@ export function initDeskFiles() {
         const id = btn.getAttribute("data-id");
         if (id) void selectFile(id);
     });
-
-    saveBtn?.addEventListener("click", () => void saveCurrent());
 
     deleteBtn?.addEventListener("click", () => void deleteCurrent());
 
