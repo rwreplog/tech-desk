@@ -13,7 +13,7 @@ function currentHash() {
 /**
  * Primary view named by the URL hash. Old links (#snippets, #scratchpad, #history, #standup…) land on the
  * workspace that absorbed them.
- * @returns {"board"|"desk-files"|"note-compare"|"music"|"link-library"|"calendar"|"review"|"people"|"focus-timer"|"habits"|null}
+ * @returns {"board"|"desk-files"|"note-compare"|"music"|"link-library"|"calendar"|"review"|"people"|"focus-timer"|null}
  */
 function primaryViewFromHash() {
     const h = currentHash();
@@ -26,7 +26,6 @@ function primaryViewFromHash() {
     if (reviewTabFromHash()) return "review";
     if (h === "people" || h === "roster" || h === "team") return "people";
     if (h === "focus-timer" || h === "timer" || h === "pomodoro") return "focus-timer";
-    if (h === "habits" || h === "habit") return "habits";
     if (h === "board") return "board";
     return null;
 }
@@ -80,8 +79,6 @@ export function openPrimaryView(view) {
             return void import("./people-workspace.js").then((m) => m.openPeopleWorkspace());
         case "focus-timer":
             return void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerWorkspace());
-        case "habits":
-            return void import("./habits-workspace.js").then((m) => m.openHabitsWorkspace());
         default:
             return setPrimaryView("board");
     }
@@ -100,8 +97,7 @@ function syncUrlHashForPrimaryView(view) {
                 "link-library": "#links",
                 calendar: "#calendar",
                 people: "#people",
-                "focus-timer": "#focus-timer",
-                habits: "#habits"
+                "focus-timer": "#focus-timer"
             };
             const next = map[view];
             // The review workspace keeps its own #review/<tab> hash in sync.
@@ -726,7 +722,6 @@ export function setPrimaryView(view) {
     const isReview = view === "review";
     const isPeople = view === "people";
     const isFocusTimer = view === "focus-timer";
-    const isHabits = view === "habits";
     document.body.dataset.primaryView = view;
     try {
         localStorage.setItem(PRIMARY_VIEW_KEY, view);
@@ -749,8 +744,6 @@ export function setPrimaryView(view) {
     if (peopleEl) peopleEl.hidden = !isPeople;
     const focusTimerEl = document.getElementById("focusTimerWorkspace");
     if (focusTimerEl) focusTimerEl.hidden = !isFocusTimer;
-    const habitsEl = document.getElementById("habitsWorkspace");
-    if (habitsEl) habitsEl.hidden = !isHabits;
     try {
         /* After hidden flags so music embed layout sees the correct workspace visibility. */
         window.dispatchEvent(new CustomEvent("kanban:music-view-visibility", { detail: { visible: isMusic } }));
@@ -764,7 +757,6 @@ export function setPrimaryView(view) {
     document.getElementById("calendarWorkspaceBtn")?.classList.toggle("active", isCalendar || isPeople);
     document.getElementById("reviewWorkspaceBtn")?.classList.toggle("active", isReview);
     document.getElementById("focusTimerWorkspaceBtn")?.classList.toggle("active", isFocusTimer);
-    document.getElementById("habitsWorkspaceBtn")?.classList.toggle("active", isHabits);
     document.getElementById("boardWorkspaceBtn")?.classList.toggle("active", isBoard);
     try {
         window.dispatchEvent(new CustomEvent("kanban:primary-view-changed", { detail: { view, prev: prevView } }));
@@ -796,7 +788,7 @@ export async function ensureBoardPrimaryView() {
         await closeDeskFiles();
         return;
     }
-    if (v === "link-library" || v === "review" || v === "calendar" || v === "people" || v === "focus-timer" || v === "habits") {
+    if (v === "link-library" || v === "review" || v === "calendar" || v === "people" || v === "focus-timer") {
         setPrimaryView("board");
         return;
     }
@@ -1367,7 +1359,7 @@ export function initDeskFiles() {
         }
     });
 
-    const KNOWN_VIEWS = ["board", "desk-files", "note-compare", "music", "link-library", "calendar", "review", "people", "focus-timer", "habits"];
+    const KNOWN_VIEWS = ["board", "desk-files", "note-compare", "music", "link-library", "calendar", "review", "people", "focus-timer"];
     let initial = "board";
     try {
         const saved = localStorage.getItem(PRIMARY_VIEW_KEY);
@@ -1380,12 +1372,6 @@ export function initDeskFiles() {
 
     const fromHash = primaryViewFromHash();
     if (fromHash) initial = fromHash;
-
-    try {
-        if (initial === "habits" && localStorage.getItem("kanbanEnableHabitsWorkspace") !== "true") initial = "board";
-    } catch {
-        /* ignore */
-    }
 
     openPrimaryView(initial);
     syncBoardSearchForPrimaryView();

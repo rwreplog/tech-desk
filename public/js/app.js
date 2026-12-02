@@ -23,7 +23,6 @@ import { initLinkLibrary } from './link-library.js';
 import { initCalendarWorkspace } from './calendar-workspace.js';
 import { initPeopleWorkspace } from './people-workspace.js';
 import { initFocusTimerWorkspace } from './focus-timer-workspace.js';
-import { initHabitsWorkspace } from './habits-workspace.js';
 import { syncCalendarPresenceUi, initWorkspaceOutTodayBar } from './calendar-briefing.js';
 import { initReviewWorkspace } from './review-workspace.js';
 import { initNewMenu, isNewMenuOpen, closeNewMenu } from './new-menu.js';
@@ -94,7 +93,6 @@ initSettingsData();
 initDueReminders();
 initPeopleWorkspace();
 initFocusTimerWorkspace();
-initHabitsWorkspace();
 initWorkspaceOutTodayBar();
 void syncCalendarPresenceUi();
 

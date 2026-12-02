@@ -26,7 +26,6 @@ app.use(require("./server/routes/board"));
 app.use(require("./server/routes/desk-files"));
 app.use(require("./server/routes/saved-links"));
 app.use(require("./server/routes/calendar"));
-app.use(require("./server/routes/habits"));
 app.use(require("./server/routes/music"));
 app.use(require("./server/routes/insights"));
 app.use(require("./server/routes/weekly-exports"));

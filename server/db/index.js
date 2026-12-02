@@ -9,7 +9,6 @@ module.exports = {
     ...require("./saved-links"),
     ...require("./music"),
     ...require("./calendar"),
-    ...require("./habits"),
     ...require("./quick-wins"),
     ...require("./templates"),
     ...require("./activity-log"),

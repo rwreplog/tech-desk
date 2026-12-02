@@ -248,7 +248,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 .workspace-snippets[hidden],
 .workspace-people[hidden],
 .workspace-focus-timer[hidden],
-.workspace-habits[hidden],
 .workspace-scratchpad[hidden] {
     display: none !important;
 }
