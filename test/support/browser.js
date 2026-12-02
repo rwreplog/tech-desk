@@ -1,0 +1,71 @@
+// Shared Puppeteer helpers for the browser tests. Tests skip (not fail) when no headless Chrome is installed.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function launchBrowser() {
+    let puppeteer;
+    try {
+        puppeteer = require("puppeteer");
+    } catch {
+        return null;
+    }
+    try {
+        return await puppeteer.launch({ headless: "shell", args: ["--no-sandbox"] });
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Opens a desk page (default: the board at 1440×900) with the morning briefing already dismissed.
+ * Returns { page, errors } — errors collects uncaught page exceptions so tests can assert none happened.
+ */
+async function openDesk(browser, base, { hash = "", width = 1440, height = 900, view = "board" } = {}) {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewport({ width, height });
+    await page.evaluateOnNewDocument((v) => {
+        localStorage.setItem("kanbanMorningBriefingDate", new Date().toDateString());
+        localStorage.removeItem("kanban-board-filter"); // pages share storage; start each one unfiltered
+        if (v) localStorage.setItem("kanban-primary-view", v);
+    }, hash ? "" : view);
+    await page.goto(base + "/" + (hash ? "#" + hash : ""), { waitUntil: "networkidle0" });
+    await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important} html{scroll-behavior:auto!important}" });
+    await sleep(400);
+    return { page, errors };
+}
+
+/** Polls `fn` in the page until it returns truthy (or times out); returns the last value. */
+async function waitFor(page, fn, arg, { timeout = 4000, interval = 100 } = {}) {
+    const end = Date.now() + timeout;
+    let v;
+    while (Date.now() < end) {
+        v = await page.evaluate(fn, arg);
+        if (v) return v;
+        await sleep(interval);
+    }
+    return v;
+}
+
+function api(base) {
+    return {
+        async post(url, body) {
+            const res = await fetch(base + url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            });
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch {
+                return text;
+            }
+        },
+        async get(url) {
+            return (await fetch(base + url)).json();
+        }
+    };
+}
+
+module.exports = { sleep, launchBrowser, openDesk, waitFor, api };

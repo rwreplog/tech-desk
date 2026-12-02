@@ -1,0 +1,202 @@
+// Desktop browser checks for features that unit/API tests can't see: the board toolbar and card moves,
+// the side-panel editor, the Notebook (save state, zoom, Scratchpad), the Calendar add form, Settings,
+// live board sync and wide-screen layouts. Skipped when no headless Chrome is installed.
+const { test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const { startServer } = require("./support/start-server");
+const { sleep, launchBrowser, openDesk, waitFor, api } = require("./support/browser");
+
+let base;
+let stopServer;
+let browser;
+let http;
+let skipReason = null;
+
+before(async () => {
+    browser = await launchBrowser();
+    if (!browser) {
+        skipReason = "no headless Chrome available for Puppeteer";
+        return;
+    }
+    ({ base, stop: stopServer } = await startServer());
+    http = api(base);
+    const today = new Date();
+    const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const past = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 3);
+    for (const card of [
+        { title: "Overdue report", status: "To Do", priority: "High", dueDate: ymd(past), labels: "Backend" },
+        { title: "Pairing session", status: "To Do", priority: "Low" },
+        { title: "Customer interviews", status: "Doing", priority: "Medium" },
+        { title: "Release notes", status: "Done", priority: "Medium" }
+    ]) {
+        await http.post("/create", card);
+    }
+    await http.post("/desk-files/create", { title: "Meeting notes", body: "# Notes\n\n- one\n- two", folder: "Work" });
+});
+
+after(async () => {
+    await browser?.close();
+    stopServer?.();
+});
+
+const cardSel = (title) => `.card[data-title="${title}"]`;
+
+test("board: one toolbar above the columns, no second navbar row", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    const r = await page.evaluate(() => ({
+        toolbarAboveBoard: !!document.querySelector("#boardToolbar + main.board, #boardToolbar ~ main.board"),
+        filtersInToolbar: !!document.querySelector('#boardToolbar .filter-btn[data-filter="overdue"]'),
+        secondaryHidden: getComputedStyle(document.querySelector(".navbar-secondary")).display === "none",
+        shellFills: Math.round(document.querySelector(".app-shell").getBoundingClientRect().bottom) === innerHeight
+    }));
+    assert.deepEqual(r, { toolbarAboveBoard: true, filtersInToolbar: true, secondaryHidden: true, shellFills: true });
+    await page.click('#boardToolbar .filter-btn[data-filter="overdue"]');
+    const visible = await page.$$eval(".board .card:not(.filtered-out)", (cs) => cs.map((c) => c.dataset.title));
+    assert.deepEqual(visible, ["Overdue report"]);
+    await page.click('#boardToolbar .filter-btn[data-filter="overdue"]');
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("cards: priority dot, short dates, hover move buttons move the card", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    const info = await page.$eval(cardSel("Overdue report"), (c) => ({
+        dotTitle: c.querySelector(".priority-badge")?.getAttribute("title"),
+        due: c.querySelector(".due-date")?.textContent.trim(),
+        noLongDate: !/\d{1,2}\/\d{1,2}\/\d{4}/.test(c.textContent)
+    }));
+    assert.equal(info.dotTitle, "High priority");
+    assert.match(info.due, /^Due [A-Z][a-z]{2} \d{1,2}$/);
+    assert.ok(info.noLongDate, "cards use short dates");
+    await page.hover(cardSel("Pairing session"));
+    await page.click(`${cardSel("Pairing session")} .move-btn[data-direction="next"]`);
+    const kind = await waitFor(page, (s) => document.querySelector(s)?.closest(".cards")?.dataset.kind === "doing" && "doing", cardSel("Pairing session"));
+    assert.equal(kind, "doing");
+    const { cards } = await http.get("/board-sync");
+    assert.equal(cards.find((c) => c.title === "Pairing session").status, "Doing");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("edit card opens as a right-hand panel and saves", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    await page.click(`${cardSel("Customer interviews")} .card-title-text`);
+    await waitFor(page, () => document.getElementById("editModal").classList.contains("open"));
+    const box = await page.$eval("#editModal .modal", (m) => {
+        const r = m.getBoundingClientRect();
+        return { right: Math.round(innerWidth - r.right), fullHeight: Math.round(r.height) === innerHeight };
+    });
+    assert.deepEqual(box, { right: 0, fullHeight: true });
+    await page.$eval("#editCardTitle", (i) => (i.value = "Customer interviews (round 2)"));
+    await page.click("#editForm .save-btn");
+    const title = await waitFor(page, () => [...document.querySelectorAll(".card-title-text")].map((e) => e.textContent).find((x) => x.includes("round 2")));
+    assert.equal(title, "Customer interviews (round 2)");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("live board: a card created elsewhere appears without a reload", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    await http.post("/create", { title: "Made on my phone", status: "To Do", priority: "Medium" });
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    const found = await waitFor(page, (s) => !!document.querySelector(s), cardSel("Made on my phone"));
+    assert.ok(found);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("notebook: opening a note isn't an edit; typing saves; zoom defaults to 100%", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    for (let i = 0; i < 4; i++) {
+        await page.evaluate(() => document.querySelector('.desk-files-folder-toggle[aria-expanded="false"]')?.click());
+        await sleep(100);
+    }
+    await page.evaluate(() => [...document.querySelectorAll(".desk-files-list-item")].find((e) => e.textContent.includes("Meeting notes"))?.click());
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await sleep(600);
+    assert.equal(await page.$eval("#deskFilesSaveState", (e) => e.textContent), "Saved");
+    assert.equal(await page.$eval("#deskFilesZoomValue", (e) => e.textContent), "100%");
+    await page.click(".desk-files-tiptap");
+    await page.keyboard.press("End");
+    await page.keyboard.type(" three");
+    assert.equal(await page.$eval("#deskFilesSaveState", (e) => e.textContent), "Unsaved");
+    assert.equal(await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved" && "Saved", undefined, { timeout: 6000 }), "Saved");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("notebook: Scratchpad is a sticky above the folders; a placeholder creates one", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    const first = await page.$eval("#deskFilesList", (l) => l.firstElementChild?.className || "");
+    assert.match(first, /desk-files-scratchpad/);
+    const inFolders = await page.$$eval(".desk-files-folder-notes .desk-files-list-title", (ts) => ts.some((x) => x.textContent.trim() === "Scratchpad"));
+    assert.equal(inFolders, false);
+    // Rename it away: the placeholder appears and creates a fresh one
+    const id = await page.$eval(".desk-files-scratchpad", (e) => e.dataset.id);
+    if (id) await http.post("/desk-files/update", { id: Number(id), title: "Old scratchpad", body: "" });
+    await page.reload({ waitUntil: "networkidle0" });
+    await page.click("[data-scratch-create]");
+    const created = await waitFor(page, () => document.querySelector(".desk-files-scratchpad[data-id]")?.textContent.includes("Scratchpad"));
+    assert.ok(created);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("calendar: add form opens from Add event and from a day", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "calendar" });
+    await waitFor(page, () => document.querySelector(".calendar-day[data-date]"));
+    assert.equal(await page.$eval("#calendarEventForm", (f) => f.hidden), true);
+    await page.click("#calendarAddEventBtn");
+    assert.equal(await page.$eval("#calendarEventForm", (f) => f.hidden), false);
+    await page.click("#calendarAddEventClose");
+    const day = await page.$eval(".calendar-day[data-date]:not(.calendar-day--pad)", (d) => d.dataset.date);
+    await page.click(`.calendar-day[data-date="${day}"]`);
+    await waitFor(page, () => document.getElementById("calendarDayDetailAddBtn")?.offsetParent);
+    await page.click("#calendarDayDetailAddBtn");
+    const r = await page.evaluate(() => ({ open: !document.getElementById("calendarEventForm").hidden, start: document.getElementById("calendarStartInput").value }));
+    assert.deepEqual(r, { open: true, start: day });
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("settings: interface size Auto grows text on wide screens; a fixed size sticks", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { width: 2560, height: 1440 });
+    const fontPx = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    assert.equal(await page.$eval("#uiFontScaleSelect", (s) => s.value), "0");
+    assert.ok((await fontPx()) > 16, "Auto is larger than 16px at 2560 wide");
+    await page.click("#profileBtn");
+    await page.select("#uiFontScaleSelect", "125");
+    await sleep(1500);
+    assert.equal(await fontPx(), 20);
+    assert.equal((await http.get("/profile")).uiFontScalePct, 125);
+    await page.select("#uiFontScaleSelect", "0");
+    await sleep(1500);
+    assert.equal((await http.get("/profile")).uiFontScalePct, 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("wide screens: Review Today lists sit side by side; the calendar month fills the panel", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "review/today", width: 2560, height: 1440 });
+    const cols = await page.$eval("#reviewViewToday", (v) => getComputedStyle(v).gridTemplateColumns.split(" ").length);
+    assert.ok(cols >= 3, `expected 3+ columns, got ${cols}`);
+    await page.goto(base + "/#calendar", { waitUntil: "networkidle0" });
+    await waitFor(page, () => document.querySelector(".calendar-weeks"));
+    const fill = await page.evaluate(() => {
+        const weeks = document.querySelector(".calendar-weeks").getBoundingClientRect();
+        const panel = document.querySelector(".calendar-grid-scroll").getBoundingClientRect();
+        return weeks.height / panel.height;
+    });
+    assert.ok(fill > 0.8, `month should fill the panel (filled ${Math.round(fill * 100)}%)`);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
