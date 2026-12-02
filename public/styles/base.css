@@ -812,18 +812,6 @@ p {
 .text-muted {
     color: var(--text-muted) !important;
 }
-.text-secondary {
-    color: var(--text-secondary) !important;
-}
-.text-center {
-    text-align: center;
-}
-.bg-danger-subtle {
-    background: var(--accent-danger-subtle) !important;
-}
-.opacity-half {
-    opacity: 0.5;
-}
 
 /* High Contrast Mode */
 @media (prefers-contrast: high) {

@@ -68,7 +68,7 @@ function formatClock(sec) {
 
 /** Doing cards available to pin on the Focus Timer. */
 function focusableCards() {
-    return [...document.querySelectorAll('.board .cards[data-status="Doing"] .card')].map((card) => ({
+    return [...document.querySelectorAll('.board .cards[data-kind="doing"] .card')].map((card) => ({
         title: card.dataset.title || card.querySelector(".card-title-text")?.textContent?.trim() || "Untitled",
         el: card
     }));

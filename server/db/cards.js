@@ -26,6 +26,31 @@ function mergeCardLinkFields(linksField, ahaLink) {
 }
 
 // --- Card Operations ---
+function buildCardRow(id, card) {
+    const pinned = card.pinned !== undefined ? (card.pinned ? 1 : 0) : 0;
+    const isBlocker = card.is_blocker !== undefined ? (card.is_blocker ? 1 : 0) : 0;
+    const completedAt =
+        card.completed_at !== undefined ? String(card.completed_at || "") : "";
+    const snoozeUntil =
+        card.snooze_until !== undefined ? String(card.snooze_until || "") : "";
+    const isParked = card.is_parked !== undefined ? (card.is_parked ? 1 : 0) : 0;
+    const parkedAt = card.parked_at !== undefined ? String(card.parked_at || "") : "";
+    const parkedMsAccum =
+        card.parked_ms_accum !== undefined ? Math.max(0, Math.floor(Number(card.parked_ms_accum) || 0)) : 0;
+    const mergedLinks = mergeCardLinkFields(card.links || "", card.aha_link || "");
+    return {
+        ID: id, Title: card.title, Description: card.description,
+        Status: card.status, Priority: card.priority, DueDate: card.due_date,
+        AhaLink: "", Notes: card.notes, Tags: card.tags,
+        Subtasks: card.subtasks, Pinned: pinned, IsBlocker: isBlocker, TimeTracked: 0,
+        Labels: card.labels || '', Links: mergedLinks,
+        CreatedAt: card.created_at, CompletedAt: completedAt, SnoozeUntil: snoozeUntil,
+        IsParked: isParked, ParkedAt: parkedAt, ParkedMsAccum: parkedMsAccum,
+        AutoArchived: 0,
+        StatusEnteredAt: card.status_entered_at || card.created_at || new Date().toISOString()
+    };
+}
+
 const cardOps = {
     getAll() {
         const wb = loadWorkbook();
@@ -37,32 +62,25 @@ const cardOps = {
     getById(id) {
         return this.getAll().find(c => c.ID === id) || null;
     },
+    /** Inserts many cards with one workbook write (imports). Returns the new ids. */
+    createMany(list) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const ids = [];
+        for (const card of list) {
+            const id = nextId(cards);
+            cards.push(buildCardRow(id, card));
+            ids.push(id);
+        }
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+        return ids;
+    },
     create(card) {
         const wb = loadWorkbook();
         const cards = getSheet(wb, 'Cards');
         const id = nextId(cards);
-        const pinned = card.pinned !== undefined ? (card.pinned ? 1 : 0) : 0;
-        const isBlocker = card.is_blocker !== undefined ? (card.is_blocker ? 1 : 0) : 0;
-        const completedAt =
-            card.completed_at !== undefined ? String(card.completed_at || "") : "";
-        const snoozeUntil =
-            card.snooze_until !== undefined ? String(card.snooze_until || "") : "";
-        const isParked = card.is_parked !== undefined ? (card.is_parked ? 1 : 0) : 0;
-        const parkedAt = card.parked_at !== undefined ? String(card.parked_at || "") : "";
-        const parkedMsAccum =
-            card.parked_ms_accum !== undefined ? Math.max(0, Math.floor(Number(card.parked_ms_accum) || 0)) : 0;
-        const mergedLinks = mergeCardLinkFields(card.links || "", card.aha_link || "");
-        cards.push({
-            ID: id, Title: card.title, Description: card.description,
-            Status: card.status, Priority: card.priority, DueDate: card.due_date,
-            AhaLink: "", Notes: card.notes, Tags: card.tags,
-            Subtasks: card.subtasks, Pinned: pinned, IsBlocker: isBlocker, TimeTracked: 0,
-            Labels: card.labels || '', Links: mergedLinks,
-            CreatedAt: card.created_at, CompletedAt: completedAt, SnoozeUntil: snoozeUntil,
-            IsParked: isParked, ParkedAt: parkedAt, ParkedMsAccum: parkedMsAccum,
-            AutoArchived: 0,
-            StatusEnteredAt: card.status_entered_at || card.created_at || new Date().toISOString()
-        });
+        cards.push(buildCardRow(id, card));
         setSheet(wb, 'Cards', cards);
         saveWorkbook(wb);
         return { lastInsertRowid: id };

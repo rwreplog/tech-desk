@@ -1,0 +1,29 @@
+<!-- Quick Win Modal -->
+<div class="modal-overlay" id="quickWinModal" role="dialog" aria-modal="true" aria-labelledby="quickWinModalTitle">
+    <div class="modal modal--board quick-win-modal">
+        <div class="modal-header">
+            <div class="productivity-modal-title-block">
+                <h3 id="quickWinModalTitle"><i data-lucide="trophy" class="icon-md"></i> Quick Win</h3>
+                <p class="productivity-modal-subtitle">Celebrate wins that aren’t tracked as cards</p>
+            </div>
+            <button class="modal-close" id="quickWinCloseX" type="button" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body quick-win-modal__body">
+            <form class="quick-win-form" id="quickWinForm">
+                <label for="quickWinTextInput" class="quick-win-form__label">What did you accomplish?</label>
+                <textarea id="quickWinTextInput" class="quick-win-input" name="text" rows="4" placeholder="Helped a colleague debug a tricky issue, got great feedback from a client…" required></textarea>
+                <div class="modal-buttons quick-win-form__footer">
+                    <button type="button" class="cancel-btn" id="quickWinCancel">Cancel</button>
+                    <button type="submit" class="save-btn quick-win-form__submit"><i data-lucide="plus" class="icon-sm"></i> Add win</button>
+                </div>
+            </form>
+            <section class="quick-win-history" aria-labelledby="quickWinHistoryHeading">
+                <div class="productivity-section-head">
+                    <h4 id="quickWinHistoryHeading"><i data-lucide="sparkles" class="icon-sm"></i> This week</h4>
+                    <span class="productivity-section-count" id="quickWinWeekCount" aria-live="polite"></span>
+                </div>
+                <ul class="productivity-item-list" id="recentQuickWins"></ul>
+            </section>
+        </div>
+    </div>
+</div>

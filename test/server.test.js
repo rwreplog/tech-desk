@@ -146,7 +146,8 @@ test("search covers cards (including archived), notes and links", async () => {
     const { json } = await api("GET", "/search?q=zebra");
     assert.deepEqual(json.cards.map((c) => [c.title, c.status]), [["Quarterly zebra audit", "Archive"]]);
     assert.deepEqual(json.notes.map((n) => n.title), ["Zebra notes"]);
-    assert.deepEqual((await api("GET", "/search?q=z")).json, { cards: [], notes: [], links: [] });
+    assert.deepEqual((await api("GET", "/search?q=z")).json, { cards: [], notes: [], links: [], events: [], people: [] });
+    assert.deepEqual((await api("GET", "/search?q=zebar")).json.notes.map((n) => n.title), ["Zebra notes"], "one-typo match");
 });
 
 test("recurring cards: repeat on create, scheduled creation, no duplicates while open", async () => {
@@ -191,4 +192,91 @@ test("calendar feed events: empty without feeds, validates the range", async () 
     assert.equal((await api("GET", "/calendar-feed-events?start=2026-12-31&end=2026-12-01")).status, 400);
     const summary = await api("GET", "/calendar-summary");
     assert.deepEqual(summary.json.meetingsToday, []);
+});
+
+test("export everything as JSON; import cards from CSV and Trello", async () => {
+    const exp = await api("GET", "/export.json");
+    assert.equal(exp.status, 200);
+    assert.ok(Array.isArray(exp.json.sheets.Cards));
+
+    const csv = 'title,status,priority,due,labels\n"Write, with comma",In progress,high,2027-01-05,"Docs, Infra"\nShip it,done,,,\n,To Do,,,\n';
+    const dry = await api("POST", "/import?dryRun=1", { filename: "cards.csv", text: csv });
+    assert.deepEqual([dry.json.count, dry.json.skipped, dry.json.byStatus], [2, 1, { Doing: 1, Done: 1 }]);
+    const before = (await api("GET", "/board-sync")).json.cards.length;
+    const done = await api("POST", "/import", { filename: "cards.csv", text: csv });
+    assert.equal(done.json.imported, 2);
+    const cards = (await api("GET", "/board-sync")).json.cards;
+    assert.equal(cards.length, before + 2);
+    const csvCard = cards.find((c) => c.title === "Write, with comma");
+    assert.deepEqual([csvCard.status, csvCard.dueDate], ["Doing", "2027-01-05"]);
+
+    const trello = {
+        lists: [{ id: "l1", name: "Backlog" }, { id: "l2", name: "Done", closed: false }, { id: "l3", name: "Old", closed: true }],
+        checklists: [{ id: "c1", checkItems: [{ name: "first", state: "complete", pos: 1 }, { name: "second", state: "incomplete", pos: 2 }] }],
+        cards: [
+            { name: "Trello task", idList: "l1", desc: "from trello", idChecklists: ["c1"], labels: [{ name: "Design" }] },
+            { name: "Finished", idList: "l2" },
+            { name: "In closed list", idList: "l3" },
+            { name: "Archived card", idList: "l1", closed: true }
+        ]
+    };
+    const t = await api("POST", "/import", { filename: "board.json", text: JSON.stringify(trello) });
+    assert.deepEqual([t.json.imported, t.json.skipped, t.json.byStatus], [2, 2, { "To Do": 1, Done: 1 }]);
+
+    const bad = await api("POST", "/import", { filename: "x.json", text: '{"hello":1}' });
+    assert.equal(bad.status, 400);
+    assert.match(bad.json.error, /Trello/);
+});
+
+test("board HTML escapes card text and board-sync?full=1 returns whole rows", async () => {
+    const created = await api("POST", "/create", { title: '<script>alert("x")</script>', status: "To Do" });
+    assert.ok(created.json.card && created.json.card.ID === created.json.id, "create returns the stored row");
+    const page = await api("GET", "/");
+    assert.ok(!page.text.includes('<script>alert("x")</script>'));
+    assert.ok(page.text.includes("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;"));
+    const sync = await api("GET", "/board-sync?full=1");
+    const row = sync.json.cards.find((c) => c.id === created.json.id)?.row;
+    assert.equal(row?.Title, '<script>alert("x")</script>');
+});
+
+test("web push: key, subscription validation, unreachable endpoints don't break sending", async () => {
+    const key = await api("GET", "/push/key");
+    assert.match(key.json.publicKey, /^[A-Za-z0-9_-]{80,}$/);
+    assert.equal((await api("POST", "/push/subscribe", { subscription: { endpoint: "http://insecure" } })).status, 400);
+    const sub = { endpoint: "https://push.example.invalid/abc", keys: { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" } };
+    const ok = await api("POST", "/push/subscribe", { subscription: sub });
+    assert.equal(ok.status, 200);
+    assert.equal((await api("POST", "/push/status", { endpoint: sub.endpoint })).json.subscribed, true);
+    assert.equal((await api("POST", "/push/test")).json.delivered, 0);
+    await api("POST", "/push/unsubscribe", { endpoint: sub.endpoint });
+    assert.equal((await api("POST", "/push/status", { endpoint: sub.endpoint })).json.subscribed, false);
+});
+
+test("columns: add an in-progress column, use it, rename it, remove it (cards move back)", async () => {
+    const base = (await api("GET", "/profile")).json;
+    const cols = base.columns.map(({ key, label }) => ({ key, label }));
+    const withReview = [...cols.slice(0, -1), { label: "Review" }, cols[cols.length - 1]];
+    await api("POST", "/profile", { ...base, columns: withReview });
+    const after = (await api("GET", "/profile")).json.columns;
+    assert.deepEqual(after.map((c) => [c.key, c.kind]), [["To Do", "todo"], ["Doing", "doing"], ["Review", "doing"], ["Done", "done"]]);
+
+    const card = await api("POST", "/create", { title: "Needs review", status: "To Do" });
+    assert.equal((await api("POST", "/move", { id: card.json.id, newStatus: "Review" })).status, 200);
+    assert.equal((await api("POST", "/move", { id: card.json.id, newStatus: "Nope" })).status, 400);
+    const page = (await api("GET", "/")).text;
+    assert.match(page, /data-column="Review" data-kind="doing"/);
+    const stats = (await api("GET", "/stats")).json;
+    assert.ok(stats.doing >= 1, "in-progress count includes the new column");
+
+    // rename keeps the key (cards stay put)
+    const renamed = after.map((c) => ({ key: c.key, label: c.key === "Review" ? "Code review" : c.label }));
+    await api("POST", "/profile", { ...base, columns: renamed });
+    const r2 = (await api("GET", "/profile")).json;
+    assert.equal(r2.columnLabels.Review, "Code review");
+    assert.equal((await api("GET", "/board-sync")).json.cards.find((c) => c.id === card.json.id).status, "Review");
+
+    // remove → its cards move to the column before it
+    await api("POST", "/profile", { ...base, columns: renamed.filter((c) => c.key !== "Review") });
+    assert.deepEqual((await api("GET", "/profile")).json.columns.map((c) => c.key), ["To Do", "Doing", "Done"]);
+    assert.equal((await api("GET", "/board-sync")).json.cards.find((c) => c.id === card.json.id).status, "Doing");
 });

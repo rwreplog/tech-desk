@@ -1,0 +1,41 @@
+<div class="modal-overlay" id="endOfDayModal" role="dialog" aria-modal="true" aria-labelledby="endOfDayTitle">
+    <div class="modal modal--board end-of-day-modal productivity-modal">
+        <div class="modal-header">
+            <div class="productivity-modal-title-block">
+                <h3 id="endOfDayTitle"><i data-lucide="sunset" class="icon-md"></i> End of day</h3>
+                <p class="productivity-modal-subtitle">Board snapshot before you wrap up</p>
+            </div>
+            <button type="button" class="modal-close" id="endOfDayCloseX" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body end-of-day-modal__body">
+            <div class="workspace-dash-stats eod-summary" aria-label="Board counts">
+                <div class="workspace-stat-card workspace-stat-card--info">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="clipboard-list" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" data-eod-stat="todo">—</span>
+                    <span class="workspace-stat-card__label">To Do</span>
+                </div>
+                <div class="workspace-stat-card workspace-stat-card--warning">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="hammer" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" data-eod-stat="doing">—</span>
+                    <span class="workspace-stat-card__label">Doing</span>
+                </div>
+                <div class="workspace-stat-card workspace-stat-card--success">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" data-eod-stat="done">—</span>
+                    <span class="workspace-stat-card__label">Done</span>
+                </div>
+            </div>
+            <div class="eod-doing-list-wrap productivity-section" id="eodDoingListWrap" hidden>
+                <div class="productivity-section-head">
+                    <h4><i data-lucide="hammer" class="icon-sm"></i> Still in Doing</h4>
+                </div>
+                <ul class="productivity-item-list eod-doing-list" id="eodDoingList"></ul>
+            </div>
+            <p class="modal-hint eod-hint">Consider wrapping up loose ends or noting tomorrow&rsquo;s top one or two. Appears once per day after <span data-eod-hour-label>17</span>:00 until you choose <strong>Got it</strong>.</p>
+        </div>
+        <div class="modal-buttons end-of-day-modal__footer">
+            <button type="button" class="cancel-btn" id="endOfDayReviewBtn">Weekly review</button>
+            <button type="button" class="save-btn" id="endOfDayDismiss">Got it</button>
+        </div>
+    </div>
+</div>

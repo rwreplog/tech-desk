@@ -111,6 +111,31 @@ export function initProductivity() {
                 : items.map((item) => formatItem(item, variant, icon)).join("");
     }
 
+    /** Today's meetings from subscribed calendars (Settings → Calendar feeds); hidden when there are none. */
+    async function renderStandupMeetings() {
+        const section = document.getElementById("standupMeetingsSection");
+        const list = document.getElementById("standupMeetings");
+        if (!section || !list) return;
+        let meetings = [];
+        try {
+            const summary = await (await fetch("/calendar-summary", { cache: "no-store" })).json();
+            meetings = Array.isArray(summary.meetingsToday) ? summary.meetingsToday : [];
+        } catch {
+            /* feeds are optional */
+        }
+        section.hidden = meetings.length === 0;
+        list.innerHTML = meetings
+            .map((m) =>
+                productivityItemHtml({
+                    text: m.title,
+                    meta: [m.allDay ? "All day" : m.time, m.location].filter(Boolean).join(" · "),
+                    variant: "doing",
+                    icon: "calendar-clock"
+                })
+            )
+            .join("");
+    }
+
     standupLoader = async () => {
         try {
             const res = await fetch("/standup", { cache: "no-store" });
@@ -169,6 +194,7 @@ export function initProductivity() {
                 }
             );
 
+            await renderStandupMeetings();
             refreshProductivityIcons(standupPanel);
         } catch (error) {
             console.error("Failed to load standup:", error);
@@ -188,12 +214,14 @@ export function initProductivity() {
         const yesterday = Array.from(document.querySelectorAll("#standupYesterday .productivity-item")).map(itemText);
         const today = Array.from(document.querySelectorAll("#standupToday .productivity-item")).map(itemText);
         const blockers = Array.from(document.querySelectorAll("#standupBlockers .productivity-item")).map(itemText);
+        const meetings = Array.from(document.querySelectorAll("#standupMeetings .productivity-item")).map(itemText);
 
         let text = "DAILY STANDUP\n\n";
         text += "Yesterday:\n";
         text += yesterday.length ? yesterday.map(t => `  - ${t}`).join('\n') : "  - (none)";
         text += "\n\nToday:\n";
         text += today.length ? today.map(t => `  - ${t}`).join('\n') : "  - (none)";
+        if (meetings.length) text += "\n\nMeetings:\n" + meetings.map((t) => `  - ${t}`).join("\n");
         text += "\n\nBlockers:\n";
         text += blockers.length ? blockers.map(t => `  - ${t}`).join('\n') : "  - None";
 

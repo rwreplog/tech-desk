@@ -3,6 +3,7 @@ import { openEditModal, openDeleteModal } from './cards.js';
 import { buildCardLabelsHtml, escapeAttr, escapeHtml, getLabelPalette, resolveColorForLabelName } from './labels.js';
 import { ensureBoardPrimaryView } from './desk-files.js';
 import { bumpCountIfChanged } from "./ambient-counts.js";
+import { isDoingStatus } from "./utils.js";
 
 let activeFilter = null;
 let activeLabelFilter = null;
@@ -560,7 +561,7 @@ function updateFilterCounts() {
         if (dueDateOnly && dueDateOnly.getTime() === today.getTime()) todayDueCount++;
         if (dueDateOnly && dueDateOnly <= oneWeekFromNow && dueDateOnly >= today) weekCount++;
         if (
-            column === "Doing" &&
+            isDoingStatus(column) &&
             !(card.classList.contains("parked") || card.dataset.parked === "1") &&
             (card.classList.contains("aging") || card.classList.contains("stale"))
         ) {
@@ -623,7 +624,7 @@ function highlightText(el, query) {
     });
 }
 
-function applyFilters() {
+export function applyFilters() {
     const searchInput = document.getElementById("searchInput");
     const query = searchInput.value.toLowerCase().trim();
     const cards = document.querySelectorAll(".card");
@@ -660,7 +661,7 @@ function applyFilters() {
             matchesFilter = dueDateOnly && dueDateOnly.getTime() === today.getTime() && column !== "Done";
         } else if (activeFilter === "doing-aging") {
             matchesFilter =
-                column === "Doing" &&
+                isDoingStatus(column) &&
                 !(card.classList.contains("parked") || card.dataset.parked === "1") &&
                 (card.classList.contains("aging") || card.classList.contains("stale"));
         }
@@ -1006,7 +1007,7 @@ export function initStats() {
         const statusMap = { "To Do": "todo", "Doing": "doing", "Done": "done" };
 
         tbody.innerHTML = rows.map(r => {
-            const statusClass = statusMap[r.status] || "todo";
+            const statusClass = statusMap[r.status] || (isDoingStatus(r.status) ? "doing" : "todo");
             const dueDateStr = r.dueDate ? new Date(r.dueDate + "T00:00:00").toLocaleDateString() : "—";
             const createdStr = r.created ? new Date(r.created).toLocaleDateString() : "—";
             const labelsCell = buildCardLabelsHtml(r.labels || "");

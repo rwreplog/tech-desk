@@ -1,7 +1,14 @@
-/** Inline emphasis, links, code (no block structure). */
+/**
+ * Inline emphasis, links, code (no block structure). Escapes HTML first: callers assign the result to
+ * innerHTML, and descriptions / notes are user text (a literal "<img onerror=…>" must stay text).
+ */
 export function parseInlineMarkdown(text) {
     if (!text) return '';
-    return text
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
         .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>')
@@ -552,4 +559,32 @@ export function positionFloatingMenu(el, clientX, clientY, padding = 8) {
     el.style.left = `${Math.round(left)}px`;
     el.style.top = `${Math.round(top)}px`;
     el.style.visibility = prevVisibility;
+}
+
+
+/** Board columns in order: [{ key, label, kind: "todo"|"doing"|"done" }] (Settings → Board → Columns). */
+export function getBoardColumns() {
+    const cols = typeof window !== "undefined" ? window.__columns : null;
+    if (Array.isArray(cols) && cols.length) return cols;
+    return [
+        { key: "To Do", label: "To Do", kind: "todo" },
+        { key: "Doing", label: "Doing", kind: "doing" },
+        { key: "Done", label: "Done", kind: "done" }
+    ];
+}
+
+/** Column keys in board order. */
+export function columnKeys() {
+    return getBoardColumns().map((c) => c.key);
+}
+
+/** Keys of the in-progress columns (everything between To Do and Done). */
+export function doingKeys() {
+    return getBoardColumns()
+        .filter((c) => c.kind === "doing")
+        .map((c) => c.key);
+}
+
+export function isDoingStatus(status) {
+    return doingKeys().includes(String(status ?? ""));
 }

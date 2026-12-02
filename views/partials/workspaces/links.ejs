@@ -1,0 +1,50 @@
+<div id="linkLibraryWorkspace" class="workspace-link-library" role="region" aria-label="Saved links" hidden>
+    <div class="link-library-main">
+        <div class="link-library-dash workspace-dash" aria-label="Library summary">
+            <div class="workspace-dash-stats link-library-dash-stats">
+                <div class="workspace-stat-card">
+                    <span class="workspace-stat-card__value" id="linkLibraryStatTotal">0</span>
+                    <span class="workspace-stat-card__label">Saved</span>
+                </div>
+                <div class="workspace-stat-card workspace-stat-card--info">
+                    <span class="workspace-stat-card__value" id="linkLibraryStatPinned">0</span>
+                    <span class="workspace-stat-card__label">Pinned</span>
+                </div>
+            </div>
+            <p class="link-library-dash-hint">Each link opens in a new tab. <code>https://</code> is added when missing. Use lists to group bookmarks. Drag the grip to reorder when search is empty.</p>
+        </div>
+        <div class="link-library-list-bar" aria-label="Link lists">
+            <div class="link-library-tabs-scroll" id="linkLibraryTablist" role="tablist" aria-label="Choose a list">
+                <div id="linkLibraryTabsInner" class="link-library-tabs-inner"></div>
+            </div>
+            <span class="link-library-list-bar-divider" aria-hidden="true"></span>
+            <div class="link-library-list-actions">
+                <button type="button" class="icon-btn link-library-list-action-btn" id="linkLibraryAddListBtn" title="New list" aria-label="New list"><i data-lucide="folder-plus" class="icon-sm" aria-hidden="true"></i></button>
+                <button type="button" class="icon-btn link-library-list-action-btn" id="linkLibraryRenameListBtn" title="Rename this list" aria-label="Rename list"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i></button>
+                <button type="button" class="icon-btn link-library-list-action-btn link-library-list-action-btn--danger" id="linkLibraryDeleteListBtn" hidden title="Delete this list (links move to General)" aria-label="Delete list"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button>
+            </div>
+        </div>
+        <div class="link-library-toolbar">
+            <div class="link-library-search-wrap">
+                <i data-lucide="search" class="link-library-search-icon icon-sm" aria-hidden="true"></i>
+                <input type="search" class="link-library-search" id="linkLibrarySearch" placeholder="Filter by title, notes, tags, URL…" autocomplete="off" aria-label="Filter saved links" />
+            </div>
+            <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="linkLibraryAddBtn"><i data-lucide="plus" class="icon-sm"></i> Add link</button>
+        </div>
+        <div class="link-library-table-wrap">
+            <table class="link-library-table" aria-label="Saved links">
+                <thead>
+                    <tr>
+                        <th class="link-library-th-drag" scope="col"><span class="visually-hidden">Reorder</span></th>
+                        <th class="link-library-th-pin" scope="col"><span class="visually-hidden">Pin</span></th>
+                        <th scope="col">Title</th>
+                        <th scope="col" class="link-library-th-notes">Notes</th>
+                        <th scope="col" class="link-library-th-tags">Tags</th>
+                        <th scope="col" class="link-library-th-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="linkLibraryTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>

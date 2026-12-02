@@ -59,7 +59,7 @@ function repairStatusEnteredAtFromActivityLog(wb) {
     const logs = getSheet(wb, "ActivityLog");
     if (cards.length === 0 || logs.length === 0) return 0;
 
-    const activeStatuses = new Set(["To Do", "Doing", "Done"]);
+    const activeStatuses = new Set(require("../lib/columns").columnKeys());
     let repaired = 0;
     let dirty = false;
 

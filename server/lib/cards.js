@@ -7,6 +7,15 @@ const CARD_LINKS_MODULE_URL = pathToFileURL(path.join(PUBLIC_DIR, "js/card-links
 
 let cardLinksModulePromise = null;
 
+let cardRenderModulePromise = null;
+/** public/js/card-render.js — the shared card template (server + browser). */
+function getCardRenderModule() {
+    if (!cardRenderModulePromise) {
+        cardRenderModulePromise = import(CARD_LINKS_MODULE_URL.replace(/card-links\.js$/, "card-render.js"));
+    }
+    return cardRenderModulePromise;
+}
+
 function getCardLinksModule() {
     if (!cardLinksModulePromise) {
         cardLinksModulePromise = import(CARD_LINKS_MODULE_URL);
@@ -14,9 +23,16 @@ function getCardLinksModule() {
     return cardLinksModulePromise;
 }
 
-const KANBAN_COLUMNS = ["To Do", "Doing", "Done"];
+/** Board column keys in order (Settings → Board → Columns; see lib/columns.js). */
+function kanbanColumns() {
+    return require("./columns").columnKeys();
+}
 
-const ALL_VALID_STATUSES = ["To Do", "Doing", "Done", "Archive"];
+/** Any board column, or Archive. */
+function isValidStatus(status) {
+    const s = normalizeCardStatus(status);
+    return s === "Archive" || kanbanColumns().includes(s);
+}
 
 /** Trim status from Excel/imports so board columns and stats stay in sync. */
 function normalizeCardStatus(status) {
@@ -24,15 +40,14 @@ function normalizeCardStatus(status) {
     return String(status).trim();
 }
 
-/** On visible columns: To Do, Doing, or Done (not Archive). */
+/** On a board column (not Archive). */
 function isBoardKanbanRow(row) {
-    return KANBAN_COLUMNS.includes(normalizeCardStatus(row.Status));
+    return kanbanColumns().includes(normalizeCardStatus(row.Status));
 }
 
-/** Open work only: To Do or Doing (dashboard “Active”, snooze/overdue context). */
+/** Open work only: To Do or an in-progress column (dashboard “Active”, snooze/overdue context). */
 function isActiveKanbanRow(row) {
-    const st = normalizeCardStatus(row.Status);
-    return st === "To Do" || st === "Doing";
+    return require("./columns").isOpenStatus(row.Status);
 }
 
 /** Local calendar midnight for YYYY-MM-DD (no UTC shift). */
@@ -157,8 +172,10 @@ function activeDaysInColumnFromRow(row) {
 }
 
 module.exports = {
+    getCardRenderModule,
     getCardLinksModule,
-    KANBAN_COLUMNS,
+    kanbanColumns,
+    isValidStatus,
     normalizeCardStatus,
     isBoardKanbanRow,
     isActiveKanbanRow,

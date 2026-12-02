@@ -146,101 +146,15 @@
 }
 
 /* Quick capture FAB — pill with label on wider viewports */
-.quick-capture-fab {
-    position: fixed;
-    bottom: 16px;
-    right: 16px;
-    z-index: 99;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    height: 48px;
-    min-height: 48px;
-    padding: 0 1rem 0 0.5rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 50%, transparent);
-    background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--accent-primary) 88%, #fff) 0%,
-        var(--accent-primary) 55%,
-        color-mix(in srgb, var(--accent-primary) 82%, #000) 100%
-    );
-    color: #fff;
-    cursor: pointer;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.14) inset,
-        0 1px 2px rgba(0, 0, 0, 0.2),
-        0 4px 10px rgba(0, 0, 0, 0.22);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    -webkit-tap-highlight-color: transparent;
-}
 
-.quick-capture-fab-inner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.1);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset;
-}
 
-.quick-capture-fab-icon {
-    filter: none;
-}
 
-.quick-capture-fab-label {
-    padding-right: 0.15rem;
-    white-space: nowrap;
-}
 
-.quick-capture-fab:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.03);
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.16) inset,
-        0 2px 4px rgba(0, 0, 0, 0.18),
-        0 6px 14px rgba(0, 0, 0, 0.28);
-}
 
-.quick-capture-fab:active {
-    transform: translateY(0);
-    filter: brightness(0.97);
-}
 
-.quick-capture-fab:focus-visible {
-    outline: 2px solid var(--accent-primary);
-    outline-offset: 3px;
-}
 
 /* Notebook / compare / music workspaces: avoid stacking over focused UI */
-body[data-primary-view="desk-files"] .quick-capture-fab,
-body[data-primary-view="note-compare"] .quick-capture-fab,
-body[data-primary-view="music"] .quick-capture-fab,
-body[data-primary-view="link-library"] .quick-capture-fab {
-    display: none !important;
-    visibility: hidden;
-    pointer-events: none;
-}
 
-@media (max-width: 520px) {
-    .quick-capture-fab-label {
-        display: none;
-    }
-
-    .quick-capture-fab {
-        width: 48px;
-        min-width: 48px;
-        padding: 0;
-        justify-content: center;
-    }
-}
 
 .quick-capture-backdrop {
     position: fixed;
@@ -317,11 +231,6 @@ body[data-primary-view="link-library"] .quick-capture-fab {
     justify-content: flex-end;
 }
 
-.end-of-day-modal .eod-stat-list {
-    margin: 0.5rem 0 1rem;
-    padding-left: 1.25rem;
-    line-height: 1.6;
-}
 
 /* --- Snooze: hide snoozed cards unless board is in “show snoozed” mode --- */
 .board:not(.board--show-snoozed) .card.card--snoozed {
@@ -481,9 +390,6 @@ body[data-primary-view="link-library"] .quick-capture-fab {
     box-shadow: var(--shadow-accent-glow);
 }
 
-.board-lens--today .board-lens-scroll {
-    overflow: visible;
-}
 
 /* Planning context drops below filter chips instead of clipping in the 34px bar */
 .board-lens--planning {
@@ -519,98 +425,16 @@ body[data-primary-view="link-library"] .quick-capture-fab {
     flex-shrink: 0;
 }
 
-.today-panel-popover {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    z-index: 120;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    min-width: min(380px, calc(100vw - 24px));
-    max-width: min(520px, calc(100vw - 24px));
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    box-shadow: var(--shadow-md, 0 8px 24px rgba(0, 0, 0, 0.18));
-}
 
-.today-panel-popover[hidden] {
-    display: none !important;
-}
 
-.today-panel-popover__lead {
-    flex: 1 1 100%;
-    font-size: 0.68rem;
-    color: var(--text-muted);
-}
 
-.today-panel-popover__lead:empty {
-    display: none;
-}
 
-.today-panel-chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem;
-    flex: 1;
-    min-width: 0;
-}
 
-.today-panel-chips .today-chip {
-    flex-shrink: 0;
-    padding: 0.15rem 0.45rem;
-    font-size: 0.65rem;
-}
 
-.today-panel-chips .today-chip strong {
-    color: var(--text-primary);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    display: inline-block;
-}
 
-.today-panel-chips .today-chip strong.count-bump {
-    animation: countBump 0.45s ease-out;
-}
 
-.today-panel-action {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
-    font-family: inherit;
-    font-size: 0.65rem;
-    font-weight: 600;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
-}
 
-.today-panel-action:hover {
-    border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
-    color: var(--accent-primary);
-    background: var(--accent-primary-subtle);
-}
 
-.today-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.55rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-default);
-    background: var(--bg-elevated);
-    font-size: 0.72rem;
-    color: var(--text-secondary);
-}
 
 .filter-btn--today.active,
 #todayViewBtn.side-nav-tool--on {
@@ -938,6 +762,10 @@ body:not([data-primary-view="board"]) .board-lens {
     gap: 8px;
 }
 
+.productivity-section[hidden] {
+    display: none;
+}
+
 .productivity-section + .productivity-section {
     margin-top: 14px;
     padding-top: 14px;
@@ -988,28 +816,8 @@ body:not([data-primary-view="board"]) .board-lens {
     flex-shrink: 0;
 }
 
-.review-modal__body {
-    padding-top: 12px !important;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-}
 
-.review-modal__body .review-modal-tabs {
-    flex-shrink: 0;
-    margin-bottom: 10px;
-}
 
-.review-modal__body .review-tab-panel:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-height: 0;
-    flex: 1 1 auto;
-}
 
 .review-modal__footer {
     border-top: 1px solid var(--border-default);
@@ -1383,19 +1191,6 @@ body:not([data-primary-view="board"]) .board-lens {
 
 
 /* Off the board the Capture button shrinks to an icon so it covers less of the workspace */
-body[data-primary-view]:not([data-primary-view="board"]) .quick-capture-fab {
-    width: 48px;
-    min-width: 48px;
-    padding: 0;
-}
 
-body[data-primary-view]:not([data-primary-view="board"]) .quick-capture-fab-label {
-    display: none;
-}
 
 /* Phones: the board already has the "+" button; three floating buttons was too many */
-@media (max-width: 768px) {
-    body[data-primary-view="board"] .quick-capture-fab {
-        display: none !important;
-    }
-}

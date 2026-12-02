@@ -1,0 +1,64 @@
+<div id="focusTimerWorkspace" class="workspace-focus-timer" role="region" aria-label="Focus Timer" hidden>
+    <div class="focus-timer-main">
+        <div class="focus-timer-room" id="focusTimerRoom">
+            <div class="focus-timer-ring-wrap" aria-hidden="true">
+                <svg class="focus-timer-ring" viewBox="0 0 120 120">
+                    <circle class="focus-timer-ring-track" cx="60" cy="60" r="54"></circle>
+                    <circle class="focus-timer-ring-progress" id="focusTimerRingProgress" cx="60" cy="60" r="54"></circle>
+                </svg>
+                <div class="focus-timer-clock" id="focusTimerClock">25:00</div>
+            </div>
+            <p class="focus-timer-status" id="focusTimerStatus">Ready when you are</p>
+            <div class="focus-timer-presets" role="group" aria-label="Duration">
+                <button type="button" class="focus-timer-preset" data-focus-mins="15">15m</button>
+                <button type="button" class="focus-timer-preset active" data-focus-mins="25">25m</button>
+                <button type="button" class="focus-timer-preset" data-focus-mins="45">45m</button>
+                <button type="button" class="focus-timer-preset" data-focus-mins="60">60m</button>
+            </div>
+            <div class="focus-timer-field">
+                <label for="focusTimerCardSelect">Pin a Doing card</label>
+                <select id="focusTimerCardSelect"></select>
+            </div>
+            <div class="focus-timer-controls">
+                <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="focusTimerStartBtn"><i data-lucide="play" class="icon-sm"></i> Start</button>
+                <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="focusTimerPauseBtn" hidden><i data-lucide="pause" class="icon-sm"></i> Pause</button>
+                <button type="button" class="desk-files-action-btn" id="focusTimerResetBtn"><i data-lucide="rotate-ccw" class="icon-sm"></i> Reset</button>
+                <button type="button" class="desk-files-action-btn" id="focusTimerOpenMusicBtn"><i data-lucide="headphones" class="icon-sm"></i> Music</button>
+            </div>
+        </div>
+        <div class="focus-timer-sessions-wrap">
+            <h3>Recent sessions</h3>
+            <div id="focusTimerSessions"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Focus session complete -->
+<div class="modal-overlay" id="focusCompleteModal" role="dialog" aria-modal="true" aria-labelledby="focusCompleteTitle">
+    <div class="modal modal--board focus-complete-modal">
+        <div class="modal-header">
+            <div class="productivity-modal-title-block">
+                <h3 id="focusCompleteTitle"><i data-lucide="timer" class="icon-md"></i> Session complete</h3>
+                <p class="productivity-modal-subtitle" id="focusCompleteSubtitle">Nice work — wrap up this focus block</p>
+            </div>
+            <button type="button" class="modal-close" id="focusCompleteCloseX" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="modal-body focus-complete-modal__body">
+            <p class="focus-complete-card-line" id="focusCompleteCardLine" hidden>
+                Focused on <strong id="focusCompleteCardTitle"></strong>
+            </p>
+            <p class="focus-complete-hint" id="focusCompleteHint">Choose a follow-up, or close to stay on the timer.</p>
+            <div class="focus-complete-actions" id="focusCompleteActions">
+                <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="focusCompleteMoveDoneBtn">
+                    <i data-lucide="check-circle-2" class="icon-sm"></i> Move to Done
+                </button>
+                <button type="button" class="desk-files-action-btn" id="focusCompleteQuickWinBtn">
+                    <i data-lucide="trophy" class="icon-sm"></i> Log quick win
+                </button>
+            </div>
+        </div>
+        <div class="modal-buttons focus-complete-modal__footer">
+            <button type="button" class="save-btn" id="focusCompleteDismissBtn">Done</button>
+        </div>
+    </div>
+</div>

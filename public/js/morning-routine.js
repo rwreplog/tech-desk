@@ -19,7 +19,7 @@ function findTodaysTodoCard() {
 }
 
 function countDoingCards() {
-    return document.querySelectorAll('.column[data-column="Doing"] .card:not(.card--snoozed)').length;
+    return document.querySelectorAll('.column[data-kind="doing"] .card:not(.card--snoozed)').length;
 }
 
 function countTodayAttention() {
@@ -55,7 +55,7 @@ function countTodayAttention() {
 }
 
 function agingDoingCards() {
-    return [...document.querySelectorAll('.column[data-column="Doing"] .card.aging, .column[data-column="Doing"] .card.stale')].map(
+    return [...document.querySelectorAll('.column[data-kind="doing"] .card.aging, .column[data-kind="doing"] .card.stale')].map(
         (card) => ({
             title: card.dataset.title || card.querySelector(".card-title-text")?.textContent?.trim() || "Untitled",
             stale: card.classList.contains("stale")
@@ -193,7 +193,7 @@ function renderMorningBriefingModal({ counts, calSummary, aging }) {
     const statsEl = document.getElementById("morningBriefingStats");
     if (statsEl) {
         const chips = [
-            { key: "doing", label: "Doing", value: counts.doing },
+            { key: "doing", label: "In progress", value: counts.doing },
             { key: "due", label: "Due today", value: counts.dueToday },
             { key: "overdue", label: "Overdue", value: counts.overdue },
             { key: "blockers", label: "Blockers", value: counts.blockers },

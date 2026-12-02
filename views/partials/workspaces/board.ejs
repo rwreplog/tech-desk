@@ -1,0 +1,176 @@
+<div id="boardWorkspace" class="workspace-board" tabindex="-1">
+
+
+<div class="stats-panel" id="statsPanel">
+    <div
+        class="stats-header"
+        id="statsHeader"
+        role="button"
+        tabindex="0"
+        aria-controls="statsDashboardDetails"
+        aria-expanded="true"
+        title="Show or hide charts and trends"
+    >
+        <h3><i data-lucide="trending-up" class="icon-sm"></i> Dashboard</h3>
+        <span class="stats-header-chevron" aria-hidden="true"><i data-lucide="chevron-down" class="icon-sm"></i></span>
+    </div>
+    <div class="stats-content">
+        <!-- Who's out / upcoming (Calendar); lives in the board dashboard rather than above every workspace -->
+        <div id="workspaceOutTodayBar" class="workspace-pto-strip workspace-pto-strip--dashboard" role="region" aria-label="Team PTO" hidden></div>
+        <div class="stats-busy" id="statsBusy" hidden role="status" aria-live="polite">
+            <div class="stats-busy-inner">
+                <span class="loading-spinner stats-busy-spinner" aria-hidden="true"></span>
+                <span class="stats-busy-label">Loading dashboard…</span>
+            </div>
+        </div>
+        <div class="stats-snapshot-ribbon" aria-label="Board snapshot">
+            <div class="stats-snapshot-metrics" id="statsSnapshotMetrics">
+                <div class="stat-pill" title="Cards in To Do or Doing (open work, not Done or Archive).">
+                    <span class="stat-pill__value" id="statTotal">-</span>
+                    <span class="stat-pill__label">Active</span>
+                </div>
+                <div class="stat-pill" title="Cards in the To Do column.">
+                    <span class="stat-pill__value" id="statToDo">-</span>
+                    <span class="stat-pill__label" data-column-label="To Do"><%= (locals.columnLabels || {})["To Do"] || "To Do" %></span>
+                </div>
+                <% const _doingCols = (locals.columns || []).filter((c) => c.kind === "doing"); %>
+                <div class="stat-pill" title="Cards in progress (<%= _doingCols.map((c) => c.label).join(", ") || "no in-progress columns" %>).">
+                    <span class="stat-pill__value" id="statDoing">-</span>
+                    <span class="stat-pill__label"<%- _doingCols.length === 1 ? ` data-column-label="${_doingCols[0].key.replace(/"/g, "&quot;")}"` : "" %>><%= _doingCols.length === 1 ? _doingCols[0].label : "In progress" %></span>
+                </div>
+                <div class="stat-pill" title="Cards in the Done column.">
+                    <span class="stat-pill__value" id="statDone">-</span>
+                    <span class="stat-pill__label" data-column-label="Done"><%= (locals.columnLabels || {}).Done || "Done" %></span>
+                </div>
+                <div class="stat-pill" title="Tasks marked complete during the current calendar week.">
+                    <span class="stat-pill__value" id="statWeek">-</span>
+                    <span class="stat-pill__label">Week</span>
+                </div>
+                <div class="stat-pill" title="Average days from creation to completion (completed cards only).">
+                    <span class="stat-pill__value" id="statAvg">-</span>
+                    <span class="stat-pill__label">Avg</span>
+                </div>
+                <div class="stat-pill" title="Cards in Archive status.">
+                    <span class="stat-pill__value" id="statArchived">-</span>
+                    <span class="stat-pill__label">Archived</span>
+                </div>
+                <div class="stat-pill stat-pill--warning" id="overdueCard" style="display:none;" title="To Do or Doing cards with a due date before today.">
+                    <span class="stat-pill__value" id="statOverdue">-</span>
+                    <span class="stat-pill__label">Overdue</span>
+                </div>
+            </div>
+            <div class="stats-snapshot-progress" title="Share of active work already in Done">
+                <span class="stats-snapshot-progress__value" id="progressPercent" aria-live="polite">0%</span>
+                <div class="progress-bar progress-bar--ribbon" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
+                    <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="stats-dashboard-details" id="statsDashboardDetails">
+            <div class="stats-dash-layout stats-dash-layout--compact">
+                <section class="stats-dash-card stats-dash-card--labels label-mix-container" aria-labelledby="statsDashLabelsTitle" title="Label usage on active cards. Click a segment to filter the board.">
+                    <header class="stats-dash-card__head">
+                        <h4 class="stats-dash-card__title" id="statsDashLabelsTitle"><i data-lucide="tags" class="icon-sm" aria-hidden="true"></i> Labels</h4>
+                        <p class="stats-dash-card__lead" id="labelMixHint"></p>
+                    </header>
+                    <div class="stats-dash-card__body">
+                        <div class="label-mix-chart-wrap">
+                            <div class="label-mix-chart" id="labelMixChart"></div>
+                            <button type="button" class="label-mix-clear" id="labelMixClearBtn" hidden title="Clear label filter">Clear</button>
+                        </div>
+                    </div>
+                </section>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<main class="board" id="mainContent" role="main" aria-label="Kanban board" style="--board-columns: <%= Object.keys(board).length %>">
+    <% const _kinds = Object.fromEntries((locals.columns || []).map((c) => [c.key, c.kind])); %>
+    <% for (const column in board) { const kind = _kinds[column] || (column === "To Do" ? "todo" : column === "Done" ? "done" : "doing"); %>
+        <div class="column" data-column="<%= column %>" data-kind="<%= kind %>">
+            <div class="column-header">
+                <h2>
+                    <% if (kind === "todo") { %><i data-lucide="clipboard-list" class="icon-md"></i><% } %>
+                    <% if (kind === "doing") { %><i data-lucide="hammer" class="icon-md"></i><% } %>
+                    <% if (kind === "done") { %><i data-lucide="check-circle-2" class="icon-md"></i><% } %>
+                    <span class="column-title-text" data-column-label="<%= column %>"><%= (locals.columnLabels || {})[column] || column %></span> <span class="card-count"><%= typeof boardVisibleCounts !== 'undefined' ? boardVisibleCounts[column] : board[column].length %></span><% const _sn = board[column].length - (typeof boardVisibleCounts !== 'undefined' ? boardVisibleCounts[column] : board[column].length); if (_sn > 0) { %><span class="column-snoozed-badge" title="<%= _sn %> snoozed (hidden)">+<%= _sn %></span><% } %>
+                </h2>
+                <div class="column-header-actions">
+                    <% if (column === "To Do") { %>
+                    <button class="inline-secondary-btn" id="inlineAddBtn" type="button" hidden><i data-lucide="plus" class="icon-sm"></i> Add</button>
+                    <button class="inline-secondary-btn" id="inlineTodoBtn" type="button" hidden title="Create Today's TODO list (pinned)"><i data-lucide="list-todo" class="icon-sm"></i> TODO</button>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="column-filter-empty" hidden role="status">
+                <p class="column-filter-empty-text">No cards match this filter</p>
+            </div>
+
+            <div class="cards" data-status="<%= column %>" data-kind="<%= kind %>">
+                <div class="cards-drop-hint" aria-hidden="true"><i data-lucide="arrow-down" class="icon-sm"></i> Drop here</div>
+                <% if (board[column].length === 0) { %>
+                <div class="empty-state">
+                    <span class="empty-icon">
+                        <% if (kind === "todo") { %><i data-lucide="sparkles" class="icon-xl"></i><% } %>
+                        <% if (kind === "doing") { %><i data-lucide="rocket" class="icon-xl"></i><% } %>
+                        <% if (kind === "done") { %><i data-lucide="party-popper" class="icon-xl"></i><% } %>
+                    </span>
+                    <span class="empty-text">
+                        <% if (kind === "todo") { %>Your board is clear — add something to get started.<% } %>
+                        <% if (kind === "doing") { %>Nothing in progress yet.<% } %>
+                        <% if (kind === "done") { %>No wins yet — finish a card to see it here.<% } %>
+                    </span>
+                    <span class="empty-hint">
+                        <% if (kind === "todo") { %>Capture ideas, tasks, or links as cards.<% } %>
+                        <% if (kind === "doing") { %>Drag a card here when you start working.<% } %>
+                        <% if (kind === "done") { %>Small tasks count. Try a quick win.<% } %>
+                    </span>
+                    <% if (kind === "todo") { %><button type="button" class="empty-cta-btn" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button><% } %>
+                    <% if (kind === "doing") { %><button type="button" class="empty-cta-btn empty-cta-btn--subtle" data-empty-scroll-todo><i data-lucide="clipboard-list" class="icon-sm"></i> Pick from To Do</button><% } %>
+                    <% if (kind === "done") { %><button type="button" class="empty-cta-btn empty-cta-btn--subtle" data-empty-quick-win><i data-lucide="trophy" class="icon-sm"></i> Find a quick win</button><% } %>
+                </div>
+                <% } %>
+                <% 
+                    // Sort cards: pinned first, then by original order
+                    const sortedCards = [...board[column]].sort((a, b) => {
+                        if (a.Pinned && !b.Pinned) return -1;
+                        if (!a.Pinned && b.Pinned) return 1;
+                        return 0;
+                    });
+                %>
+                <% const _labels = locals.columnLabels || {}; sortedCards.forEach(card => { %>
+                    <%- renderCard(card, column, _labels) %>
+                <% }) %>
+            </div>
+            <% if (column === "To Do") { %>
+            <div class="empty-cta">
+                <button class="empty-cta-btn">+ Add your first task</button>
+            </div>
+            <% } %>
+        </div>
+    <% } %>
+</main>
+
+<!-- Table View -->
+<div class="table-view-container" id="tableViewContainer" style="display:none;">
+    <table class="card-table" title="Click a row to open card details. Use row actions to edit or delete.">
+        <thead>
+            <tr>
+                <th class="table-sort" data-sort="title">Title</th>
+                <th class="table-sort" data-sort="status">Status</th>
+                <th class="table-sort" data-sort="priority">Priority</th>
+                <th class="table-sort" data-sort="due">Due Date</th>
+                <th class="table-sort" data-sort="labels">Labels</th>
+                <th class="table-sort" data-sort="created">Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="tableViewBody"></tbody>
+    </table>
+</div>
+
+</div><!-- /.workspace-board -->

@@ -1,0 +1,41 @@
+<!-- New menu: desktop popover under the sidebar "New" button; bottom sheet on phones -->
+<div id="newMenu" class="new-menu" hidden>
+    <button type="button" class="new-menu-backdrop" data-new-close aria-label="Close menu" tabindex="-1"></button>
+    <div class="new-menu-panel" role="menu" aria-label="Create">
+        <div class="mobile-board-tools-handle" aria-hidden="true"></div>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="card"><i data-lucide="square-kanban" class="icon-sm"></i><span class="new-menu-item__text">Card<small>Add to the board · N</small></span></button>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="todo"><i data-lucide="list-todo" class="icon-sm"></i><span class="new-menu-item__text">Today's TODO<small>Pinned list for today</small></span></button>
+        <button type="button" class="new-menu-item side-nav-tool" role="menuitem" data-new="win" id="quickWinBtn"><i data-lucide="trophy" class="icon-sm"></i><span class="new-menu-item__text">Quick win<small>Log something you got done</small></span></button>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="note"><i data-lucide="file-text" class="icon-sm"></i><span class="new-menu-item__text">Note<small>In the Notebook</small></span></button>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="link"><i data-lucide="bookmark" class="icon-sm"></i><span class="new-menu-item__text">Link<small>Saved bookmark</small></span></button>
+        <button type="button" class="new-menu-item" role="menuitem" data-new="event"><i data-lucide="calendar-plus" class="icon-sm"></i><span class="new-menu-item__text">Calendar event<small>PTO, release or event</small></span></button>
+    </div>
+</div>
+
+<!-- Phones: More sheet, bottom tab bar and the single New button -->
+<div id="mobileBoardToolsSheet" class="mobile-board-tools-sheet" hidden aria-hidden="true">
+    <button type="button" class="mobile-board-tools-backdrop" id="mobileBoardToolsBackdrop" aria-label="Close menu"></button>
+    <div class="mobile-board-tools-panel" role="dialog" aria-modal="true" aria-label="More">
+        <div class="mobile-board-tools-handle"></div>
+        <h3 class="mobile-board-tools-title">More</h3>
+        <div class="mobile-board-tools-grid">
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="linkLibraryBtn"><i data-lucide="bookmark" class="icon-sm"></i> Links</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="focusTimerWorkspaceBtn"><i data-lucide="timer" class="icon-sm"></i> Focus timer</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="musicPlayerBtn"><i data-lucide="headphones" class="icon-sm"></i> Music</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="habitsWorkspaceBtn"><i data-lucide="flame" class="icon-sm"></i> Habits</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="achievementsBtn"><i data-lucide="award" class="icon-sm"></i> Achievements</button>
+            <button type="button" class="mobile-board-tools-item" data-board-mode="deep-work"><i data-lucide="moon" class="icon-sm"></i> Deep work</button>
+            <button type="button" class="mobile-board-tools-item" data-board-mode="planning"><i data-lucide="map" class="icon-sm"></i> Planning</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="profileBtn"><i data-lucide="settings" class="icon-sm"></i> Settings</button>
+            <button type="button" class="mobile-board-tools-item" data-tool-trigger="kbdHintBtn"><i data-lucide="circle-help" class="icon-sm"></i> Help</button>
+        </div>
+    </div>
+</div>
+<nav class="mobile-tab-bar" id="mobileTabBar" aria-label="Workspaces">
+    <button type="button" class="mobile-tab-bar__item" data-tab-view="board"><i data-lucide="layout-dashboard" class="icon-sm"></i><span>Board</span></button>
+    <button type="button" class="mobile-tab-bar__item" data-tab-view="desk-files"><i data-lucide="file-text" class="icon-sm"></i><span>Notebook</span></button>
+    <button type="button" class="mobile-tab-bar__item" data-tab-view="calendar"><i data-lucide="calendar" class="icon-sm"></i><span>Calendar</span></button>
+    <button type="button" class="mobile-tab-bar__item" data-tab-view="review"><i data-lucide="bar-chart-3" class="icon-sm"></i><span>Review</span></button>
+    <button type="button" class="mobile-tab-bar__item" id="mobileMoreBtn" aria-haspopup="dialog"><i data-lucide="menu" class="icon-sm"></i><span>More</span></button>
+</nav>
+<button type="button" class="new-fab" id="newFab" aria-haspopup="menu" aria-controls="newMenu" aria-label="New card, note, link or event" title="New"><i data-lucide="plus" class="icon-sm"></i></button>

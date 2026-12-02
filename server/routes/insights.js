@@ -1,5 +1,6 @@
 /** Read-only reporting: stats, burndown, heatmap, weekly review/digest, standup. */
 const express = require("express");
+const { isDoingStatus } = require("../lib/columns");
 const path = require("path");
 const fs = require("fs");
 const { ROOT } = require("../paths");
@@ -63,7 +64,7 @@ router.get("/stats", (req, res) => {
     const stats = {
         total: rows.filter(isActiveKanbanRow).length,
         toDo: rows.filter(r => normalizeCardStatus(r.Status) === "To Do").length,
-        doing: rows.filter(r => normalizeCardStatus(r.Status) === "Doing").length,
+        doing: rows.filter((r) => isDoingStatus(r.Status)).length,
         done: rows.filter(r => normalizeCardStatus(r.Status) === "Done").length,
         archived: rows.filter(r => normalizeCardStatus(r.Status) === "Archive").length,
         completedThisWeek: rows.filter(r => {
@@ -176,11 +177,11 @@ router.get("/weekly-review", (req, res) => {
         return new Date(r.CreatedAt) >= weekStart;
     });
 
-    const inProgress = rows.filter(r => r.Status === "Doing")
+    const inProgress = rows.filter((r) => isDoingStatus(r.Status))
         .map(r => ({ title: r.Title, dueDate: r.DueDate, priority: r.Priority }));
 
     const agingInDoing = rows
-        .filter((r) => normalizeCardStatus(r.Status) === "Doing")
+        .filter((r) => isDoingStatus(r.Status))
         .map((r) => {
             const days = activeDaysInColumnFromRow(r);
             return {
@@ -236,7 +237,7 @@ router.get("/standup", (req, res) => {
         return completedDate.getTime() === yesterday.getTime();
     }).map(r => ({ title: r.Title, priority: r.Priority }));
 
-    const inProgress = rows.filter(r => r.Status === "Doing")
+    const inProgress = rows.filter((r) => isDoingStatus(r.Status))
         .map(r => ({ title: r.Title, priority: r.Priority, dueDate: r.DueDate }));
 
     const blockers = rows.filter(r => {

@@ -1,0 +1,408 @@
+<!-- Profile Modal -->
+<div class="modal-overlay" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal modal--board profile-modal">
+        <div class="modal-header">
+            <h3 id="profileModalTitle"><i data-lucide="user" class="icon-md"></i> Settings</h3>
+            <button class="modal-close" id="profileCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <form class="modal-form profile-modal-form" id="profileForm">
+            <div class="profile-settings-body profile-settings-body--tabbed">
+            <nav class="settings-tabs" role="tablist" aria-label="Settings sections">
+                <button type="button" class="settings-tab is-active" role="tab" id="settingsTab-general" aria-controls="settingsPanel-general" aria-selected="true" data-settings-tab="general"><i data-lucide="user" class="icon-sm"></i><span>General</span></button>
+                <button type="button" class="settings-tab" role="tab" id="settingsTab-board" aria-controls="settingsPanel-board" aria-selected="false" data-settings-tab="board"><i data-lucide="layout-dashboard" class="icon-sm"></i><span>Board</span></button>
+                <button type="button" class="settings-tab" role="tab" id="settingsTab-daily" aria-controls="settingsPanel-daily" aria-selected="false" data-settings-tab="daily"><i data-lucide="sunrise" class="icon-sm"></i><span>Daily routine</span></button>
+                <button type="button" class="settings-tab" role="tab" id="settingsTab-calendar" aria-controls="settingsPanel-calendar" aria-selected="false" data-settings-tab="calendar"><i data-lucide="calendar" class="icon-sm"></i><span>Calendar &amp; links</span></button>
+                <button type="button" class="settings-tab" role="tab" id="settingsTab-data" aria-controls="settingsPanel-data" aria-selected="false" data-settings-tab="data"><i data-lucide="hard-drive-download" class="icon-sm"></i><span>Data</span></button>
+            </nav>
+            <select class="settings-tab-select" id="settingsTabSelect" aria-label="Settings section">
+                <option value="general">General</option>
+                <option value="board">Board</option>
+                <option value="daily">Daily routine</option>
+                <option value="calendar">Calendar &amp; links</option>
+                <option value="data">Data</option>
+            </select>
+            <div class="settings-panels">
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-general" aria-labelledby="settingsTab-general" data-settings-panel="general">
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionProfile" open>
+                    <summary class="profile-card-summary" id="profileSectionProfile"><i data-lucide="user" class="icon-sm" aria-hidden="true"></i> Profile</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Shown in the desk title and greeting.</p>
+                    <label class="profile-field-name-label" for="profileName">Display name</label>
+                    <input type="text" id="profileName" name="name" placeholder="Your name" autocomplete="name" />
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionTheme" open>
+                    <summary class="profile-card-summary" id="profileSectionTheme"><i data-lucide="palette" class="icon-sm" aria-hidden="true"></i> Appearance</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Color theme and default text size for the whole desk.</p>
+                    <div class="profile-font-scale-row">
+                        <label for="uiFontScaleSelect" class="profile-font-scale-label">Interface font size</label>
+                        <select id="uiFontScaleSelect" name="uiFontScale" class="profile-font-scale-select" aria-label="Interface font size">
+                            <option value="85">85% — smaller</option>
+                            <option value="90">90%</option>
+                            <option value="95">95%</option>
+                            <option value="100" selected>100% — default</option>
+                            <option value="105">105%</option>
+                            <option value="110">110%</option>
+                            <option value="115">115%</option>
+                            <option value="125">125%</option>
+                            <option value="135">135%</option>
+                            <option value="150">150% — larger</option>
+                        </select>
+                    </div>
+                    <div class="theme-select-grid" id="themeSelectGrid">
+                    <button type="button" class="theme-select-option active" data-theme="midnight">
+                        <div class="theme-mini-board" style="background:#0a0e17">
+                            <div class="theme-mini-navbar" style="background:#121826;border-bottom:1px solid #222b3f"></div>
+                            <div class="theme-mini-cols">
+                                <div class="theme-mini-col" style="background:#121826;border-top:2px solid #4f6bff"><div class="theme-mini-card" style="background:#1c2438;border-left:2px solid #4f6bff"></div><div class="theme-mini-card" style="background:#1c2438"></div></div>
+                                <div class="theme-mini-col" style="background:#121826;border-top:2px solid #fbbf24"><div class="theme-mini-card" style="background:#1c2438;border-left:2px solid #34d399"></div></div>
+                                <div class="theme-mini-col" style="background:#121826;border-top:2px solid #34d399"><div class="theme-mini-card" style="background:#1c2438"></div></div>
+                            </div>
+                        </div>
+                        <span class="theme-select-label">Midnight</span>
+                    </button>
+                    <button type="button" class="theme-select-option" data-theme="slate">
+                        <div class="theme-mini-board" style="background:#121212">
+                            <div class="theme-mini-navbar" style="background:#1e1e1e;border-bottom:1px solid #2e2e2e"></div>
+                            <div class="theme-mini-cols">
+                                <div class="theme-mini-col" style="background:#1e1e1e;border-top:2px solid #3b82f6"><div class="theme-mini-card" style="background:#242424;border-left:2px solid #3b82f6"></div><div class="theme-mini-card" style="background:#242424"></div></div>
+                                <div class="theme-mini-col" style="background:#1e1e1e;border-top:2px solid #f97316"><div class="theme-mini-card" style="background:#242424;border-left:2px solid #10b981"></div></div>
+                                <div class="theme-mini-col" style="background:#1e1e1e;border-top:2px solid #10b981"><div class="theme-mini-card" style="background:#242424"></div></div>
+                            </div>
+                        </div>
+                        <span class="theme-select-label">Slate</span>
+                    </button>
+                    <button type="button" class="theme-select-option" data-theme="dawn">
+                        <div class="theme-mini-board" style="background:#f4f5f7">
+                            <div class="theme-mini-navbar" style="background:#ffffff;border-bottom:1px solid #d8dbe2"></div>
+                            <div class="theme-mini-cols">
+                                <div class="theme-mini-col" style="background:#ffffff;border-top:2px solid #5b6abf"><div class="theme-mini-card" style="background:#ebedf0;border-left:2px solid #5b6abf"></div><div class="theme-mini-card" style="background:#ebedf0"></div></div>
+                                <div class="theme-mini-col" style="background:#ffffff;border-top:2px solid #d4901e"><div class="theme-mini-card" style="background:#ebedf0;border-left:2px solid #2a9d5c"></div></div>
+                                <div class="theme-mini-col" style="background:#ffffff;border-top:2px solid #2a9d5c"><div class="theme-mini-card" style="background:#ebedf0"></div></div>
+                            </div>
+                        </div>
+                        <span class="theme-select-label">Dawn</span>
+                    </button>
+                    <button type="button" class="theme-select-option" data-theme="evergreen">
+                        <div class="theme-mini-board" style="background:#0c1412">
+                            <div class="theme-mini-navbar" style="background:#121f1c;border-bottom:1px solid #1e3530"></div>
+                            <div class="theme-mini-cols">
+                                <div class="theme-mini-col" style="background:#121f1c;border-top:2px solid #2dd4bf"><div class="theme-mini-card" style="background:#1a2e2a;border-left:2px solid #14b8a6"></div><div class="theme-mini-card" style="background:#1a2e2a"></div></div>
+                                <div class="theme-mini-col" style="background:#121f1c;border-top:2px solid #d4a244"><div class="theme-mini-card" style="background:#1a2e2a;border-left:2px solid #34d399"></div></div>
+                                <div class="theme-mini-col" style="background:#121f1c;border-top:2px solid #34d399"><div class="theme-mini-card" style="background:#1a2e2a"></div></div>
+                            </div>
+                        </div>
+                        <span class="theme-select-label">Evergreen</span>
+                    </button>
+                    <button type="button" class="theme-select-option" data-theme="ember">
+                        <div class="theme-mini-board" style="background:#18120e">
+                            <div class="theme-mini-navbar" style="background:#221a14;border-bottom:1px solid #3d2e24"></div>
+                            <div class="theme-mini-cols">
+                                <div class="theme-mini-col" style="background:#221a14;border-top:2px solid #fb923c"><div class="theme-mini-card" style="background:#2d231c;border-left:2px solid #f97316"></div><div class="theme-mini-card" style="background:#2d231c"></div></div>
+                                <div class="theme-mini-col" style="background:#221a14;border-top:2px solid #e8a33e"><div class="theme-mini-card" style="background:#2d231c;border-left:2px solid #4ade80"></div></div>
+                                <div class="theme-mini-col" style="background:#221a14;border-top:2px solid #4ade80"><div class="theme-mini-card" style="background:#2d231c"></div></div>
+                            </div>
+                        </div>
+                        <span class="theme-select-label">Ember</span>
+                    </button>
+                </div>
+                    </div>
+                </details>
+                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionSidebar" open>
+                    <summary class="profile-card-summary" id="profileSectionSidebar"><i data-lucide="panel-left" class="icon-sm" aria-hidden="true"></i> Sidebar &amp; tools</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Choose which shortcuts appear in the left rail. Turning Music off hides the player and stops playback.</p>
+                    <div class="toggle-group profile-toggle-grid">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleStandup" checked />
+                            <span><i data-lucide="sun" class="icon-sm"></i> Review: Today (standup)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleQuickWin" checked />
+                            <span><i data-lucide="trophy" class="icon-sm"></i> Quick Wins</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleFocus" checked />
+                            <span><i data-lucide="moon" class="icon-sm"></i> Board modes (Deep, Plan)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleReview" checked />
+                            <span><i data-lucide="bar-chart-3" class="icon-sm"></i> Review: This week</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleMusic" checked />
+                            <span><i data-lucide="headphones" class="icon-sm"></i> Music player</span>
+                        </label>
+                    </div>
+                    </div>
+                </details>
+                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionOptionalWorkspaces" open>
+                    <summary class="profile-card-summary" id="profileSectionOptionalWorkspaces"><i data-lucide="layout-grid" class="icon-sm" aria-hidden="true"></i> Optional workspaces</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Extra side-nav workspaces. Off by default — turn on when you want them.</p>
+                    <div class="toggle-group profile-toggle-grid">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleHabitsWorkspace" />
+                            <span><i data-lucide="flame" class="icon-sm"></i> Habits — daily check-ins &amp; streaks</span>
+                        </label>
+                    </div>
+                    </div>
+                </details>
+            </div>
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-board" aria-labelledby="settingsTab-board" data-settings-panel="board" hidden>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionColumns" open>
+                    <summary class="profile-card-summary" id="profileSectionColumns"><i data-lucide="columns-3" class="icon-sm" aria-hidden="true"></i> Columns</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Rename columns, or add in-progress columns between the first and last (e.g. <em>Review</em>, <em>Blocked</em>). They all behave like Doing: aging, the WIP hint and the standup's "Today". Removing one moves its cards to the column before it.</p>
+                    <div class="profile-subsection">
+                        <ol class="columns-editor" id="columnsEditor" aria-label="Board columns"></ol>
+                        <button type="button" class="label-palette-add-btn" id="addColumnBtn"><i data-lucide="plus" class="icon-sm"></i> Add column</button>
+                        <p class="input-hint" id="columnsEditorHint">Adding, removing or reordering columns applies when you close Settings (the board reloads).</p>
+                    </div>
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionLabels" open>
+                    <summary class="profile-card-summary" id="profileSectionLabels"><i data-lucide="tags" class="icon-sm" aria-hidden="true"></i> Card labels</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">These names appear as chips on cards (add/edit card). Pick a color for each.</p>
+                    <div id="labelPaletteEditor" class="label-palette-editor"></div>
+                    <button type="button" class="label-palette-add-btn" id="addLabelPaletteRow" title="Add label"><i data-lucide="plus" class="icon-sm"></i> Add label</button>
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionRecurringCards" open>
+                    <summary class="profile-card-summary" id="profileSectionRecurringCards"><i data-lucide="repeat" class="icon-sm" aria-hidden="true"></i> Recurring cards</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Cards that create themselves on a schedule (set <strong>Repeat</strong> when adding a card). If the last one is still open, no duplicate is added.</p>
+                    <ul class="recurring-cards-list" id="recurringCardsList"></ul>
+                    <p class="input-hint" id="recurringCardsEmpty">No recurring cards yet.</p>
+                    </div>
+                </details>
+            </div>
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-daily" aria-labelledby="settingsTab-daily" data-settings-panel="daily" hidden>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionProductivity" open>
+                    <summary class="profile-card-summary" id="profileSectionProductivity"><i data-lucide="gauge" class="icon-sm" aria-hidden="true"></i> Productivity</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Quick capture, Doing-column hints, and an optional end-of-day check-in (your local time).</p>
+                    <div class="toggle-group profile-toggle-grid">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleQuickCapture" checked />
+                            <span><i data-lucide="zap" class="icon-sm"></i> Quick capture (drawer + <kbd class="kbd-inline">Ctrl</kbd><kbd class="kbd-inline">Shift</kbd><kbd class="kbd-inline">K</kbd>)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleEndOfDayPrompt" />
+                            <span><i data-lucide="sunset" class="icon-sm"></i> End-of-day prompt</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleMorningBriefing" checked />
+                            <span><i data-lucide="sunrise" class="icon-sm"></i> Morning briefing (once per day)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleThemeMoments" checked />
+                            <span><i data-lucide="sparkles" class="icon-sm"></i> Theme moments (warm mornings)</span>
+                        </label>
+                    </div>
+                    <label class="profile-field-label" for="endOfDayPromptTime"><i data-lucide="clock" class="icon-sm"></i> Show end-of-day prompt after (local)</label>
+                    <div class="profile-number-row profile-time-field-row">
+                        <input type="time" id="endOfDayPromptTime" step="3600" class="profile-time-input" value="17:00" />
+                        <span class="profile-field-suffix">Hour only; once per day. Dismiss with <strong>Got it</strong> until tomorrow.</span>
+                    </div>
+                    <label class="profile-field-label" for="wipLimitDoing"><i data-lucide="gauge" class="icon-sm"></i> Doing column WIP hint</label>
+                    <div class="profile-number-row">
+                        <input type="number" id="wipLimitDoing" name="wipLimitDoing" min="0" max="50" step="1" class="profile-number-input" value="0" />
+                        <span class="profile-field-suffix">Soft limit — shows a banner when Doing exceeds this count. Use <strong>0</strong> to turn off.</span>
+                    </div>
+                    <p class="input-hint">Aging is per column: the timer resets when a card moves. Orange border after <strong>7 days</strong> in the current column (paused while parked), red pulse after <strong>14 days</strong>. Click the banner to jump to Doing.</p>
+                    <div class="profile-subsection profile-subsection-divider">
+                        <h5 class="profile-subsection-title"><i data-lucide="list-checks" class="icon-sm"></i> Recurring checklist</h5>
+                        <p class="profile-subsection-lead">Items to tick off, shown in the morning briefing on the days you choose (needs the morning briefing turned on).</p>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleRecurringChecklist" />
+                            <span><i data-lucide="bell-ring" class="icon-sm"></i> Enable recurring checklist</span>
+                        </label>
+                        <div id="recurringChecklistFields" class="recurring-checklist-settings-panel">
+                            <label class="profile-field-label" for="recurringChecklistTitle"><i data-lucide="type" class="icon-sm"></i> Section title</label>
+                            <input type="text" id="recurringChecklistTitle" class="profile-text-input recurring-checklist-title-input" maxlength="80" value="Routine check-in" placeholder="Routine check-in" />
+                            <div class="recurring-checklist-schedule-row">
+                                <div class="recurring-checklist-schedule-block">
+                                    <span class="profile-field-label"><i data-lucide="calendar" class="icon-sm"></i> Schedule</span>
+                                    <input type="hidden" id="recurringChecklistSchedule" value="daily" />
+                                    <div class="recurring-schedule-segment" role="group" aria-label="Checklist schedule">
+                                        <button type="button" class="recurring-schedule-segment-btn active" data-schedule="daily">Daily</button>
+                                        <button type="button" class="recurring-schedule-segment-btn" data-schedule="weekly">Weekly</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="recurringChecklistDaysWrap" class="recurring-checklist-days-wrap">
+                                <div class="recurring-checklist-days-head">
+                                    <span class="profile-field-label"><i data-lucide="calendar-days" class="icon-sm"></i> Days</span>
+                                    <div class="profile-day-presets">
+                                        <button type="button" class="profile-day-preset" data-days="0,1,2,3,4,5,6">Every day</button>
+                                        <button type="button" class="profile-day-preset" data-days="1,2,3,4,5">Weekdays</button>
+                                        <button type="button" class="profile-day-preset" data-days="0,6">Weekends</button>
+                                    </div>
+                                </div>
+                                <div class="profile-day-picker" id="recurringChecklistDays" role="group" aria-label="Days of the week">
+                                    <button type="button" class="profile-day-chip" data-day="0" aria-pressed="false">Su</button>
+                                    <button type="button" class="profile-day-chip" data-day="1" aria-pressed="true">Mo</button>
+                                    <button type="button" class="profile-day-chip" data-day="2" aria-pressed="true">Tu</button>
+                                    <button type="button" class="profile-day-chip" data-day="3" aria-pressed="true">We</button>
+                                    <button type="button" class="profile-day-chip" data-day="4" aria-pressed="true">Th</button>
+                                    <button type="button" class="profile-day-chip" data-day="5" aria-pressed="true">Fr</button>
+                                    <button type="button" class="profile-day-chip" data-day="6" aria-pressed="false">Sa</button>
+                                </div>
+                            </div>
+                            <div class="recurring-checklist-items-block">
+                                <div class="recurring-checklist-items-head">
+                                    <span class="profile-field-label"><i data-lucide="list" class="icon-sm"></i> Checklist items</span>
+                                </div>
+                                <div class="recurring-checklist-editor-panel">
+                                    <div id="recurringChecklistEditor" class="recurring-checklist-editor"></div>
+                                    <p class="recurring-checklist-editor-empty" id="recurringChecklistEditorEmpty">No items yet — add your first step below.</p>
+                                </div>
+                                <button type="button" class="recurring-checklist-add-btn" id="addRecurringChecklistRow" title="Add item"><i data-lucide="plus" class="icon-sm"></i> Add item</button>
+                            </div>
+                            <p class="input-hint">Add at least one item for the checklist to appear in the briefing.</p>
+                        </div>
+                    </div>
+                    </div>
+                </details>
+                <details class="profile-card profile-settings-section" aria-labelledby="profileSectionMotivation" open>
+                    <summary class="profile-card-summary" id="profileSectionMotivation"><i data-lucide="sparkles" class="icon-sm" aria-hidden="true"></i> Motivation &amp; wellness</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Off by default. Level &amp; XP also turns on completion celebrations (confetti and cheers when a card reaches Done).</p>
+                    <div class="toggle-group profile-toggle-grid">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleXP" checked />
+                            <span><i data-lucide="star" class="icon-sm"></i> Level &amp; XP</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleBadges" checked />
+                            <span><i data-lucide="award" class="icon-sm"></i> Achievements</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleBreakReminder" checked />
+                            <span><i data-lucide="coffee" class="icon-sm"></i> Break reminders</span>
+                        </label>
+                    </div>
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionReminders" open>
+                    <summary class="profile-card-summary" id="profileSectionReminders"><i data-lucide="bell" class="icon-sm" aria-hidden="true"></i> Due-date reminders</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">A notification when a card is due today or overdue, once per card per day — even with the desk closed, on each browser where you turn this on (needs <code>localhost</code> or HTTPS; elsewhere it works while the desk is open).</p>
+                    <label class="toggle-item">
+                        <input type="checkbox" id="toggleDueReminders" />
+                        <span><i data-lucide="bell-ring" class="icon-sm"></i> Notify me about due and overdue cards</span>
+                    </label>
+                    <p class="input-hint" id="dueRemindersPermissionHint"></p>
+                    </div>
+                </details>
+            </div>
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-calendar" aria-labelledby="settingsTab-calendar" data-settings-panel="calendar" hidden>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionRegion" open>
+                    <summary class="profile-card-summary" id="profileSectionRegion"><i data-lucide="globe" class="icon-sm" aria-hidden="true"></i> Region &amp; links</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">The time zone used for scheduled jobs, the Calendar's public holidays, and how tracker links are labeled.</p>
+                    <div class="profile-subsection">
+                        <h5 class="profile-subsection-title"><i data-lucide="clock" class="icon-sm"></i> Time zone</h5>
+                        <p class="profile-subsection-lead">Used for the weekly CSV schedule and the daily TODO card. Leave blank to use the server's time zone.</p>
+                        <label class="profile-field-label" for="profileTimeZone">IANA time zone</label>
+                        <input type="text" id="profileTimeZone" class="profile-text-input" list="profileTimeZoneList" placeholder="Server time zone" autocomplete="off" spellcheck="false" />
+                        <datalist id="profileTimeZoneList"></datalist>
+                    </div>
+                    <div class="profile-subsection profile-subsection-divider">
+                        <h5 class="profile-subsection-title"><i data-lucide="flag" class="icon-sm"></i> Public holidays</h5>
+                        <p class="profile-subsection-lead">Which holiday set the Calendar's holiday button adds.</p>
+                        <label class="profile-field-label" for="profileHolidayRegion">Holiday set</label>
+                        <select id="profileHolidayRegion" class="profile-select-input">
+                            <option value="US">United States (federal)</option>
+                            <option value="CA">Canada (federal statutory)</option>
+                            <option value="GB">United Kingdom (England &amp; Wales)</option>
+                            <option value="none">None — hide the button</option>
+                        </select>
+                    </div>
+                    <div class="profile-subsection profile-subsection-divider">
+                        <h5 class="profile-subsection-title"><i data-lucide="link" class="icon-sm"></i> Link shortcuts</h5>
+                        <p class="profile-subsection-lead">Short labels for tracker links on cards, one per line: <code>Name | host | regex | label</code>. In the label, <code>{1}</code>, <code>{2}</code> are regex groups. Clear the box to restore the defaults (ClickUp, Jira, GitHub).</p>
+                        <textarea id="profileLinkRules" class="profile-text-input profile-text-input--wide" rows="4" spellcheck="false" placeholder="Jira | atlassian.net | /browse/([A-Z]+-\d+) | {1}"></textarea>
+                    </div>
+                    
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionCalendarFeeds" open>
+                    <summary class="profile-card-summary" id="profileSectionCalendarFeeds"><i data-lucide="calendar-sync" class="icon-sm" aria-hidden="true"></i> Calendar feeds</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Subscribe to read-only calendars (Outlook, Google, iCloud) by their <strong>.ics</strong> link. Meetings show in the Calendar and the morning briefing. Up to 5 feeds.</p>
+                    <label class="profile-field-label" for="profileCalendarFeeds">One feed per line: <code>Name | https://…/calendar.ics</code></label>
+                    <textarea id="profileCalendarFeeds" class="profile-text-input profile-text-input--wide" rows="3" spellcheck="false" placeholder="Work | https://outlook.office365.com/owa/calendar/…/calendar.ics"></textarea>
+                    <p class="input-hint">Outlook: Settings → Calendar → Shared calendars → Publish a calendar → ICS link. Google: Calendar settings → Secret address in iCal format. Anyone with the link can read the calendar, so treat it like a password.</p>
+                    </div>
+                </details>
+            </div>
+            <div class="settings-panel" role="tabpanel" id="settingsPanel-data" aria-labelledby="settingsTab-data" data-settings-panel="data" hidden>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionArchiveExport" open>
+                    <summary class="profile-card-summary" id="profileSectionArchiveExport"><i data-lucide="server" class="icon-sm" aria-hidden="true"></i> Archive &amp; server export</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Housekeeping on the Done column and a scheduled full snapshot to disk.</p>
+                    <div class="profile-subsection">
+                        <h5 class="profile-subsection-title"><i data-lucide="archive" class="icon-sm"></i> Done column</h5>
+                        <label class="profile-field-label" for="autoArchiveDoneDays">Auto-archive after</label>
+                        <div class="profile-number-row">
+                            <input type="number" id="autoArchiveDoneDays" name="autoArchiveDoneDays" min="0" max="365" step="1" class="profile-number-input" />
+                            <span class="profile-field-suffix">days in <strong>Done</strong>, then move to Archive with an <strong>Auto</strong> badge in History. Use <strong>0</strong> to disable.</span>
+                        </div>
+                        <p class="input-hint">Runs when you load the board or restart the server. Manual archive from a card keeps the <strong>Manual</strong> source in History. Environment <code>AUTO_ARCHIVE_DONE_DAYS</code> overrides this setting.</p>
+                    </div>
+                    <div class="profile-subsection profile-subsection-divider">
+                        <h5 class="profile-subsection-title"><i data-lucide="download" class="icon-sm"></i> Weekly CSV</h5>
+                        <p class="profile-subsection-lead">Every <strong>Friday</strong>, a CSV is saved to <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> with cards <strong>created or completed</strong> in the prior 7 days and quick wins from the same window (not the full board). Time follows your <strong>Board &amp; region</strong> time zone.</p>
+                        <label class="toggle-item profile-weekly-csv-toggle">
+                            <input type="checkbox" id="toggleWeeklyCsvExport" checked />
+                            <span><i data-lucide="download" class="icon-sm"></i> Enable scheduled export</span>
+                        </label>
+                        <label class="profile-field-label" for="weeklyCsvExportTime"><i data-lucide="clock" class="icon-sm"></i> Run at</label>
+                        <div class="profile-number-row profile-time-field-row">
+                            <input type="time" id="weeklyCsvExportTime" step="60" class="profile-time-input" value="17:00" />
+                            <span class="profile-field-suffix">Fridays only. Saving Settings reapplies the schedule without restarting the server.</span>
+                        </div>
+                        <p class="input-hint">If <code>DISABLE_WEEKLY_EXPORT</code> is set in the environment, the job stays off regardless of this toggle.</p>
+                    </div>
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionImportExport" open>
+                    <summary class="profile-card-summary" id="profileSectionImportExport"><i data-lucide="arrow-down-up" class="icon-sm" aria-hidden="true"></i> Import &amp; export</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Bring cards in from Trello or a spreadsheet, or take everything out as JSON.</p>
+                    <div class="backup-actions">
+                        <a class="desk-files-action-btn" href="/export.json" download><i data-lucide="file-json" class="icon-sm"></i> Export everything (JSON)</a>
+                        <button type="button" class="desk-files-action-btn" id="importCardsBtn"><i data-lucide="file-up" class="icon-sm"></i> Import cards…</button>
+                        <input type="file" id="importCardsInput" accept=".json,.csv,application/json,text/csv" hidden />
+                    </div>
+                    <p class="input-hint"><strong>Trello:</strong> board menu → Print, export and share → Export as JSON (open lists only; checklists become subtasks). <strong>CSV:</strong> a header row with <code>title</code>, plus any of <code>description</code>, <code>status</code>, <code>priority</code>, <code>due</code>, <code>labels</code>, <code>link</code>. List and status names like "Doing" or "Done" map to columns; anything else goes to the first column.</p>
+                    </div>
+                </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionBackups" open>
+                    <summary class="profile-card-summary" id="profileSectionBackups"><i data-lucide="hard-drive-download" class="icon-sm" aria-hidden="true"></i> Backup &amp; restore</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc">Your whole desk is one workbook. A copy is saved to <code>backups/</code> once a day (last 14 kept).</p>
+                    <div class="backup-actions">
+                        <a class="desk-files-action-btn" id="backupDownloadBtn" href="/backup" download><i data-lucide="download" class="icon-sm"></i> Download backup</a>
+                        <button type="button" class="desk-files-action-btn" id="backupRestoreBtn"><i data-lucide="upload" class="icon-sm"></i> Restore from file…</button>
+                        <input type="file" id="backupRestoreInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+                    </div>
+                    <p class="input-hint">Restoring replaces everything on the desk; the current workbook is kept in <code>backups/</code> first.</p>
+                    <ul class="backup-list" id="backupList"></ul>
+                    </div>
+                </details>
+            </div>
+            </div>
+            </div>
+
+            <div class="modal-buttons profile-modal-actions">
+                <span class="settings-save-status" id="settingsSaveStatus" role="status" aria-live="polite" data-state="idle">Changes save automatically</span>
+                <button type="button" class="save-btn" id="profileCancel">Done</button>
+            </div>
+        </form>
+    </div>
+</div>

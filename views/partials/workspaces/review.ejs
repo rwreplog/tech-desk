@@ -1,0 +1,299 @@
+<div id="reviewWorkspace" class="workspace-history workspace-review" role="region" aria-label="Review" hidden>
+    <div class="review-workspace-main">
+        <div class="review-modal-tabs review-workspace-tabs" role="tablist" aria-label="Review views">
+            <button type="button" class="review-tab is-active" role="tab" aria-selected="true" data-review-view="today" aria-controls="reviewViewToday"><i data-lucide="sun" class="icon-sm"></i> Today</button>
+            <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="week" aria-controls="reviewViewWeek"><i data-lucide="bar-chart-3" class="icon-sm"></i> This week</button>
+            <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="history" aria-controls="reviewViewHistory"><i data-lucide="history" class="icon-sm"></i> History</button>
+            <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="exports" aria-controls="reviewViewExports"><i data-lucide="file-spreadsheet" class="icon-sm"></i> Saved CSVs</button>
+        </div>
+
+        <section id="reviewViewToday" class="review-view standup-modal__body" role="tabpanel" aria-label="Today">
+
+            <section class="productivity-section" aria-labelledby="standupYesterdayHeading">
+                <div class="productivity-section-head">
+                    <h4 id="standupYesterdayHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Yesterday</h4>
+                </div>
+                <p class="productivity-section-subtitle">What you completed</p>
+                <ul class="productivity-item-list" id="standupYesterday"></ul>
+            </section>
+            <section class="productivity-section" aria-labelledby="standupTodayHeading">
+                <div class="productivity-section-head">
+                    <h4 id="standupTodayHeading"><i data-lucide="crosshair" class="icon-sm"></i> Today</h4>
+                    <button type="button" class="productivity-section-link" id="standupOpenTodayBtn" title="Show cards due today on the board"><i data-lucide="map-pin" class="icon-sm"></i> Due today</button>
+                </div>
+                <p class="productivity-section-subtitle">What you're working on</p>
+                <ul class="productivity-item-list" id="standupToday"></ul>
+            </section>
+            <section class="productivity-section" id="standupMeetingsSection" aria-labelledby="standupMeetingsHeading" hidden>
+                <div class="productivity-section-head">
+                    <h4 id="standupMeetingsHeading"><i data-lucide="calendar-clock" class="icon-sm"></i> Meetings</h4>
+                </div>
+                <p class="productivity-section-subtitle">From your calendar feeds</p>
+                <ul class="productivity-item-list" id="standupMeetings"></ul>
+            </section>
+            <section class="productivity-section" aria-labelledby="standupBlockersHeading">
+                <div class="productivity-section-head">
+                    <h4 id="standupBlockersHeading"><i data-lucide="construction" class="icon-sm"></i> Blockers</h4>
+                </div>
+                <p class="productivity-section-subtitle">What's in your way</p>
+                <ul class="productivity-item-list" id="standupBlockers"></ul>
+            </section>
+        
+            <div class="modal-buttons standup-modal__footer">
+                <button type="button" class="save-btn" id="standupCopy"><i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard</button>
+            </div>
+        </section>
+
+        <section id="reviewViewWeek" class="review-view review-modal" role="tabpanel" aria-label="This week" hidden>
+            <p class="productivity-modal-subtitle" id="reviewWeekRange">This work week</p>
+
+                <div class="review-summary review-summary--cards" id="reviewSummary">
+                    <article class="review-stat-card review-stat-card--completed">
+                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
+                        <span class="review-stat-card__body">
+                            <span class="review-stat-card__value" id="reviewCompleted">0</span>
+                            <span class="review-stat-card__label">Completed</span>
+                        </span>
+                    </article>
+                    <article class="review-stat-card review-stat-card--wins">
+                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="trophy" class="icon-sm"></i></span>
+                        <span class="review-stat-card__body">
+                            <span class="review-stat-card__value" id="reviewQuickWins">0</span>
+                            <span class="review-stat-card__label">Quick wins</span>
+                        </span>
+                    </article>
+                    <article class="review-stat-card review-stat-card--created">
+                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="plus-circle" class="icon-sm"></i></span>
+                        <span class="review-stat-card__body">
+                            <span class="review-stat-card__value" id="reviewCreated">0</span>
+                            <span class="review-stat-card__label">Created</span>
+                        </span>
+                    </article>
+                    <article class="review-stat-card review-stat-card--avg">
+                        <span class="review-stat-card__icon" aria-hidden="true"><i data-lucide="timer" class="icon-sm"></i></span>
+                        <span class="review-stat-card__body">
+                            <span class="review-stat-card__value" id="reviewAvgDays">0</span>
+                            <span class="review-stat-card__label">Avg days</span>
+                        </span>
+                    </article>
+                </div>
+                <div class="review-sections">
+                    <section class="review-section review-section--wins" aria-labelledby="reviewQuickWinsHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewQuickWinsHeading"><i data-lucide="trophy" class="icon-sm"></i> Quick wins</h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewQuickWinsList"></ul>
+                    </section>
+                    <section class="review-section review-section--completed" aria-labelledby="reviewCompletedHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewCompletedHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Completed tasks</h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewCompletedList"></ul>
+                    </section>
+                    <section class="review-section review-section--doing" aria-labelledby="reviewInProgressHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewInProgressHeading"><i data-lucide="hammer" class="icon-sm"></i> In progress</h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewInProgressList"></ul>
+                    </section>
+                    <section class="review-section review-section--aging" id="reviewAgingSection" aria-labelledby="reviewAgingHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewAgingHeading"><i data-lucide="timer" class="icon-sm"></i> Aging in Doing <span class="review-section-sub" id="reviewAgingSub"></span></h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewAgingList"></ul>
+                    </section>
+                    <section class="review-section review-section--overdue" aria-labelledby="reviewOverdueHeading">
+                        <div class="productivity-section-head">
+                            <h4 id="reviewOverdueHeading"><i data-lucide="alert-circle" class="icon-sm"></i> Overdue</h4>
+                        </div>
+                        <ul class="productivity-item-list" id="reviewOverdueList"></ul>
+                    </section>
+                </div>
+            
+            <div class="stats-dash-layout stats-dash-layout--compact review-week-charts">
+                <section class="stats-dash-card stats-dash-card--burndown burndown-container" aria-labelledby="statsDashBurndownTitle" title="Open vs completed work over the last 14 days. Hover a day for card names.">
+                    <header class="stats-dash-card__head">
+                        <h4 class="stats-dash-card__title" id="statsDashBurndownTitle"><i data-lucide="trending-down" class="icon-sm" aria-hidden="true"></i> Burndown</h4>
+                    </header>
+                    <div class="stats-dash-card__body">
+                        <div class="burndown-legend" aria-hidden="true">
+                            <span class="burndown-legend-item burndown-legend-item--open"><span class="burndown-legend-swatch"></span> Open</span>
+                            <span class="burndown-legend-item burndown-legend-item--done"><span class="burndown-legend-swatch"></span> Done</span>
+                        </div>
+                        <div class="burndown-chart-wrap">
+                            <div class="burndown-chart" id="burndownChart" role="img" aria-label="Burndown chart loading"></div>
+                            <div class="burndown-detail-popover" id="burndownDetailPopover" hidden role="tooltip"></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="stats-dash-card stats-dash-card--activity activity-heatmap-container" aria-labelledby="statsDashActivityTitle" title="Completions and quick wins per day (26 weeks). Hover for details.">
+                    <header class="stats-dash-card__head">
+                        <h4 class="stats-dash-card__title" id="statsDashActivityTitle"><i data-lucide="grid-3x3" class="icon-sm" aria-hidden="true"></i> Activity</h4>
+                    </header>
+                    <div class="stats-dash-card__body">
+                        <div class="activity-heatmap-chart-wrap">
+                            <div class="activity-heatmap-chart" id="activityHeatmapChart" role="img" aria-label="Activity heatmap loading"></div>
+                            <div class="activity-heatmap-popover chart-detail-popover" id="activityHeatmapPopover" hidden role="tooltip"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="modal-buttons review-modal__footer">
+                <button type="button" class="save-btn" id="reviewExport"><i data-lucide="file-text" class="icon-sm"></i> Export summary</button>
+            </div>
+        </section>
+
+        <section id="reviewViewHistory" class="review-view" role="tabpanel" aria-label="History" hidden>
+
+    <div class="history-main">
+        <section class="history-dash workspace-dash" id="historyDash" aria-label="History summary" hidden>
+            <div class="workspace-dash-stats history-dash-stats">
+                <button type="button" class="workspace-stat-card workspace-stat-card--clickable history-dash-stat" data-history-dash="archive-all" title="Show archive tab">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="archive" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" id="historyDashArchived">0</span>
+                    <span class="workspace-stat-card__label">Archived</span>
+                </button>
+                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--warning history-dash-stat history-dash-stat--auto" data-history-dash="archive-auto" title="Filter auto-archived">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="timer" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" id="historyDashAuto">0</span>
+                    <span class="workspace-stat-card__label">Auto-archived</span>
+                </button>
+                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--info history-dash-stat history-dash-stat--activity" data-history-dash="activity-all" title="Show activity tab">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="activity" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" id="historyDashWeekActivity">0</span>
+                    <span class="workspace-stat-card__label">Activity (7d)</span>
+                </button>
+                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--success history-dash-stat history-dash-stat--completed" data-history-dash="activity-completed" title="Filter completions">
+                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
+                    <span class="workspace-stat-card__value" id="historyDashCompletions">0</span>
+                    <span class="workspace-stat-card__label">Completions (7d)</span>
+                </button>
+            </div>
+            <p class="history-dash-lead workspace-dash-lead" id="historyDashLead"></p>
+        </section>
+        <div class="history-tabs" role="tablist" aria-label="History views">
+            <button type="button" class="history-tab active" role="tab" data-history-tab="archive" aria-selected="true" id="historyTabArchive">
+                <i data-lucide="archive" class="icon-sm" aria-hidden="true"></i>
+                Archive
+                <span class="history-tab-count" id="historyArchiveCount">0</span>
+            </button>
+            <button type="button" class="history-tab" role="tab" data-history-tab="activity" aria-selected="false" id="historyTabActivity">
+                <i data-lucide="activity" class="icon-sm" aria-hidden="true"></i>
+                Activity
+                <span class="history-tab-count" id="historyActivityCount">0</span>
+            </button>
+        </div>
+        <div id="historyPanelArchive" class="history-panel history-panel--active" role="tabpanel" aria-labelledby="historyTabArchive">
+            <div class="history-toolbar">
+                <div class="history-search-wrap" id="historySearchWrap">
+                    <i data-lucide="search" class="history-search-icon icon-sm" aria-hidden="true"></i>
+                    <input type="search" id="historySearchInput" placeholder="Search archived cards…" autocomplete="off" aria-label="Search archive" />
+                </div>
+                <div class="history-archive-source-filters" id="historyArchiveSourceFilters" role="group" aria-label="Filter by archive source">
+                    <button type="button" class="history-source-filter active" data-source="all">All</button>
+                    <button type="button" class="history-source-filter" data-source="manual">Manual</button>
+                    <button type="button" class="history-source-filter" data-source="auto">Auto</button>
+                </div>
+            </div>
+            <div class="history-table-wrap">
+                <table class="card-table" id="historyArchiveTable" aria-label="Archived cards">
+                    <colgroup>
+                        <col class="history-archive-col history-archive-col--title" />
+                        <col class="history-archive-col history-archive-col--source" />
+                        <col class="history-archive-col history-archive-col--priority" />
+                        <col class="history-archive-col history-archive-col--labels" />
+                        <col class="history-archive-col history-archive-col--date" />
+                        <col class="history-archive-col history-archive-col--date" />
+                        <col class="history-archive-col history-archive-col--desc" />
+                        <col class="history-archive-col history-archive-col--actions" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="history-sort" data-sort="title">Title</th>
+                            <th class="history-sort" data-sort="source">Source</th>
+                            <th class="history-sort" data-sort="priority">Priority</th>
+                            <th class="history-sort" data-sort="labels">Labels</th>
+                            <th class="history-sort" data-sort="completed">Completed</th>
+                            <th class="history-sort" data-sort="created">Created</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyArchiveTbody">
+                        <tr><td colspan="8" class="history-table-empty">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="history-pagination" id="historyArchivePagination" aria-label="Archive table pagination"></nav>
+        </div>
+        <div id="historyPanelActivity" class="history-panel" role="tabpanel" aria-labelledby="historyTabActivity" hidden>
+            <div class="history-toolbar">
+                <div class="history-search-wrap">
+                    <i data-lucide="search" class="history-search-icon icon-sm" aria-hidden="true"></i>
+                    <input type="search" id="historyActivitySearchInput" placeholder="Search activity…" autocomplete="off" aria-label="Search activity" />
+                </div>
+                <div class="history-activity-filters" id="historyActivityFilters" role="group" aria-label="Filter by action type">
+                    <button type="button" class="history-activity-filter active" data-activity-filter="all">All</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="moved">Moved</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="completed">Completed</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="archived">Archived</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="created">Created</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="deleted">Deleted</button>
+                </div>
+            </div>
+            <div class="history-table-wrap">
+                <table class="card-table" id="historyActivityTable" aria-label="Activity log">
+                    <thead>
+                        <tr>
+                            <th class="history-sort" data-sort="time">Time</th>
+                            <th class="history-sort" data-sort="action">Action</th>
+                            <th class="history-sort" data-sort="card">Card</th>
+                            <th class="history-sort" data-sort="details">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyActivityTbody">
+                        <tr><td colspan="4" class="history-table-empty">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="history-pagination" id="historyActivityPagination" aria-label="Activity table pagination"></nav>
+        </div>
+    </div>
+
+        </section>
+
+        <section id="reviewViewExports" class="review-view review-tab-panel--exports" role="tabpanel" aria-label="Saved CSVs" hidden>
+
+                <p class="review-exports-lead">Friday snapshots from <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> on the server (cards created or completed in the prior 7 days, plus quick wins from the same window). Preview shows a subset of columns; download for the full CSV.</p>
+                <div class="weekly-exports-files-wrap">
+                    <table class="weekly-exports-files-table" aria-label="Weekly export files">
+                        <thead>
+                            <tr>
+                                <th scope="col">Export date</th>
+                                <th scope="col">File</th>
+                                <th scope="col">Size</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weeklyExportsFileTbody"></tbody>
+                    </table>
+                    <p class="weekly-exports-empty" id="weeklyExportsFileEmpty" hidden>No weekly CSV files yet. They appear after the scheduled Friday export (or when the server writes the first snapshot).</p>
+                    <nav class="weekly-exports-pager" id="weeklyExportsFilesPager" aria-label="Export files pagination"></nav>
+                </div>
+                <div class="weekly-exports-preview-wrap" id="weeklyExportsPreviewWrap" hidden>
+                    <div class="weekly-exports-preview-head">
+                        <h4 class="weekly-exports-preview-title"><i data-lucide="table" class="icon-sm"></i> Preview <span id="weeklyExportsPreviewName"></span></h4>
+                        <a class="weekly-exports-download-link" id="weeklyExportsDownloadLink" href="#" download><i data-lucide="download" class="icon-sm"></i> Download</a>
+                    </div>
+                    <div class="weekly-exports-preview-scroll">
+                        <table class="weekly-exports-preview-table" id="weeklyExportsPreviewTable">
+                            <thead id="weeklyExportsPreviewThead"></thead>
+                            <tbody id="weeklyExportsPreviewTbody"></tbody>
+                        </table>
+                    </div>
+                    <nav class="weekly-exports-pager" id="weeklyExportsRowsPager" aria-label="Preview rows pagination"></nav>
+                </div>
+            
+        </section>
+    </div>
+</div>

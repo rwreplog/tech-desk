@@ -5,18 +5,18 @@ import { templates, updateTemplateSelect, renderTemplateList } from './templates
 import { loadStats, updateCardCounts } from './stats.js';
 import { recordMoveUndo } from './destructive-undo.js';
 import { applyInitialMinimizedForCard, syncCardMinimizedForStatus } from './cards.js';
-import { syncCardDomAfterStatusChange, CARD_DRAG_HANDLE_HTML, finalizeCardMove } from './board-card-sync.js';
-import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, formatDisplayDate } from './utils.js';
-import { buildCardLabelsHtml, buildCardSignalsBlockHtml, buildCardLinksHtml, collectCardLinkUrls, cardHasNotes } from './labels.js';
+import { syncCardDomAfterStatusChange, finalizeCardMove } from './board-card-sync.js';
+import { parseMarkdown, setModalPriorityValue, formatDisplayDate } from './utils.js';
+import { collectCardLinkUrls } from './labels.js';
 import { emptyStateHtml } from './board-move-dom.js';
+import { createCardElement } from './card-dom.js';
 import { syncSubtaskRingOnCard } from './card-ui.js';
-import { buildSubtasksBlockHtml, parseSubtaskListFromStored } from './subtasks-inline.js';
+import { columnKeys } from './utils.js';
 
 const addModal = document.getElementById("addModal");
 const addForm = document.getElementById("addForm");
 const addCancel = document.getElementById("addCancel");
 const addTemplateSelect = document.getElementById("addTemplateSelect");
-const columnOrder = ["To Do", "Doing", "Done"];
 const TODAYS_TODO_TITLE = "Today's TODO";
 
 function clearDragDropUi() {
@@ -42,7 +42,7 @@ function wireEmptyStateNode(emptyState) {
     });
 }
 
-function appendEmptyState(container, status) {
+export function appendEmptyState(container, status) {
     const emptyState = document.createElement("div");
     emptyState.className = "empty-state";
     emptyState.innerHTML = emptyStateHtml(status);
@@ -95,79 +95,22 @@ function mountCardOnBoard(fields, apiData, options = {}) {
     if (!trimmedTitle) return null;
 
     const linksNorm = normalizeLinksField(links);
-    const priorityBadge = priorityBadgeHtml(priority);
-    const dueDateHtml = dueDate
-        ? `<div class="due-date on-track">Due ${new Date(dueDate + "T00:00:00").toLocaleDateString()}</div>`
-        : "";
-    const labelsHtml = buildCardLabelsHtml(labels);
-    const cardLinksHtml = buildCardLinksHtml(linksNorm);
-
-    let subtasksHtml = "";
-    if (status !== "Done") {
-        const subtaskList = parseSubtaskListFromStored(apiData.subtasks || subtasks || "");
-        subtasksHtml = buildSubtasksBlockHtml(subtaskList);
-    }
-
-    const hasAttachments = Boolean((labelsHtml && labelsHtml.length) || cardLinksHtml);
-    const descTrim = description.trim();
-    const signalsBlock = buildCardSignalsBlockHtml({ hasNotes: cardHasNotes(notes), isPinned: pinned });
-    const metaParts = [];
-    if (signalsBlock) metaParts.push(signalsBlock);
-    if (dueDateHtml) metaParts.push(dueDateHtml);
-    metaParts.push(
-        `<div class="card-date"><i data-lucide="calendar-plus" class="icon-sm"></i> ${new Date(apiData.createdAt).toLocaleDateString()}</div>`
-    );
-    const metaStripHtml = `<div class="card-meta-strip">${metaParts.join("")}</div>`;
-
-    const card = document.createElement("div");
-    card.className =
-        "card" +
-        (pinned ? " pinned" : "") +
-        (cardHasNotes(notes) ? " card--has-notes" : "");
-    card.dataset.id = apiData.id;
-    card.dataset.title = trimmedTitle;
-    card.dataset.description = description;
-    card.dataset.priority = priority;
-    card.dataset.dueDate = dueDate || "";
-    card.dataset.notes = notes || "";
-    card.dataset.subtasks = apiData.subtasks || subtasks || "";
-    card.dataset.labels = labels;
-    card.dataset.links = linksNorm;
-    card.dataset.created = apiData.createdAt;
-    card.dataset.statusEntered = apiData.statusEnteredAt || apiData.createdAt || "";
-    card.dataset.snoozeUntil = "";
-    card.dataset.pinned = pinned ? "1" : "";
-    card.dataset.parked = "";
-    card.dataset.parkedAt = "";
-    card.dataset.parkedMsAccum = "0";
-
-    card.innerHTML = `
-            ${CARD_DRAG_HANDLE_HTML}
-            <button class="minimize-btn" title="Minimize">−</button>
-            <div class="card-actions">
-                <button class="hidden card-action-btn blocker-btn" title="Mark as blocker">B</button>
-                <button class="hidden card-action-btn pin-btn" title="Pin to top">P</button>
-                <button class="hidden card-action-btn snooze-btn" type="button" title="Snooze (hide until date)">Z</button>
-                <button class="hidden card-action-btn edit-btn" title="Edit">E</button>
-                <button class="hidden card-action-btn delete-btn" title="Delete">×</button>
-            </div>
-            <div class="card-header">
-                <div class="card-title-row">
-                    <strong class="card-title-text">${trimmedTitle}</strong>
-                    <div class="card-title-badges">${priorityBadge}</div>
-                </div>
-            </div>
-            <div class="card-content">
-                ${hasAttachments ? `<div class="card-attachments">${labelsHtml}${cardLinksHtml}</div>` : ""}
-                ${descTrim ? `<p class="card-description">${parseMarkdown(description)}</p>` : ""}
-                ${subtasksHtml}
-                ${metaStripHtml}
-            </div>
-            <div class="card-move-btns">
-                <button class="move-btn" data-direction="prev" disabled>← Previous</button>
-                <button class="move-btn" data-direction="next">Next →</button>
-            </div>
-        `;
+    // Prefer the server's row (ids, timestamps, stored subtasks); fall back to what was submitted.
+    const row = apiData.card || {
+        ID: apiData.id,
+        Title: trimmedTitle,
+        Description: description,
+        Priority: priority,
+        DueDate: dueDate || "",
+        Notes: notes || "",
+        Subtasks: apiData.subtasks || subtasks || "",
+        Labels: labels,
+        Links: linksNorm,
+        CreatedAt: apiData.createdAt,
+        StatusEnteredAt: apiData.statusEnteredAt || apiData.createdAt,
+        Pinned: pinned ? 1 : 0
+    };
+    const card = createCardElement(row, status);
 
     const cardsContainer = document.querySelector(`.cards[data-status="${status}"]`);
     if (!cardsContainer) return null;
@@ -587,6 +530,7 @@ export function initBoard() {
         const sourceCardsContainer = card.closest(".cards");
         const currentColumn = card.closest(".column").dataset.column;
         const direction = e.target.dataset.direction;
+        const columnOrder = columnKeys();
         const currentIndex = columnOrder.indexOf(currentColumn);
 
         let newIndex;

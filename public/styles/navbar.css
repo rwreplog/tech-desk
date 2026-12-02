@@ -141,14 +141,7 @@
     opacity: 0.85;
 }
 
-.navbar-search--desk-disabled {
-    opacity: 0.55;
-    pointer-events: none;
-}
 
-.navbar-search--desk-disabled input {
-    cursor: not-allowed;
-}
 .navbar-search.has-query input {
     padding-right: 36px;
 }
@@ -525,24 +518,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     padding: 0 8px 10px;
     flex-shrink: 0;
 }
-.side-nav-section-label {
-    padding: 10px 12px 5px;
-    font-size: 0.62rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    transition: opacity 0.15s ease;
-}
-.side-nav.collapsed .side-nav-section-label {
-    opacity: 0;
-    height: 0;
-    padding: 0;
-    margin: 0;
-    overflow: hidden;
-}
 .side-nav-divider {
     height: 1px;
     background: var(--border-default);
@@ -601,14 +576,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 }
 
 /* Board tools (Focus, Weekly Review, …) — distinct from workspace selection */
-.side-nav-item.side-nav-tool.side-nav-tool--on {
-    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-surface-hover));
-    border-left-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
-    color: var(--text-primary);
-}
-.side-nav-item.side-nav-tool.side-nav-tool--on .lucide {
-    color: var(--accent-primary);
-}
 .side-nav-item.hidden {
     display: none;
 }
@@ -763,48 +730,8 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 }
 
 /* Navbar action buttons */
-.navbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.navbar-actions .action-btn {
-    padding: 5px 10px;
-    background: transparent;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    font-family: inherit;
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-.navbar-actions .action-btn:hover {
-    border-color: var(--border-hover);
-    color: var(--text-primary);
-}
-.navbar-actions .action-btn.active {
-    background: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: var(--text-on-accent);
-}
-.navbar-actions .action-btn:focus {
-    outline: none;
-}
-.navbar-actions .action-btn:focus-visible {
-    outline: 2px solid var(--border-focus, var(--accent-primary));
-    outline-offset: 2px;
-}
 
 /* Friday review reminder (legacy top-nav action; side rail uses .side-nav-item.friday-reminder) */
-.navbar-actions .action-btn.friday-reminder {
-    background: color-mix(in srgb, var(--accent-warning-subtle) 70%, var(--bg-surface));
-    border-color: color-mix(in srgb, var(--accent-warning) 45%, var(--border-default));
-    color: var(--accent-warning);
-}
 
 /* ---- Secondary navbar ---- */
 .navbar-secondary {
@@ -817,9 +744,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     min-height: 34px;
     height: auto;
     box-sizing: border-box;
-}
-.navbar-secondary:has(.board-lens--today) {
-    overflow: visible;
 }
 .navbar-secondary:has(.board-lens--planning) {
     align-items: stretch;
@@ -1038,22 +962,22 @@ body.board-mode-deep-work .stats-panel,
 body.board-mode-deep-work .board-lens-context {
     display: none !important;
 }
-body.board-mode-deep-work .column[data-column="Done"] {
+body.board-mode-deep-work .column[data-kind="done"] {
     opacity: 0.18 !important;
     pointer-events: none;
     transform: scale(0.97);
     filter: grayscale(0.55);
 }
-body.board-mode-deep-work .column[data-column="To Do"],
-body.board-mode-deep-work .column[data-column="Doing"] {
+body.board-mode-deep-work .column[data-kind="todo"],
+body.board-mode-deep-work .column[data-kind="doing"] {
     box-shadow: var(--shadow-md);
 }
 
 /* Planning — backlog-first; hide Done and surface planning tools */
-body.board-mode-planning .column[data-column="Done"] {
+body.board-mode-planning .column[data-kind="done"] {
     display: none !important;
 }
-body.board-mode-planning .column[data-column="To Do"] {
+body.board-mode-planning .column[data-kind="todo"] {
     min-width: 320px;
     max-width: 480px;
     box-shadow: var(--shadow-md);
@@ -1064,23 +988,3 @@ body.board-mode-planning .stats-panel {
 }
 
 /* Search input (legacy) */
-.search-input {
-    width: 100%;
-    max-width: 500px;
-    padding: 10px 14px 10px 36px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    font-family: inherit;
-    font-size: 0.85rem;
-    background: var(--bg-inset) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%235a5e70' viewBox='0 0 24 24' width='16' height='16'%3E%3Cpath d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' stroke='%235a5e70' stroke-width='2' fill='none'/%3E%3C/svg%3E") 10px center no-repeat;
-    color: var(--text-primary);
-    transition: border-color var(--transition-fast);
-}
-.search-input:focus {
-    outline: none;
-    border-color: var(--accent-primary);
-}
-.search-input:focus-visible {
-    outline: 2px solid var(--border-focus, var(--accent-primary));
-    outline-offset: 2px;
-}

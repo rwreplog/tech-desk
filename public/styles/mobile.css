@@ -198,10 +198,7 @@
     .navbar-secondary:has(.board-lens--planning) {
         overflow: visible;
     }
-    .board-lens--today .board-lens-scroll {
-        overflow: visible;
-    }
-    .board-lens-scroll {
+        .board-lens-scroll {
         flex-wrap: nowrap;
     }
     .board-lens--planning .board-lens-scroll {
@@ -318,50 +315,12 @@
     .stats-content {
         padding: 10px;
     }
-    .stats-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
-    }
-    .stat-card {
+        .stat-card {
         padding: 8px 4px;
     }
-    .stat-value {
-        font-size: 1.1rem;
-    }
-    .stat-label {
-        font-size: 0.6rem;
-    }
-    .progress-bar-container {
-        margin-top: 10px;
-    }
-
+            
     /* Floating add button */
-    .fab-add {
-        display: flex;
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        width: 48px;
-        height: 48px;
-        border-radius: var(--radius-lg);
-        background: var(--accent-primary);
-        border: none;
-        color: var(--text-on-accent);
-        font-size: 24px;
-        font-weight: 300;
-        cursor: pointer;
-        z-index: 100;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.15s, background var(--transition-fast);
-    }
-    .fab-add:hover {
-        background: var(--accent-primary-hover);
-    }
-    .fab-add:active {
-        transform: scale(0.93);
-    }
-
+            
     /* Hide inline add button on mobile (use FAB instead) */
     .inline-add-btn,
     .inline-secondary-btn {
@@ -454,38 +413,11 @@
         order: 10;
     }
 
-    .mobile-board-tools-fab {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        position: fixed;
-        right: max(16px, env(safe-area-inset-right, 0px));
-        bottom: max(88px, calc(72px + env(safe-area-inset-bottom, 0px)));
-        z-index: 1200;
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
-        border: 1px solid color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
-        background: var(--accent-primary-subtle);
-        color: var(--accent-primary);
-        box-shadow: var(--shadow-md);
-        cursor: pointer;
-    }
-
+    
     /* Floating buttons sit above page content but must never cover an open modal's actions. */
     /* "+" adds a board card, so it only belongs on the board view. */
-    body[data-primary-view]:not([data-primary-view="board"]) .fab-add,
-    body:has(.modal-overlay.open) .mobile-board-tools-fab,
-    body:has(.modal-overlay.open) .fab-add,
-    body.mobile-board-tools-open .mobile-board-tools-fab,
-    body.mobile-board-tools-open .fab-add {
-        display: none;
-    }
-
-    .mobile-board-tools-fab[hidden] {
-        display: none !important;
-    }
-
+    
+    
     .mobile-board-tools-sheet[hidden] {
         display: none !important;
     }
@@ -572,10 +504,7 @@
         overflow: hidden;
     }
 
-    .fab-add {
-        bottom: max(148px, calc(132px + env(safe-area-inset-bottom, 0px)));
-    }
-
+    
     .workspace-toolbar-actions {
         display: none;
     }
@@ -616,10 +545,7 @@
         margin: 4px 0;
     }
 
-    .quick-capture-fab {
-        bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px));
-    }
-
+    
     /* Swipe feedback */
     .card.swiping-left {
         background: linear-gradient(90deg, var(--bg-elevated) 0%, var(--accent-primary-subtle) 100%) !important;
@@ -648,10 +574,7 @@
         font-size: 0.95rem;
     }
     
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    
+        
     .filter-btn {
         padding: 5px 8px;
         font-size: 0.65rem;
@@ -661,14 +584,7 @@
         font-size: 0.85rem;
     }
     
-    .fab-add {
-        width: 44px;
-        height: 44px;
-        font-size: 22px;
-        bottom: 16px;
-        right: 16px;
     }
-}
 
 /* ==========================================
    LANDSCAPE PHONES
@@ -706,11 +622,7 @@
             padding-right: max(10px, env(safe-area-inset-right)) !important;
         }
         /* Keep "+" stacked above board tools and quick capture (see the 148px rule above); only add safe-area room. */
-        .fab-add {
-            bottom: max(148px, calc(132px + env(safe-area-inset-bottom)));
-            right: max(16px, env(safe-area-inset-right));
-        }
-        .modal {
+                .modal {
             padding-bottom: max(16px, env(safe-area-inset-bottom));
         }
         .context-menu {
@@ -742,14 +654,7 @@
    ========================================== */
 @media (max-width: 768px) {
     /* Capture is hidden on the phone board (productivity.css), so "+" and board tools drop to the corner */
-    body[data-primary-view="board"] .mobile-board-tools-fab {
-        bottom: max(16px, calc(12px + env(safe-area-inset-bottom, 0px)));
-    }
-    body[data-primary-view="board"] .fab-add {
-        bottom: max(74px, calc(70px + env(safe-area-inset-bottom, 0px)));
-        right: max(16px, env(safe-area-inset-right, 0px));
-    }
-
+        
     /* Filter chips scroll inside their own lane instead of running under the shortcut icons */
     .navbar-secondary-left {
         overflow-x: auto;

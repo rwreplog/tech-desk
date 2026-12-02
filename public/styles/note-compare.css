@@ -20,9 +20,6 @@
     width: 100%;
 }
 
-.note-compare-workspace-head {
-    flex-shrink: 0;
-}
 
 .note-compare-main {
     flex: 1;

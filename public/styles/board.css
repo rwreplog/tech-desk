@@ -9,7 +9,8 @@
     padding: var(--space-3, 12px) var(--space-4, 16px); 
     justify-content: center; 
     flex-wrap: nowrap;
-    max-width: calc(3 * 400px + 2 * var(--space-4, 16px) + 2 * var(--space-4, 16px));
+    /* --board-columns is set on the element (Settings → Board → Columns) */
+    max-width: calc(var(--board-columns, 3) * 400px + (var(--board-columns, 3) - 1) * var(--space-4, 16px) + 2 * var(--space-4, 16px));
     margin: 0 auto;
 }
 
@@ -34,13 +35,13 @@
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
 }
-.column[data-column="To Do"] { 
+.column[data-kind="todo"] { 
     border-top: 2px solid var(--column-todo);
 }
-.column[data-column="Doing"] { 
+.column[data-kind="doing"] { 
     border-top: 2px solid var(--column-doing);
 }
-.column[data-column="Done"] { 
+.column[data-kind="done"] { 
     border-top: 2px solid var(--column-done);
 }
 
@@ -149,17 +150,17 @@
     35% { transform: scale(1.2); }
     100% { transform: scale(1); }
 }
-.column[data-column="To Do"] .card-count {
+.column[data-kind="todo"] .card-count {
     background: var(--column-todo-subtle);
     border-color: var(--column-todo-border);
     color: var(--column-todo-text);
 }
-.column[data-column="Doing"] .card-count {
+.column[data-kind="doing"] .card-count {
     background: var(--column-doing-subtle);
     border-color: var(--column-doing-border);
     color: var(--column-doing-text);
 }
-.column[data-column="Done"] .card-count {
+.column[data-kind="done"] .card-count {
     background: var(--column-done-subtle);
     border-color: var(--column-done-border);
     color: var(--column-done-text);
@@ -507,15 +508,15 @@ body.kanban-dragging .board .cards {
     border-radius: var(--radius-md);
     transition: outline-color 0.2s ease, background 0.2s ease;
 }
-body.kanban-dragging .board .column[data-column="To Do"] .cards {
+body.kanban-dragging .board .column[data-kind="todo"] .cards {
     outline-color: var(--column-todo);
     background: var(--column-todo-subtle);
 }
-body.kanban-dragging .board .column[data-column="Doing"] .cards {
+body.kanban-dragging .board .column[data-kind="doing"] .cards {
     outline-color: var(--column-doing);
     background: var(--column-doing-subtle);
 }
-body.kanban-dragging .board .column[data-column="Done"] .cards {
+body.kanban-dragging .board .column[data-kind="done"] .cards {
     outline-color: var(--column-done);
     background: var(--column-done-subtle);
 }
@@ -561,5 +562,24 @@ body.kanban-dragging .board .card-drag-handle:hover {
     }
     .empty-state {
         background: var(--bg-inset);
+    }
+}
+
+/* More than three columns: keep each readable and scroll sideways if the window is narrow */
+@media (min-width: 769px) {
+    .board[style*="--board-columns: 4"],
+    .board[style*="--board-columns: 5"],
+    .board[style*="--board-columns: 6"],
+    .board[style*="--board-columns: 7"],
+    .board[style*="--board-columns: 8"] {
+        justify-content: flex-start;
+        overflow-x: auto;
+    }
+    .board[style*="--board-columns: 4"] > .column,
+    .board[style*="--board-columns: 5"] > .column,
+    .board[style*="--board-columns: 6"] > .column,
+    .board[style*="--board-columns: 7"] > .column,
+    .board[style*="--board-columns: 8"] > .column {
+        min-width: 260px;
     }
 }

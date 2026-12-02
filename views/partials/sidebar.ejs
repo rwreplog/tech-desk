@@ -1,0 +1,68 @@
+<aside class="side-nav" id="sideNav">
+    <div class="side-nav-head">
+        <span class="side-nav-brand" aria-hidden="true"><i data-lucide="layout-grid" class="icon-sm"></i><span class="side-nav-label">Desk</span></span>
+        <div class="side-nav-head-actions">
+            <button type="button" class="side-nav-toggle side-nav-toggle--head" id="sideNavToggle" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true"><i data-lucide="panel-left-close" class="icon-sm" id="sideNavToggleIcon"></i></button>
+        </div>
+    </div>
+    <div class="side-nav-items">
+        <button type="button" class="side-nav-new" id="newMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="newMenu" title="New card, note, link or event (N for a card)"><i data-lucide="plus" class="icon-sm"></i><span class="side-nav-label">New</span></button>
+        <button type="button" class="side-nav-item side-nav-view active" id="boardWorkspaceBtn" title="Board"><i data-lucide="layout-dashboard" class="icon-sm"></i><span class="side-nav-label">Board</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="reviewWorkspaceBtn" title="Review — today's standup, this week, history and saved CSVs"><i data-lucide="bar-chart-3" class="icon-sm"></i><span class="side-nav-label">Review</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="calendarWorkspaceBtn" title="Calendar — PTO, events, meetings and team"><i data-lucide="calendar" class="icon-sm"></i><span class="side-nav-label">Calendar</span><span class="side-nav-badge" id="calendarNavBadge" hidden aria-hidden="true"></span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="habitsWorkspaceBtn" title="Habits — daily check-ins and streaks" hidden><i data-lucide="flame" class="icon-sm"></i><span class="side-nav-label">Habits</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="achievementsBtn" title="Achievements"><i data-lucide="award" class="icon-sm"></i><span class="side-nav-label">Achievements</span></button>
+        <div class="side-nav-divider"></div>
+        <button type="button" class="side-nav-item side-nav-view" id="deskFilesBtn" title="Notebook — notes, snippets and scratchpad"><i data-lucide="file-text" class="icon-sm"></i><span class="side-nav-label">Notebook</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="linkLibraryBtn" title="Links — saved URLs open in your browser"><i data-lucide="bookmark" class="icon-sm"></i><span class="side-nav-label">Links</span></button>
+    </div>
+    <div class="side-nav-tools" role="group" aria-label="Tools">
+        <button type="button" class="side-nav-item side-nav-view" id="focusTimerWorkspaceBtn" title="Focus Timer — timed work session"><i data-lucide="timer" class="icon-sm"></i><span class="side-nav-label">Focus Timer</span></button>
+        <button type="button" class="side-nav-item side-nav-view" id="musicPlayerBtn" title="Music — saved YouTube links"><i data-lucide="headphones" class="icon-sm"></i><span class="side-nav-label">Music</span></button>
+    </div>
+    <div id="musicMiniRailHint" class="music-mini-rail-hint" role="note" hidden>
+        <p class="music-mini-rail-hint__text">Open <strong>Music</strong> and start a track — the mini player shows here while you work on the Board.</p>
+    </div>
+    <div id="musicMiniDock" class="music-mini-dock music-mini-dock--rail" role="region" aria-label="Now playing" hidden>
+        <div class="music-mini-dock-inner">
+            <div class="music-mini-dock-top">
+                <div class="music-mini-title-wrap" id="musicMiniTitleWrap">
+                    <span class="music-mini-title" id="musicMiniTitle"></span>
+                </div>
+                <div class="music-mini-visual" aria-hidden="true">
+                    <span class="music-mini-bar"></span>
+                    <span class="music-mini-bar"></span>
+                    <span class="music-mini-bar"></span>
+                </div>
+            </div>
+            <div class="music-mini-dock-controls">
+                <button type="button" class="music-mini-btn" id="musicMiniPrevBtn" title="Previous track" aria-label="Previous track">
+                    <i data-lucide="skip-back" class="music-mini-icon" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="music-mini-btn" id="musicMiniPauseBtn" title="Pause" aria-label="Pause playback">
+                    <i data-lucide="pause" class="music-mini-icon" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="music-mini-btn" id="musicMiniPlayBtn" title="Play" aria-label="Resume playback">
+                    <i data-lucide="play" class="music-mini-icon" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="music-mini-btn" id="musicMiniNextBtn" title="Next track" aria-label="Next track">
+                    <i data-lucide="skip-forward" class="music-mini-icon" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="music-mini-btn music-mini-expand" id="musicMiniExpandBtn" title="Open Music" aria-label="Open Music workspace">
+                    <i data-lucide="maximize-2" class="music-mini-icon" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="music-mini-dock-volume" role="group" aria-label="Volume">
+                <button type="button" class="music-mini-btn music-mini-mute-btn" id="musicMiniMuteBtn" aria-label="Mute" title="Mute">
+                    <i data-lucide="volume-2" class="music-mini-icon" id="musicMiniMuteIcon" aria-hidden="true"></i>
+                </button>
+                <input type="range" class="music-mini-volume-range" id="musicMiniVolumeRange" min="0" max="100" value="80" aria-label="Volume" />
+            </div>
+        </div>
+    </div>
+    <div class="side-nav-bottom">
+        <div class="side-nav-divider"></div>
+        <button type="button" class="side-nav-item" id="kbdHintBtn" title="Help — shortcuts and card guide (press ? )"><i data-lucide="circle-help" class="icon-sm"></i><span class="side-nav-label">Help</span></button>
+        <button class="side-nav-item" id="profileBtn" title="Settings"><i data-lucide="settings" class="icon-sm"></i><span class="side-nav-label">Settings</span></button>
+    </div>
+</aside>

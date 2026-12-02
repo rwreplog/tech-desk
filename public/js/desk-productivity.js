@@ -23,13 +23,13 @@ function wipLimit() {
 }
 
 function doingCount() {
-    return document.querySelectorAll('.cards[data-status="Doing"] .card:not(.card--snoozed)').length;
+    return document.querySelectorAll('.cards[data-kind="doing"] .card:not(.card--snoozed)').length;
 }
 
 function doingAgingCounts() {
     let aging = 0;
     let stale = 0;
-    document.querySelectorAll('.cards[data-status="Doing"] .card:not(.card--snoozed)').forEach((card) => {
+    document.querySelectorAll('.cards[data-kind="doing"] .card:not(.card--snoozed)').forEach((card) => {
         if (card.classList.contains("parked") || card.dataset.parked === "1") return;
         if (card.classList.contains("stale")) stale += 1;
         else if (card.classList.contains("aging")) aging += 1;
@@ -38,7 +38,11 @@ function doingAgingCounts() {
 }
 
 function upsertColumnHeaderHint(columnName, className, text, title) {
-    const header = document.querySelector(`.column[data-column="${columnName}"] .column-header h2`);
+    // The WIP hint covers all in-progress columns; it sits on the first one.
+    const header =
+        columnName === "Doing"
+            ? document.querySelector('.column[data-kind="doing"] .column-header h2')
+            : document.querySelector(`.column[data-column="${CSS.escape(columnName)}"] .column-header h2`);
     if (!header) return;
 
     let hint = header.querySelector(".column-meta-hint");
@@ -216,7 +220,7 @@ function populateEndOfDayModal() {
     const listEl = document.getElementById("eodDoingList");
     if (listWrap && listEl) {
         const doingCards = Array.from(
-            document.querySelectorAll('.cards[data-status="Doing"] .card:not(.card--snoozed)')
+            document.querySelectorAll('.cards[data-kind="doing"] .card:not(.card--snoozed)')
         );
         if (doingCards.length === 0) {
             listWrap.hidden = true;

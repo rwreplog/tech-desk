@@ -4,7 +4,8 @@ const { mergeCardLinkFields, cardOps, profileOps, recurringOps } = require("../d
 const { runAutoArchiveStaleDone } = require("../lib/auto-archive");
 const {
     getCardLinksModule,
-    KANBAN_COLUMNS,
+    getCardRenderModule,
+    isValidStatus,
     normalizeCardStatus,
     isBoardKanbanRow,
     normalizeSnoozeUntilValue,
@@ -14,7 +15,7 @@ const {
     archiveRowRecencyMs
 } = require("../lib/cards");
 const { parseLabelPalette, labelChipStyle, findPaletteColorForLabelName } = require("../lib/labels");
-const { parseColumnLabels } = require("../lib/settings");
+const { getColumns, columnLabels } = require("../lib/columns");
 const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo");
 const { normalizeRuleInput, ruleToJson, runRecurringCards } = require("../lib/recurring");
 const { zonedDateString } = require("../lib/time-zone");
@@ -39,8 +40,9 @@ router.get("/", async (req, res) => {
         console.error("[kanban] Recurring cards failed:", e.message);
     }
 
+    const columns = getColumns();
     const board = {};
-    KANBAN_COLUMNS.forEach(col => (board[col] = []));
+    columns.forEach((c) => (board[c.key] = []));
 
     const rows = cardOps.getAll();
     rows.forEach(row => {
@@ -50,7 +52,7 @@ router.get("/", async (req, res) => {
         }
     });
 
-    KANBAN_COLUMNS.forEach(col => {
+    columns.forEach(({ key: col }) => {
         board[col].sort((a, b) => {
             if (a.Pinned && !b.Pinned) return -1;
             if (!a.Pinned && b.Pinned) return 1;
@@ -60,7 +62,7 @@ router.get("/", async (req, res) => {
 
     const boardVisibleCounts = {};
     let snoozedCount = 0;
-    KANBAN_COLUMNS.forEach((col) => {
+    columns.forEach(({ key: col }) => {
         boardVisibleCounts[col] = board[col].filter((c) => !isSnoozeActiveOnCard(c)).length;
         snoozedCount += board[col].filter((c) => isSnoozeActiveOnCard(c)).length;
     });
@@ -68,12 +70,14 @@ router.get("/", async (req, res) => {
     const profile = profileOps.get();
     const labelPalette = parseLabelPalette(profile.LabelPalette);
     const cardLinks = await getCardLinksModule();
+    const { renderCardHtml } = await getCardRenderModule();
     const linkRules = cardLinks.normalizeLinkRules(profile.LinkRules);
     cardLinks.setLinkRules(linkRules);
     const name = String(profile.Name || "").trim();
     res.render("board", {
         deskTitle: name ? `${name}'s Desk` : "My Desk",
-        columnLabels: parseColumnLabels(profile.ColumnLabels),
+        columns,
+        columnLabels: columnLabels(columns),
         linkRules,
         board,
         boardVisibleCounts,
@@ -82,12 +86,16 @@ router.get("/", async (req, res) => {
         labelChipStyle,
         resolveLabelColor: (labelName) => findPaletteColorForLabelName(labelPalette, labelName),
         buildCardLinksHtml: cardLinks.buildCardLinksHtml,
-        collectCardLinkUrls: cardLinks.collectCardLinkUrls
+        collectCardLinkUrls: cardLinks.collectCardLinkUrls,
+        renderCard: (card, column, columnLabels) => renderCardHtml(card, { column, columnLabels, palette: labelPalette })
     });
 });
 
 router.post("/move", (req, res) => {
     const { title, newStatus } = req.body;
+    if (!isValidStatus(newStatus)) {
+        return res.status(400).json({ error: "Unknown column" });
+    }
 
     const row = findCard(req.body);
     if (!row) {
@@ -206,6 +214,7 @@ router.post("/create", (req, res) => {
 
     res.json({
         id: result.lastInsertRowid,
+        card: cardToFrontend(cardOps.getById(result.lastInsertRowid)),
         recurringRule,
         createdAt,
         statusEnteredAt: createdAt,
@@ -358,7 +367,9 @@ router.get("/board-sync", (req, res) => {
             title: row.Title,
             status: normalizeCardStatus(row.Status),
             dueDate: row.DueDate ? String(row.DueDate) : "",
-            snoozed: isSnoozeActiveOnCard(row)
+            snoozed: isSnoozeActiveOnCard(row),
+            // ?full=1: the whole row, for live board updates (card-render.js draws it)
+            ...(req.query.full === "1" ? { row: cardToFrontend(row) } : {})
         }));
     res.json({ cards });
 });

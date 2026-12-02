@@ -62,12 +62,16 @@ test/                  node:test end-to-end tests
 - **Notebook** for all text: notes with folders and pinning, a *Snippets* folder with one-click Copy, a pinned *Scratchpad* note, and Compare (line diff against the open note)
 - **Calendar** with PTO, holidays, team roster (People) and read-only **calendar feeds** — subscribe to Outlook/Google `.ics` links in **Settings → Calendar feeds**; meetings appear on each day and in the morning briefing
 - **Recurring cards**: choose *Repeat* when adding a card (daily, weekdays, weekly, monthly); manage them in **Settings → Recurring cards**. A new card isn't added while the previous one is still open
-- **Due-date reminders**: optional browser notifications for cards due today or overdue (Settings → Due-date reminders)
-- **Search everything** from the command palette (`Ctrl/⌘+K`): cards including archived ones, notes and links
+- **Due-date reminders**: notifications for cards due today or overdue, even with the desk closed (Web Push; needs `localhost` or HTTPS — elsewhere they work while the desk is open). Keys and subscriptions live in `push.json` next to the workbook
+- **Search everything** from the command palette (`Ctrl/⌘+K`): cards including archived ones, notes, links, calendar events and people; tolerant of small typos
+- **Live board**: changes made elsewhere (another tab, your phone, recurring cards) appear within about 20 seconds without reloading
+- **Import & export** (Settings → Data): import cards from a Trello board export or a CSV; export everything as JSON
+- No third-party requests on page load: fonts are self-hosted and link icons are fetched from each site by the server (cached in `.favicon-cache/`)
 - **Backup & restore**: the workbook is copied to `backups/` once a day (last 14 kept); download or restore from **Settings → Backup & restore** (the current workbook is kept before a restore)
 - Quick wins, templates, a morning briefing (with an optional daily checklist), and opt-in XP / achievements / celebrations / break reminders; the Music player can be switched off in **Settings → Sidebar & tools**
 - Optional **weekly CSV export** (Fridays, in your Settings time zone): configurable in **Settings**; set `DISABLE_WEEKLY_EXPORT=1` in the environment to force it off
-- **Settings → Board & region**: rename the three columns, set the time zone, choose a public-holiday set (US, Canada, UK, or none) for the Calendar, and define link shortcuts that turn tracker URLs into short card labels (ClickUp, Jira and GitHub included by default)
+- **Columns** (Settings → Board): rename them, or add in-progress columns between To Do and Done (e.g. Review, Blocked) — they behave like Doing; removing one moves its cards to the column before it
+- **Settings → Calendar & links**: set the time zone, choose a public-holiday set (US, Canada, UK, or none) for the Calendar, and define link shortcuts that turn tracker URLs into short card labels (ClickUp, Jira and GitHub included by default)
 
 ## Scripts
 

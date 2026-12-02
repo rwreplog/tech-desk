@@ -1,0 +1,265 @@
+/**
+ * The one card template. Used by the server (views/board.ejs, via dynamic import like card-links.js)
+ * and by the browser (new cards, edits, live updates), so cards look the same however they got there.
+ * Pure string building — no DOM — and every value is escaped.
+ *
+ * `card` is the row shape from server/lib/cards.js cardToFrontend(): ID, Title, Description, Priority,
+ * DueDate, Notes, Subtasks, Labels, Links, Tags, CreatedAt, StatusEnteredAt, CompletedAt, Pinned,
+ * IsBlocker, IsParked, ParkedAt, ParkedMsAccum, SnoozeUntil.
+ */
+import { buildCardLinksHtml, collectCardLinkUrls } from "./card-links.js";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function esc(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+const truthy = (v) => v === 1 || v === "1" || v === true;
+
+function localDay(ymd) {
+    const p = String(ymd || "").split("-");
+    if (p.length === 3) return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    const d = new Date(ymd);
+    return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function shortDate(raw) {
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? String(raw || "") : d.toLocaleDateString();
+}
+
+export function labelChipStyle(color) {
+    const m = /^#?([0-9a-fA-F]{6})$/.exec(String(color || "").trim());
+    const hex = m ? `#${m[1].toLowerCase()}` : "#6b7280";
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return `background:rgba(${r},${g},${b},0.16);color:${hex};border:1px solid rgba(${r},${g},${b},0.38)`;
+}
+
+function paletteColor(palette, name) {
+    const n = String(name || "").trim().toLowerCase();
+    const hit = (palette || []).find((x) => String(x.name || "").trim().toLowerCase() === n);
+    return hit?.color || "#6b7280";
+}
+
+export function parseSubtasks(stored) {
+    return String(stored || "")
+        .split("|")
+        .map((s) => {
+            const i = s.indexOf(":");
+            const done = s.slice(0, i) === "1";
+            return { done, text: i === -1 ? "" : s.slice(i + 1) };
+        })
+        .filter((s) => s.text);
+}
+
+export function subtaskRingHtml(completed, total) {
+    const r = 8;
+    const c = 2 * Math.PI * r;
+    const offset = c * (1 - completed / total);
+    const done = completed >= total;
+    return `<span class="subtask-progress-ring${done ? " subtask-progress-ring--complete" : ""}" aria-label="${completed} of ${total} subtasks complete" title="${completed}/${total} subtasks">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <circle class="subtask-progress-ring-track" cx="10" cy="10" r="${r}"/>
+            <circle class="subtask-progress-ring-fill" cx="10" cy="10" r="${r}" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+        </svg>
+        <span class="subtask-progress-ring-label">${completed}/${total}</span>
+    </span>`;
+}
+
+/** Fields whose change means the card must be re-rendered (live updates compare this). */
+export function cardSignature(card, column) {
+    return [
+        column,
+        card.Title,
+        card.Description,
+        card.Priority,
+        card.DueDate,
+        card.Notes,
+        card.Subtasks,
+        card.Labels,
+        card.Links,
+        card.Pinned,
+        card.IsBlocker,
+        card.IsParked,
+        card.SnoozeUntil,
+        card.StatusEnteredAt,
+        card.CompletedAt
+    ]
+        .map((v) => String(v ?? ""))
+        .join("␟");
+}
+
+/**
+ * @param {object} card row (see top of file)
+ * @param {{ column: string, columnLabels?: Record<string,string>, palette?: {name:string,color:string}[], now?: Date }} ctx
+ */
+export function renderCardHtml(card, { column, columnLabels = {}, palette = [], now = new Date() }) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const done = column === "Done";
+    // Every column between To Do and Done is an in-progress column (Settings → Board → Columns).
+    const doing = column !== "To Do" && !done;
+
+    const enteredRaw = card.StatusEnteredAt || card.CreatedAt || "";
+    const enteredMs = enteredRaw ? new Date(enteredRaw).getTime() : NaN;
+    let parkedMs = Number(card.ParkedMsAccum) || 0;
+    const isParked = truthy(card.IsParked);
+    if (isParked) {
+        const pa = card.ParkedAt ? new Date(card.ParkedAt).getTime() : NaN;
+        if (Number.isFinite(pa)) parkedMs += now.getTime() - pa;
+    }
+    const ageMs = Math.max(0, (Number.isFinite(enteredMs) ? Math.max(0, now.getTime() - enteredMs) : 0) - parkedMs);
+    const daysInColumn = Math.floor(ageMs / DAY_MS);
+    const isPinned = truthy(card.Pinned);
+    const isBlocker = truthy(card.IsBlocker);
+    const isAging = daysInColumn >= 7 && !done && !isParked;
+    const isStale = daysInColumn >= 14 && !done && !isParked;
+    const hasNotes = Boolean(card.Notes && String(card.Notes).trim());
+
+    const due = card.DueDate ? localDay(card.DueDate) : null;
+    const tomorrow = new Date(today.getTime() + DAY_MS);
+    const isDueToday = due && !done && due.getTime() === today.getTime();
+    const isDueTomorrow = due && !done && due.getTime() === tomorrow.getTime();
+    const isOverdue = due && !done && due < today;
+    const isDueSoon = due && !done && !isOverdue && !isDueToday && !isDueTomorrow && due - today < 3 * DAY_MS;
+
+    const snoozeDay = card.SnoozeUntil ? localDay(card.SnoozeUntil) : null;
+    const snoozeActive = Boolean(snoozeDay && today < snoozeDay);
+
+    const subtasks = parseSubtasks(card.Subtasks);
+    const completed = subtasks.filter((s) => s.done).length;
+    const priority = ["High", "Medium", "Low"].includes(card.Priority) ? card.Priority : "Medium";
+    const labels = String(card.Labels || "")
+        .split(",")
+        .map((l) => l.trim())
+        .filter(Boolean);
+    const hasLinks = collectCardLinkUrls(card.Links).length > 0;
+    const columnName = columnLabels[column] || column;
+
+    const classes = [
+        "card",
+        isAging && "aging",
+        isStale && "stale",
+        isPinned && "pinned",
+        isBlocker && "blocker",
+        isParked && "parked",
+        hasNotes && "card--has-notes",
+        snoozeActive && "card--snoozed",
+        doing && "card--doing",
+        done && "minimized"
+    ].filter(Boolean);
+
+    const data = {
+        id: card.ID,
+        title: card.Title,
+        description: card.Description || "",
+        priority: card.Priority || "Medium",
+        "due-date": card.DueDate || "",
+        notes: card.Notes || "",
+        subtasks: card.Subtasks || "",
+        labels: card.Labels || "",
+        links: card.Links || "",
+        tags: card.Tags || "",
+        created: card.CreatedAt || "",
+        "status-entered": enteredRaw,
+        "completed-at": card.CompletedAt || "",
+        pinned: isPinned ? "1" : "",
+        blocker: isBlocker ? "1" : "",
+        parked: isParked ? "1" : "",
+        "parked-at": card.ParkedAt || "",
+        "parked-ms-accum": card.ParkedMsAccum != null ? String(card.ParkedMsAccum) : "0",
+        "snooze-until": card.SnoozeUntil || "",
+        sig: cardSignature(card, column)
+    };
+    const dataAttrs = Object.entries(data)
+        .map(([k, v]) => `data-${k}="${esc(v)}"`)
+        .join(" ");
+
+    const signals = [
+        isBlocker && `<span class="card-signal card-signal--blocker" title="Blocker" aria-label="Blocker"><i data-lucide="construction" class="icon-sm" aria-hidden="true"></i></span>`,
+        isParked && `<span class="card-signal card-signal--parked" title="Parked — aging paused" aria-label="Parked"><i data-lucide="pause-circle" class="icon-sm" aria-hidden="true"></i></span>`,
+        isPinned && `<span class="card-signal card-signal--pinned" title="Pinned to top of column" aria-label="Pinned"><i data-lucide="pin" class="icon-sm" aria-hidden="true"></i></span>`,
+        snoozeActive && `<span class="card-signal card-signal--snooze" title="Snoozed until wake date" aria-label="Snoozed"><i data-lucide="moon" class="icon-sm" aria-hidden="true"></i></span>`,
+        hasNotes && `<span class="card-signal card-signal--notes" title="Has private notes — open card to read" aria-label="Has notes"><i data-lucide="sticky-note" class="icon-sm" aria-hidden="true"></i></span>`
+    ].filter(Boolean);
+
+    const meta = [];
+    if (signals.length) meta.push(`<div class="card-signals" aria-label="Card status">${signals.join("")}</div>`);
+    if (due && !done) {
+        const cls = isOverdue ? "overdue" : isDueToday ? "due-today" : isDueTomorrow ? "due-tomorrow" : isDueSoon ? "due-soon" : "on-track";
+        const text = isDueToday ? "Due today" : isDueTomorrow ? "Due tomorrow" : `Due ${due.toLocaleDateString()}`;
+        meta.push(`<div class="due-date ${cls}">${esc(text)}</div>`);
+    }
+    if (daysInColumn > 0 && !done) {
+        meta.push(`<div class="time-in-column"><i data-lucide="clock" class="icon-sm"></i> ${daysInColumn}d in ${esc(columnName)}</div>`);
+    }
+    if (card.CreatedAt) meta.push(`<div class="card-date"><i data-lucide="calendar-plus" class="icon-sm"></i> ${esc(shortDate(card.CreatedAt))}</div>`);
+    if (card.CompletedAt) {
+        meta.push(`<div class="card-date completed-date"><i data-lucide="check-circle" class="icon-sm"></i> ${esc(shortDate(card.CompletedAt))}</div>`);
+    }
+
+    const labelsHtml = labels.length
+        ? `<div class="card-labels">${labels
+              .map((l) => `<span class="card-label" data-label="${esc(l)}" style="${labelChipStyle(paletteColor(palette, l))}">${esc(l)}</span>`)
+              .join("")}</div>`
+        : "";
+    const attachments = labels.length || hasLinks ? `<div class="card-attachments">${labelsHtml}${hasLinks ? buildCardLinksHtml(card.Links) : ""}</div>` : "";
+
+    const subtasksHtml = done
+        ? ""
+        : `<div class="subtasks${subtasks.length === 0 ? " subtasks--empty" : ""}" role="group" aria-label="Subtasks">
+            ${subtasks
+                .map(
+                    (s, i) => `<div class="subtask ${s.done ? "completed" : ""}">
+                <input type="checkbox" ${s.done ? "checked" : ""} data-subtask-idx="${i}" />
+                <span>${esc(s.text)}</span>
+            </div>`
+                )
+                .join("")}
+            ${subtasks.length ? `<div class="subtask-progress">✓ ${completed}/${subtasks.length} complete</div>` : ""}
+            ${subtasks.length ? "" : `<button type="button" class="subtask-add-trigger" title="Add a subtask" aria-label="Add subtask" aria-expanded="false"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i><span>Add subtask</span></button>`}
+            <div class="subtask-add-row"${subtasks.length ? "" : " hidden"}>
+                <input type="text" class="subtask-add-input" placeholder="Add subtask…" aria-label="Add subtask" maxlength="500" />
+                <button type="button" class="subtask-add-btn" title="Add subtask" aria-label="Add subtask"><i data-lucide="plus" class="icon-sm"></i></button>
+            </div>
+        </div>`;
+
+    return `<div class="${classes.join(" ")}" ${dataAttrs}>
+        <span class="card-drag-handle" data-drag-handle aria-label="Drag to move" title="Drag to move"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>
+        ${doing ? `<button type="button" class="focus-timer-btn" title="Focus timer" aria-label="Open focus timer for this card"><i data-lucide="timer" class="icon-sm" aria-hidden="true"></i></button>` : ""}
+        <button class="minimize-btn" title="${done ? "Maximize" : "Minimize"}">${done ? "+" : "−"}</button>
+        <div class="card-actions">
+            <button class="hidden card-action-btn blocker-btn" title="${isBlocker ? "Remove blocker" : "Mark as blocker"}">B</button>
+            <button class="hidden card-action-btn pin-btn" title="${isPinned ? "Unpin" : "Pin to top"}">P</button>
+            <button class="hidden card-action-btn snooze-btn" type="button" title="Snooze (hide until date)">Z</button>
+            <button class="hidden card-action-btn edit-btn" title="Edit">E</button>
+            <button class="hidden card-action-btn delete-btn" title="Delete">×</button>
+        </div>
+        <div class="card-header">
+            ${doing ? `<div class="card-flow-cue card-flow-cue--doing" aria-label="In Doing column, in progress" title="In Doing — in progress"><i data-lucide="hammer" class="icon-sm" aria-hidden="true"></i><span>In progress</span></div>` : ""}
+            <div class="card-title-row">
+                <strong class="card-title-text">${esc(card.Title)}</strong>
+                ${subtasks.length && !done ? subtaskRingHtml(completed, subtasks.length) : ""}
+                <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}">${priority}</span></div>
+            </div>
+        </div>
+        <div class="card-content">
+            ${attachments}
+            ${card.Description ? `<p class="card-description">${esc(card.Description)}</p>` : ""}
+            ${subtasksHtml}
+            ${meta.length ? `<div class="card-meta-strip">${meta.join("")}</div>` : ""}
+        </div>
+        <div class="card-move-btns">
+            <button class="move-btn" data-direction="prev" ${column === "To Do" ? "disabled" : ""}>← Previous</button>
+            <button class="move-btn" data-direction="next" ${done ? "disabled" : ""}>Next →</button>
+        </div>
+    </div>`;
+}
