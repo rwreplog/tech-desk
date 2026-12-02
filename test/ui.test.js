@@ -341,3 +341,42 @@ test("note images: the image button uploads into the note and the Markdown keeps
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("calendar drag: across days opens the form; event edges and middle change its dates", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const ev = await http.post("/calendar-events/create", { title: "Launch", eventType: "release", startDate: `${ym}-09`, endDate: `${ym}-10` });
+    const { page, errors } = await openDesk(browser, base, { hash: "calendar" });
+    await waitFor(page, () => document.querySelector(`.calendar-span-bar[data-edit-id]`));
+    const center = (sel) => page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right }; });
+    const drag = async (from, to) => {
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
+        await page.mouse.move(to.x, to.y, { steps: 4 });
+        await page.mouse.up();
+        await sleep(400);
+    };
+    // 1) Drag across the 14th–16th: the add form opens with that range
+    await drag(await center(`.calendar-day[data-date="${ym}-14"]`), await center(`.calendar-day[data-date="${ym}-16"]`));
+    const form = await page.evaluate(() => ({ open: !document.getElementById("calendarEventForm").hidden, start: document.getElementById("calendarStartInput").value, end: document.getElementById("calendarEndInput").value }));
+    assert.deepEqual(form, { open: true, start: `${ym}-14`, end: `${ym}-16` });
+    assert.equal(await page.evaluate(() => document.getElementById("calendarDayDetailModal")?.classList.contains("open") || false), false, "a drag isn't a click");
+    // 2) Drag the event's end edge from the 10th to the 11th
+    const bar = await center(`.calendar-span-bar[data-edit-id="${ev.id}"]`);
+    const day11 = await center(`.calendar-day[data-date="${ym}-11"]`);
+    await drag({ x: bar.right - 3, y: bar.y }, { x: day11.x, y: bar.y });
+    let saved = (await http.get("/calendar-events")).find((e) => e.id === ev.id);
+    assert.deepEqual([saved.startDate, saved.endDate], [`${ym}-09`, `${ym}-11`]);
+    // 3) Drag its middle two days later (same length)
+    await waitFor(page, () => document.querySelector(".calendar-span-bar[data-edit-id]"));
+    const bar2 = await center(`.calendar-span-bar[data-edit-id="${ev.id}"]`);
+    const anchor = await page.$eval(`.calendar-day[data-date="${ym}-10"]`, (el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2);
+    const target = await page.$eval(`.calendar-day[data-date="${ym}-12"]`, (el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2);
+    await drag({ x: anchor, y: bar2.y }, { x: target, y: bar2.y });
+    saved = (await http.get("/calendar-events")).find((e) => e.id === ev.id);
+    assert.deepEqual([saved.startDate, saved.endDate], [`${ym}-11`, `${ym}-13`]);
+    assert.deepEqual(errors, []);
+    await page.close();
+});

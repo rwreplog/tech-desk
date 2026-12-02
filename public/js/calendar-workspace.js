@@ -1,6 +1,7 @@
 import { setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
 import { showToast } from "./ui.js";
+import { initCalendarDrag } from "./calendar-drag.js";
 import { syncCalendarPresenceUi } from "./calendar-briefing.js";
 
 /** @type {object[]} */
@@ -1367,6 +1368,16 @@ function prefillFormForDay(ymd) {
 }
 
 export function initCalendarWorkspace() {
+    initCalendarDrag({
+        host: document.getElementById("calendarGridHost"),
+        findEvent,
+        onRange: (start, end) => {
+            setCalendarRangeValue(document.getElementById("calendarDatesPicker"), start, end);
+            setAddFormOpen(true);
+        },
+        onChanged: () => loadCalendarContent(),
+        toast: showToast
+    });
     loadFilterPrefs();
     syncFilterChips();
     syncOtherHolidaysToggle();

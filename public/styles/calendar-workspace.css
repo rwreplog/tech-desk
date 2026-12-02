@@ -1639,3 +1639,43 @@
     font-size: var(--fs-base);
     color: var(--text-muted);
 }
+
+/* ---- Drag to add (across days) and drag events' edges / middle to change dates ---- */
+.calendar-drag-range {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 55%, transparent);
+}
+.calendar-grid-host--dragging,
+.calendar-grid-host--dragging * {
+    cursor: grabbing !important;
+    user-select: none;
+}
+@media (pointer: fine) {
+    .calendar-span-bar {
+        position: relative;
+    }
+    .calendar-span-bar--cap-start::before,
+    .calendar-span-bar--cap-end::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 8px;
+        cursor: ew-resize;
+    }
+    .calendar-span-bar--cap-start::before {
+        left: 0;
+    }
+    .calendar-span-bar--cap-end::after {
+        right: 0;
+    }
+    .calendar-span-bar {
+        cursor: grab;
+    }
+}
