@@ -502,3 +502,23 @@ test("music: one Play/Pause button, and Up next lists the following tracks", asy
     await page.close();
     await http.post("/profile", before);
 });
+
+test("card hover buttons stay inside the card and don't overlap, even on a title-only card", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/create", { title: "Title only", status: "Doing", priority: "Medium" });
+    const { page, errors } = await openDesk(browser, base);
+    await page.hover(cardSel("Title only"));
+    const r = await page.$eval(cardSel("Title only"), (c) => {
+        const box = (e) => e.getBoundingClientRect();
+        const card = box(c);
+        const top = [...c.querySelectorAll(".minimize-btn, .today-btn, .focus-timer-btn")].map(box);
+        const move = box(c.querySelector(".card-move-btns"));
+        return {
+            inside: [...top, move].every((b) => b.top >= card.top && b.bottom <= card.bottom && b.left >= card.left && b.right <= card.right),
+            apart: top.length === 3 && top.every((b) => b.bottom <= move.top)
+        };
+    });
+    assert.deepEqual(r, { inside: true, apart: true });
+    assert.deepEqual(errors, []);
+    await page.close();
+});
