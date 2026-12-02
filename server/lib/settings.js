@@ -87,10 +87,11 @@ function parseRecurringChecklistItems(raw) {
 }
 
 /** Settings UI font scale as percentage of browser default (85–160). */
+/** Interface size: 0 = Auto (grows a little on big monitors), otherwise a fixed 85–160%. */
 function clampUIFontScalePct(v) {
-    if (v === undefined || v === null || v === "") return 100;
+    if (v === undefined || v === null || v === "") return 0;
     const n = parseInt(String(v), 10);
-    if (!Number.isFinite(n)) return 100;
+    if (!Number.isFinite(n) || n === 0) return 0;
     return Math.min(160, Math.max(85, n));
 }
 

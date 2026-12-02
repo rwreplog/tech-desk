@@ -74,7 +74,7 @@ const profileOps = {
                 EnableBadges: 0, Theme: 'default', AutoArchiveDoneDays: 14,
                 LabelPalette: DEFAULT_LABEL_PALETTE_JSON,
                 EnableQuickCapture: 1, WipLimitDoing: 0, EnableEndOfDayPrompt: 0, EndOfDayPromptHour: 17,
-                UIFontScalePct: 100,
+                UIFontScalePct: 0,
                 EnableRecurringChecklist: 0,
                 RecurringChecklistTitle: "Routine check-in",
                 RecurringChecklistSchedule: "daily",
@@ -137,7 +137,7 @@ const profileOps = {
         const uiFontScalePct =
             p.ui_font_scale_pct !== undefined && p.ui_font_scale_pct !== null && p.ui_font_scale_pct !== ''
                 ? clampUIFontScalePct(p.ui_font_scale_pct)
-                : clampUIFontScalePct(prev.UIFontScalePct ?? 100);
+                : clampUIFontScalePct(prev.UIFontScalePct);
 
         const enableRecurringChecklist =
             p.enable_recurring_checklist !== undefined && p.enable_recurring_checklist !== null

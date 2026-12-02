@@ -21,7 +21,7 @@ export let userProfile = {
     enableWeeklyCsvExport: true,
     weeklyCsvExportHour: 17,
     weeklyCsvExportMinute: 0,
-    uiFontScalePct: 100,
+    uiFontScalePct: 0,
     enableRecurringChecklist: false,
     recurringChecklistTitle: "Routine check-in",
     recurringChecklistSchedule: "daily",
@@ -287,18 +287,19 @@ function saveMorningPrefsToStorage() {
     void import("./theme-moments.js").then((m) => m.saveThemeMomentsPrefFromForm());
 }
 
-const UI_FONT_SCALE_OPTIONS = [85, 90, 95, 100, 105, 110, 115, 125, 135, 150];
+/** 0 = Auto: 100% on laptops, a little larger on big monitors (wide.css). */
+const UI_FONT_SCALE_OPTIONS = [0, 85, 90, 95, 100, 105, 110, 115, 125, 135, 150];
 
 function clampUIFontScalePctValue(pct) {
     const n = parseInt(String(pct), 10);
-    if (!Number.isFinite(n)) return 100;
+    if (!Number.isFinite(n) || n === 0) return 0;
     return Math.min(160, Math.max(85, n));
 }
 
 function nearestUiFontScaleOption(pct) {
     const n = clampUIFontScalePctValue(pct);
     if (UI_FONT_SCALE_OPTIONS.includes(n)) return n;
-    return UI_FONT_SCALE_OPTIONS.reduce(
+    return UI_FONT_SCALE_OPTIONS.filter(Boolean).reduce(
         (best, x) => (Math.abs(x - n) < Math.abs(best - n) ? x : best),
         100
     );
@@ -307,7 +308,15 @@ function nearestUiFontScaleOption(pct) {
 /** Applies desk-wide rem scale (Settings → Appearance); persists to localStorage for fast first paint next load. */
 export function applyUIFontScalePct(pct) {
     const n = nearestUiFontScaleOption(pct);
-    document.documentElement.style.setProperty("--ui-font-scale", String(n / 100));
+    const root = document.documentElement;
+    if (n === 0) {
+        // Auto: the stylesheet picks the scale from the window width
+        root.dataset.uiScale = "auto";
+        root.style.removeProperty("--ui-font-scale");
+    } else {
+        delete root.dataset.uiScale;
+        root.style.setProperty("--ui-font-scale", String(n / 100));
+    }
     try {
         localStorage.setItem("kanban-ui-font-scale-pct", String(n));
     } catch {
@@ -364,8 +373,8 @@ function applyProfileSettings({ keepForm = false } = {}) {
     const fs =
         typeof userProfile.uiFontScalePct === "number"
             ? userProfile.uiFontScalePct
-            : parseInt(String(userProfile.uiFontScalePct ?? 100), 10);
-    applyUIFontScalePct(Number.isFinite(fs) ? fs : 100);
+            : parseInt(String(userProfile.uiFontScalePct ?? 0), 10);
+    applyUIFontScalePct(Number.isFinite(fs) ? fs : 0);
 
     const quickWinBtn = document.getElementById("quickWinBtn");
     const gamificationBarMobile = document.getElementById("gamificationBarMobile");
@@ -695,8 +704,8 @@ function updateProfileForm() {
         const fp =
             typeof userProfile.uiFontScalePct === "number"
                 ? userProfile.uiFontScalePct
-                : parseInt(String(userProfile.uiFontScalePct ?? 100), 10);
-        const opt = nearestUiFontScaleOption(Number.isFinite(fp) ? fp : 100);
+                : parseInt(String(userProfile.uiFontScalePct ?? 0), 10);
+        const opt = nearestUiFontScaleOption(Number.isFinite(fp) ? fp : 0);
         uiFontSel.value = String(opt);
     }
 
@@ -765,11 +774,11 @@ function collectProfileFromForm() {
         if (Number.isFinite(mm)) weeklyCsvExportMinute = Math.min(59, Math.max(0, mm));
     }
 
-    let uiFontScalePct = 100;
+    let uiFontScalePct = 0;
     const uiFontEl = document.getElementById("uiFontScaleSelect");
     if (uiFontEl && uiFontEl.value !== "") {
         const u = parseInt(uiFontEl.value, 10);
-        uiFontScalePct = nearestUiFontScaleOption(Number.isFinite(u) ? u : 100);
+        uiFontScalePct = nearestUiFontScaleOption(Number.isFinite(u) ? u : 0);
     }
 
     const newProfile = {
@@ -1049,7 +1058,7 @@ export function initProfile() {
 
     document.getElementById("uiFontScaleSelect")?.addEventListener("change", (e) => {
         const v = parseInt(e.target.value, 10);
-        applyUIFontScalePct(Number.isFinite(v) ? v : 100);
+        applyUIFontScalePct(Number.isFinite(v) ? v : 0);
     });
 
     // Settings save as you change them: debounced autosave; the footer shows the state.

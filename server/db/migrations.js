@@ -173,6 +173,20 @@ function migrateQuietDefaults(wb) {
     return true;
 }
 
+/** Interface size gained "Auto"; 100% was simply the old default, so it becomes Auto once (same size on laptops). */
+function migrateUiScaleAuto(wb) {
+    if (appliedMigrations(wb).has("ui-scale-auto")) return false;
+    const rows = getSheet(wb, "Profile");
+    const cur = rows[0]?.UIFontScalePct;
+    if (rows[0] && (cur === undefined || cur === null || cur === "" || Number(cur) === 100)) {
+        rows[0].UIFontScalePct = 0;
+        setSheet(wb, "Profile", rows);
+    }
+    markMigration(wb, "ui-scale-auto");
+    saveWorkbook(wb);
+    return true;
+}
+
 function initializeDatabase() {
     const wb = loadWorkbook();
     const migrated = migrateAhaLinkIntoLinks(wb);
@@ -194,6 +208,7 @@ function initializeDatabase() {
     if (migrateQuietDefaults(loadWorkbook())) {
         console.log("[kanban] XP, badges and break reminders are now opt-in (turned off once; re-enable in Settings).");
     }
+    migrateUiScaleAuto(loadWorkbook());
 }
 
 module.exports = {
