@@ -24871,7 +24871,13 @@ function mountDeskRichEditor(opts) {
       Markdown,
       index_default2,
       index_default3.configure({ nested: true }),
-      index_default.configure({ openOnClick: false, autolink: true, defaultProtocol: "https" }),
+      // card:ID / note:ID are links between notes and cards (typed with [[ in the Notebook)
+      index_default.configure({
+        openOnClick: false,
+        autolink: true,
+        defaultProtocol: "https",
+        protocols: [{ scheme: "card", optionalSlashes: true }, { scheme: "note", optionalSlashes: true }]
+      }),
       index_default4.configure({
         placeholder: placeholder || "Start writing\u2026"
       })

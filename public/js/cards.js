@@ -494,6 +494,29 @@ async function saveEditRepeat(cardId, fields) {
     else if (schedule) await post("/recurring-cards", { ...body, fromCardId: Number(cardId) });
 }
 
+/** Notes that link to this card (typed with [[ in the Notebook); hidden when there are none. */
+async function renderLinkedNotes(cardId) {
+    const wrap = document.getElementById("editLinkedNotes");
+    const list = document.getElementById("editLinkedNotesList");
+    if (!wrap || !list) return;
+    wrap.hidden = true;
+    list.innerHTML = "";
+    try {
+        const { notes = [] } = await (await fetch(`/card-mentions?id=${encodeURIComponent(cardId)}`, { cache: "no-store" })).json();
+        if (!notes.length || cardToEdit?.dataset.id !== String(cardId)) return;
+        list.innerHTML = notes
+            .map((n) => `<button type="button" class="edit-linked-note" data-note-id="${n.id}">${escapeLinkedNoteHtml(n.title)}</button>`)
+            .join("");
+        wrap.hidden = false;
+    } catch {
+        /* optional */
+    }
+}
+
+function escapeLinkedNoteHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 export function openEditModal(card) {
     cardToEdit = card;
     void loadEditRepeat(card?.dataset?.id);
@@ -526,6 +549,8 @@ export function openEditModal(card) {
     if (snoozeEl) snoozeEl.value = cardToEdit.dataset.snoozeUntil || "";
 
     syncEditModalAccordionState(cardToEdit);
+
+    void renderLinkedNotes(cardToEdit.dataset.id);
 
     // History loads when its section is open (now, or when the user expands it)
     const historySection = document.getElementById("editSectionHistory");
@@ -782,6 +807,15 @@ export function initCards() {
             if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
             if (ev.key === 'Escape') { input.value = original; input.blur(); }
         });
+    });
+
+    // Edit card → Linked notes: open the note
+    document.getElementById("editLinkedNotesList")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-note-id]");
+        if (!btn) return;
+        editModal?.classList.remove("open");
+        cardToEdit = null;
+        void import("./desk-files.js").then((m) => m.openDeskFileById(Number(btn.dataset.noteId)));
     });
 
     // Sun button: plan for today

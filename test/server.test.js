@@ -329,3 +329,13 @@ test("week plan: save this/next week's focus (max 5); this week's cards carry th
     assert.equal((await api("POST", "/week-plan", { week: "someday", cardIds: [] })).status, 400);
     await api("POST", "/week-plan", { week: "this", cardIds: [] });
 });
+
+test("card mentions: notes that link to a card are listed", async () => {
+    const { json } = await api("POST", "/create", { title: "Linked card", status: "To Do" });
+    const id = json.card.ID;
+    await api("POST", "/desk-files/create", { title: "Mentions it", body: `See [Linked card](card:${id}) soon`, folder: "" });
+    await api("POST", "/desk-files/create", { title: "Different card", body: `[Other](card:${id}0)`, folder: "" });
+    const { json: m } = await api("GET", `/card-mentions?id=${id}`);
+    assert.deepEqual(m.notes.map((n) => n.title), ["Mentions it"]);
+    assert.equal((await api("GET", "/card-mentions")).status, 400);
+});

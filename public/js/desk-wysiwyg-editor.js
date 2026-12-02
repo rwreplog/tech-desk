@@ -36,7 +36,13 @@ export function mountDeskRichEditor(opts) {
             Markdown,
             TaskList,
             TaskItem.configure({ nested: true }),
-            Link.configure({ openOnClick: false, autolink: true, defaultProtocol: "https" }),
+            // card:ID / note:ID are links between notes and cards (typed with [[ in the Notebook)
+            Link.configure({
+                openOnClick: false,
+                autolink: true,
+                defaultProtocol: "https",
+                protocols: [{ scheme: "card", optionalSlashes: true }, { scheme: "note", optionalSlashes: true }]
+            }),
             Placeholder.configure({
                 placeholder: placeholder || "Start writing…"
             })

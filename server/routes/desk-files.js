@@ -17,6 +17,19 @@ function deskFileToJson(row) {
     };
 }
 
+/** Notes that link to a card ([text](card:ID)), newest first — shown in Edit card → Linked notes. */
+router.get("/card-mentions", (req, res) => {
+    const id = Number(req.query.id);
+    if (!Number.isFinite(id)) return res.status(400).json({ error: "Missing card id" });
+    const re = new RegExp(`\\]\\(card:(?://)?${id}\\)`);
+    const notes = deskFileOps
+        .getAll()
+        .filter((r) => re.test(String(r.Body || "")))
+        .sort((a, b) => String(b.UpdatedAt || "").localeCompare(String(a.UpdatedAt || "")))
+        .map((r) => ({ id: r.ID, title: r.Title || "Untitled", folder: String(r.Folder || "").trim(), updatedAt: r.UpdatedAt || "" }));
+    res.json({ notes });
+});
+
 router.get("/desk-files", (req, res) => {
     const rows = deskFileOps.getAll();
     const list = [...rows]

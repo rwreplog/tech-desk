@@ -2055,3 +2055,81 @@ html[data-theme="dawn"] .desk-files-editor-meta .desk-files-note-folder-dd .desk
 .desk-files-tree.desk-files-list:has(> .desk-files-scratchpad) {
     padding-top: 0;
 }
+
+/* ---- [[ picker and card/note links inside notes ---- */
+.note-link-picker {
+    position: fixed;
+    z-index: 3000;
+    width: 320px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-lg);
+}
+.note-link-picker[hidden] {
+    display: none;
+}
+.note-link-option {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-base);
+    cursor: pointer;
+}
+.note-link-option .lucide {
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+}
+.note-link-option.is-active,
+.note-link-option:hover {
+    background: var(--accent-primary-subtle);
+}
+.note-link-option-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-primary);
+}
+.note-link-option-meta {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+.note-link-empty {
+    padding: 8px;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+.desk-files-tiptap a[href^="card:"],
+.desk-files-tiptap a[href^="note:"] {
+    padding: 0 5px 0 3px;
+    border-radius: 5px;
+    background: var(--accent-primary-subtle);
+    color: var(--accent-primary);
+    text-decoration: none;
+    cursor: pointer;
+}
+.desk-files-tiptap a[href^="card:"]::before,
+.desk-files-tiptap a[href^="note:"]::before {
+    content: "";
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 3px;
+    vertical-align: -0.05em;
+    background: currentColor;
+    -webkit-mask: var(--note-link-icon) center / contain no-repeat;
+    mask: var(--note-link-icon) center / contain no-repeat;
+}
+.desk-files-tiptap a[href^="card:"] {
+    --note-link-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M8 7v7M12 7v4M16 7v9'/%3E%3C/svg%3E");
+}
+.desk-files-tiptap a[href^="note:"] {
+    --note-link-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3C/svg%3E");
+}

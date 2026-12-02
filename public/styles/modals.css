@@ -2922,3 +2922,42 @@ body.writing-room-active {
     font-size: var(--fs-base);
     color: var(--text-muted);
 }
+
+/* Edit card → Linked notes (notes that [[link]] to this card) */
+.edit-linked-notes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px 0 4px;
+}
+.edit-linked-notes[hidden] {
+    display: none;
+}
+.edit-linked-notes-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.edit-linked-notes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.edit-linked-note {
+    padding: 2px 9px;
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    background: var(--bg-inset);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+}
+.edit-linked-note:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}

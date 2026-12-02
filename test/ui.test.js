@@ -294,3 +294,32 @@ test("week plan: choose this week's focus in Review; cards get a target on the b
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("note links: [[ picks a card, the card lists the note, and the link opens the card", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const card = await http.post("/create", { title: "Quarterly roadmap", status: "To Do" });
+    const note = await http.post("/desk-files/create", { title: "Planning notes", body: "Start here", folder: "" });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    await page.evaluate(async (id) => (await import("/js/desk-files.js")).openDeskFileById(id), note.id);
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await sleep(400);
+    await page.click(".desk-files-tiptap");
+    await page.keyboard.press("End");
+    await page.keyboard.type(" see [[quarterly");
+    const option = await waitFor(page, () => !document.querySelector(".note-link-picker").hidden && document.querySelector(".note-link-option.is-active .note-link-option-title")?.textContent);
+    assert.equal(option, "Quarterly roadmap");
+    await page.keyboard.press("Enter");
+    const href = await page.$eval(".desk-files-tiptap a[href^='card:']", (a) => a.getAttribute("href"));
+    assert.equal(href, `card:${card.card.ID}`);
+    await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved", undefined, { timeout: 6000 });
+    const mentions = await http.get(`/card-mentions?id=${card.card.ID}`);
+    assert.deepEqual(mentions.notes.map((n) => n.title), ["Planning notes"]);
+    // Clicking the link opens the card's editor on the board, which lists the note
+    await page.click(".desk-files-tiptap a[href^='card:']");
+    await waitFor(page, () => document.getElementById("editModal").classList.contains("open"));
+    assert.equal(await page.$eval("#editCardTitle", (i) => i.value), "Quarterly roadmap");
+    const linked = await waitFor(page, () => !document.getElementById("editLinkedNotes").hidden && document.querySelector(".edit-linked-note")?.textContent);
+    assert.equal(linked, "Planning notes");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
