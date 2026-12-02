@@ -1968,3 +1968,90 @@ html[data-theme="dawn"] .desk-files-editor-meta .desk-files-note-folder-dd .desk
         min-height: 0;
     }
 }
+
+/* ---- Scratchpad: a sticky note above the folders, pinned to the top of the list while it scrolls ---- */
+.desk-files-scratchpad,
+.desk-files-list-item.desk-files-scratchpad {
+    --scratch-tint: var(--accent-warning, #d4a244);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex: none;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0.35rem 0 0.55rem;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--scratch-tint) 30%, var(--border-default));
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--scratch-tint) 10%, var(--bg-surface));
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--bg-primary) 60%, transparent), 0 6px 12px -8px rgba(0, 0, 0, 0.35);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.desk-files-scratchpad:hover,
+.desk-files-list-item.desk-files-scratchpad:hover {
+    border-color: color-mix(in srgb, var(--scratch-tint) 50%, var(--border-default));
+    background: color-mix(in srgb, var(--scratch-tint) 14%, var(--bg-surface));
+}
+.desk-files-scratchpad.is-active,
+.desk-files-list-item.desk-files-scratchpad.is-active {
+    border-color: color-mix(in srgb, var(--scratch-tint) 70%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--scratch-tint) 45%, transparent);
+}
+.desk-files-scratchpad:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+.desk-files-scratchpad--new {
+    border-style: dashed;
+    background: color-mix(in srgb, var(--scratch-tint) 5%, var(--bg-surface));
+}
+.desk-files-scratchpad-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--scratch-tint);
+}
+.desk-files-scratchpad-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+.desk-files-scratchpad-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--fs-base);
+    font-weight: 600;
+}
+.desk-files-scratchpad-date {
+    flex-shrink: 0;
+    font-size: var(--fs-2xs);
+    font-weight: 400;
+    color: var(--text-muted);
+}
+.desk-files-scratchpad-preview {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.desk-files-scratchpad--new .desk-files-scratchpad-preview {
+    color: var(--text-muted);
+}
+
+/* The list's top padding moves onto the sticky so nothing scrolls by above it */
+.desk-files-tree.desk-files-list:has(> .desk-files-scratchpad) {
+    padding-top: 0;
+}
