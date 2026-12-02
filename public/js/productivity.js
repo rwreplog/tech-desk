@@ -1,13 +1,14 @@
 import { showToast, flashSuccess } from './ui.js';
 import { userProfile } from './profile.js';
-import { ensureBoardPrimaryView } from './desk-files.js';
+import { ensureBoardPrimaryView, openCardById } from './desk-files.js';
 import { initDestructiveUndo } from './destructive-undo.js';
 import { setBoardFilter, getActiveFilter } from './stats.js';
 import { escapeHtml } from './labels.js';
 
 function formatShortDate(value) {
     if (!value) return "";
-    const d = value instanceof Date ? value : new Date(value);
+    // A plain YYYY-MM-DD is a local day, not midnight UTC
+    const d = value instanceof Date ? value : new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
     if (Number.isNaN(d.getTime())) return String(value);
     return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
@@ -35,12 +36,16 @@ function showListSkeletons(ids, rows = 2) {
     }
 }
 
-function productivityItemHtml({ text, meta = "", variant = "", icon = "circle", trailing = "" }) {
+/** One row of a Review list. With `id` the title is a button that covers the row and opens the card. */
+export function productivityItemHtml({ id = null, text, meta = "", variant = "", icon = "circle", trailing = "" }) {
     const variantCls = variant ? ` productivity-item--${variant}` : "";
+    const title = id
+        ? `<button type="button" class="productivity-item__text productivity-item__open" data-review-card="${Number(id)}">${escapeHtml(text)}</button>`
+        : `<div class="productivity-item__text">${escapeHtml(text)}</div>`;
     return `<li class="productivity-item${variantCls}">
         <span class="productivity-item__icon" aria-hidden="true"><i data-lucide="${icon}" class="icon-sm"></i></span>
         <div class="productivity-item__body">
-            <div class="productivity-item__text">${escapeHtml(text)}</div>
+            ${title}
             ${meta ? `<div class="productivity-item__meta">${escapeHtml(meta)}</div>` : ""}
         </div>
         ${trailing}
@@ -110,6 +115,11 @@ export function initProductivity() {
 
     setInterval(checkBreakReminder, 5 * 60 * 1000);
 
+    document.getElementById("reviewWorkspace")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-review-card]");
+        if (btn) void openCardById(btn.dataset.reviewCard);
+    });
+
     // --- Daily Standup (Review → Today) ---
     const standupPanel = document.getElementById("reviewViewToday");
     const standupCopy = document.getElementById("standupCopy");
@@ -161,6 +171,7 @@ export function initProductivity() {
                     emptyIcon: "sun",
                     formatItem: (t) =>
                         productivityItemHtml({
+                            id: t.id,
                             text: t.title,
                             meta: t.done ? "Done" : t.status === "To Do" ? "To Do" : `In ${t.status}`,
                             variant: t.done ? "done" : "planned",
@@ -179,6 +190,7 @@ export function initProductivity() {
                     emptyIcon: "moon",
                     formatItem: (t) =>
                         productivityItemHtml({
+                            id: t.id,
                             text: t.title,
                             variant: "done",
                             icon: "check-circle-2"
@@ -196,6 +208,7 @@ export function initProductivity() {
                     emptyIcon: "crosshair",
                     formatItem: (t) =>
                         productivityItemHtml({
+                            id: t.id,
                             text: t.title,
                             meta: t.dueDate ? `Due ${formatShortDate(t.dueDate)}` : "In Doing",
                             variant: "doing",
@@ -214,8 +227,9 @@ export function initProductivity() {
                     emptyIcon: "party-popper",
                     formatItem: (t) =>
                         productivityItemHtml({
+                            id: t.id,
                             text: t.title,
-                            meta: t.dueDate ? `Overdue ${formatShortDate(t.dueDate)}` : "Overdue",
+                            meta: t.isExplicitBlocker ? "Blocked" : `Due ${formatShortDate(t.dueDate)}`,
                             variant: "danger",
                             icon: "alert-circle"
                         })
@@ -320,6 +334,7 @@ export function initProductivity() {
                 ? data.completedThisWeek
                       .map((item) =>
                           productivityItemHtml({
+                              id: item.id,
                               text: item.title,
                               meta: item.completedAt ? `Completed ${formatShortDate(item.completedAt)}` : "",
                               variant: "done",
@@ -335,6 +350,7 @@ export function initProductivity() {
                 ? data.inProgress
                       .map((item) =>
                           productivityItemHtml({
+                              id: item.id,
                               text: item.title,
                               meta: item.dueDate ? `Due ${formatShortDate(item.dueDate)}` : "In Doing",
                               variant: "doing",
@@ -366,9 +382,9 @@ export function initProductivity() {
                                   ? `<span class="review-aging-badge review-aging-badge--stale">${item.days}d stale</span>`
                                   : `<span class="review-aging-badge review-aging-badge--aging">${item.days}d aging</span>`;
                               return productivityItemHtml({
+                                  id: item.id,
                                   text: item.title,
-                                  meta: item.stale ? "Needs attention" : "Aging in Doing",
-                                  variant: item.stale ? "danger" : "aging",
+                                                                    variant: item.stale ? "danger" : "aging",
                                   icon: "timer",
                                   trailing: badge
                               });
@@ -384,6 +400,7 @@ export function initProductivity() {
                 ? data.overdue
                       .map((item) =>
                           productivityItemHtml({
+                              id: item.id,
                               text: item.title,
                               meta: item.dueDate ? `Due ${formatShortDate(item.dueDate)}` : "Overdue",
                               variant: "danger",

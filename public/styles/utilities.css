@@ -166,38 +166,6 @@
     text-transform: lowercase;
 }
 
-/* Clickable stats (History) are filters: light pills that show when they're on */
-button.workspace-stat-card--clickable {
-    align-items: center;
-    padding: 4px 10px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
-}
-
-button.workspace-stat-card--clickable:hover {
-    background: var(--bg-surface-hover);
-}
-
-button.workspace-stat-card--clickable.is-active,
-button.workspace-stat-card--clickable[aria-pressed="true"] {
-    border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
-    background: var(--accent-primary-subtle);
-}
-
-.workspace-stat-card__icon {
-    display: inline-flex;
-    align-items: center;
-    align-self: center;
-    color: var(--text-muted);
-}
-
-.workspace-stat-card__icon .lucide {
-    width: 14px;
-    height: 14px;
-}
-
 .workspace-dash-lead {
     margin: 0;
     font-size: var(--fs-xs);
@@ -246,7 +214,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 .calendar-range-trigger:focus-visible,
 .burndown-day:focus-visible,
 .activity-heatmap-cell:focus-visible,
-.workspace-stat-card--clickable:focus-visible,
 .history-tab:focus-visible,
 .history-source-filter:focus-visible,
 .history-activity-filter:focus-visible {
@@ -595,8 +562,7 @@ html[data-theme-moment="dawn"] body {
 /* Accent-coloured text on dark tinted surfaces uses the lighter text shade (falls back to the accent) */
 .history-tab.active,
 .history-source-filter.active,
-.focus-timer-preset.active,
-.music-bc-link {
+.focus-timer-preset.active {
     color: var(--accent-primary-text, var(--accent-primary));
 }
 
@@ -608,5 +574,48 @@ html[data-theme-moment="dawn"] body {
     }
     :is(tr, li, .people-card):is(:hover, :focus-within) .row-action {
         opacity: 1;
+    }
+}
+
+/* ---- Page header shared by Review, Links and People: title, a quiet count, actions on the right ---- */
+.page-head {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    min-height: 36px;
+}
+.page-head h2,
+.calendar-range-label {
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+}
+.page-head-meta {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.page-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* People: with a mouse the hidden actions don't reserve a row in the card */
+@media (min-width: 769px) and (not (pointer: coarse)) {
+    .people-card {
+        position: relative;
+    }
+    .people-card-actions {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 0;
     }
 }

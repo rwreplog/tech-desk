@@ -107,7 +107,6 @@ function setActiveTab(tab) {
 
     if (activeTab === TAB_ARCHIVE) renderArchiveTable();
     else renderActivityTable();
-    syncHistoryDashActiveState();
 }
 
 function getArchiveFilter() {
@@ -231,42 +230,6 @@ function activityCategory(action) {
     return "other";
 }
 
-function animateDashCount(el, target) {
-    if (!el) return;
-    const end = Number(target) || 0;
-    const start = Number(el.textContent) || 0;
-    if (start === end) {
-        el.textContent = String(end);
-        return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        el.textContent = String(end);
-        return;
-    }
-    const duration = 420;
-    const t0 = performance.now();
-    const tick = (now) => {
-        const t = Math.min(1, (now - t0) / duration);
-        const eased = 1 - (1 - t) * (1 - t);
-        el.textContent = String(Math.round(start + (end - start) * eased));
-        if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-}
-
-function syncHistoryDashActiveState() {
-    document.querySelectorAll("[data-history-dash]").forEach((btn) => {
-        const action = btn.dataset.historyDash;
-        let active = false;
-        if (action === "archive-all") active = activeTab === TAB_ARCHIVE && archiveSourceFilter === "all";
-        else if (action === "archive-auto") active = activeTab === TAB_ARCHIVE && archiveSourceFilter === "auto";
-        else if (action === "activity-all") active = activeTab === TAB_ACTIVITY && activityActionFilter === "all";
-        else if (action === "activity-completed") active = activeTab === TAB_ACTIVITY && activityActionFilter === "completed";
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-}
-
 function applyArchiveSourceFilter(source) {
     archiveSourceFilter = source;
     archivePage = 1;
@@ -274,7 +237,6 @@ function applyArchiveSourceFilter(source) {
         b.classList.toggle("active", b.dataset.source === archiveSourceFilter);
     });
     renderArchiveTable();
-    syncHistoryDashActiveState();
 }
 
 function applyActivityActionFilter(filter) {
@@ -284,55 +246,18 @@ function applyActivityActionFilter(filter) {
         b.classList.toggle("active", b.dataset.activityFilter === activityActionFilter);
     });
     renderActivityTable();
-    syncHistoryDashActiveState();
 }
 
-function renderHistoryDashboard() {
-    const dash = document.getElementById("historyDash");
-    if (!dash) return;
-
-    const archivedTotal = archiveData.length;
-    const autoCount = archiveData.filter((c) => isAutoArchived(c)).length;
-    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const weekActivity = activityData.filter((log) => {
-        const t = log.Timestamp ? new Date(log.Timestamp).getTime() : NaN;
-        return Number.isFinite(t) && t >= weekAgo;
-    });
-    const completionsWeek = weekActivity.filter((log) =>
-        String(log.Action || "").toLowerCase().includes("completed")
-    ).length;
-
-    const archivedEl = document.getElementById("historyDashArchived");
-    const autoEl = document.getElementById("historyDashAuto");
-    const weekActivityEl = document.getElementById("historyDashWeekActivity");
-    const completionsEl = document.getElementById("historyDashCompletions");
-    if (archivedEl) animateDashCount(archivedEl, archivedTotal);
-    if (autoEl) animateDashCount(autoEl, autoCount);
-    if (weekActivityEl) animateDashCount(weekActivityEl, weekActivity.length);
-    if (completionsEl) animateDashCount(completionsEl, completionsWeek);
-
+/** One quiet line under the tabs: what happened in the last 7 days. */
+function renderHistorySummary() {
     const lead = document.getElementById("historyDashLead");
-    if (lead) {
-        if (archivedTotal === 0 && activityData.length === 0) {
-            lead.textContent = "Archive and activity will appear here as you work on the board.";
-        } else if (weekActivity.length === 0) {
-            lead.textContent = "No activity logged in the last 7 days.";
-        } else {
-            const counts = {};
-            weekActivity.forEach((log) => {
-                const cat = activityCategory(log.Action);
-                if (cat !== "other") counts[cat] = (counts[cat] || 0) + 1;
-            });
-            const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-            lead.textContent = top
-                ? `Most common this week: ${top[0]} (${top[1]})`
-                : `${weekActivity.length} events in the last 7 days`;
-        }
-    }
-
-    dash.hidden = false;
-    syncHistoryDashActiveState();
-    if (typeof lucide !== "undefined") lucide.createIcons({ node: dash });
+    if (!lead) return;
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const week = activityData.filter((log) => log.Timestamp && new Date(log.Timestamp).getTime() >= weekAgo);
+    const completed = week.filter((log) => activityCategory(log.Action) === "completed").length;
+    if (archiveData.length === 0 && activityData.length === 0) lead.textContent = "Archive and activity will appear here as you work on the board.";
+    else if (week.length === 0) lead.textContent = "No activity in the last 7 days.";
+    else lead.textContent = `Last 7 days: ${week.length} change${week.length === 1 ? "" : "s"}, ${completed} completed`;
 }
 
 function markArchiveTextOverflow(tbody, selector, truncatedClass) {
@@ -620,13 +545,11 @@ export function refreshActivityIfOpen() {
 async function loadHistoryContent() {
     const archiveTbody = document.getElementById("historyArchiveTbody");
     const activityTbody = document.getElementById("historyActivityTbody");
-    const dash = document.getElementById("historyDash");
-    if (dash) dash.hidden = true;
     if (archiveTbody) archiveTbody.innerHTML = tableLoadingSkeletonHtml(8, 6);
     if (activityTbody) activityTbody.innerHTML = tableLoadingSkeletonHtml(4, 6);
     try {
         await Promise.all([fetchArchive(), fetchActivity()]);
-        renderHistoryDashboard();
+        renderHistorySummary();
         setActiveTab(activeTab);
     } catch {
         showToast("Could not load history", "error");
@@ -651,7 +574,7 @@ async function restoreCard(title, id) {
         logActivity("Restored card from archive", title);
         archiveData = archiveData.filter((c) => (id ? String(c.ID) !== String(id) : c.Title !== title));
         renderArchiveTable();
-        renderHistoryDashboard();
+        renderHistorySummary();
         loadStats();
         setTimeout(() => location.reload(), 600);
     } catch {
@@ -672,7 +595,7 @@ async function deleteArchivedCard(title, id) {
         logActivity("Permanently deleted archived card", title);
         archiveData = archiveData.filter((c) => (id ? String(c.ID) !== String(id) : c.Title !== title));
         renderArchiveTable();
-        renderHistoryDashboard();
+        renderHistorySummary();
         loadStats();
     } catch {
         showToast("Failed to delete card", "error");
@@ -754,25 +677,6 @@ export function initHistoryWorkspace() {
         const next = btn.dataset.activityFilter;
         if (!next || next === activityActionFilter) return;
         applyActivityActionFilter(next);
-    });
-
-    document.getElementById("historyDash")?.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-history-dash]");
-        if (!btn) return;
-        const action = btn.dataset.historyDash;
-        if (action === "archive-all") {
-            setActiveTab(TAB_ARCHIVE);
-            applyArchiveSourceFilter("all");
-        } else if (action === "archive-auto") {
-            setActiveTab(TAB_ARCHIVE);
-            applyArchiveSourceFilter("auto");
-        } else if (action === "activity-all") {
-            setActiveTab(TAB_ACTIVITY);
-            applyActivityActionFilter("all");
-        } else if (action === "activity-completed") {
-            setActiveTab(TAB_ACTIVITY);
-            applyActivityActionFilter("completed");
-        }
     });
 
     wireTableSort("historyArchiveTable", (col, th) => {

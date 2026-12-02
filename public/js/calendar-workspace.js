@@ -1389,6 +1389,16 @@ export function initCalendarWorkspace() {
         void import("./people-workspace.js").then((m) => m.openPeopleWorkspace());
     });
     document.getElementById("calendarSeedHolidaysBtn")?.addEventListener("click", () => void seedHolidays());
+    const moreMenu = document.getElementById("calendarMoreMenu");
+    document.addEventListener("click", (e) => {
+        if (moreMenu?.open && !e.target.closest("#calendarMoreMenu > summary")) moreMenu.open = false;
+    });
+    moreMenu?.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !moreMenu.open) return;
+        e.stopPropagation();
+        moreMenu.open = false;
+        moreMenu.querySelector("summary").focus();
+    });
 
     document.getElementById("calendarPrevBtn")?.addEventListener("click", () => {
         gridAnchor = addMonths(gridAnchor, -1);

@@ -4,6 +4,7 @@
  * Cards in this week's focus get a target marker on the board (Focus flag from the server).
  */
 import { escapeHtml } from "./labels.js";
+import { productivityItemHtml } from "./productivity.js";
 import { showToast } from "./ui.js";
 import { formatDisplayDate } from "./utils.js";
 
@@ -18,13 +19,13 @@ function weekLabel(ymd) {
 }
 
 function itemHtml(card) {
-    return `<li class="productivity-item productivity-item--${card.done ? "done" : "focus"}">
-        <span class="productivity-item__icon" aria-hidden="true"><i data-lucide="${card.done ? "check-circle-2" : "target"}" class="icon-sm"></i></span>
-        <div class="productivity-item__body">
-            <div class="productivity-item__text">${escapeHtml(card.title)}</div>
-            <div class="productivity-item__meta">${card.done ? "Done" : escapeHtml(card.status === "To Do" ? "To Do" : `In ${card.status}`)}</div>
-        </div>
-    </li>`;
+    return productivityItemHtml({
+        id: card.status === "Archive" ? null : card.id,
+        text: card.title,
+        meta: card.done ? "Done" : card.status === "To Do" ? "To Do" : `In ${card.status}`,
+        variant: card.done ? "done" : "focus",
+        icon: card.done ? "check-circle-2" : "target"
+    });
 }
 
 function renderFocus() {

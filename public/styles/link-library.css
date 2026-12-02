@@ -26,24 +26,6 @@
     overflow: auto;
 }
 
-.link-library-dash {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.link-library-dash-hint,
-.link-library-dash .workspace-dash-lead {
-    margin: 0;
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-    line-height: 1.45;
-}
-
-.link-library-dash-hint code {
-    font-size: 0.68em;
-}
-
 /* Named lists: one bar — scrollable tabs + list actions */
 .link-library-list-bar {
     display: flex;
@@ -379,11 +361,7 @@
 }
 
 .link-library-td-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    flex-wrap: nowrap;
+    text-align: right;
     white-space: nowrap;
 }
 
@@ -508,4 +486,15 @@
     .link-library-td-tags {
         display: none;
     }
+}
+
+/* The Actions cell is a real table cell (so its lines match the row); its buttons sit in a line */
+.link-library-td-actions .icon-btn {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-left: 6px;
+}
+
+.link-library-table .link-library-th-actions {
+    text-align: right;
 }

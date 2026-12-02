@@ -284,7 +284,7 @@ function renderLinkLibrary() {
             return `<tr data-link-id="${r.id}" class="link-library-link-row">
                 <td class="link-library-td-drag">${dragCell}</td>
                 <td class="link-library-td-pin">
-                    <button type="button" class="icon-btn link-library-pin-btn" data-action="pin" title="${escapeAttr(pinLabel)}" aria-label="${escapeAttr(pinLabel)}" aria-pressed="${r.pinned ? "true" : "false"}">
+                    <button type="button" class="icon-btn link-library-pin-btn${r.pinned ? "" : " row-action"}" data-action="pin" title="${escapeAttr(pinLabel)}" aria-label="${escapeAttr(pinLabel)}" aria-pressed="${r.pinned ? "true" : "false"}">
                         <i data-lucide="${pinIcon}" class="icon-sm" aria-hidden="true"></i>
                     </button>
                 </td>
@@ -292,9 +292,9 @@ function renderLinkLibrary() {
                 <td class="link-library-td-notes"><span class="link-library-notes-text">${notesCell}</span></td>
                 <td class="link-library-td-tags">${tags}</td>
                 <td class="link-library-td-actions">
-                    <a class="icon-btn link-library-open-btn" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}"><i data-lucide="external-link" class="icon-sm" aria-hidden="true"></i></a>
-                    <button type="button" class="icon-btn link-library-edit-btn" data-action="edit" title="Edit" aria-label="${escapeAttr(editAria)}"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i></button>
-                    <button type="button" class="icon-btn link-library-del-btn" data-action="delete" title="Delete" aria-label="${escapeAttr(delAria)}"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button>
+                    <a class="icon-btn link-library-open-btn row-action" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}"><i data-lucide="external-link" class="icon-sm" aria-hidden="true"></i></a>
+                    <button type="button" class="icon-btn link-library-edit-btn row-action" data-action="edit" title="Edit" aria-label="${escapeAttr(editAria)}"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i></button>
+                    <button type="button" class="icon-btn link-library-del-btn row-action" data-action="delete" title="Delete" aria-label="${escapeAttr(delAria)}"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button>
                 </td>
             </tr>`;
         })

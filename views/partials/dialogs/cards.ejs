@@ -7,16 +7,6 @@
         </div>
         <form class="modal-form modal-form--add" id="addForm" data-status="To Do">
             <div class="add-form-section">
-                <div class="add-form-section-title">Template</div>
-                <div class="template-row">
-                    <select id="addTemplateSelect" aria-label="Start from template">
-                        <option value="">Use template…</option>
-                    </select>
-                    <button type="button" class="template-btn" id="addSaveTemplateBtn" title="Save as template" aria-label="Save as template"><i data-lucide="save" class="icon-sm"></i></button>
-                    <button type="button" class="template-btn" id="addManageTemplatesBtn" title="Manage templates" aria-label="Manage templates"><i data-lucide="settings" class="icon-sm"></i></button>
-                </div>
-            </div>
-            <div class="add-form-section">
                 <div class="add-form-section-title">Task</div>
                 <label for="addCardTitle">Title</label>
                 <input id="addCardTitle" type="text" name="title" placeholder="What needs to be done?" required autocomplete="off" />
@@ -58,6 +48,13 @@
                             <option value="monthly">Every month</option>
                         </select>
                     </div>
+                </div>
+                <div class="template-row">
+                    <select id="addTemplateSelect" aria-label="Start from template">
+                        <option value="">Use template…</option>
+                    </select>
+                    <button type="button" class="template-btn" id="addSaveTemplateBtn" title="Save as template" aria-label="Save as template"><i data-lucide="save" class="icon-sm"></i></button>
+                    <button type="button" class="template-btn" id="addManageTemplatesBtn" title="Manage templates" aria-label="Manage templates"><i data-lucide="settings" class="icon-sm"></i></button>
                 </div>
             </div>
             <div class="add-form-section">

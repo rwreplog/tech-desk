@@ -15,28 +15,6 @@
     box-sizing: border-box;
 }
 
-.people-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
-}
-
-.people-toolbar h2 {
-    margin: 0;
-    font-size: var(--fs-lg);
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.people-toolbar-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
 .people-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
