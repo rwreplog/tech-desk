@@ -168,10 +168,9 @@
 }
 
 .desk-files-sidebar-title {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-muted);
 }
 
@@ -487,10 +486,9 @@
     background: color-mix(in srgb, var(--bg-inset) 35%, transparent);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0;
     cursor: pointer;
     text-align: left;
     transition: background 0.12s ease, color 0.12s ease;
@@ -1070,10 +1068,9 @@
 
 .desk-files-zoom__label {
     flex-shrink: 0;
-    font-size: 0.58rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-muted);
     padding: 0.2rem 0;
 }
@@ -1235,10 +1232,9 @@
 }
 
 .desk-files-rich-toolbar-label {
-    font-size: 0.58rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-muted);
     margin-right: 0.35rem;
     padding: 0.2rem 0;
@@ -1537,9 +1533,12 @@
 .desk-files-rich-root .tiptap,
 .desk-files-rich-root .desk-files-tiptap {
     min-height: 12rem;
+    /* A readable column (~72 characters) centred in the editor, like a document page */
+    max-width: calc(72ch + 3rem);
+    margin: 0 auto;
     padding: 1.35rem 1.5rem;
-    font-size: calc(0.94rem * var(--desk-tiptap-scale, 1));
-    line-height: 1.72;
+    font-size: calc(1rem * var(--desk-tiptap-scale, 1));
+    line-height: 1.7;
     font-family: inherit;
     outline: none;
     text-align: left;
