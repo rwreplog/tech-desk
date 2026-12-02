@@ -9,6 +9,14 @@
 
         <section id="reviewViewToday" class="review-view standup-modal__body" role="tabpanel" aria-label="Today">
 
+            <section class="productivity-section productivity-section--planned" aria-labelledby="standupPlannedHeading">
+                <div class="productivity-section-head">
+                    <h4 id="standupPlannedHeading"><i data-lucide="sun" class="icon-sm"></i> Planned for today</h4>
+                    <button type="button" class="productivity-section-link" id="standupShowPlannedBtn" title="Show only today's cards on the board"><i data-lucide="kanban" class="icon-sm"></i> On the board</button>
+                </div>
+                <p class="productivity-section-subtitle">Cards you starred with the sun button</p>
+                <ul class="productivity-item-list" id="standupPlanned"></ul>
+            </section>
             <section class="productivity-section" aria-labelledby="standupYesterdayHeading">
                 <div class="productivity-section-head">
                     <h4 id="standupYesterdayHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Yesterday</h4>

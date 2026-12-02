@@ -144,6 +144,48 @@ async function moveCardTo(card, newStatus) {
 }
 
 // --- Pin ---
+/** Pinned cards first, then cards planned for today; otherwise keep the current order. */
+function sortColumnCards(container) {
+    if (!container) return;
+    const rank = (c) => (c.dataset.pinned === "1" ? 2 : 0) + (c.dataset.today === "1" ? 1 : 0);
+    const cards = Array.from(container.querySelectorAll(":scope > .card"));
+    cards
+        .map((c, i) => ({ c, i, r: rank(c) }))
+        .sort((a, b) => b.r - a.r || a.i - b.i)
+        .forEach(({ c }) => container.appendChild(c));
+}
+
+/** Plan a card for today (or remove it): it moves up its column and shows on Review → Today. */
+export async function toggleToday(card) {
+    if (!card) return;
+    const next = card.dataset.today !== "1";
+    showSaving();
+    try {
+        const res = await fetch("/today", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: card.dataset.id, title: card.dataset.title, today: next })
+        });
+        if (!res.ok) throw new Error("today failed");
+        const result = await res.json();
+        const container = card.closest(".cards");
+        animateCardMove(card, () => {
+            applyCardUpdate(card, {}, result);
+            sortColumnCards(container);
+        });
+        void import("./stats.js").then((m) => {
+            m.updateFilterCounts?.();
+            m.applyFilters?.();
+        });
+        showSaved();
+        showToast(next ? "Planned for today" : "Removed from today", "success");
+    } catch (error) {
+        console.error("Failed to update today:", error);
+        dismissSaveIndicator();
+        showToast("Could not update the card", "error");
+    }
+}
+
 async function togglePin(card) {
     const title = card.dataset.title;
     const isPinned = card.dataset.pinned === "1";
@@ -564,6 +606,15 @@ export function initCards() {
                 ? '<i data-lucide="pin-off" class="icon-sm"></i> Unpin'
                 : '<i data-lucide="pin" class="icon-sm"></i> Pin to Top';
 
+            const todayItem = contextMenu.querySelector('[data-action="today"]');
+            if (todayItem) {
+                const planned = card.dataset.today === '1';
+                todayItem.hidden = !!card.closest('.cards[data-kind="done"]');
+                todayItem.innerHTML = planned
+                    ? '<i data-lucide="sun-dim" class="icon-sm"></i> Remove from today'
+                    : '<i data-lucide="sun" class="icon-sm"></i> Plan for today';
+            }
+
             const isBlocker = card.dataset.blocker === '1';
             const blockerItem = contextMenu.querySelector('[data-action="blocker"]');
             if (blockerItem) blockerItem.innerHTML = isBlocker
@@ -623,6 +674,9 @@ export function initCards() {
                 break;
             case 'pin':
                 togglePin(card);
+                break;
+            case 'today':
+                void toggleToday(card);
                 break;
             case 'blocker':
                 toggleBlocker(card);
@@ -715,6 +769,15 @@ export function initCards() {
             if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
             if (ev.key === 'Escape') { input.value = original; input.blur(); }
         });
+    });
+
+    // Sun button: plan for today
+    document.addEventListener("click", (e) => {
+        const btn = e.target.closest?.(".board .card .today-btn");
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        void toggleToday(btn.closest(".card"));
     });
 
     // Pin button clicks

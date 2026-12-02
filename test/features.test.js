@@ -63,3 +63,10 @@ test("feed settings keep valid http(s)/webcal URLs only", () => {
         { name: "example.org", url: "https://example.org/c.ics" }
     ]);
 });
+
+test("a card planned on an earlier day is no longer 'today'", () => {
+    const { cardToFrontend, deskToday } = require("../server/lib/cards");
+    assert.equal(cardToFrontend({ ID: 1, Title: "x", Status: "To Do", TodayDate: deskToday() }).Today, "1");
+    assert.equal(cardToFrontend({ ID: 1, Title: "x", Status: "To Do", TodayDate: "2000-01-01" }).Today, "");
+    assert.equal(cardToFrontend({ ID: 1, Title: "x", Status: "To Do" }).Today, "");
+});

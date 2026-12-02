@@ -230,3 +230,27 @@ test("quick capture: shorthand fills in due date, priority, labels and column", 
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("today: the sun plans a card, it moves up, the Today filter and Review list show it", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/create", { title: "Plan me", status: "To Do", priority: "Medium" });
+    const { page, errors } = await openDesk(browser, base);
+    await page.hover(cardSel("Plan me"));
+    await page.click(`${cardSel("Plan me")} .today-btn`);
+    const planned = await waitFor(page, (s) => document.querySelector(s)?.dataset.today === "1", cardSel("Plan me"));
+    assert.ok(planned);
+    const firstUnpinned = await page.$eval('.cards[data-kind="todo"]', (c) => [...c.querySelectorAll(".card")].find((x) => x.dataset.pinned !== "1")?.dataset.title);
+    assert.equal(firstUnpinned, "Plan me", "planned cards sort to the top (after pinned)");
+    assert.ok(await page.$(`${cardSel("Plan me")} .card-today-mark`));
+    await page.click('#boardToolbar .filter-btn[data-filter="planned"]');
+    const visible = await page.$$eval(".board .card:not(.filtered-out)", (cs) => cs.map((c) => c.dataset.title));
+    assert.deepEqual(visible, ["Plan me"]);
+    await page.click('#boardToolbar .filter-btn[data-filter="planned"]');
+    const standup = await http.get("/standup");
+    assert.deepEqual(standup.planned.map((p) => p.title), ["Plan me"]);
+    await page.goto(base + "/#review/today", { waitUntil: "networkidle0" });
+    const listed = await waitFor(page, () => document.querySelector("#standupPlanned .productivity-item__text")?.textContent.trim());
+    assert.equal(listed, "Plan me");
+    assert.deepEqual(errors, []);
+    await page.close();
+});

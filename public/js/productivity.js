@@ -149,10 +149,26 @@ export function initProductivity() {
     }
 
     standupLoader = async () => {
-        showListSkeletons(["standupYesterday", "standupToday", "standupBlockers"]);
+        showListSkeletons(["standupPlanned", "standupYesterday", "standupToday", "standupBlockers"]);
         try {
             const res = await fetch("/standup", { cache: "no-store" });
             const data = await res.json();
+
+            renderStandupList(
+                document.getElementById("standupPlanned"),
+                data.planned || [],
+                "Nothing planned yet — use the sun button on a card to plan it for today.",
+                {
+                    emptyIcon: "sun",
+                    formatItem: (t) =>
+                        productivityItemHtml({
+                            text: t.title,
+                            meta: t.done ? "Done" : t.status === "To Do" ? "To Do" : `In ${t.status}`,
+                            variant: t.done ? "done" : "planned",
+                            icon: t.done ? "check-circle-2" : "sun"
+                        })
+                }
+            );
 
             renderStandupList(
                 document.getElementById("standupYesterday"),
@@ -215,6 +231,11 @@ export function initProductivity() {
         }
     };
 
+    document.getElementById("standupShowPlannedBtn")?.addEventListener("click", async () => {
+        await ensureBoardPrimaryView();
+        if (getActiveFilter() !== "planned") setBoardFilter("planned");
+    });
+
     document.getElementById("standupOpenTodayBtn")?.addEventListener("click", async () => {
         await ensureBoardPrimaryView();
         if (getActiveFilter() !== "due-today") {
@@ -229,7 +250,10 @@ export function initProductivity() {
         const blockers = Array.from(document.querySelectorAll("#standupBlockers .productivity-item")).map(itemText);
         const meetings = Array.from(document.querySelectorAll("#standupMeetings .productivity-item")).map(itemText);
 
+        const planned = Array.from(document.querySelectorAll("#standupPlanned .productivity-item")).map(itemText);
+
         let text = "DAILY STANDUP\n\n";
+        if (planned.length) text += "Planned for today:\n" + planned.map((t) => `  - ${t}`).join("\n") + "\n\n";
         text += "Yesterday:\n";
         text += yesterday.length ? yesterday.map(t => `  - ${t}`).join('\n') : "  - (none)";
         text += "\n\nToday:\n";

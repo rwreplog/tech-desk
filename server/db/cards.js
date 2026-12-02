@@ -155,6 +155,16 @@ const cardOps = {
         setSheet(wb, 'Cards', cards);
         saveWorkbook(wb);
     },
+    /** TodayDate = the YYYY-MM-DD the card was planned for (it counts only on that day); "" clears it. */
+    updateToday(id, dateStr) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].TodayDate = dateStr || "";
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
     updatePin(id, pinned) {
         const wb = loadWorkbook();
         const cards = getSheet(wb, 'Cards');

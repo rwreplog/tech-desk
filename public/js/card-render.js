@@ -98,6 +98,7 @@ export function cardSignature(card, column) {
         card.Labels,
         card.Links,
         card.Pinned,
+        card.Today,
         card.IsBlocker,
         card.IsParked,
         card.SnoozeUntil,
@@ -129,6 +130,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
     const ageMs = Math.max(0, (Number.isFinite(enteredMs) ? Math.max(0, now.getTime() - enteredMs) : 0) - parkedMs);
     const daysInColumn = Math.floor(ageMs / DAY_MS);
     const isPinned = truthy(card.Pinned);
+    const isToday = truthy(card.Today);
     const isBlocker = truthy(card.IsBlocker);
     const isAging = daysInColumn >= 7 && !done && !isParked;
     const isStale = daysInColumn >= 14 && !done && !isParked;
@@ -159,6 +161,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         isAging && "aging",
         isStale && "stale",
         isPinned && "pinned",
+        isToday && "card--today",
         isBlocker && "blocker",
         isParked && "parked",
         hasNotes && "card--has-notes",
@@ -182,6 +185,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         "status-entered": enteredRaw,
         "completed-at": card.CompletedAt || "",
         pinned: isPinned ? "1" : "",
+        today: isToday ? "1" : "",
         blocker: isBlocker ? "1" : "",
         parked: isParked ? "1" : "",
         "parked-at": card.ParkedAt || "",
@@ -246,6 +250,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
     return `<div class="${classes.join(" ")}" ${dataAttrs}>
         <span class="card-drag-handle" data-drag-handle aria-label="Drag to move" title="Drag to move"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>
         ${doing ? `<button type="button" class="focus-timer-btn" title="Focus timer" aria-label="Open focus timer for this card"><i data-lucide="timer" class="icon-sm" aria-hidden="true"></i></button>` : ""}
+        ${done ? "" : `<button type="button" class="today-btn" aria-pressed="${isToday ? "true" : "false"}" title="${isToday ? "Remove from today" : "Plan for today"}" aria-label="${isToday ? "Remove from today" : "Plan for today"}"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></button>`}
         <button class="minimize-btn" title="${done ? "Maximize" : "Minimize"}">${done ? "+" : "−"}</button>
         <div class="card-actions">
             <button class="hidden card-action-btn blocker-btn" title="${isBlocker ? "Remove blocker" : "Mark as blocker"}">B</button>
@@ -256,7 +261,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         </div>
         <div class="card-header">
             <div class="card-title-row">
-                <strong class="card-title-text">${esc(card.Title)}</strong>
+                ${isToday ? `<span class="card-today-mark" title="Planned for today" aria-label="Planned for today"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></span>` : ""}<strong class="card-title-text">${esc(card.Title)}</strong>
                 ${subtasks.length && !done ? subtaskRingHtml(completed, subtasks.length) : ""}
                 <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}" title="${priority} priority">${priority}</span></div>
             </div>

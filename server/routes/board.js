@@ -12,7 +12,8 @@ const {
     mergeSubtasksFromEditText,
     isSnoozeActiveOnCard,
     cardToFrontend,
-    archiveRowRecencyMs
+    archiveRowRecencyMs,
+    deskToday
 } = require("../lib/cards");
 const { parseLabelPalette, labelChipStyle, findPaletteColorForLabelName } = require("../lib/labels");
 const { getColumns, columnLabels } = require("../lib/columns");
@@ -53,11 +54,8 @@ router.get("/", async (req, res) => {
     });
 
     columns.forEach(({ key: col }) => {
-        board[col].sort((a, b) => {
-            if (a.Pinned && !b.Pinned) return -1;
-            if (!a.Pinned && b.Pinned) return 1;
-            return 0;
-        });
+        // Pinned first, then cards planned for today
+        board[col].sort((a, b) => (b.Pinned ? 2 : 0) + (b.Today ? 1 : 0) - ((a.Pinned ? 2 : 0) + (a.Today ? 1 : 0)));
     });
 
     const boardVisibleCounts = {};
@@ -415,6 +413,16 @@ router.post("/snooze", (req, res) => {
     cardOps.updateSnooze(row.ID, norm);
     const updated = cardOps.getById(row.ID);
     res.json({ success: true, snoozeUntil: norm, card: cardToFrontend(updated) });
+});
+
+// Plan for today (star) / remove — the flag lapses on its own the next day
+router.post("/today", (req, res) => {
+    const row = findCard(req.body);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+    cardOps.updateToday(row.ID, req.body.today ? deskToday() : "");
+    res.json({ success: true, card: cardToFrontend(cardOps.getById(row.ID)) });
 });
 
 // Pin toggle

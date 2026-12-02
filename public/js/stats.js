@@ -397,7 +397,7 @@ function persistBoardFilter() {
 function restoreBoardFilter() {
     try {
         const saved = localStorage.getItem(LS_BOARD_FILTER);
-        const valid = ["overdue", "high", "due-week", "due-today", "doing-aging"];
+        const valid = ["planned", "overdue", "high", "due-week", "due-today", "doing-aging"];
         if (saved === "today") {
             localStorage.removeItem(LS_BOARD_FILTER);
             return;
@@ -519,7 +519,7 @@ function renderLabelMix(labelMix) {
     if (typeof lucide !== "undefined") lucide.createIcons();
 }
 
-function updateFilterCounts() {
+export function updateFilterCounts() {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const oneWeekFromNow = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -529,9 +529,11 @@ function updateFilterCounts() {
         highCount = 0,
         weekCount = 0,
         todayDueCount = 0,
-        agingDoingCount = 0;
+        agingDoingCount = 0,
+        plannedCount = 0;
 
     cards.forEach((card) => {
+        if (card.dataset.today === "1" && card.closest(".column")?.dataset.column) plannedCount++;
         const priority = card.dataset.priority;
         const dueDateOnly = parseDateLocal(card.dataset.dueDate);
         const column = card.closest(".column")?.dataset.column;
@@ -553,7 +555,8 @@ function updateFilterCounts() {
     document.querySelectorAll(".filter-btn[data-filter]").forEach((btn) => {
         const filter = btn.dataset.filter;
         let count = 0;
-        if (filter === "overdue") count = overdueCount;
+        if (filter === "planned") count = plannedCount;
+        else if (filter === "overdue") count = overdueCount;
         else if (filter === "high") count = highCount;
         else if (filter === "due-week") count = weekCount;
         else if (filter === "due-today") count = todayDueCount;
@@ -632,7 +635,9 @@ export function applyFilters() {
             labels.includes(query);
         let matchesFilter = true;
 
-        if (activeFilter === "overdue") {
+        if (activeFilter === "planned") {
+            matchesFilter = card.dataset.today === "1";
+        } else if (activeFilter === "overdue") {
             matchesFilter = dueDateOnly && dueDateOnly < today && column !== "Done";
         } else if (activeFilter === "high") {
             matchesFilter = priority === "High";

@@ -1186,3 +1186,8 @@ body:not([data-primary-view="board"]) .board-lens {
     border-radius: 50%;
     background: currentColor;
 }
+
+.productivity-item--planned .productivity-item__icon {
+    color: var(--accent-warning, #d4a244);
+    background: color-mix(in srgb, var(--accent-warning, #d4a244) 14%, var(--bg-inset));
+}

@@ -280,3 +280,16 @@ test("columns: add an in-progress column, use it, rename it, remove it (cards mo
     assert.deepEqual((await api("GET", "/profile")).json.columns.map((c) => c.key), ["To Do", "Doing", "Done"]);
     assert.equal((await api("GET", "/board-sync")).json.cards.find((c) => c.id === card.json.id).status, "Doing");
 });
+
+test("plan for today: POST /today sets and clears the flag; planned cards are listed in /standup", async () => {
+    const created = await api("POST", "/create", { title: "Today test card", status: "To Do" });
+    const id = created.json.card.ID;
+    const on = await api("POST", "/today", { id, today: true });
+    assert.equal(on.status, 200);
+    assert.equal(on.json.card.Today, "1");
+    const standup = await api("GET", "/standup");
+    assert.ok(standup.json.planned.some((p) => p.id === id && p.title === "Today test card"));
+    const off = await api("POST", "/today", { id, today: false });
+    assert.equal(off.json.card.Today, "");
+    assert.equal((await api("POST", "/today", { id: 999999, today: true })).status, 404);
+});
