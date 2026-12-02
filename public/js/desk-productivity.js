@@ -1,4 +1,7 @@
 import { userProfile } from "./profile.js";
+import { parseQuickCapture } from "./quick-parse.js";
+import { getLabelPalette } from "./labels.js";
+import { getBoardColumns } from "./utils.js";
 import { onCardCountsUpdated, setBoardFilter } from "./stats.js";
 import { scrollToDoingAndHighlight } from "./board-move-dom.js";
 import { activeDaysFromCardDataset, parseDateLocal } from "./utils.js";
@@ -9,11 +12,41 @@ const LS_EOD_DISMISS = "kanban-eod-dismissed-date";
 let drawerOpen = false;
 let tickTimer = null;
 
+function parseQuickCaptureInput() {
+    const text = document.getElementById("quickCaptureInput")?.value || "";
+    return parseQuickCapture(text, {
+        labels: getLabelPalette().map((l) => l.name),
+        columns: getBoardColumns()
+    });
+}
+
+function shortDue(ymd) {
+    const [y, m, d] = ymd.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+
+/** Shows what the shorthand understood, and names the column on the button. */
 function syncQuickCaptureSubmitState() {
     const input = document.getElementById("quickCaptureInput");
     const submit = document.getElementById("quickCaptureSubmit");
-    if (!submit) return;
-    submit.disabled = !input?.value?.trim();
+    const preview = document.getElementById("quickCapturePreview");
+    const label = document.getElementById("quickCaptureSubmitLabel");
+    const parsed = parseQuickCaptureInput();
+    if (submit) submit.disabled = !parsed.title;
+    const cols = getBoardColumns();
+    const target = cols.find((c) => c.key === (parsed.status || "To Do"));
+    if (label) label.textContent = `Add to ${target?.label || "To Do"}`;
+    if (!preview) return;
+    const order = { due: 0, priority: 1, label: 2, status: 3 };
+    const chips = [...parsed.tokens].sort((a, b) => order[a.type] - order[b.type]).map((t) => {
+        if (t.type === "due") return `<span class="qc-chip qc-chip--due"><i data-lucide="calendar" class="icon-sm" aria-hidden="true"></i>Due ${escapeHtml(shortDue(t.value))}</span>`;
+        if (t.type === "priority") return `<span class="qc-chip qc-chip--priority priority-${t.value.toLowerCase()}">${escapeHtml(t.value)} priority</span>`;
+        if (t.type === "label") return `<span class="qc-chip qc-chip--label">#${escapeHtml(t.value)}</span>`;
+        if (t.type === "status") return `<span class="qc-chip qc-chip--status">→ ${escapeHtml(t.display || t.value)}</span>`;
+        return "";
+    });
+    preview.innerHTML = chips.length && parsed.title ? `<span class="qc-title">${escapeHtml(parsed.title)}</span>${chips.join("")}` : "";
+    if (chips.length && typeof lucide !== "undefined") lucide.createIcons({ node: preview });
 }
 
 function wipLimit() {
@@ -387,15 +420,21 @@ export function initDeskProductivity() {
         e.preventDefault();
         const input = document.getElementById("quickCaptureInput");
         const submit = document.getElementById("quickCaptureSubmit");
-        const title = input?.value?.trim() || "";
-        if (!title) return;
+        const parsed = parseQuickCaptureInput();
+        if (!parsed.title) return;
 
         submit.disabled = true;
         submit.classList.add("is-busy");
 
         const { createCardOnBoard } = await import("./board.js");
         const result = await createCardOnBoard(
-            { title, status: "To Do" },
+            {
+                title: parsed.title,
+                status: parsed.status || "To Do",
+                priority: parsed.priority || "Medium",
+                dueDate: parsed.dueDate || "",
+                labels: parsed.labels.join(",")
+            },
             { closeAddModal: false, scrollToCard: true }
         );
         submit.classList.remove("is-busy");

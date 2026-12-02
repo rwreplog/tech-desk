@@ -280,3 +280,84 @@ test("columns: add an in-progress column, use it, rename it, remove it (cards mo
     assert.deepEqual((await api("GET", "/profile")).json.columns.map((c) => c.key), ["To Do", "Doing", "Done"]);
     assert.equal((await api("GET", "/board-sync")).json.cards.find((c) => c.id === card.json.id).status, "Doing");
 });
+
+test("plan for today: POST /today sets and clears the flag; planned cards are listed in /standup", async () => {
+    const created = await api("POST", "/create", { title: "Today test card", status: "To Do" });
+    const id = created.json.card.ID;
+    const on = await api("POST", "/today", { id, today: true });
+    assert.equal(on.status, 200);
+    assert.equal(on.json.card.Today, "1");
+    const standup = await api("GET", "/standup");
+    assert.ok(standup.json.planned.some((p) => p.id === id && p.title === "Today test card"));
+    const off = await api("POST", "/today", { id, today: false });
+    assert.equal(off.json.card.Today, "");
+    assert.equal((await api("POST", "/today", { id: 999999, today: true })).status, 404);
+});
+
+test("card history records changes and is returned newest first", async () => {
+    const { json } = await api("POST", "/create", { title: "History card", status: "To Do" });
+    const id = json.card.ID;
+    await api("POST", "/move", { id, newStatus: "Doing" });
+    await api("POST", "/update", { id, originalTitle: "History card", title: "History card v2", priority: "High" });
+    await api("POST", "/blocker", { id, isBlocker: true });
+    await api("POST", "/move", { id, newStatus: "Done" });
+    const { status, json: h } = await api("GET", `/card-history?id=${id}`);
+    assert.equal(status, 200);
+    assert.deepEqual(
+        h.events.map((e) => e.type),
+        ["completed", "blocker", "priority", "renamed", "moved", "created"]
+    );
+    assert.equal(h.events.find((e) => e.type === "renamed").detail, "History card → History card v2");
+    assert.equal((await api("GET", "/card-history?id=999999")).status, 404);
+});
+
+test("week plan: save this/next week's focus (max 5); this week's cards carry the Focus flag", async () => {
+    const ids = [];
+    for (let i = 1; i <= 6; i++) ids.push((await api("POST", "/create", { title: `Focus ${i}`, status: "To Do" })).json.card.ID);
+    const saved = await api("POST", "/week-plan", { week: "this", cardIds: ids });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.json.cardIds.length, 5, "capped at 5");
+    await api("POST", "/week-plan", { week: "next", cardIds: [ids[5]] });
+    const { json: plan } = await api("GET", "/week-plan");
+    assert.deepEqual(plan.thisWeek.cards.map((c) => c.title), ["Focus 1", "Focus 2", "Focus 3", "Focus 4", "Focus 5"]);
+    assert.deepEqual(plan.nextWeek.cards.map((c) => c.title), ["Focus 6"]);
+    assert.ok(plan.candidates.some((c) => c.title === "Focus 6"));
+    const { json: sync } = await api("GET", "/board-sync?full=1");
+    const flag = (title) => sync.cards.find((c) => c.title === title).row.Focus;
+    assert.equal(flag("Focus 1"), "1");
+    assert.equal(flag("Focus 6"), "", "next week's plan isn't this week's focus");
+    assert.equal((await api("POST", "/week-plan", { week: "someday", cardIds: [] })).status, 400);
+    await api("POST", "/week-plan", { week: "this", cardIds: [] });
+});
+
+test("card mentions: notes that link to a card are listed", async () => {
+    const { json } = await api("POST", "/create", { title: "Linked card", status: "To Do" });
+    const id = json.card.ID;
+    await api("POST", "/desk-files/create", { title: "Mentions it", body: `See [Linked card](card:${id}) soon`, folder: "" });
+    await api("POST", "/desk-files/create", { title: "Different card", body: `[Other](card:${id}0)`, folder: "" });
+    const { json: m } = await api("GET", `/card-mentions?id=${id}`);
+    assert.deepEqual(m.notes.map((n) => n.title), ["Mentions it"]);
+    assert.equal((await api("GET", "/card-mentions")).status, 400);
+});
+
+test("note images: PNG uploads are stored by hash and served safely; SVG and junk are refused", async () => {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const png = fs.readFileSync(path.join(__dirname, "fixtures", "pixel.png"));
+    const up = await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png });
+    assert.equal(up.status, 200);
+    const { url } = await up.json();
+    assert.match(url, /^\/note-images\/[a-f0-9]{64}\.png$/);
+    const again = await (await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png })).json();
+    assert.equal(again.url, url, "same bytes, same file");
+    const got = await fetch(base + url);
+    assert.equal(got.status, 200);
+    assert.equal(got.headers.get("content-type"), "image/png");
+    assert.equal(got.headers.get("x-content-type-options"), "nosniff");
+    const svg = await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/svg+xml" }, body: "<svg onload=alert(1)></svg>" });
+    assert.equal(svg.status, 415);
+    const fake = await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: "not really a png file" });
+    assert.equal(fake.status, 415);
+    assert.equal((await fetch(base + "/note-images/../kanban.xlsx")).status, 404);
+    assert.equal((await fetch(base + "/note-images/abc.png")).status, 404);
+});

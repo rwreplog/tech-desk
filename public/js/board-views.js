@@ -14,7 +14,7 @@ const MODE_BODY_CLASS = {
 };
 
 function boardEl() {
-    return document.querySelector("main.board");
+    return document.getElementById("mainContent");
 }
 
 function isBoardPrimaryView() {

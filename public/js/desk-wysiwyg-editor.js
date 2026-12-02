@@ -8,6 +8,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import Link from "@tiptap/extension-link";
+import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Markdown } from "@tiptap/markdown";
 
@@ -36,7 +37,15 @@ export function mountDeskRichEditor(opts) {
             Markdown,
             TaskList,
             TaskItem.configure({ nested: true }),
-            Link.configure({ openOnClick: false, autolink: true, defaultProtocol: "https" }),
+            // card:ID / note:ID are links between notes and cards (typed with [[ in the Notebook)
+            Link.configure({
+                openOnClick: false,
+                autolink: true,
+                defaultProtocol: "https",
+                protocols: [{ scheme: "card", optionalSlashes: true }, { scheme: "note", optionalSlashes: true }]
+            }),
+            // Pasted / dropped images are uploaded to /note-images and stored as ![](/note-images/…)
+            Image.configure({ inline: false, allowBase64: false }),
             Placeholder.configure({
                 placeholder: placeholder || "Start writing…"
             })

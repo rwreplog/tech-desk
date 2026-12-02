@@ -55,7 +55,7 @@
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
     background: var(--accent-primary-subtle);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text, var(--accent-primary));
     font-family: inherit;
     font-size: var(--fs-xs);
     font-weight: 600;
@@ -64,7 +64,7 @@
 }
 
 .workspace-empty-cta:hover {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     color: var(--text-on-accent);
     border-color: var(--accent-primary);
 }
@@ -594,4 +594,12 @@ html[data-theme-moment="dawn"] body {
         radial-gradient(ellipse 85% 60% at 12% -8%, rgba(245, 158, 11, 0.16), transparent 58%),
         radial-gradient(ellipse 70% 50% at 92% 0%, rgba(251, 146, 60, 0.1), transparent 55%);
     background-attachment: fixed;
+}
+
+/* Accent-coloured text on dark tinted surfaces uses the lighter text shade (falls back to the accent) */
+.history-tab.active,
+.history-source-filter.active,
+.focus-timer-preset.active,
+.music-bc-link {
+    color: var(--accent-primary-text, var(--accent-primary));
 }

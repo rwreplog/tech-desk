@@ -11,7 +11,7 @@
         aria-expanded="true"
         title="Show or hide charts and trends"
     >
-        <h3><i data-lucide="trending-up" class="icon-sm"></i> Dashboard</h3>
+        <h3 aria-level="2"><i data-lucide="trending-up" class="icon-sm"></i> Dashboard</h3>
         <span class="stats-header-chevron" aria-hidden="true"><i data-lucide="chevron-down" class="icon-sm"></i></span>
     </div>
     <div class="stats-content">
@@ -44,7 +44,7 @@
             </div>
             <div class="stats-snapshot-progress" title="Share of active work already in Done">
                 <span class="stats-snapshot-progress__value" id="progressPercent" aria-live="polite">0%</span>
-                <div class="progress-bar progress-bar--ribbon" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
+                <div class="progress-bar progress-bar--ribbon" role="progressbar" aria-label="Share of open work done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
                     <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
                 </div>
             </div>
@@ -53,7 +53,7 @@
             <div class="stats-dash-layout stats-dash-layout--compact">
                 <section class="stats-dash-card stats-dash-card--labels label-mix-container" aria-labelledby="statsDashLabelsTitle" title="Label usage on active cards. Click a segment to filter the board.">
                     <header class="stats-dash-card__head">
-                        <h4 class="stats-dash-card__title" id="statsDashLabelsTitle"><i data-lucide="tags" class="icon-sm" aria-hidden="true"></i> Labels</h4>
+                        <h4 class="stats-dash-card__title" id="statsDashLabelsTitle" aria-level="3"><i data-lucide="tags" class="icon-sm" aria-hidden="true"></i> Labels</h4>
                         <p class="stats-dash-card__lead" id="labelMixHint"></p>
                     </header>
                     <div class="stats-dash-card__body">
@@ -75,6 +75,7 @@
     <div class="board-lens" id="boardLens" role="toolbar" aria-label="Board filters and modes">
         <div class="board-lens-scroll">
             <div class="board-lens-chips" role="group" aria-label="Filters">
+                <button type="button" class="filter-btn" data-filter="planned" title="Cards planned for today (sun button on a card)"><i data-lucide="sun" class="icon-sm"></i> Today</button>
                 <button type="button" class="filter-btn" data-filter="overdue"><i data-lucide="alert-triangle" class="icon-sm"></i> Overdue</button>
                 <button type="button" class="filter-btn" data-filter="high"><i data-lucide="flame" class="icon-sm"></i> High</button>
                 <button type="button" class="filter-btn" data-filter="due-week"><i data-lucide="calendar" class="icon-sm"></i> Due this week</button>
@@ -106,7 +107,7 @@
     </div>
 </div>
 
-<main class="board" id="mainContent" role="main" aria-label="Kanban board" style="--board-columns: <%= Object.keys(board).length %>">
+<div class="board" id="mainContent" role="region" aria-label="Kanban board" style="--board-columns: <%= Object.keys(board).length %>">
     <% const _kinds = Object.fromEntries((locals.columns || []).map((c) => [c.key, c.kind])); %>
     <% for (const column in board) { const kind = _kinds[column] || (column === "To Do" ? "todo" : column === "Done" ? "done" : "doing"); %>
         <div class="column" data-column="<%= column %>" data-kind="<%= kind %>">
@@ -172,7 +173,7 @@
             <% } %>
         </div>
     <% } %>
-</main>
+</div>
 
 <!-- Table View -->
 <div class="table-view-container" id="tableViewContainer" style="display:none;">

@@ -2,6 +2,7 @@ import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } 
 import { logActivity, addXP } from './gamification.js';
 import { celebrateTaskComplete } from './completion-celebrations.js';
 import { rerenderCardInPlace, animateCardMove } from './card-dom.js';
+import { renderCardHistory } from './card-history.js';
 import { loadStats, updateCardCounts } from './stats.js';
 import { recordCardDeleteUndo } from './destructive-undo.js';
 import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from './utils.js';
@@ -144,6 +145,48 @@ async function moveCardTo(card, newStatus) {
 }
 
 // --- Pin ---
+/** Pinned cards first, then cards planned for today; otherwise keep the current order. */
+function sortColumnCards(container) {
+    if (!container) return;
+    const rank = (c) => (c.dataset.pinned === "1" ? 2 : 0) + (c.dataset.today === "1" ? 1 : 0);
+    const cards = Array.from(container.querySelectorAll(":scope > .card"));
+    cards
+        .map((c, i) => ({ c, i, r: rank(c) }))
+        .sort((a, b) => b.r - a.r || a.i - b.i)
+        .forEach(({ c }) => container.appendChild(c));
+}
+
+/** Plan a card for today (or remove it): it moves up its column and shows on Review → Today. */
+export async function toggleToday(card) {
+    if (!card) return;
+    const next = card.dataset.today !== "1";
+    showSaving();
+    try {
+        const res = await fetch("/today", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: card.dataset.id, title: card.dataset.title, today: next })
+        });
+        if (!res.ok) throw new Error("today failed");
+        const result = await res.json();
+        const container = card.closest(".cards");
+        animateCardMove(card, () => {
+            applyCardUpdate(card, {}, result);
+            sortColumnCards(container);
+        });
+        void import("./stats.js").then((m) => {
+            m.updateFilterCounts?.();
+            m.applyFilters?.();
+        });
+        showSaved();
+        showToast(next ? "Planned for today" : "Removed from today", "success");
+    } catch (error) {
+        console.error("Failed to update today:", error);
+        dismissSaveIndicator();
+        showToast("Could not update the card", "error");
+    }
+}
+
 async function togglePin(card) {
     const title = card.dataset.title;
     const isPinned = card.dataset.pinned === "1";
@@ -451,8 +494,32 @@ async function saveEditRepeat(cardId, fields) {
     else if (schedule) await post("/recurring-cards", { ...body, fromCardId: Number(cardId) });
 }
 
+/** Notes that link to this card (typed with [[ in the Notebook); hidden when there are none. */
+async function renderLinkedNotes(cardId) {
+    const wrap = document.getElementById("editLinkedNotes");
+    const list = document.getElementById("editLinkedNotesList");
+    if (!wrap || !list) return;
+    wrap.hidden = true;
+    list.innerHTML = "";
+    try {
+        const { notes = [] } = await (await fetch(`/card-mentions?id=${encodeURIComponent(cardId)}`, { cache: "no-store" })).json();
+        if (!notes.length || cardToEdit?.dataset.id !== String(cardId)) return;
+        list.innerHTML = notes
+            .map((n) => `<button type="button" class="edit-linked-note" data-note-id="${n.id}">${escapeLinkedNoteHtml(n.title)}</button>`)
+            .join("");
+        wrap.hidden = false;
+    } catch {
+        /* optional */
+    }
+}
+
+function escapeLinkedNoteHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 export function openEditModal(card) {
     cardToEdit = card;
+    if (editModal) editModal._returnFocusTo = card; // focus goes back to the card on close
     void loadEditRepeat(card?.dataset?.id);
 
     editForm.querySelector('[name="cardId"]').value = cardToEdit.dataset.id || "";
@@ -483,6 +550,20 @@ export function openEditModal(card) {
     if (snoozeEl) snoozeEl.value = cardToEdit.dataset.snoozeUntil || "";
 
     syncEditModalAccordionState(cardToEdit);
+
+    void renderLinkedNotes(cardToEdit.dataset.id);
+
+    // History loads when its section is open (now, or when the user expands it)
+    const historySection = document.getElementById("editSectionHistory");
+    const historyList = document.getElementById("editCardHistory");
+    if (historyList) historyList.innerHTML = "";
+    if (historySection?.open) void renderCardHistory(cardToEdit.dataset.id, historyList);
+    if (historySection && !historySection.dataset.wired) {
+        historySection.dataset.wired = "1";
+        historySection.addEventListener("toggle", () => {
+            if (historySection.open && cardToEdit) void renderCardHistory(cardToEdit.dataset.id, historyList);
+        });
+    }
 
     editModal.classList.add("open");
     if (typeof lucide !== "undefined") lucide.createIcons({ node: editModal });
@@ -564,6 +645,15 @@ export function initCards() {
                 ? '<i data-lucide="pin-off" class="icon-sm"></i> Unpin'
                 : '<i data-lucide="pin" class="icon-sm"></i> Pin to Top';
 
+            const todayItem = contextMenu.querySelector('[data-action="today"]');
+            if (todayItem) {
+                const planned = card.dataset.today === '1';
+                todayItem.hidden = !!card.closest('.cards[data-kind="done"]');
+                todayItem.innerHTML = planned
+                    ? '<i data-lucide="sun-dim" class="icon-sm"></i> Remove from today'
+                    : '<i data-lucide="sun" class="icon-sm"></i> Plan for today';
+            }
+
             const isBlocker = card.dataset.blocker === '1';
             const blockerItem = contextMenu.querySelector('[data-action="blocker"]');
             if (blockerItem) blockerItem.innerHTML = isBlocker
@@ -623,6 +713,9 @@ export function initCards() {
                 break;
             case 'pin':
                 togglePin(card);
+                break;
+            case 'today':
+                void toggleToday(card);
                 break;
             case 'blocker':
                 toggleBlocker(card);
@@ -715,6 +808,24 @@ export function initCards() {
             if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
             if (ev.key === 'Escape') { input.value = original; input.blur(); }
         });
+    });
+
+    // Edit card → Linked notes: open the note
+    document.getElementById("editLinkedNotesList")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-note-id]");
+        if (!btn) return;
+        editModal?.classList.remove("open");
+        cardToEdit = null;
+        void import("./desk-files.js").then((m) => m.openDeskFileById(Number(btn.dataset.noteId)));
+    });
+
+    // Sun button: plan for today
+    document.addEventListener("click", (e) => {
+        const btn = e.target.closest?.(".board .card .today-btn");
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        void toggleToday(btn.closest(".card"));
     });
 
     // Pin button clicks

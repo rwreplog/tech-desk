@@ -829,7 +829,7 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     border-color: var(--border-default);
 }
 .filter-btn.active {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     border-color: var(--accent-primary);
     color: var(--text-on-accent);
     position: relative;

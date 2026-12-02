@@ -346,6 +346,17 @@
     font-family: inherit;
 }
 .label-chip:hover { opacity: 0.8; }
+/* Unselected: neutral and fully legible (no fading); selected: the label's tint */
+.label-chip:not(.selected) {
+    opacity: 1;
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    border-color: var(--border-default) !important;
+}
+.label-chip:not(.selected):hover {
+    color: var(--text-primary) !important;
+    border-color: var(--border-hover) !important;
+}
 .label-chip.selected {
     opacity: 1;
     box-shadow: 0 0 0 1px currentColor;
@@ -406,7 +417,7 @@
     min-width: 6.5rem;
 }
 .modal-buttons .save-btn {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     color: var(--text-on-accent);
 }
 .modal-buttons .save-btn:hover {
@@ -985,7 +996,7 @@
 .break-text p { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .break-dismiss {
     padding: 7px 14px;
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     border: none;
     border-radius: 2px;
     color: var(--text-on-accent);
@@ -1408,7 +1419,7 @@ details.profile-card.profile-settings-section {
     transition: transform 0.2s ease;
 }
 .toggle-item input[type="checkbox"]:checked {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
 }
 .toggle-item input[type="checkbox"]:checked::after {
     transform: translateX(14px);
@@ -2131,7 +2142,7 @@ details.profile-card.profile-settings-section {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     transform: translateX(-50%);
     opacity: 0.85;
     pointer-events: none;
@@ -2309,7 +2320,7 @@ details.profile-card.profile-settings-section {
     stroke-width: 3;
 }
 .recurring-checklist-item-label:has(input:checked) .recurring-checklist-check-box {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     border-color: var(--accent-primary);
     color: #fff;
     transform: scale(1.04);
@@ -2876,4 +2887,88 @@ body.writing-room-active {
 @keyframes cardPanelIn {
     from { transform: translateX(32px); opacity: 0; }
     to { transform: none; opacity: 1; }
+}
+
+/* Edit card → History: a compact timeline, newest first */
+.card-history {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.card-history-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 60%, transparent);
+    font-size: var(--fs-base);
+}
+.card-history-item:last-child {
+    border-bottom: none;
+}
+.card-history-icon {
+    display: inline-flex;
+    justify-content: center;
+    color: var(--text-muted);
+}
+.card-history-icon .lucide {
+    width: 14px;
+    height: 14px;
+}
+.card-history-text {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+.card-history-when {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.card-history-empty {
+    padding: 6px 0;
+    font-size: var(--fs-base);
+    color: var(--text-muted);
+}
+
+/* Edit card → Linked notes (notes that [[link]] to this card) */
+.edit-linked-notes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px 0 4px;
+}
+.edit-linked-notes[hidden] {
+    display: none;
+}
+.edit-linked-notes-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.edit-linked-notes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.edit-linked-note {
+    padding: 2px 9px;
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    background: var(--bg-inset);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+}
+.edit-linked-note:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
 }

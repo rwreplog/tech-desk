@@ -14,7 +14,8 @@ const {
     normalizeCardStatus,
     isActiveKanbanRow,
     isSnoozeActiveOnCard,
-    activeDaysInColumnFromRow
+    activeDaysInColumnFromRow,
+    deskToday
 } = require("../lib/cards");
 const { computeLabelMix } = require("../lib/labels");
 
@@ -250,7 +251,13 @@ router.get("/standup", (req, res) => {
         return dueDate < today;
     }).map(r => ({ title: r.Title, dueDate: r.DueDate, status: r.Status, isExplicitBlocker: r.IsBlocker == 1 }));
 
-    res.json({ yesterday: completedYesterday, today: inProgress, blockers });
+    // Planned for today (starred on the board), open or already done today
+    const todayStr = deskToday();
+    const planned = rows
+        .filter((r) => r.TodayDate === todayStr && r.Status !== "Archive")
+        .map((r) => ({ id: r.ID, title: r.Title, priority: r.Priority, status: normalizeCardStatus(r.Status), done: r.Status === "Done" }));
+
+    res.json({ yesterday: completedYesterday, today: inProgress, blockers, planned });
 });
 
 // Save weekly review

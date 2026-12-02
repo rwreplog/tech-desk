@@ -155,6 +155,34 @@ const cardOps = {
         setSheet(wb, 'Cards', cards);
         saveWorkbook(wb);
     },
+    /** Appends to the card's own history (Cards.History, JSON, newest last, capped). */
+    appendHistory(id, event, max = 60) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return;
+        let list = [];
+        try {
+            list = JSON.parse(cards[idx].History || "[]");
+        } catch {
+            list = [];
+        }
+        if (!Array.isArray(list)) list = [];
+        list.push(event);
+        cards[idx].History = JSON.stringify(list.slice(-max));
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
+    /** TodayDate = the YYYY-MM-DD the card was planned for (it counts only on that day); "" clears it. */
+    updateToday(id, dateStr) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].TodayDate = dateStr || "";
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
     updatePin(id, pinned) {
         const wb = loadWorkbook();
         const cards = getSheet(wb, 'Cards');
@@ -237,6 +265,12 @@ const cardOps = {
                 card.Status = "Archive";
                 card.AutoArchived = 1;
                 archivedTitles.push(card.Title);
+                try {
+                    const list = JSON.parse(card.History || "[]");
+                    card.History = JSON.stringify([...(Array.isArray(list) ? list : []), { at: new Date().toISOString(), type: "archived", detail: "auto" }].slice(-60));
+                } catch {
+                    card.History = JSON.stringify([{ at: new Date().toISOString(), type: "archived", detail: "auto" }]);
+                }
             }
         }
 

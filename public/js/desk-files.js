@@ -1,5 +1,7 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
 import { showToast, workspaceEmptyStateHtml, listLoadingSkeletonHtml } from "./ui.js";
+import { attachNoteLinkPicker, parseInternalHref } from "./note-links.js";
+import { attachImagePaste, insertImages } from "./note-images.js";
 import { recordDeskFileDeleteUndo } from "./destructive-undo.js";
 
 export const PRIMARY_VIEW_KEY = "kanban-primary-view";
@@ -412,7 +414,18 @@ function bindDeskRichToolbar(editor) {
     if (typeof lucide !== "undefined") lucide.createIcons({ node: toolbar });
 }
 
+let noteLinkCleanup = null;
+let imagePasteCleanup = null;
+
 function destroyRichEditor() {
+    if (typeof noteLinkCleanup === "function") {
+        noteLinkCleanup();
+        noteLinkCleanup = null;
+    }
+    if (typeof imagePasteCleanup === "function") {
+        imagePasteCleanup();
+        imagePasteCleanup = null;
+    }
     if (typeof richToolbarCleanup === "function") {
         richToolbarCleanup();
         richToolbarCleanup = null;
@@ -461,6 +474,11 @@ async function mountOrRefreshRichEditor() {
     baseline = bodyInput.value.trimEnd();
     if (richEditorHandle?.getEditor) {
         bindDeskRichToolbar(richEditorHandle.getEditor());
+        imagePasteCleanup = attachImagePaste(richEditorHandle.getEditor());
+        noteLinkCleanup = attachNoteLinkPicker(richEditorHandle.getEditor(), {
+            getNotes: () => fileSummaries,
+            currentNoteId: () => currentId
+        });
     }
 }
 
@@ -1147,6 +1165,19 @@ async function togglePinDesk() {
 }
 
 /** Opens Notebook with note `id` selected (command palette search results). */
+/** Opens a card's editor from anywhere (switching to the board first). */
+export async function openCardById(id) {
+    await ensureBoardPrimaryView();
+    const card = document.querySelector(`.board .card[data-id="${CSS.escape(String(id))}"]`);
+    if (!card) {
+        showToast("That card isn't on the board (it may be archived or deleted)", "info");
+        return;
+    }
+    const { openEditModal } = await import("./cards.js");
+    card.scrollIntoView({ block: "center" });
+    openEditModal(card);
+}
+
 export async function openDeskFileById(id) {
     await openDeskFiles();
     await selectFile(Number(id));
@@ -1300,6 +1331,25 @@ export function initDeskFiles() {
         zoomRange.addEventListener("input", () => applyDeskEditorZoom(zoomRange.value));
     }
     document.getElementById("deskFilesZoomReset")?.addEventListener("click", () => applyDeskEditorZoom(100));
+    // Toolbar: Insert image (file picker); paste and drop are handled in note-images.js
+    const imageInput = document.getElementById("deskFilesImageInput");
+    document.getElementById("deskFilesImageBtn")?.addEventListener("click", () => imageInput?.click());
+    imageInput?.addEventListener("change", async () => {
+        const editor = richEditorHandle?.getEditor?.();
+        if (editor && imageInput.files?.length) await insertImages(editor, imageInput.files);
+        imageInput.value = "";
+    });
+
+    // card:/note: links in a note open the card (on the board) or the note
+    richRootEl?.addEventListener("click", (e) => {
+        const a = e.target.closest?.("a[href]");
+        const target = a && parseInternalHref(a.getAttribute("href"));
+        if (!target) return;
+        e.preventDefault();
+        if (target.kind === "note") void selectFile(target.id);
+        else void openCardById(target.id);
+    });
+
     // The text column is narrower than the editor; a click in the margin still puts the cursor in the note
     richRootEl?.addEventListener("mousedown", (e) => {
         if (e.target === richRootEl && richEditorHandle) {

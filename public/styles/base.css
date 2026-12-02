@@ -18,10 +18,14 @@
     --border-focus: #4f6bff;
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-muted: #8893a7; /* 4.5:1+ on every Midnight surface (was #64748b, ~3.3–4) */
     --text-on-accent: #ffffff;
     --accent-primary: #4f6bff;
     --accent-primary-hover: #3d56e8;
+    /* Accent as a fill behind white text, and accent as text on dark surfaces — the one accent
+       can't pass 4.5:1 for both, so each use gets its own shade */
+    --accent-primary-fill: #4864f5;
+    --accent-primary-text: #8296ff;
     --accent-primary-subtle: rgba(79, 107, 255, 0.14);
     --accent-success: #34d399;
     --accent-success-subtle: rgba(52, 211, 153, 0.14);
@@ -83,16 +87,18 @@
     --border-focus: #3b82f6;
     --text-primary: #f9fafb;
     --text-secondary: #9ca3af;
-    --text-muted: #6b7280;
+    --text-muted: #898e99; /* 4.5:1+ (was #6b7280) */
     --text-on-accent: #ffffff;
     --accent-primary: #3b82f6;
+    --accent-primary-fill: #2563eb;
+    --accent-primary-text: #5b95f8;
     --accent-primary-hover: #2563eb;
     --accent-primary-subtle: rgba(59, 130, 246, 0.12);
     --accent-success: #10b981;
     --accent-success-subtle: rgba(16, 185, 129, 0.12);
     --accent-warning: #f97316;
     --accent-warning-subtle: rgba(249, 115, 22, 0.12);
-    --accent-danger: #ef4444;
+    --accent-danger: #f05252;
     --accent-danger-hover: #dc2626;
     --accent-danger-subtle: rgba(239, 68, 68, 0.12);
     --accent-info: #38bdf8;
@@ -176,19 +182,21 @@ SLATE_ORIGINAL — near-black slate:
     --border-focus: #5b6abf;
     --text-primary: #1a1c22;
     --text-secondary: #5a5f70;
-    --text-muted: #8c90a0;
+    --text-muted: #62677a; /* 4.5:1+ on Dawn surfaces (was #8c90a0) */
     --text-on-accent: #ffffff;
     --accent-primary: #5b6abf;
+    --accent-primary-fill: var(--accent-primary);
+    --accent-primary-text: #4a58a8;
     --accent-primary-hover: #4a58a8;
     --accent-primary-subtle: rgba(91, 106, 191, 0.09);
-    --accent-success: #2a9d5c;
+    --accent-success: #1b7342;
     --accent-success-subtle: rgba(42, 157, 92, 0.09);
     --accent-warning: #d4901e;
     --accent-warning-subtle: rgba(212, 144, 30, 0.09);
-    --accent-danger: #cc3d3d;
+    --accent-danger: #b02f2f;
     --accent-danger-hover: #a83232;
     --accent-danger-subtle: rgba(204, 61, 61, 0.09);
-    --accent-info: #2e99c2;
+    --accent-info: #1a6789;
     --accent-info-subtle: rgba(46, 153, 194, 0.09);
     --accent-orange: #cc6a10;
     --accent-orange-subtle: rgba(204, 106, 16, 0.09);
@@ -204,9 +212,9 @@ SLATE_ORIGINAL — near-black slate:
     --column-done-text: #228a4e;
     --column-done-subtle: rgba(42, 157, 92, 0.08);
     --column-done-border: rgba(42, 157, 92, 0.18);
-    --priority-high: #cc3d3d;
-    --priority-medium: #b57a18;
-    --priority-low: #228a4e;
+    --priority-high: #b02f2f;
+    --priority-medium: #86590f; /* 4.5:1+ on light tints (was #b57a18) */
+    --priority-low: #1b7342;
     --card-title: #1a1c22;
     --card-body: #4a4e5c;
     --overlay-bg: rgba(0, 0, 0, 0.4);
@@ -231,9 +239,11 @@ SLATE_ORIGINAL — near-black slate:
     --border-focus: #14b8a6;
     --text-primary: #e6f0ed;
     --text-secondary: #8fb3a8;
-    --text-muted: #5a7a72;
+    --text-muted: #839b95; /* 4.5:1+ (was #5a7a72) */
     --text-on-accent: #041a17;
     --accent-primary: #14b8a6;
+    --accent-primary-fill: var(--accent-primary);
+    --accent-primary-text: var(--accent-primary);
     --accent-primary-hover: #0d9488;
     --accent-primary-subtle: rgba(20, 184, 166, 0.12);
     --accent-success: #34d399;
@@ -286,9 +296,11 @@ SLATE_ORIGINAL — near-black slate:
     --border-focus: #f97316;
     --text-primary: #f4ede8;
     --text-secondary: #b8a89c;
-    --text-muted: #7a6a60;
+    --text-muted: #a29790; /* 4.5:1+ (was #7a6a60) */
     --text-on-accent: #1a0a00;
     --accent-primary: #f97316;
+    --accent-primary-fill: var(--accent-primary);
+    --accent-primary-text: var(--accent-primary);
     --accent-primary-hover: #ea580c;
     --accent-primary-subtle: rgba(249, 115, 22, 0.12);
     --accent-success: #4ade80;
@@ -340,7 +352,7 @@ SLATE_ORIGINAL — near-black slate:
     border-color: color-mix(in srgb, var(--border-default) 85%, transparent);
 }
 [data-theme="midnight"] .side-nav-item.side-nav-view.active {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     border-left-color: transparent;
     border-radius: 10px;
     color: var(--text-on-accent);
@@ -665,7 +677,7 @@ p {
     bottom: 0;
     left: 0;
     height: 2px;
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     transition: none;
 }
 .toast.success .toast-progress { background: var(--accent-success); }
@@ -887,4 +899,10 @@ p {
 }
 [data-theme="dawn"] .card {
     border-color: #dfe2e8;
+}
+
+/* Dawn: small tinted badges need slightly darker text to stay at 4.5:1 */
+[data-theme="dawn"] .calendar-list-badge,
+[data-theme="dawn"] .people-out-badge {
+    color: color-mix(in srgb, currentColor 78%, #000);
 }

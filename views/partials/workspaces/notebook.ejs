@@ -65,7 +65,7 @@
                     </div>
                 </div>
             </header>
-        <main class="desk-files-editor-panel desk-files-split-cell--editor-main" id="deskFilesEditorPanel">
+        <section class="desk-files-editor-panel desk-files-split-cell--editor-main" id="deskFilesEditorPanel" aria-label="Note editor">
             <div class="desk-files-busy" id="deskFilesEditorBusy" hidden role="status" aria-live="polite">
                 <div class="desk-files-busy-inner">
                     <span class="loading-spinner desk-files-busy-spinner" aria-hidden="true"></span>
@@ -111,6 +111,8 @@
                         <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="⚠️" title="Insert ⚠️" aria-label="Insert warning sign"><i data-lucide="triangle-alert" class="icon-sm" aria-hidden="true"></i></button>
                         <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="📌" title="Insert 📌" aria-label="Insert pin"><i data-lucide="pin" class="icon-sm" aria-hidden="true"></i></button>
                         <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="- [ ] " title="Insert task list line (- [ ])" aria-label="Insert task list item"><i data-lucide="list-checks" class="icon-sm" aria-hidden="true"></i></button>
+                        <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" id="deskFilesImageBtn" disabled title="Insert image (or paste / drop one into the note)" aria-label="Insert image"><i data-lucide="image-plus" class="icon-sm" aria-hidden="true"></i></button>
+                        <input type="file" id="deskFilesImageInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
                     </div>
                     </div><!-- /.desk-files-body-toolbars -->
                     <textarea class="desk-files-body-input desk-files-body-input--sync" id="deskFilesBodyInput" placeholder="Select a note to edit, or choose New note…" spellcheck="true" aria-hidden="true" tabindex="-1" disabled></textarea>
@@ -142,7 +144,7 @@
                     <span class="desk-files-footer-stats" id="deskFilesStats" aria-live="polite"></span>
                 </footer>
             </div>
-        </main>
+        </section>
         </div><!-- /.desk-files-split-cell--editor-column -->
         <div class="desk-files-split-cell desk-files-split-cell--sidebar-main" role="region" aria-label="Notes list">
             <div class="desk-files-sidebar-list-shell">

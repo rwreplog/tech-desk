@@ -14,5 +14,6 @@ module.exports = {
     ...require("./templates"),
     ...require("./gamification"),
     ...require("./profile"),
-    ...require("./recurring")
+    ...require("./recurring"),
+    ...require("./week-plans")
 };

@@ -5,7 +5,7 @@ import { columnKeys, isDoingStatus } from "./utils.js";
 /** Column order for board quick-move buttons (must match board.js). */
 
 /** Left grip — same Lucide icon as link library / music library drag handles. */
-export const CARD_DRAG_HANDLE_HTML = `<span class="card-drag-handle" data-drag-handle aria-label="Drag to move" title="Drag to move"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>`;
+export const CARD_DRAG_HANDLE_HTML = `<span class="card-drag-handle" data-drag-handle aria-hidden="true" title="Drag to move"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>`;
 
 /** Clear pin / blocker / parked / snooze on the card DOM (matches Done move server behavior). */
 export function clearCardWorkflowFlags(card) {

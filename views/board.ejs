@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <script>
 (function(){
 var t=localStorage.getItem('kanban-theme');if(t)document.documentElement.setAttribute('data-theme',t);
@@ -7,7 +7,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if
 })();
 </script>
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0a0e17" id="metaThemeColor">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,7 +30,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if
 
 <div class="app-shell">
 <%- include('partials/sidebar') %>
-<div class="main-content">
+<main class="main-content" id="main">
 
 
 <%- include('partials/workspaces/board') %>
@@ -57,7 +57,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if
 
 <%- include('partials/workspaces/music') %>
 
-</div><!-- /.main-content -->
+</main><!-- /.main-content -->
 <!-- Permanent host for the iframe (do not move this node into the music workspace — DOM moves reload the embed). -->
 <div id="musicEmbedDock" class="music-embed-dock" aria-hidden="true">
     <div class="music-player-iframe-wrap is-empty" id="musicPlayerIframeWrap">
@@ -93,6 +93,7 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if
 <%- include('partials/overlays/misc') %>
 
 <%- include('partials/dialogs/end-of-day') %>
+<%- include('partials/dialogs/week-plan') %>
 
 <!-- Recurring checklist -->
 

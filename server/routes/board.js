@@ -12,10 +12,12 @@ const {
     mergeSubtasksFromEditText,
     isSnoozeActiveOnCard,
     cardToFrontend,
-    archiveRowRecencyMs
+    archiveRowRecencyMs,
+    deskToday
 } = require("../lib/cards");
 const { parseLabelPalette, labelChipStyle, findPaletteColorForLabelName } = require("../lib/labels");
 const { getColumns, columnLabels } = require("../lib/columns");
+const { recordCardEvent, cardHistory } = require("../lib/card-history");
 const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo");
 const { normalizeRuleInput, ruleToJson, runRecurringCards } = require("../lib/recurring");
 const { zonedDateString } = require("../lib/time-zone");
@@ -53,11 +55,8 @@ router.get("/", async (req, res) => {
     });
 
     columns.forEach(({ key: col }) => {
-        board[col].sort((a, b) => {
-            if (a.Pinned && !b.Pinned) return -1;
-            if (!a.Pinned && b.Pinned) return 1;
-            return 0;
-        });
+        // Pinned first, then cards planned for today
+        board[col].sort((a, b) => (b.Pinned ? 2 : 0) + (b.Today ? 1 : 0) - ((a.Pinned ? 2 : 0) + (a.Today ? 1 : 0)));
     });
 
     const boardVisibleCounts = {};
@@ -111,6 +110,9 @@ router.post("/move", (req, res) => {
     cardOps.updateStatus(row.ID, newStatus, completedAt, {
         autoArchived: newStatus === "Archive" ? false : undefined
     });
+    if (String(row.Status) !== newStatus) {
+        recordCardEvent(row.ID, newStatus === "Done" ? "completed" : newStatus === "Archive" ? "archived" : "moved", newStatus);
+    }
     const updated = cardOps.getById(row.ID);
 
     res.json({
@@ -197,6 +199,8 @@ router.post("/create", (req, res) => {
                 ? Math.max(0, Math.floor(Number(parkedMsAccum) || 0))
                 : 0
     });
+
+    recordCardEvent(result.lastInsertRowid, "created", status || "To Do");
 
     // "Repeat" in the add form: this card is the first occurrence; the rule makes the next ones.
     let recurringRule = null;
@@ -285,6 +289,10 @@ router.post("/update", (req, res) => {
         links: links !== undefined ? links : (row.Links || ""),
         ...(snoozeNorm !== undefined ? { snooze_until: snoozeNorm } : {})
     });
+
+    if (title && title !== row.Title) recordCardEvent(row.ID, "renamed", `${row.Title} → ${title}`);
+    if (priority && priority !== (row.Priority || "Medium")) recordCardEvent(row.ID, "priority", `${row.Priority || "Medium"} → ${priority}`);
+    if (dueDate !== undefined && String(dueDate || "") !== String(row.DueDate || "")) recordCardEvent(row.ID, "due", dueDate || "");
 
     const updated = cardOps.getById(row.ID);
     res.json({ success: true, card: cardToFrontend(updated) });
@@ -399,6 +407,7 @@ router.post("/restore", (req, res) => {
 
     const status = targetStatus || "To Do";
     cardOps.updateStatus(row.ID, status, "");
+    recordCardEvent(row.ID, "restored", status);
     res.json({ success: true, newStatus: status });
 });
 
@@ -413,8 +422,20 @@ router.post("/snooze", (req, res) => {
     }
     const norm = snoozeUntil === "" || snoozeUntil == null ? "" : normalizeSnoozeUntilValue(snoozeUntil);
     cardOps.updateSnooze(row.ID, norm);
+    if (norm !== String(row.SnoozeUntil || "")) recordCardEvent(row.ID, norm ? "snoozed" : "unsnoozed", norm);
     const updated = cardOps.getById(row.ID);
     res.json({ success: true, snoozeUntil: norm, card: cardToFrontend(updated) });
+});
+
+// Plan for today (star) / remove — the flag lapses on its own the next day
+router.post("/today", (req, res) => {
+    const row = findCard(req.body);
+    if (!row) {
+        return res.status(404).json({ error: "Card not found" });
+    }
+    cardOps.updateToday(row.ID, req.body.today ? deskToday() : "");
+    if (req.body.today) recordCardEvent(row.ID, "planned", deskToday());
+    res.json({ success: true, card: cardToFrontend(cardOps.getById(row.ID)) });
 });
 
 // Pin toggle
@@ -440,6 +461,7 @@ router.post("/blocker", (req, res) => {
     }
 
     cardOps.updateBlocker(row.ID, isBlocker ? 1 : 0);
+    if (Boolean(isBlocker) !== (row.IsBlocker == 1)) recordCardEvent(row.ID, isBlocker ? "blocker" : "unblocked");
     res.json({ success: true, isBlocker });
 });
 
@@ -472,11 +494,13 @@ router.post("/parked", (req, res) => {
     if (wantParked) {
         parkedAt = new Date(now).toISOString();
         cardOps.updateParked(row.ID, { isParked: 1, parkedAt, parkedMsAccum: accum });
+        recordCardEvent(row.ID, "parked");
     } else {
         const p0 = row.ParkedAt ? new Date(row.ParkedAt).getTime() : NaN;
         if (Number.isFinite(p0)) accum += Math.max(0, now - p0);
         parkedAt = "";
         cardOps.updateParked(row.ID, { isParked: 0, parkedAt: "", parkedMsAccum: accum });
+        recordCardEvent(row.ID, "unparked");
     }
 
     const updated = cardOps.getById(row.ID);
@@ -487,6 +511,13 @@ router.post("/parked", (req, res) => {
         parkedMsAccum: Math.max(0, Math.floor(parseInt(updated.ParkedMsAccum, 10) || 0)),
         card: cardToFrontend(updated)
     });
+});
+
+// A card's history, newest first (stored events + older activity-log entries + created/completed dates)
+router.get("/card-history", (req, res) => {
+    const events = cardHistory(req.query.id);
+    if (!events) return res.status(404).json({ error: "Card not found" });
+    res.json({ events });
 });
 
 module.exports = router;

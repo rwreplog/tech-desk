@@ -279,7 +279,7 @@ function renderLinkLibrary() {
             const delAria = `Delete (${r.title || "Untitled"})`;
             const dragCell =
                 canReorder
-                    ? `<span class="link-library-drag-handle" draggable="true" data-drag-handle aria-label="Drag to reorder" title="Drag to reorder"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>`
+                    ? `<span class="link-library-drag-handle" draggable="true" data-drag-handle aria-hidden="true" title="Drag to reorder"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>`
                     : `<span class="link-library-drag-placeholder" aria-hidden="true"></span>`;
             return `<tr data-link-id="${r.id}" class="link-library-link-row">
                 <td class="link-library-td-drag">${dragCell}</td>

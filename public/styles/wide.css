@@ -45,12 +45,12 @@
 
     .workspace-review .review-view#reviewViewToday:not([hidden]) {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         align-content: start;
         gap: 0 28px;
     }
     .workspace-review .review-view#reviewViewToday:not([hidden]):has(#standupMeetingsSection:not([hidden])) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
     #reviewViewToday > .productivity-section + .productivity-section {
         margin-top: 0;

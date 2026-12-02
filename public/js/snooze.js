@@ -95,7 +95,7 @@ export async function afterSnoozeDomChange() {
 
 function syncSnoozedBoardClass(on) {
     document.body.classList.toggle("board--show-snoozed", on);
-    document.querySelector("main.board")?.classList.toggle("board--show-snoozed", on);
+    document.getElementById("mainContent")?.classList.toggle("board--show-snoozed", on);
 }
 
 export function syncSnoozedToggleLabel() {
@@ -103,7 +103,7 @@ export function syncSnoozedToggleLabel() {
     if (!showBtn) return;
     const on =
         document.body.classList.contains("board--show-snoozed") ||
-        document.querySelector("main.board")?.classList.contains("board--show-snoozed");
+        document.getElementById("mainContent")?.classList.contains("board--show-snoozed");
     showBtn.textContent = on ? "Hide snoozed" : "Show on board";
     showBtn.setAttribute("aria-pressed", on ? "true" : "false");
 }
@@ -175,7 +175,7 @@ export function initSnooze() {
     showBtn?.addEventListener("click", () => {
         const on = !(
             document.body.classList.contains("board--show-snoozed") ||
-            document.querySelector("main.board")?.classList.contains("board--show-snoozed")
+            document.getElementById("mainContent")?.classList.contains("board--show-snoozed")
         );
         syncSnoozedBoardClass(on);
         localStorage.setItem(LS_SHOW_SNOOZED, on ? "1" : "0");

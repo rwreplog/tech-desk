@@ -117,6 +117,15 @@ function isSnoozeActiveOnCard(card) {
     return today.getTime() < until.getTime();
 }
 
+let todayCache = { at: 0, value: "" };
+/** Today's date (YYYY-MM-DD) in the desk's time zone; cached briefly since it reads Settings. */
+function deskToday() {
+    if (Date.now() - todayCache.at > 30000) {
+        todayCache = { at: Date.now(), value: require("./time-zone").zonedDateString() };
+    }
+    return todayCache.value;
+}
+
 function cardToFrontend(row) {
     return {
         ID: row.ID,
@@ -132,6 +141,10 @@ function cardToFrontend(row) {
         Labels: row.Labels || "",
         Links: row.Links || "",
         Pinned: row.Pinned == 1 ? "1" : "",
+        // Planned for today: the flag only counts on the day it was set, so the list starts fresh each morning
+        Today: row.TodayDate && row.TodayDate === deskToday() ? "1" : "",
+        // In this week's focus (Review → This week → Plan)
+        Focus: require("./week-plan").focusIdsThisWeek().has(row.ID) ? "1" : "",
         IsBlocker: row.IsBlocker == 1 ? "1" : "",
         IsParked: row.IsParked == 1 ? "1" : "",
         ParkedAt: row.ParkedAt || "",
@@ -172,6 +185,7 @@ function activeDaysInColumnFromRow(row) {
 }
 
 module.exports = {
+    deskToday,
     getCardRenderModule,
     getCardLinksModule,
     kanbanColumns,
