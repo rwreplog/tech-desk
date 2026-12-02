@@ -47,7 +47,7 @@
     margin: 0;
     flex: 1;
     min-width: min(100%, 16rem);
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
     line-height: 1.45;
 }
@@ -82,7 +82,7 @@
 }
 
 .note-compare-pane-label {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
@@ -103,7 +103,7 @@ label.note-compare-pane-label {
     background: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg-surface));
     color: var(--text-primary);
     font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     line-height: 1.55;
     resize: none;
     tab-size: 4;
@@ -167,7 +167,7 @@ label.note-compare-pane-label {
 
 .note-compare-meta {
     margin: 0 0 0.35rem;
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     line-height: 1.35;
     flex-shrink: 0;
@@ -181,7 +181,7 @@ label.note-compare-pane-label {
     border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
     background: color-mix(in srgb, var(--bg-inset) 55%, var(--bg-elevated));
     font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
     line-height: 1.55;
     -webkit-overflow-scrolling: touch;
 }
@@ -192,7 +192,7 @@ label.note-compare-pane-label {
     text-align: center;
     color: var(--text-muted);
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     line-height: 1.45;
 }
 

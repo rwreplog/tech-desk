@@ -53,20 +53,20 @@
 }
 .modal.modal--board .modal-header h3,
 .modal.modal--board > h3 {
-    font-size: 0.96rem;
+    font-size: var(--fs-md);
 }
 .modal.modal--board .modal-body {
     padding: 18px 22px;
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
 }
 .modal.modal--board .modal-body p {
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
     line-height: 1.5;
 }
 .modal.modal--board .modal-lead {
     margin: 14px 22px 0;
     padding: 12px 14px;
-    font-size: 0.74rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
     line-height: 1.45;
     background: var(--bg-inset);
@@ -77,30 +77,30 @@
     padding: 18px 22px 16px;
 }
 .modal.modal--board .modal-form label {
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
 }
 .modal.modal--board .modal-form input[type="text"],
 .modal.modal--board .modal-form input[type="url"],
 .modal.modal--board .modal-form input[type="date"],
 .modal.modal--board .modal-form input[type="email"],
 .modal.modal--board .modal-form input[type="number"] {
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
     padding: 10px 12px;
 }
 .modal.modal--board .modal-form textarea {
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
     padding: 10px 12px;
     min-height: 80px;
 }
 .modal.modal--board .modal-form .modal-hint {
-    font-size: 0.74rem;
+    font-size: var(--fs-sm);
 }
 .modal.modal--board .modal-priority-dd-trigger {
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
     padding: 10px 12px;
 }
 .modal.modal--board .label-chip {
-    font-size: 0.74rem;
+    font-size: var(--fs-sm);
     padding: 4px 11px;
 }
 .modal.modal--board.confirm-dialog {
@@ -108,13 +108,13 @@
     width: min(440px, 94vw);
 }
 .modal.modal--board.confirm-dialog .confirm-dialog-title {
-    font-size: 1rem;
+    font-size: var(--fs-lg);
 }
 .modal.modal--board.confirm-dialog .confirm-dialog-body p {
-    font-size: 0.88rem;
+    font-size: var(--fs-md);
 }
 .modal.modal--board.confirm-dialog .confirm-dialog-body p.confirm-dialog-sub {
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
 }
 .modal.modal--board.review-modal {
     max-width: min(980px, 96vw);
@@ -129,21 +129,21 @@
     width: min(620px, 94vw);
 }
 .modal.modal--board .profile-field-name-label {
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
 }
 .modal.modal--board .profile-card input[type="text"],
 .modal.modal--board .profile-card input[type="number"],
 .modal.modal--board .profile-card input[type="time"],
 .modal.modal--board .profile-card select {
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
     padding: 10px 12px;
 }
 .modal.modal--board .profile-number-input,
 .modal.modal--board .profile-time-input {
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
 }
 .modal.modal--board .profile-card-desc {
-    font-size: 0.74rem;
+    font-size: var(--fs-sm);
 }
 
 @keyframes modalSlideIn {
@@ -162,7 +162,7 @@
 }
 .modal-header h3 {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: var(--fs-md);
     font-weight: 600;
     color: var(--text-primary);
     display: flex;
@@ -176,7 +176,7 @@
     color: var(--text-muted);
     cursor: pointer;
     padding: 6px;
-    font-size: 1rem;
+    font-size: var(--fs-lg);
     line-height: 1;
     border-radius: var(--radius-sm);
     transition: color var(--transition-fast), background var(--transition-fast);
@@ -194,7 +194,7 @@
 .modal > h3 {
     margin: 0;
     padding: 16px 20px 14px;
-    font-size: 0.88rem;
+    font-size: var(--fs-md);
     font-weight: 600;
     color: var(--text-primary);
     border-bottom: 1px solid var(--border-default);
@@ -241,7 +241,7 @@
     gap: 4px;
 }
 .modal-form label {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -262,7 +262,7 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     color: var(--text-primary);
     transition: border-color var(--transition-fast);
 }
@@ -285,7 +285,7 @@
     border-radius: var(--radius-sm);
     background: var(--bg-surface);
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     color: var(--text-primary);
     transition: border-color var(--transition-fast);
 }
@@ -302,7 +302,7 @@
     border-radius: var(--radius-sm);
     background: var(--bg-surface);
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     color: var(--text-primary);
     transition: border-color var(--transition-fast);
 }
@@ -337,7 +337,7 @@
 .label-chip {
     padding: 3px 10px;
     border-radius: 2px;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
     border: 1px solid transparent;
@@ -394,7 +394,7 @@
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-weight: 600;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     cursor: pointer;
     transition: all var(--transition-fast);
     display: inline-flex;
@@ -442,7 +442,7 @@
     background: none;
     padding: 0;
     margin: 0 0 8px;
-    font-size: 0.95rem;
+    font-size: var(--fs-md);
     font-weight: 600;
     color: var(--text-primary);
 }
@@ -464,13 +464,13 @@
 .confirm-dialog .confirm-dialog-body p {
     margin: 0 0 6px;
     color: var(--text-secondary);
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     line-height: 1.5;
     padding: 0 8px;
 }
 .confirm-dialog .confirm-dialog-body p.confirm-dialog-sub {
     margin-bottom: 0;
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
 }
 .confirm-dialog #deleteCardTitle {
@@ -492,7 +492,7 @@
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-weight: 600;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     cursor: pointer;
     transition: all var(--transition-fast);
     display: inline-flex;
@@ -535,7 +535,7 @@
 .review-section h4 {
     margin: 0 0 10px;
     color: var(--text-primary);
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: -0.01em;
     text-transform: none;
@@ -550,7 +550,7 @@
 }
 
 .review-section-sub {
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     font-weight: 500;
     color: var(--text-muted);
     text-transform: none;
@@ -558,7 +558,7 @@
 }
 
 .review-aging-badge {
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 999px;
@@ -599,7 +599,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
 }
 
 
@@ -643,7 +643,7 @@
     background: transparent;
     color: var(--text-muted);
     font-family: inherit;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -665,12 +665,12 @@
 }
 .review-tab-panel--exports .review-exports-lead {
     margin: 0 0 12px;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     color: var(--text-secondary);
     line-height: 1.45;
 }
 .review-tab-panel--exports .review-exports-lead code {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     padding: 1px 5px;
     border-radius: 4px;
     background: var(--bg-inset);
@@ -680,7 +680,7 @@
 .weekly-exports-files-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
     margin-bottom: 8px;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
@@ -696,7 +696,7 @@
     background: color-mix(in srgb, var(--bg-inset) 100%, transparent);
     color: var(--text-muted);
     font-weight: 600;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     letter-spacing: 0;
 }
 .weekly-exports-files-table tbody tr:last-child td {
@@ -706,7 +706,7 @@
     background: color-mix(in srgb, var(--accent-primary) 6%, transparent);
 }
 .weekly-exports-fname {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     word-break: break-all;
 }
 .weekly-exports-actions {
@@ -722,7 +722,7 @@
     background: var(--bg-elevated);
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
     transition: border-color 0.15s ease, color 0.15s ease;
@@ -732,7 +732,7 @@
     color: var(--accent-primary);
 }
 .weekly-exports-action-link {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--accent-info);
     text-decoration: none;
@@ -742,7 +742,7 @@
 }
 .weekly-exports-empty {
     margin: 10px 0;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     color: var(--text-muted);
     text-align: center;
     padding: 16px;
@@ -756,7 +756,7 @@
     text-align: center;
     color: var(--text-muted);
     padding: 14px !important;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
 }
 .weekly-exports-error {
     color: var(--accent-danger);
@@ -778,7 +778,7 @@
     background: var(--bg-elevated);
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
 }
@@ -791,7 +791,7 @@
     cursor: not-allowed;
 }
 .weekly-exports-pager-meta {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -811,7 +811,7 @@
 }
 .weekly-exports-preview-title {
     margin: 0;
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     color: var(--text-primary);
     display: flex;
@@ -822,7 +822,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--accent-primary);
     text-decoration: none;
@@ -840,7 +840,7 @@
 .weekly-exports-preview-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
 }
 .weekly-exports-preview-table th {
     position: sticky;
@@ -939,8 +939,8 @@
 .achievement-item.unlocked .icon {
     color: var(--accent-success);
 }
-.achievement-item .name { font-weight: 600; font-size: 0.76rem; color: var(--text-primary); }
-.achievement-item .desc { font-size: 0.63rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+.achievement-item .name { font-weight: 600; font-size: var(--fs-sm); color: var(--text-primary); }
+.achievement-item .desc { font-size: var(--fs-2xs); color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
 
 
 /* Theme Switcher */
@@ -981,8 +981,8 @@
     flex-shrink: 0;
     color: var(--accent-primary);
 }
-.break-text strong { display: block; color: var(--text-primary); margin-bottom: 2px; font-size: 0.85rem; }
-.break-text p { margin: 0; font-size: 0.75rem; color: var(--text-secondary); }
+.break-text strong { display: block; color: var(--text-primary); margin-bottom: 2px; font-size: var(--fs-base); }
+.break-text p { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .break-dismiss {
     padding: 7px 14px;
     background: var(--accent-primary);
@@ -990,7 +990,7 @@
     border-radius: 2px;
     color: var(--text-on-accent);
     font-weight: 600;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     cursor: pointer;
     transition: all var(--transition-fast);
 }
@@ -1034,8 +1034,8 @@
     flex-shrink: 0;
     color: var(--accent-success);
 }
-.achievement-text strong { display: block; font-size: 0.82rem; color: var(--accent-success); }
-.achievement-text p { margin: 2px 0 0; font-size: 0.72rem; color: var(--text-secondary); }
+.achievement-text strong { display: block; font-size: var(--fs-base); color: var(--accent-success); }
+.achievement-text p { margin: 2px 0 0; font-size: var(--fs-xs); color: var(--text-secondary); }
 
 /* Level Up Popup */
 .level-up-popup {
@@ -1066,14 +1066,14 @@
     border-radius: 50%;
     color: var(--accent-primary);
 }
-.level-up-content strong { font-size: 1.1rem; letter-spacing: -0.01em; }
+.level-up-content strong { font-size: var(--fs-xl); letter-spacing: -0.01em; }
 .new-level {
     display: block;
     font-size: 1.8rem;
     font-weight: 700;
     margin-top: 8px;
     color: var(--accent-primary);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
 }
 
 /* Profile Modal — single-column stack so sections use full modal width */
@@ -1107,7 +1107,7 @@ details.profile-card.profile-settings-section {
 }
 .profile-card-summary {
     margin: 0 0 4px;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-primary);
     letter-spacing: -0.01em;
@@ -1174,7 +1174,7 @@ details.profile-card.profile-settings-section {
 }
 .profile-card-desc {
     margin: 0 0 12px;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     line-height: 1.45;
 }
@@ -1186,7 +1186,7 @@ details.profile-card.profile-settings-section {
     max-width: 20rem;
 }
 .profile-font-scale-label {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -1197,7 +1197,7 @@ details.profile-card.profile-settings-section {
 }
 .profile-field-name-label {
     display: block;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -1210,7 +1210,7 @@ details.profile-card.profile-settings-section {
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     color: var(--text-primary);
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-family: inherit;
     transition: border-color var(--transition-fast);
     box-sizing: border-box;
@@ -1230,14 +1230,14 @@ details.profile-card.profile-settings-section {
 }
 .input-hint {
     margin: 5px 0 0;
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     color: var(--text-muted);
 }
 .profile-card .input-hint {
     margin-top: 8px;
 }
 .profile-card .input-hint code {
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     padding: 1px 4px;
     border-radius: 2px;
     background: var(--bg-surface);
@@ -1248,7 +1248,7 @@ details.profile-card.profile-settings-section {
     align-items: center;
     gap: 6px;
     margin: 4px 0 6px;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--text-secondary);
 }
@@ -1277,8 +1277,8 @@ details.profile-card.profile-settings-section {
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     color: var(--text-primary);
-    font-size: 0.82rem;
-    font-family: var(--font-mono, monospace);
+    font-size: var(--fs-base);
+    font-variant-numeric: tabular-nums;
 }
 .profile-number-input:focus {
     outline: none;
@@ -1290,7 +1290,7 @@ details.profile-card.profile-settings-section {
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     color: var(--text-primary);
-    font-size: 0.85rem;
+    font-size: var(--fs-base);
     font-family: inherit;
 }
 .profile-time-input:focus {
@@ -1314,7 +1314,7 @@ details.profile-card.profile-settings-section {
 }
 .profile-subsection-title {
     margin: 0 0 10px;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -1324,7 +1324,7 @@ details.profile-card.profile-settings-section {
 }
 .profile-subsection-lead {
     margin: 0 0 12px;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     line-height: 1.45;
     overflow-wrap: anywhere;
@@ -1334,7 +1334,7 @@ details.profile-card.profile-settings-section {
     word-break: break-word;
 }
 .profile-field-suffix {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     line-height: 1.3;
 }
@@ -1414,7 +1414,7 @@ details.profile-card.profile-settings-section {
     transform: translateX(14px);
 }
 .toggle-item span {
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     color: var(--text-primary);
     display: flex;
     align-items: center;
@@ -1442,7 +1442,7 @@ details.profile-card.profile-settings-section {
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     color: var(--text-primary);
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     cursor: pointer;
     transition: all var(--transition-fast);
     background: transparent;
@@ -1486,7 +1486,7 @@ details.profile-card.profile-settings-section {
     border-radius: 1px;
 }
 .theme-select-label {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     color: var(--text-secondary);
 }
 
@@ -1521,7 +1521,7 @@ details.profile-card.profile-settings-section {
     padding: 12px 22px 14px;
     border-bottom: 1px solid var(--border-default);
     flex-shrink: 0;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     line-height: 1.45;
     color: var(--text-muted);
 }
@@ -1542,7 +1542,7 @@ details.profile-card.profile-settings-section {
     list-style: none;
     cursor: pointer;
     user-select: none;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
@@ -1606,7 +1606,7 @@ details.profile-card.profile-settings-section {
 }
 #editModal .modal-form-label-span {
     display: block;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -1623,7 +1623,7 @@ details.profile-card.profile-settings-section {
     text-transform: none;
     letter-spacing: 0;
     color: var(--text-muted);
-    font-size: 0.6rem;
+    font-size: var(--fs-2xs);
 }
 
 /* Custom priority dropdown — dots match .priority-badge palette on cards */
@@ -1643,7 +1643,7 @@ details.profile-card.profile-settings-section {
     border-radius: var(--radius-sm);
     background: var(--bg-surface);
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     color: var(--text-primary);
     cursor: pointer;
@@ -1733,7 +1733,7 @@ details.profile-card.profile-settings-section {
     gap: 8px;
     padding: 8px 10px;
     border-radius: var(--radius-sm);
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     cursor: pointer;
     color: var(--text-primary);
@@ -1783,7 +1783,7 @@ details.profile-card.profile-settings-section {
     padding-bottom: 8px;
 }
 #addModal .add-form-section .add-form-section-title {
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
@@ -1801,7 +1801,7 @@ details.profile-card.profile-settings-section {
     text-transform: none;
     letter-spacing: 0;
     color: var(--text-muted);
-    font-size: 0.55rem;
+    font-size: var(--fs-2xs);
 }
 #addModal .form-row.add-form-row-2 {
     margin-top: 4px;
@@ -1863,7 +1863,7 @@ details.profile-card.profile-settings-section {
 .modal-hint,
 .modal-form .modal-hint {
     margin: 6px 0 0;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     line-height: 1.45;
 }
@@ -1923,7 +1923,7 @@ details.profile-card.profile-settings-section {
     border-radius: var(--radius-sm);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
 }
 .label-palette-row input[type="color"] {
     width: 40px;
@@ -1942,7 +1942,7 @@ details.profile-card.profile-settings-section {
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     border: 1px dashed var(--border-default);
     border-radius: var(--radius-sm);
     background: transparent;
@@ -1965,13 +1965,13 @@ details.profile-card.profile-settings-section {
     border-radius: var(--radius-sm);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-family: inherit;
 }
 .profile-text-input--wide {
     max-width: 100%;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     resize: vertical;
 }
 .profile-text-input:focus,
@@ -2022,7 +2022,7 @@ details.profile-card.profile-settings-section {
     border-radius: calc(var(--radius-sm) - 2px);
     background: transparent;
     color: var(--text-secondary);
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
@@ -2063,7 +2063,7 @@ details.profile-card.profile-settings-section {
     border-radius: 999px;
     background: var(--bg-surface);
     color: var(--text-secondary);
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
@@ -2095,7 +2095,7 @@ details.profile-card.profile-settings-section {
     padding: 0;
     box-sizing: border-box;
     font-family: inherit;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0.02em;
     line-height: 1;
@@ -2164,7 +2164,7 @@ details.profile-card.profile-settings-section {
 .recurring-checklist-editor-empty {
     margin: 0;
     padding: 8px 6px;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
     text-align: center;
 }
@@ -2179,7 +2179,7 @@ details.profile-card.profile-settings-section {
 .recurring-checklist-editor-index {
     flex-shrink: 0;
     width: 1.35rem;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     font-weight: 700;
     color: var(--text-muted);
     text-align: center;
@@ -2198,7 +2198,7 @@ details.profile-card.profile-settings-section {
     border-radius: var(--radius-sm);
     background: var(--bg-elevated);
     color: var(--text-primary);
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
 }
 .recurring-checklist-editor-text:focus {
     outline: none;
@@ -2213,7 +2213,7 @@ details.profile-card.profile-settings-section {
     gap: 6px;
     margin-top: 8px;
     padding: 6px 12px;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     border: 1px dashed var(--border-default);
     border-radius: var(--radius-sm);
     background: transparent;
@@ -2325,7 +2325,7 @@ details.profile-card.profile-settings-section {
 .recurring-checklist-item-text {
     flex: 1;
     line-height: 1.45;
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     transition: color 0.15s, opacity 0.15s;
 }
 .recurring-checklist-item-label:has(input:checked) .recurring-checklist-item-text {
@@ -2380,7 +2380,7 @@ details.profile-card.profile-settings-section {
     background: var(--bg-surface);
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     cursor: pointer;
@@ -2442,14 +2442,14 @@ body.writing-room-active {
 }
 .writing-room-kicker {
     margin: 0 0 4px;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
 }
 .writing-room-title {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--fs-lg);
     font-weight: 600;
     color: var(--text-primary);
     letter-spacing: -0.02em;
@@ -2463,13 +2463,13 @@ body.writing-room-active {
     flex-shrink: 0;
 }
 .writing-room-hint {
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     color: var(--text-muted);
     white-space: nowrap;
 }
 .writing-room-done {
     padding: 8px 18px;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
 }
 .writing-room-editor {
     flex: 1;
@@ -2482,7 +2482,7 @@ body.writing-room-active {
     border-radius: 0;
     resize: none;
     font-family: "Georgia", "Times New Roman", serif;
-    font-size: 1.08rem;
+    font-size: var(--fs-xl);
     line-height: 1.7;
     color: var(--text-primary);
     background: var(--bg-surface);
@@ -2499,10 +2499,10 @@ body.writing-room-active {
     background: var(--bg-inset);
 }
 .writing-room-count {
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 768px) {
@@ -2574,7 +2574,7 @@ body.writing-room-active {
 
 .recurring-cards-row__title {
     grid-area: title;
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     color: var(--text-primary);
     overflow: hidden;
@@ -2584,7 +2584,7 @@ body.writing-room-active {
 
 .recurring-cards-row__meta {
     grid-area: meta;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
 }
 
@@ -2614,7 +2614,7 @@ body.writing-room-active {
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 2px 10px;
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
 }
 
 .backup-list a {
@@ -2660,7 +2660,7 @@ body.writing-room-active {
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -2723,7 +2723,7 @@ body.writing-room-active {
 }
 
 .settings-save-status {
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
 }
 
@@ -2754,7 +2754,7 @@ body.writing-room-active {
         background: var(--bg-inset);
         color: var(--text-primary);
         font: inherit;
-        font-size: 0.9rem;
+        font-size: var(--fs-md);
         font-weight: 600;
     }
 
@@ -2794,7 +2794,7 @@ body.writing-room-active {
 }
 
 .columns-editor-note {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     white-space: nowrap;
 }
@@ -2824,7 +2824,7 @@ body.writing-room-active {
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     color: var(--text-primary);
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-family: inherit;
     line-height: 1.4;
     cursor: pointer;
@@ -2839,7 +2839,8 @@ body.writing-room-active {
 }
 
 /* Every dialog select gets the same chevron instead of the browser's arrow (sizing stays per dialog) */
-.modal-overlay[id] select:not([multiple]):not([size]) {
+.modal-overlay[id] select:not([multiple]):not([size]),
+.workspace-focus-timer select:not([multiple]):not([size]) {
     appearance: none;
     -webkit-appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b93a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -2847,4 +2848,32 @@ body.writing-room-active {
     background-position: right 11px center;
     padding-right: 34px;
     cursor: pointer;
+}
+
+/* New / Edit card open as a panel from the right on desktop, so the board stays in view */
+@media (min-width: 900px) {
+    #editModal.open,
+    #addModal.open {
+        justify-content: flex-end;
+        align-items: stretch;
+        padding: 0;
+        background: rgba(0, 0, 0, 0.22);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    #editModal .modal.modal--board,
+    #addModal .modal.modal--board {
+        width: min(600px, 46vw);
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        border-left: 1px solid var(--border-default);
+        animation: cardPanelIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+}
+@keyframes cardPanelIn {
+    from { transform: translateX(32px); opacity: 0; }
+    to { transform: none; opacity: 1; }
 }

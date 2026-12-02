@@ -1,5 +1,6 @@
 import { setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
+import { linkFaviconAndHost } from "./card-links.js";
 import { showToast, workspaceEmptyStateHtml, tableLoadingSkeletonHtml } from "./ui.js";
 
 const LS_ACTIVE_LIST = "kanban-link-library-active-list-id";
@@ -259,6 +260,9 @@ function renderLinkLibrary() {
 
     const canReorder = !q && filtered.length > 1;
     wrap?.classList.toggle("link-library-table-wrap--reorder", canReorder);
+    // Columns nobody uses in this list just show dashes; hide them
+    wrap?.classList.toggle("link-library--no-notes", !filtered.some((r) => String(r.notes || "").trim()));
+    wrap?.classList.toggle("link-library--no-tags", !filtered.some((r) => String(r.tags || "").trim()));
 
     tbody.innerHTML = filtered
         .map((r) => {
@@ -269,6 +273,7 @@ function renderLinkLibrary() {
             const notesRaw = truncateNotes(r.notes);
             const notesCell = notesRaw ? escapeHtml(notesRaw) : `<span class="link-library-notes-empty">—</span>`;
             const tags = escapeHtml(r.tags || "—");
+            const { faviconHtml, host } = linkFaviconAndHost(r.url || "");
             const openAria = `Open in browser (${r.title || "Untitled"})`;
             const editAria = `Edit (${r.title || "Untitled"})`;
             const delAria = `Delete (${r.title || "Untitled"})`;
@@ -283,7 +288,7 @@ function renderLinkLibrary() {
                         <i data-lucide="${pinIcon}" class="icon-sm" aria-hidden="true"></i>
                     </button>
                 </td>
-                <td class="link-library-td-title"><a class="link-library-title-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}">${safeTitle}</a></td>
+                <td class="link-library-td-title"><a class="link-library-title-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}">${faviconHtml}<span class="link-library-title-text">${safeTitle}</span>${host ? `<span class="link-library-host">${escapeHtml(host)}</span>` : ""}</a></td>
                 <td class="link-library-td-notes"><span class="link-library-notes-text">${notesCell}</span></td>
                 <td class="link-library-td-tags">${tags}</td>
                 <td class="link-library-td-actions">

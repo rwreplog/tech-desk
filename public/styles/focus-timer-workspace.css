@@ -70,7 +70,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums;
     font-size: 2rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -80,7 +80,7 @@
 
 .focus-timer-status {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--fs-base);
     color: var(--text-secondary);
     text-align: center;
     min-height: 1.3em;
@@ -100,7 +100,7 @@
     background: var(--bg-inset);
     color: var(--text-secondary);
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
 }
@@ -126,7 +126,7 @@
 }
 
 .focus-timer-field label {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
@@ -140,7 +140,7 @@
     background: var(--bg-inset);
     color: var(--text-primary);
     font: inherit;
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
 }
 
 .focus-timer-sessions-wrap {
@@ -149,7 +149,7 @@
 
 .focus-timer-sessions-wrap h3 {
     margin: 0 0 8px;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -165,7 +165,7 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     background: var(--bg-surface);
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
 }
 
 .focus-timer-session-row strong {
@@ -176,12 +176,12 @@
 
 .focus-timer-session-when {
     color: var(--text-muted);
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
 }
 
 .focus-timer-sessions-empty {
     margin: 0;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
 }
 
@@ -204,7 +204,7 @@
     border-radius: var(--radius-md);
     border: 1px solid color-mix(in srgb, var(--accent-primary) 22%, var(--border-default));
     background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-inset));
-    font-size: 0.88rem;
+    font-size: var(--fs-md);
     color: var(--text-secondary);
     line-height: 1.4;
 }
@@ -215,7 +215,7 @@
 
 .focus-complete-hint {
     margin: 0;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
     line-height: 1.4;
 }

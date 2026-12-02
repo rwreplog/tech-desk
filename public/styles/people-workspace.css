@@ -26,7 +26,7 @@
 
 .people-toolbar h2 {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--fs-lg);
     font-weight: 700;
     color: var(--text-primary);
 }
@@ -74,7 +74,7 @@
     justify-content: center;
     color: #fff;
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: var(--fs-md);
     flex-shrink: 0;
 }
 
@@ -87,18 +87,18 @@
 }
 
 .people-card-name {
-    font-size: 0.88rem;
+    font-size: var(--fs-md);
     color: var(--text-primary);
 }
 
 .people-card-role {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     color: var(--text-secondary);
 }
 
 .people-out-badge {
     flex-shrink: 0;
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -111,7 +111,7 @@
 
 .people-card-notes {
     margin: 0;
-    font-size: 0.74rem;
+    font-size: var(--fs-sm);
     color: var(--text-secondary);
     line-height: 1.4;
 }
@@ -121,7 +121,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
 }
 

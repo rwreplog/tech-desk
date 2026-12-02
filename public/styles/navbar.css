@@ -41,7 +41,7 @@
     border-radius: 999px;
     background: var(--bg-inset);
     color: var(--text-secondary);
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
@@ -69,7 +69,7 @@
 .navbar-brand h1 {
     margin: 0;
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
     color: var(--text-primary);
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -83,7 +83,7 @@
 }
 
 .navbar-left .greeting {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     white-space: nowrap;
 }
@@ -116,7 +116,7 @@
     border-radius: var(--radius-sm);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 .navbar-search input:focus {
@@ -162,7 +162,7 @@
 .search-shortcut {
     position: absolute;
     right: 8px;
-    font-size: 0.6rem;
+    font-size: var(--fs-2xs);
     font-family: var(--font-mono);
     padding: 1px 5px;
     background: var(--bg-surface);
@@ -227,9 +227,9 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     font-weight: 700;
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     color: color-mix(in srgb, var(--accent-orange) 85%, var(--text-secondary));
     letter-spacing: -0.02em;
 }
@@ -255,9 +255,9 @@
     flex-shrink: 0;
 }
 .nav-xp-card__level {
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     font-weight: 700;
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     padding: 2px 8px;
     border-radius: 6px;
     background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-inset));
@@ -390,7 +390,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     --side-nav-icon-size: 18px;
     --side-nav-item-pad-y: 9px;
     --side-nav-item-pad-x: 12px;
-    --side-nav-font-size: 0.84rem;
+    --side-nav-font-size: var(--fs-base);
     width: var(--side-nav-width);
     flex-shrink: 0;
     background: var(--sidebar-bg, var(--bg-surface));
@@ -421,7 +421,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     gap: 10px;
     min-width: 0;
     color: var(--text-secondary);
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0;
 }
@@ -580,7 +580,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     height: 18px;
     padding: 0 5px;
     border-radius: 999px;
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     font-weight: 700;
     line-height: 18px;
     text-align: center;
@@ -601,7 +601,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    font-size: 0.58rem;
+    font-size: var(--fs-2xs);
     line-height: 16px;
 }
 
@@ -642,7 +642,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     box-sizing: border-box;
     max-width: min(260px, calc(100vw - 24px));
     padding: 7px 11px;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     font-weight: 500;
     line-height: 1.4;
     color: var(--text-primary);
@@ -789,7 +789,7 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
 }
 
 .filter-label {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
@@ -814,7 +814,7 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     border-radius: var(--radius-sm);
     color: var(--text-muted);
     font-family: inherit;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     font-weight: 500;
     cursor: pointer;
     transition: all var(--transition-fast);
@@ -856,9 +856,9 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     color: var(--accent-primary);
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 0.58rem;
+    font-size: var(--fs-2xs);
     font-weight: 700;
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-variant-numeric: tabular-nums;
     margin-left: 0.15rem;
     line-height: 1.35;
@@ -902,7 +902,7 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     border: none;
     border-radius: 3px;
     color: var(--text-muted);
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     cursor: pointer;
     transition: all 0.15s;
     display: flex;

@@ -120,7 +120,7 @@
     border: 1px solid var(--border-default);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 0.74rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
@@ -168,14 +168,14 @@
 }
 
 .desk-files-sidebar-title {
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
 }
 
 .desk-files-sidebar-count {
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     font-weight: 600;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
@@ -236,7 +236,7 @@
     min-height: 2.35rem;
     padding: 0.5rem 0.7rem 0.5rem 0.58rem;
     gap: 0.5rem;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     line-height: 1.25;
     border-radius: 11px;
@@ -281,7 +281,7 @@
     border: 1px solid color-mix(in srgb, var(--border-default) 85%, transparent);
     background: var(--bg-inset);
     color: var(--text-primary);
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-family: inherit;
 }
 
@@ -310,7 +310,7 @@
     background: var(--bg-elevated);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     font-weight: 500;
     cursor: pointer;
     text-align: left;
@@ -378,7 +378,7 @@
     margin: 0;
     padding: 0.42rem 0.55rem;
     border-radius: 7px;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     color: var(--text-primary);
     cursor: pointer;
     transition: background 0.12s ease;
@@ -415,7 +415,7 @@
     border: 1px solid var(--border-default);
     background: var(--bg-elevated);
     color: var(--text-primary);
-    font-size: 0.85rem;
+    font-size: var(--fs-base);
     font-family: inherit;
 }
 
@@ -434,7 +434,7 @@
     padding: 8px 14px;
     border-radius: var(--radius-sm);
     border: none;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
@@ -486,7 +486,7 @@
     background: color-mix(in srgb, var(--bg-inset) 35%, transparent);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0;
     cursor: pointer;
@@ -523,7 +523,7 @@
 
 .desk-files-folder-toggle-count {
     flex-shrink: 0;
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
@@ -613,7 +613,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 0.2rem 0.35rem;
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     color: var(--text-secondary);
 }
 
@@ -664,7 +664,7 @@
 .desk-files-list-title {
     flex: 1;
     min-width: 0;
-    font-size: 0.81rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     line-height: 1.28;
     overflow: hidden;
@@ -673,7 +673,7 @@
 }
 
 .desk-files-list-date {
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
 }
@@ -710,7 +710,7 @@
 
 .desk-files-editor-empty-title {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
     font-weight: 650;
     color: var(--text-primary);
     letter-spacing: -0.02em;
@@ -719,7 +719,7 @@
 .desk-files-editor-empty-text {
     margin: 0;
     max-width: 18rem;
-    font-size: 0.74rem;
+    font-size: var(--fs-sm);
     line-height: 1.45;
     color: var(--text-secondary);
 }
@@ -767,7 +767,7 @@
     flex-shrink: 0;
 }
 .desk-files-busy-label {
-    font-size: 0.82rem;
+    font-size: var(--fs-base);
     font-weight: 500;
     color: var(--text-muted);
 }
@@ -925,7 +925,7 @@
     border-radius: 12px;
     background: var(--bg-elevated);
     color: var(--text-primary);
-    font-size: 1.05rem;
+    font-size: var(--fs-xl);
     font-weight: 700;
     letter-spacing: -0.025em;
     font-family: inherit;
@@ -1044,7 +1044,7 @@
 }
 
 .desk-files-last-saved {
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     line-height: 1.3;
     color: var(--text-muted);
     white-space: nowrap;
@@ -1068,7 +1068,7 @@
 
 .desk-files-zoom__label {
     flex-shrink: 0;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
@@ -1086,7 +1086,7 @@
 
 .desk-files-zoom__value {
     flex-shrink: 0;
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
@@ -1102,7 +1102,7 @@
     background: color-mix(in srgb, var(--bg-inset) 55%, transparent);
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -1129,7 +1129,7 @@
 .desk-files-editor-toolbar .desk-files-action-btn {
     padding: 0.3rem 0.82rem;
     min-height: 1.68rem;
-    font-size: 0.73rem;
+    font-size: var(--fs-xs);
     border-radius: 8px;
 }
 
@@ -1168,7 +1168,7 @@
     border: 1px solid transparent;
     border-radius: 6px;
     background: transparent;
-    font-size: 1rem;
+    font-size: var(--fs-lg);
     line-height: 1;
     cursor: pointer;
     transition:
@@ -1232,7 +1232,7 @@
 }
 
 .desk-files-rich-toolbar-label {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
@@ -1300,7 +1300,7 @@
     border-radius: 6px;
     background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
     color: var(--text-primary);
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
@@ -1361,7 +1361,7 @@
     min-width: 5.5rem;
     padding: 0.3rem 0.75rem;
     border-radius: 999px;
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -1396,7 +1396,7 @@
     margin: 0;
     border-radius: 9px;
     font-family: inherit;
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
     border: 1px solid transparent;
@@ -1497,7 +1497,7 @@
     resize: none;
     background: color-mix(in srgb, var(--bg-elevated) 92%, var(--bg-surface));
     color: var(--text-primary);
-    font-size: 0.80rem;
+    font-size: var(--fs-base);
     line-height: 1.72;
     font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     tab-size: 4;
@@ -1791,7 +1791,7 @@
     border-top: 1px dashed color-mix(in srgb, var(--border-default) 75%, transparent);
     border-radius: 0 0 14px 14px;
     background: color-mix(in srgb, var(--bg-surface) 30%, var(--bg-elevated));
-    font-size: 0.66rem;
+    font-size: var(--fs-2xs);
     color: color-mix(in srgb, var(--text-secondary) 70%, var(--text-muted));
     letter-spacing: 0.02em;
     line-height: 1.35;
@@ -1823,8 +1823,8 @@
 
 .desk-files-footer-stats {
     margin-left: auto;
-    font-size: 0.62rem;
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--fs-2xs);
+    font-variant-numeric: tabular-nums;
     color: color-mix(in srgb, var(--text-secondary) 75%, var(--text-muted));
     white-space: nowrap;
 }
@@ -1901,7 +1901,7 @@ html[data-theme="dawn"] .desk-files-editor-meta .desk-files-note-folder-dd .desk
     }
 
     .desk-files-title-input {
-        font-size: 1rem;
+        font-size: var(--fs-lg);
     }
 
     /*
