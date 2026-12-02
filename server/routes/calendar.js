@@ -4,6 +4,7 @@ const { calendarEventOps, calendarTeamOps, profileOps } = require("../db");
 const { normalizeHolidayRegion } = require("../lib/holidays");
 const { getFeedEvents } = require("../lib/calendar-feeds");
 const { zonedDateString } = require("../lib/time-zone");
+const { withNoteIds } = require("../lib/meeting-notes");
 
 const router = express.Router();
 
@@ -114,7 +115,7 @@ router.get("/calendar-feed-events", async (req, res) => {
     const result = await getFeedEvents(from, to, { force: req.query.refresh === "1" });
     res.json({
         ...result,
-        events: result.events.filter((e) => (e.endDate || e.date) >= start && e.date <= end)
+        events: withNoteIds(result.events.filter((e) => (e.endDate || e.date) >= start && e.date <= end))
     });
 });
 
@@ -125,7 +126,7 @@ router.get("/calendar-summary", async (req, res) => {
         const from = new Date(Date.now() - 36 * 3600000);
         const to = new Date(Date.now() + 36 * 3600000);
         const feeds = await getFeedEvents(from, to);
-        summary.meetingsToday = feeds.events.filter((e) => e.date <= today && (e.endDate || e.date) >= today);
+        summary.meetingsToday = withNoteIds(feeds.events.filter((e) => e.date <= today && (e.endDate || e.date) >= today));
         summary.feedErrors = feeds.errors;
         res.json(summary);
     } catch (e) {

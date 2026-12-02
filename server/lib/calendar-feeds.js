@@ -83,9 +83,31 @@ function timeLabel(d, timeZone) {
     return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone });
 }
 
+const MAX_ATTENDEES = 40;
+
+/** Display name of an ATTENDEE / ORGANIZER property: its CN, else the address without "mailto:". */
+function personName(prop) {
+    const cn = String(prop.getParameter("cn") || "").trim().replace(/^["']+|["']+$/g, "");
+    return cn || String(prop.getFirstValue() || "").replace(/^mailto:/i, "").trim();
+}
+
+/** Everyone invited, organizer first; rooms, equipment and people who declined are left out. */
+function attendeeNames(component) {
+    const names = [];
+    const organizer = component.getFirstProperty("organizer");
+    if (organizer) names.push(personName(organizer));
+    for (const a of component.getAllProperties("attendee")) {
+        if (/^(ROOM|RESOURCE)$/i.test(String(a.getParameter("cutype") || ""))) continue;
+        if (/^DECLINED$/i.test(String(a.getParameter("partstat") || ""))) continue;
+        names.push(personName(a));
+    }
+    return [...new Set(names.filter(Boolean))].slice(0, MAX_ATTENDEES);
+}
+
 /**
  * Expands one .ics document into occurrences overlapping [rangeStart, rangeEnd) (Dates).
  * Timed events carry ISO start/end plus a local `date` (YYYY-MM-DD in the desk's zone); all-day ones only dates.
+ * `noteKey` names the occurrence and stays the same when the meeting is moved (meeting notes are filed under it).
  */
 function expandIcs(text, rangeStart, rangeEnd, { feedName = "", timeZone = getAppTimeZone() } = {}) {
     const comp = new ICAL.Component(ICAL.parse(text));
@@ -111,7 +133,7 @@ function expandIcs(text, rangeStart, rangeEnd, { feedName = "", timeZone = getAp
     }
 
     const out = [];
-    const push = (ev, start, end) => {
+    const push = (ev, start, end, recurrenceId = ev.recurrenceId) => {
         const status = String(ev.component.getFirstPropertyValue("status") || "").toUpperCase();
         if (status === "CANCELLED") return;
         const allDay = start.isDate;
@@ -121,6 +143,9 @@ function expandIcs(text, rangeStart, rangeEnd, { feedName = "", timeZone = getAp
         if (s >= rangeEnd) return;
         const title = String(ev.summary || "").trim() || "(No title)";
         const base = { feed: feedName, title, location: String(ev.location || "").trim(), allDay };
+        base.uid = String(ev.uid || "");
+        base.noteKey = recurrenceId ? `${base.uid}|${recurrenceId.toString()}` : base.uid;
+        base.attendees = attendeeNames(ev.component);
         if (allDay) {
             const startDate = start.toString().slice(0, 10);
             // DTEND of an all-day event is exclusive.
@@ -151,7 +176,7 @@ function expandIcs(text, rangeStart, rangeEnd, { feedName = "", timeZone = getAp
         while ((next = it.next()) && n++ < MAX_OCCURRENCES_PER_EVENT) {
             if (next.toJSDate() >= rangeEnd) break;
             const occ = ev.getOccurrenceDetails(next);
-            push(occ.item, occ.startDate, occ.endDate);
+            push(occ.item, occ.startDate, occ.endDate, next);
         }
     }
     out.sort((a, b) => (a.start || a.date).localeCompare(b.start || b.date));

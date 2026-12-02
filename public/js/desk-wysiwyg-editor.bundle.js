@@ -25554,7 +25554,8 @@ function mountDeskRichEditor(opts) {
       index_default2,
       index_default3.configure({ nested: true }),
       // card:ID / note:ID are links between notes and cards (typed with [[ in the Notebook)
-      index_default.configure({
+      // Not inclusive: typing after a link (a line turned into a card, say) doesn't extend it
+      index_default.extend({ inclusive: false }).configure({
         openOnClick: false,
         autolink: true,
         defaultProtocol: "https",

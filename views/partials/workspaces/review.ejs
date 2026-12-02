@@ -11,6 +11,16 @@
         </header>
 
         <section id="reviewViewToday" class="review-view standup-modal__body" role="tabpanel" aria-label="Today">
+            <section class="productivity-section day-plan" id="dayPlanSection" aria-labelledby="dayPlanHeading">
+                <div class="productivity-section-head">
+                    <h4 id="dayPlanHeading" aria-level="2"><i data-lucide="clock" class="icon-sm"></i> Day plan</h4>
+                    <span class="day-plan-summary" id="dayPlanSummary"></span>
+                </div>
+                <p class="productivity-section-subtitle" id="dayPlanHint"></p>
+                <form class="day-plan-editor" id="dayPlanEditor" hidden></form>
+                <div class="day-plan-timeline" id="dayPlanTimeline"></div>
+            </section>
+            <div class="standup-lists">
 
             <section class="productivity-section productivity-section--planned" aria-labelledby="standupPlannedHeading">
                 <div class="productivity-section-head">
@@ -52,6 +62,7 @@
         
             <div class="modal-buttons standup-modal__footer">
                 <button type="button" class="save-btn" id="standupCopy"><i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard</button>
+            </div>
             </div>
         </section>
 

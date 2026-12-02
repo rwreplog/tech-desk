@@ -38,7 +38,8 @@ export function mountDeskRichEditor(opts) {
             TaskList,
             TaskItem.configure({ nested: true }),
             // card:ID / note:ID are links between notes and cards (typed with [[ in the Notebook)
-            Link.configure({
+            // Not inclusive: typing after a link (a line turned into a card, say) doesn't extend it
+            Link.extend({ inclusive: false }).configure({
                 openOnClick: false,
                 autolink: true,
                 defaultProtocol: "https",

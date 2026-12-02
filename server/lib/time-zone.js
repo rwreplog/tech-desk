@@ -22,4 +22,11 @@ function zonedDateString(d = new Date(), timeZone = getAppTimeZone()) {
     return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-module.exports = { getAppTimeZone, zonedDateString };
+/** Minutes since midnight for `d` as seen in `timeZone`. */
+function zonedMinutes(d = new Date(), timeZone = getAppTimeZone()) {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d);
+    const get = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
+    return get("hour") * 60 + get("minute");
+}
+
+module.exports = { getAppTimeZone, zonedDateString, zonedMinutes };

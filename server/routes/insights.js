@@ -17,6 +17,8 @@ const {
     deskToday
 } = require("../lib/cards");
 
+const { parseSlot } = require("../lib/day-plan");
+
 const router = express.Router();
 
 /** Card id for rows that can open the card; archived cards are not on the board. */
@@ -256,7 +258,7 @@ router.get("/standup", (req, res) => {
     const todayStr = deskToday();
     const planned = rows
         .filter((r) => r.TodayDate === todayStr && r.Status !== "Archive")
-        .map((r) => ({ id: r.ID, title: r.Title, priority: r.Priority, status: normalizeCardStatus(r.Status), done: r.Status === "Done" }));
+        .map((r) => ({ id: r.ID, title: r.Title, priority: r.Priority, status: normalizeCardStatus(r.Status), done: r.Status === "Done", slot: parseSlot(r.TodaySlot) }));
 
     res.json({ yesterday: completedYesterday, today: inProgress, blockers, planned });
 });

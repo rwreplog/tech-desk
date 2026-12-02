@@ -35,6 +35,27 @@
     }
 }
 
+/* Review → Today: the lists beside the day timeline (here, not in productivity.css, to win over history-workspace.css) */
+@media (min-width: 1100px) {
+    .workspace-review .review-view#reviewViewToday:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+        align-items: start;
+        gap: 0 36px;
+    }
+    #dayPlanSection {
+        grid-column: 2;
+        grid-row: 1;
+    }
+    .standup-lists {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    #dayPlanSection + .standup-lists {
+        margin: 0;
+    }
+}
+
 @media (min-width: 1700px) {
     /* ---- Review: wider pages; Today's lists side by side ---- */
     .review-page-head,
@@ -44,22 +65,21 @@
     }
 
     .workspace-review .review-view#reviewViewToday:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr) 420px;
+    }
+    .standup-lists {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         align-content: start;
-        gap: 0 28px;
+        gap: 28px;
     }
-    .workspace-review .review-view#reviewViewToday:not([hidden]):has(#standupMeetingsSection:not([hidden])) {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-    #reviewViewToday > .productivity-section + .productivity-section {
+    .standup-lists > .productivity-section + .productivity-section {
         margin-top: 0;
         padding-top: 0;
         border-top: none;
     }
-    #reviewViewToday > .standup-modal__footer {
+    .standup-lists > .standup-modal__footer {
         grid-column: 1 / -1;
-        margin-top: 16px;
     }
 
     .review-sections {

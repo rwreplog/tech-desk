@@ -114,7 +114,7 @@
 .column-meta-hint--week {
     border-color: color-mix(in srgb, var(--column-done) 35%, transparent);
     background: color-mix(in srgb, var(--column-done) 12%, var(--bg-inset));
-    color: var(--column-done-text);
+    color: color-mix(in srgb, var(--column-done-text) 65%, var(--text-primary));
 }
 
 .column-header-actions {
