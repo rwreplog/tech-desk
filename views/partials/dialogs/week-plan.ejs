@@ -1,0 +1,23 @@
+<!-- Review → This week → Plan: pick up to 5 open cards as a week's focus -->
+<div class="modal-overlay" id="weekPlanModal" role="dialog" aria-modal="true" aria-labelledby="weekPlanTitle">
+    <div class="modal modal--board week-plan-modal">
+        <div class="modal-header">
+            <h3 id="weekPlanTitle"><i data-lucide="target" class="icon-md"></i> Plan the week</h3>
+            <button type="button" class="modal-close icon-btn" id="weekPlanClose" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="week-plan-body">
+            <div class="week-plan-tabs" role="tablist" aria-label="Which week">
+                <button type="button" role="tab" class="week-plan-tab" data-week="this" aria-selected="false">This week <span data-week-label="this"></span></button>
+                <button type="button" role="tab" class="week-plan-tab" data-week="next" aria-selected="true">Next week <span data-week-label="next"></span></button>
+            </div>
+            <p class="week-plan-hint">Pick up to <strong data-week-max>5</strong> cards to focus on. They get a <i data-lucide="target" class="icon-sm" aria-hidden="true"></i> on the board that week.</p>
+            <input type="search" class="week-plan-search" id="weekPlanSearch" placeholder="Filter cards…" autocomplete="off" aria-label="Filter cards" />
+            <ul class="week-plan-list" id="weekPlanList" role="group" aria-label="Open cards"></ul>
+        </div>
+        <div class="modal-buttons">
+            <span class="week-plan-count" id="weekPlanCount" aria-live="polite"></span>
+            <button type="button" class="cancel-btn" id="weekPlanCancel">Cancel</button>
+            <button type="button" class="save-btn" id="weekPlanSave">Save plan</button>
+        </div>
+    </div>
+</div>

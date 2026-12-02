@@ -143,6 +143,8 @@ function cardToFrontend(row) {
         Pinned: row.Pinned == 1 ? "1" : "",
         // Planned for today: the flag only counts on the day it was set, so the list starts fresh each morning
         Today: row.TodayDate && row.TodayDate === deskToday() ? "1" : "",
+        // In this week's focus (Review → This week → Plan)
+        Focus: require("./week-plan").focusIdsThisWeek().has(row.ID) ? "1" : "",
         IsBlocker: row.IsBlocker == 1 ? "1" : "",
         IsParked: row.IsParked == 1 ? "1" : "",
         ParkedAt: row.ParkedAt || "",

@@ -1,0 +1,169 @@
+/**
+ * Weekly focus (Review → This week): the few cards you choose for a week. Shows this week's focus with
+ * how many are done, a note about next week's plan, and a picker to plan this week or next.
+ * Cards in this week's focus get a target marker on the board (Focus flag from the server).
+ */
+import { escapeHtml } from "./labels.js";
+import { showToast } from "./ui.js";
+import { formatDisplayDate } from "./utils.js";
+
+let plan = null; // last GET /week-plan
+let pickerWeek = "next";
+let picked = new Set();
+let wired = false;
+
+function weekLabel(ymd) {
+    const [y, m, d] = String(ymd || "").split("-").map(Number);
+    return y ? `from ${formatDisplayDate(new Date(y, m - 1, d))}` : "";
+}
+
+function itemHtml(card) {
+    return `<li class="productivity-item productivity-item--${card.done ? "done" : "focus"}">
+        <span class="productivity-item__icon" aria-hidden="true"><i data-lucide="${card.done ? "check-circle-2" : "target"}" class="icon-sm"></i></span>
+        <div class="productivity-item__body">
+            <div class="productivity-item__text">${escapeHtml(card.title)}</div>
+            <div class="productivity-item__meta">${card.done ? "Done" : escapeHtml(card.status === "To Do" ? "To Do" : `In ${card.status}`)}</div>
+        </div>
+    </li>`;
+}
+
+function renderFocus() {
+    const list = document.getElementById("reviewFocusList");
+    const progress = document.getElementById("reviewFocusProgress");
+    const next = document.getElementById("reviewFocusNext");
+    if (!list || !plan) return;
+    const cards = plan.thisWeek.cards;
+    const done = cards.filter((c) => c.done).length;
+    if (progress) progress.textContent = cards.length ? `${done} of ${cards.length} done` : "";
+    list.innerHTML = cards.length
+        ? cards.map(itemHtml).join("")
+        : `<li class="productivity-empty" role="status"><span class="productivity-empty__icon" aria-hidden="true"><i data-lucide="target" class="icon-sm"></i></span><span class="productivity-empty__text">No focus set for this week. Choose a few cards with Edit.</span></li>`;
+    if (next) {
+        const n = plan.nextWeek.cards.length;
+        next.hidden = n === 0;
+        next.textContent = n ? `Next week: ${n} card${n === 1 ? "" : "s"} planned.` : "";
+    }
+    if (typeof lucide !== "undefined") lucide.createIcons({ node: list.closest(".review-focus") || list });
+}
+
+export async function loadWeekFocus() {
+    try {
+        const res = await fetch("/week-plan", { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        plan = await res.json();
+        renderFocus();
+    } catch {
+        /* the rest of the weekly review still works */
+    }
+}
+
+function renderPicker() {
+    const modal = document.getElementById("weekPlanModal");
+    const list = document.getElementById("weekPlanList");
+    if (!modal || !list || !plan) return;
+    const q = (document.getElementById("weekPlanSearch")?.value || "").toLowerCase().trim();
+    modal.querySelectorAll(".week-plan-tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.week === pickerWeek ? "true" : "false"));
+    modal.querySelectorAll("[data-week-label]").forEach((el) => {
+        el.textContent = weekLabel(plan[el.dataset.weekLabel === "this" ? "thisWeek" : "nextWeek"].weekStart);
+    });
+    modal.querySelectorAll("[data-week-max]").forEach((el) => (el.textContent = String(plan.max)));
+    // Cards already planned but now done still show, so they can be removed
+    const plannedCards = plan[pickerWeek === "this" ? "thisWeek" : "nextWeek"].cards;
+    const byId = new Map(plan.candidates.map((c) => [c.id, c]));
+    plannedCards.forEach((c) => byId.has(c.id) || byId.set(c.id, c));
+    const rows = [...byId.values()]
+        .filter((c) => !q || c.title.toLowerCase().includes(q))
+        .sort((a, b) => Number(picked.has(b.id)) - Number(picked.has(a.id)));
+    const full = picked.size >= plan.max;
+    list.innerHTML = rows.length
+        ? rows
+              .map((c) => {
+                  const on = picked.has(c.id);
+                  return `<li class="week-plan-row${on ? " is-picked" : ""}">
+            <label>
+                <input type="checkbox" value="${c.id}" ${on ? "checked" : ""} ${!on && full ? "disabled" : ""} />
+                <span class="week-plan-row-title">${escapeHtml(c.title)}</span>
+                <span class="week-plan-row-meta">${escapeHtml(c.status)}${c.dueDate ? ` · due ${escapeHtml(formatDisplayDate(c.dueDate + "T00:00:00"))}` : ""}</span>
+            </label>
+        </li>`;
+              })
+              .join("")
+        : `<li class="week-plan-empty">${q ? "No cards match." : "No open cards to choose from."}</li>`;
+    const count = document.getElementById("weekPlanCount");
+    if (count) count.textContent = `${picked.size} of ${plan.max} chosen`;
+}
+
+function setPickerWeek(week) {
+    pickerWeek = week;
+    picked = new Set(plan[week === "this" ? "thisWeek" : "nextWeek"].cards.map((c) => c.id));
+    renderPicker();
+}
+
+export async function openWeekPlanner(week = "next") {
+    wireOnce();
+    if (!plan) await loadWeekFocus();
+    if (!plan) return showToast("Could not load your cards", "error");
+    const search = document.getElementById("weekPlanSearch");
+    if (search) search.value = "";
+    setPickerWeek(week);
+    document.getElementById("weekPlanModal")?.classList.add("open");
+    if (typeof lucide !== "undefined") lucide.createIcons({ node: document.getElementById("weekPlanModal") });
+    requestAnimationFrame(() => search?.focus());
+}
+
+function closePlanner() {
+    document.getElementById("weekPlanModal")?.classList.remove("open");
+}
+
+async function savePlanner() {
+    try {
+        const res = await fetch("/week-plan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ week: pickerWeek, cardIds: [...picked] })
+        });
+        if (!res.ok) throw new Error();
+        closePlanner();
+        showToast(pickerWeek === "this" ? "This week's focus saved" : "Next week planned", "success");
+        await loadWeekFocus();
+        // Board markers follow the plan on the next sync
+        void import("./live-board.js").then((m) => m.syncBoardNow({ force: true }));
+    } catch {
+        showToast("Could not save the plan", "error");
+    }
+}
+
+function wireOnce() {
+    if (wired) return;
+    wired = true;
+    const modal = document.getElementById("weekPlanModal");
+    document.getElementById("reviewPlanThisBtn")?.addEventListener("click", () => void openWeekPlanner("this"));
+    document.getElementById("reviewPlanNextBtn")?.addEventListener("click", () => void openWeekPlanner("next"));
+    document.getElementById("weekPlanClose")?.addEventListener("click", closePlanner);
+    document.getElementById("weekPlanCancel")?.addEventListener("click", closePlanner);
+    document.getElementById("weekPlanSave")?.addEventListener("click", () => void savePlanner());
+    document.getElementById("weekPlanSearch")?.addEventListener("input", renderPicker);
+    modal?.addEventListener("click", (e) => {
+        if (e.target === modal) closePlanner();
+        const tab = e.target.closest(".week-plan-tab");
+        if (tab) setPickerWeek(tab.dataset.week);
+    });
+    document.getElementById("weekPlanList")?.addEventListener("change", (e) => {
+        const box = e.target.closest('input[type="checkbox"]');
+        if (!box) return;
+        const id = Number(box.value);
+        if (box.checked) picked.add(id);
+        else picked.delete(id);
+        renderPicker();
+    });
+    modal?.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            e.stopPropagation();
+            closePlanner();
+        }
+    });
+}
+
+export function initWeekPlan() {
+    wireOnce();
+}

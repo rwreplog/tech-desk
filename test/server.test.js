@@ -310,3 +310,22 @@ test("card history records changes and is returned newest first", async () => {
     assert.equal(h.events.find((e) => e.type === "renamed").detail, "History card → History card v2");
     assert.equal((await api("GET", "/card-history?id=999999")).status, 404);
 });
+
+test("week plan: save this/next week's focus (max 5); this week's cards carry the Focus flag", async () => {
+    const ids = [];
+    for (let i = 1; i <= 6; i++) ids.push((await api("POST", "/create", { title: `Focus ${i}`, status: "To Do" })).json.card.ID);
+    const saved = await api("POST", "/week-plan", { week: "this", cardIds: ids });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.json.cardIds.length, 5, "capped at 5");
+    await api("POST", "/week-plan", { week: "next", cardIds: [ids[5]] });
+    const { json: plan } = await api("GET", "/week-plan");
+    assert.deepEqual(plan.thisWeek.cards.map((c) => c.title), ["Focus 1", "Focus 2", "Focus 3", "Focus 4", "Focus 5"]);
+    assert.deepEqual(plan.nextWeek.cards.map((c) => c.title), ["Focus 6"]);
+    assert.ok(plan.candidates.some((c) => c.title === "Focus 6"));
+    const { json: sync } = await api("GET", "/board-sync?full=1");
+    const flag = (title) => sync.cards.find((c) => c.title === title).row.Focus;
+    assert.equal(flag("Focus 1"), "1");
+    assert.equal(flag("Focus 6"), "", "next week's plan isn't this week's focus");
+    assert.equal((await api("POST", "/week-plan", { week: "someday", cardIds: [] })).status, 400);
+    await api("POST", "/week-plan", { week: "this", cardIds: [] });
+});

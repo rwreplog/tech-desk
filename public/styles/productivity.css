@@ -1191,3 +1191,167 @@ body:not([data-primary-view="board"]) .board-lens {
     color: var(--accent-warning, #d4a244);
     background: color-mix(in srgb, var(--accent-warning, #d4a244) 14%, var(--bg-inset));
 }
+
+/* ---- Weekly focus (Review → This week) ---- */
+.review-focus {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, var(--border-default));
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--accent-primary) 5%, var(--bg-surface));
+}
+.review-focus-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.review-focus-head h4 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-base);
+    font-weight: 600;
+}
+.review-focus-head h4 .lucide {
+    color: var(--accent-primary);
+}
+.review-focus-progress {
+    font-weight: 400;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+.review-focus-actions {
+    display: flex;
+    gap: 6px;
+}
+.review-focus-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 6px;
+}
+.review-focus-next {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+.productivity-item--focus .productivity-item__icon {
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-inset));
+}
+
+/* ---- Plan the week dialog ---- */
+.week-plan-modal {
+    max-width: 560px;
+}
+.week-plan-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 20px 4px;
+    min-height: 0;
+    overflow: hidden;
+}
+.week-plan-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+}
+.week-plan-tab {
+    flex: 1;
+    padding: 6px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-base);
+    font-weight: 500;
+    cursor: pointer;
+}
+.week-plan-tab span {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+.week-plan-tab[aria-selected="true"] {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+}
+.week-plan-hint {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+.week-plan-hint .lucide {
+    width: 13px;
+    height: 13px;
+    vertical-align: -2px;
+    color: var(--accent-primary);
+}
+.week-plan-search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 11px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-base);
+}
+.week-plan-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    max-height: min(46vh, 420px);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+}
+.week-plan-row + .week-plan-row {
+    border-top: 1px solid color-mix(in srgb, var(--border-default) 60%, transparent);
+}
+.week-plan-row label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+.week-plan-row.is-picked {
+    background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+}
+.week-plan-row input:disabled + .week-plan-row-title {
+    color: var(--text-muted);
+}
+.week-plan-row-title {
+    font-size: var(--fs-base);
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.week-plan-row-meta {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.week-plan-empty {
+    padding: 12px;
+    font-size: var(--fs-base);
+    color: var(--text-muted);
+}
+.week-plan-count {
+    margin-right: auto;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}

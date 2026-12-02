@@ -39,6 +39,7 @@ app.use(require("./server/routes/search"));
 app.use(require("./server/routes/favicons"));
 app.use(require("./server/routes/import-export"));
 app.use(require("./server/routes/push"));
+app.use(require("./server/routes/week-plan"));
 
 app.listen(PORT, HOST, () => {
     scheduleWeeklyExport();

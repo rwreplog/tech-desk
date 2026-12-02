@@ -99,6 +99,7 @@ export function cardSignature(card, column) {
         card.Links,
         card.Pinned,
         card.Today,
+        card.Focus,
         card.IsBlocker,
         card.IsParked,
         card.SnoozeUntil,
@@ -131,6 +132,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
     const daysInColumn = Math.floor(ageMs / DAY_MS);
     const isPinned = truthy(card.Pinned);
     const isToday = truthy(card.Today);
+    const isFocus = truthy(card.Focus);
     const isBlocker = truthy(card.IsBlocker);
     const isAging = daysInColumn >= 7 && !done && !isParked;
     const isStale = daysInColumn >= 14 && !done && !isParked;
@@ -162,6 +164,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         isStale && "stale",
         isPinned && "pinned",
         isToday && "card--today",
+        isFocus && "card--focus",
         isBlocker && "blocker",
         isParked && "parked",
         hasNotes && "card--has-notes",
@@ -186,6 +189,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         "completed-at": card.CompletedAt || "",
         pinned: isPinned ? "1" : "",
         today: isToday ? "1" : "",
+        focus: isFocus ? "1" : "",
         blocker: isBlocker ? "1" : "",
         parked: isParked ? "1" : "",
         "parked-at": card.ParkedAt || "",
@@ -261,7 +265,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         </div>
         <div class="card-header">
             <div class="card-title-row">
-                ${isToday ? `<span class="card-today-mark" title="Planned for today" aria-label="Planned for today"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></span>` : ""}<strong class="card-title-text">${esc(card.Title)}</strong>
+                ${isFocus ? `<span class="card-focus-mark" title="In this week's focus" aria-label="In this week's focus"><i data-lucide="target" class="icon-sm" aria-hidden="true"></i></span>` : ""}${isToday ? `<span class="card-today-mark" title="Planned for today" aria-label="Planned for today"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></span>` : ""}<strong class="card-title-text">${esc(card.Title)}</strong>
                 ${subtasks.length && !done ? subtaskRingHtml(completed, subtasks.length) : ""}
                 <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}" title="${priority} priority">${priority}</span></div>
             </div>

@@ -1187,6 +1187,16 @@
 .card.minimized .today-btn {
     display: none;
 }
+.card-focus-mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-right: 5px;
+    color: var(--accent-primary);
+}
+.card-focus-mark .lucide {
+    width: 14px;
+    height: 14px;
+}
 .card-today-mark {
     display: inline-flex;
     flex-shrink: 0;
@@ -1197,10 +1207,10 @@
     width: 14px;
     height: 14px;
 }
-.card:not(.minimized) .card-title-row:has(.card-today-mark) {
+.card:not(.minimized) .card-title-row:has(.card-today-mark, .card-focus-mark) {
     justify-content: flex-start;
 }
-.card:not(.minimized) .card-title-row:has(.card-today-mark) .card-title-badges {
+.card:not(.minimized) .card-title-row:has(.card-today-mark, .card-focus-mark) .card-title-badges {
     margin-left: auto;
 }
 /* Room for the hover corner buttons: minimize + today (+ focus timer on in-progress cards) */

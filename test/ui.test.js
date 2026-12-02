@@ -271,3 +271,26 @@ test("card history: the editor's History section shows what happened", async (t)
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("week plan: choose this week's focus in Review; cards get a target on the board", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/create", { title: "Focus pick", status: "To Do" });
+    const { page, errors } = await openDesk(browser, base, { hash: "review/week" });
+    await waitFor(page, () => document.getElementById("reviewPlanThisBtn")?.offsetParent);
+    await page.click("#reviewPlanThisBtn");
+    await waitFor(page, () => document.getElementById("weekPlanModal").classList.contains("open"));
+    await page.type("#weekPlanSearch", "Focus pick");
+    await page.click("#weekPlanList input[type=checkbox]");
+    assert.equal(await page.$eval("#weekPlanCount", (e) => e.textContent), "1 of 5 chosen");
+    await page.click("#weekPlanSave");
+    const listed = await waitFor(page, () => document.querySelector("#reviewFocusList .productivity-item__text")?.textContent);
+    assert.equal(listed, "Focus pick");
+    assert.equal(await page.$eval("#reviewFocusProgress", (e) => e.textContent), "0 of 1 done");
+    await page.goto(base + "/", { waitUntil: "networkidle0" });
+    await page.evaluate(() => localStorage.setItem("kanban-primary-view", "board"));
+    await page.goto(base + "/#board", { waitUntil: "networkidle0" });
+    assert.ok(await waitFor(page, () => !!document.querySelector('.card[data-title="Focus pick"] .card-focus-mark')));
+    await http.post("/week-plan", { week: "this", cardIds: [] });
+    assert.deepEqual(errors, []);
+    await page.close();
+});

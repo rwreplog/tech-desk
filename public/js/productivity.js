@@ -290,6 +290,10 @@ export function initProductivity() {
         }
         currentReviewData = data;
         setReviewWeekRangeLabel(data.weekStart, data.weekEnd);
+        void import("./week-plan.js").then((m) => {
+            m.initWeekPlan();
+            return m.loadWeekFocus();
+        });
 
         document.getElementById("reviewCompleted").textContent = data.completedThisWeek.length;
         document.getElementById("reviewQuickWins").textContent = data.quickWinsThisWeek.length;
