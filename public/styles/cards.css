@@ -767,8 +767,8 @@
 @media (min-width: 769px) and (not (pointer: coarse)) {
     .card-move-btns {
         position: absolute;
-        right: 10px;
-        bottom: -11px;
+        right: 8px;
+        bottom: 6px;
         z-index: 12;
         margin: 0;
         pointer-events: none;
@@ -1231,11 +1231,17 @@
     color: color-mix(in srgb, var(--label-color, currentColor) var(--label-ink-mix), var(--label-ink)) !important;
 }
 
-/* With a mouse, a card's hover buttons sit on its top edge (and Previous / Next on its bottom edge), so
-   titles get the full width and nothing covers the checklist count or priority dot */
+/* With a mouse, a card's hover buttons sit inside its top corner (Previous / Next in the bottom one). No room
+   is reserved for them: titles get the full width, and the checklist count and priority dot step aside on hover */
 @media (min-width: 769px) and (not (pointer: coarse)) {
+    .card:not(.minimized) {
+        min-height: 60px; /* both rows of buttons fit on a title-only card */
+    }
+    .card:not(.minimized):hover .card-title-row :is(.card-title-badges, .subtask-progress-ring) {
+        opacity: 0;
+    }
     .card:not(.minimized) :is(.minimize-btn, .today-btn, .focus-timer-btn) {
-        top: -12px;
+        top: 6px;
         width: 24px;
         height: 24px;
         border: 1px solid var(--border-default);
@@ -1243,16 +1249,16 @@
         box-shadow: var(--shadow-sm);
     }
     .card:not(.minimized) .minimize-btn {
-        right: 10px;
+        right: 8px;
     }
     .card:not(.minimized) .today-btn {
-        right: 38px;
+        right: 35px;
     }
     .card--doing:not(.minimized) .focus-timer-btn {
-        right: 38px;
+        right: 35px;
     }
     .card--doing:not(.minimized) .today-btn {
-        right: 66px;
+        right: 62px;
     }
     .card:not(.minimized) :is(.minimize-btn, .today-btn, .focus-timer-btn):hover {
         background: var(--bg-surface-hover);
