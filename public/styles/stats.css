@@ -46,7 +46,7 @@
 }
 .stats-header h3 {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -106,7 +106,7 @@
     flex-shrink: 0;
 }
 .stats-busy-label {
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--text-muted);
 }
@@ -140,7 +140,7 @@
 }
 
 .stat-pill__value {
-    font-size: 1rem;
+    font-size: var(--fs-lg);
     font-weight: 650;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
@@ -152,7 +152,7 @@
 }
 
 .stat-pill__label {
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     color: var(--text-muted);
     white-space: nowrap;
 }
@@ -171,7 +171,7 @@
 
 .stats-snapshot-progress__value {
     flex: 0 0 auto;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
@@ -260,11 +260,11 @@
 }
 
 .stats-dash-layout--compact .stats-dash-card__title {
-    font-size: 0.66rem;
+    font-size: var(--fs-2xs);
 }
 
 .stats-dash-layout--compact .stats-dash-card__lead {
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     text-align: right;
     white-space: nowrap;
     overflow: hidden;
@@ -286,7 +286,7 @@
 
 .stats-dash-layout--compact .burndown-legend {
     margin-bottom: 0;
-    font-size: 0.6rem;
+    font-size: var(--fs-2xs);
 }
 
 .stats-dash-layout--compact .activity-heatmap-grid {
@@ -343,7 +343,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -351,7 +351,7 @@
 
 .stats-dash-card__lead {
     margin: 0;
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     color: var(--text-muted);
     line-height: 1.4;
 }
@@ -451,7 +451,7 @@
     background: var(--bg-inset);
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
     transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
@@ -491,7 +491,7 @@
     z-index: 2;
 }
 .label-mix-strip-seg-inner {
-    font-size: 0.64rem;
+    font-size: var(--fs-2xs);
     font-weight: 700;
     color: inherit;
     white-space: nowrap;
@@ -510,7 +510,7 @@
 }
 .label-mix-empty-msg {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
     text-align: center;
     padding: 12px 8px;
@@ -534,7 +534,7 @@
     flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 4px;
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     color: var(--text-secondary);
 }
 
@@ -599,12 +599,12 @@
     flex-direction: column;
     gap: 2px;
     margin-bottom: 8px;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
 }
 
 .burndown-detail-head strong {
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
     color: var(--text-primary);
 }
 
@@ -617,7 +617,7 @@
 .burndown-detail-label {
     display: block;
     margin-bottom: 4px;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-secondary);
@@ -626,14 +626,14 @@
 .burndown-detail-list {
     margin: 0;
     padding: 0 0 0 14px;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     line-height: 1.35;
     color: var(--text-primary);
 }
 
 .burndown-detail-empty {
     margin: 0;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
 }
 
@@ -690,9 +690,9 @@
 }
 
 .burndown-day-label {
-    font-size: 0.58rem;
+    font-size: var(--fs-2xs);
     color: var(--text-muted);
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
@@ -704,7 +704,7 @@
     margin: 0;
     padding: 16px 8px;
     text-align: center;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
 }
 
@@ -756,12 +756,12 @@
     flex-direction: column;
     gap: 2px;
     margin-bottom: 8px;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
 }
 
 .chart-detail-head strong {
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
     color: var(--text-primary);
 }
 
@@ -774,7 +774,7 @@
 .chart-detail-label {
     display: block;
     margin-bottom: 4px;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-secondary);
@@ -791,14 +791,14 @@
 .chart-detail-list {
     margin: 0;
     padding: 0 0 0 14px;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     line-height: 1.35;
     color: var(--text-primary);
 }
 
 .chart-detail-empty {
     margin: 0;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
 }
 
@@ -847,7 +847,7 @@
     margin: 0;
     padding: 16px 8px;
     text-align: center;
-    font-size: 0.75rem;
+    font-size: var(--fs-sm);
     color: var(--text-muted);
 }
 
@@ -863,10 +863,72 @@
 }
 
 /* Who's-out strip inside the dashboard (was a full-width band above every workspace) */
+/* On the board it's one plain line, like the stats under it: names and dates as text, no chips or tint */
 .stats-panel .workspace-pto-strip--dashboard {
     width: auto;
-    margin: 0 0 8px;
-    border: 1px solid color-mix(in srgb, var(--accent-info) 22%, var(--border-default));
-    border-radius: var(--radius-md);
-    overflow: hidden;
+    margin: 0 0 6px;
+    border: none;
+    background: none;
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__hit {
+    padding: 2px 0;
+    border-radius: var(--radius-sm);
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__hit:hover {
+    background: none;
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__hit:hover .workspace-pto-strip__chip-name {
+    text-decoration: underline;
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__lead {
+    width: auto;
+    height: auto;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__label,
+.workspace-pto-strip--dashboard .workspace-pto-strip__group .workspace-pto-strip__label {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: var(--fs-base);
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__chips {
+    gap: 4px 14px;
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__chip {
+    gap: 6px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    font-size: var(--fs-base);
+    font-weight: 500;
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__chip::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--pto-chip-color, var(--text-muted));
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__chip--more::before {
+    display: none;
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__chip .workspace-pto-strip__chip-when {
+    padding: 0;
+    background: none;
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    color: var(--text-muted);
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__chip--event-release::before {
+    background: var(--accent-success);
+}
+.workspace-pto-strip--dashboard .workspace-pto-strip__chip--event-holiday::before,
+.workspace-pto-strip--dashboard .workspace-pto-strip__chip--holiday::before {
+    background: var(--accent-warning, #c9872a);
 }

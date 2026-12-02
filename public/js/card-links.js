@@ -129,6 +129,17 @@ export function collectCardLinkUrls(linksField, clickUpLink = "") {
     return urls;
 }
 
+/** Favicon (via /favicon/:domain, with the link-icon fallback) and the bare host name for any URL. */
+export function linkFaviconAndHost(url) {
+    let host = "";
+    try {
+        host = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? url : `https://${url}`).hostname;
+    } catch {
+        /* not a URL */
+    }
+    return { faviconHtml: cardLinkFaviconMarkup(escapeAttr(host)), host: host.replace(/^www\./, "") };
+}
+
 export function buildCardLinksHtml(linksField, clickUpLink = "") {
     const urls = collectCardLinkUrls(linksField, clickUpLink);
     if (urls.length === 0) return "";

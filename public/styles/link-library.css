@@ -29,23 +29,13 @@
 .link-library-dash {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px 14px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--bg-inset) 55%, var(--bg-surface));
-}
-
-.link-library-dash-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
-    gap: 8px;
+    gap: 6px;
 }
 
 .link-library-dash-hint,
 .link-library-dash .workspace-dash-lead {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
     line-height: 1.45;
 }
@@ -118,7 +108,7 @@
     border: 1px solid transparent;
     background: transparent;
     color: var(--text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -175,7 +165,7 @@
     border: 1px solid var(--border-default);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 0.85rem;
+    font-size: var(--fs-base);
 }
 
 .link-library-search:focus {
@@ -195,13 +185,13 @@
 .link-library-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8rem;
+    font-size: var(--fs-base);
 }
 
 .link-library-table thead th {
     text-align: left;
     padding: 10px 12px;
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-muted);
@@ -319,15 +309,38 @@
 }
 
 .link-library-title-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 600;
     color: var(--text-primary);
     text-decoration: none;
     word-break: break-word;
 }
 
-.link-library-title-link:hover {
+.link-library-title-link .card-link-favicon,
+.link-library-title-link .card-link-favicon-fallback {
+    width: 16px;
+    height: 16px;
+}
+
+.link-library-host {
+    font-weight: 400;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+
+.link-library-title-link:hover .link-library-title-text {
     color: var(--accent-primary);
     text-decoration: underline;
+}
+
+/* Hide Notes / Tags when no link in the list uses them */
+.link-library--no-notes .link-library-th-notes,
+.link-library--no-notes .link-library-td-notes,
+.link-library--no-tags .link-library-th-tags,
+.link-library--no-tags .link-library-td-tags {
+    display: none;
 }
 
 .link-library-title-link:focus-visible {
@@ -338,7 +351,7 @@
 
 .link-library-td-notes {
     color: var(--text-secondary);
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     line-height: 1.4;
     max-width: min(28rem, 36vw);
     vertical-align: middle;
@@ -358,7 +371,7 @@
 
 .link-library-td-tags {
     color: var(--text-secondary);
-    font-size: 0.76rem;
+    font-size: var(--fs-sm);
     max-width: 180px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -468,7 +481,7 @@
     }
 
     .link-library-table {
-        font-size: 0.75rem;
+        font-size: var(--fs-sm);
     }
 
     .link-library-td-notes {

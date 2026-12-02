@@ -1,6 +1,6 @@
 import { setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
-import { showToast, workspaceEmptyStateHtml } from "./ui.js";
+import { showToast } from "./ui.js";
 import { syncCalendarPresenceUi } from "./calendar-briefing.js";
 
 /** @type {object[]} */
@@ -1058,12 +1058,9 @@ function renderSidebarLists() {
     }
 }
 
-function calendarEmptyHtml(message, { icon = "calendar-off", hint = "" } = {}) {
-    return workspaceEmptyStateHtml({
-        icon,
-        messageHtml: escapeHtml(message),
-        hintHtml: hint ? escapeHtml(hint) : ""
-    });
+/** Side-panel lists: just the message, in muted text. */
+function calendarEmptyHtml(message) {
+    return `<p class="calendar-list-empty" role="status">${escapeHtml(message)}</p>`;
 }
 
 function renderListSection(listId, items, emptyMsg, isActive, emptyOpts = {}) {

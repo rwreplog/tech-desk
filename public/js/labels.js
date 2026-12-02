@@ -91,13 +91,15 @@ export function resolveColorForLabelName(palette, name) {
     return fallbackHexFromString(name);
 }
 
-export function labelInlineStyle(color, fallbackHex = "#6b7280") {
+/** Tinted chip style. `outline` is for pickers, where the border shows selection; chips on cards are fill-only. */
+export function labelInlineStyle(color, fallbackHex = "#6b7280", { outline = true } = {}) {
     const m = /^#?([0-9a-fA-F]{6})$/.exec(String(color || "").trim());
     const hex = m ? `#${m[1].toLowerCase()}` : fallbackHex;
     const n = parseInt(hex.slice(1), 16);
     const r = (n >> 16) & 255;
     const g = (n >> 8) & 255;
     const b = n & 255;
+    if (!outline) return `background:rgba(${r},${g},${b},0.14);color:${hex}`;
     return `background:rgba(${r},${g},${b},0.16);color:${hex};border:1px solid rgba(${r},${g},${b},0.38)`;
 }
 
@@ -135,7 +137,7 @@ export function buildCardLabelsHtml(labelsCsv) {
     const chips = list
         .map((name) => {
             const hex = resolveColorForLabelName(pal, name);
-            const style = labelInlineStyle(hex);
+            const style = labelInlineStyle(hex, undefined, { outline: false });
             return `<span class="card-label" data-label="${escapeAttr(name)}" style="${style}">${escapeHtml(name)}</span>`;
         })
         .join("");

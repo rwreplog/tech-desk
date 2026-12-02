@@ -51,7 +51,7 @@ export function labelChipStyle(color) {
     const r = (n >> 16) & 255;
     const g = (n >> 8) & 255;
     const b = n & 255;
-    return `background:rgba(${r},${g},${b},0.16);color:${hex};border:1px solid rgba(${r},${g},${b},0.38)`;
+    return `background:rgba(${r},${g},${b},0.14);color:${hex}`;
 }
 
 function paletteColor(palette, name) {
@@ -258,7 +258,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
             <div class="card-title-row">
                 <strong class="card-title-text">${esc(card.Title)}</strong>
                 ${subtasks.length && !done ? subtaskRingHtml(completed, subtasks.length) : ""}
-                <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}">${priority}</span></div>
+                <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}" title="${priority} priority">${priority}</span></div>
             </div>
         </div>
         <div class="card-content">
