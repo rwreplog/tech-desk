@@ -3,7 +3,7 @@
 <script>
 (function(){
 var t=localStorage.getItem('kanban-theme');if(t)document.documentElement.setAttribute('data-theme',t);
-var fp=localStorage.getItem('kanban-ui-font-scale-pct');if(fp){var p=parseInt(fp,10);if(!isNaN(p)&&p>=85&&p<=160)document.documentElement.style.setProperty('--ui-font-scale',String(p/100));}
+var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if(!isNaN(p)&&p>=85&&p<=160)document.documentElement.style.setProperty('--ui-font-scale',String(p/100));else document.documentElement.setAttribute('data-ui-scale','auto');
 })();
 </script>
 <head>
