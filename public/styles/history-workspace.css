@@ -599,10 +599,9 @@
 
 .history-archive-preview-label {
     display: block;
-    font-size: 0.62rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-muted);
 }
 

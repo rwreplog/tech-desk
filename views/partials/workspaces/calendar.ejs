@@ -2,28 +2,31 @@
     <div class="calendar-main">
         <div class="calendar-grid-panel">
             <div class="calendar-grid-toolbar">
-                <p class="calendar-range-label" id="calendarRangeLabel">—</p>
+                <div class="calendar-toolbar-left">
+                    <p class="calendar-range-label" id="calendarRangeLabel">—</p>
+                    <div class="calendar-grid-nav">
+                        <button type="button" class="calendar-nav-btn" id="calendarPrevBtn" title="Previous month" aria-label="Previous month"><i data-lucide="chevron-left" class="icon-sm"></i></button>
+                        <button type="button" class="calendar-nav-btn" id="calendarTodayBtn" title="Jump to current month">Today</button>
+                        <button type="button" class="calendar-nav-btn" id="calendarNextBtn" title="Next month" aria-label="Next month"><i data-lucide="chevron-right" class="icon-sm"></i></button>
+                    </div>
+                </div>
                 <div class="calendar-toolbar-right">
-                    <div class="calendar-head-actions workspace-toolbar-actions">
-                        <button type="button" class="workspace-toolbar-btn" id="calendarTeamBtn" title="Manage team roster"><i data-lucide="users" class="icon-sm"></i> Team</button>
-                        <button type="button" class="workspace-toolbar-btn" id="calendarSeedHolidaysBtn" title="Add US federal holidays for this year"><i data-lucide="flag" class="icon-sm"></i> US holidays</button>
-                    </div>
-                    <div class="calendar-filter-bar" role="group" aria-label="Months shown">
-                        <button type="button" class="calendar-filter-chip active" data-cal-months="1" title="Show 1 month">1 mo</button>
-                        <button type="button" class="calendar-filter-chip" data-cal-months="3" title="Show 3 months">3 mo</button>
-                        <button type="button" class="calendar-filter-chip" data-cal-months="4" title="Show 4 months">4 mo</button>
-                    </div>
                     <div class="calendar-filter-bar" role="group" aria-label="Calendar filters">
                         <button type="button" class="calendar-filter-chip active" data-cal-filter="all">All</button>
                         <button type="button" class="calendar-filter-chip" data-cal-filter="pto">PTO</button>
                         <button type="button" class="calendar-filter-chip" data-cal-filter="release">Releases</button>
                         <button type="button" class="calendar-filter-chip" data-cal-filter="holiday">Holidays</button>
                     </div>
-                    <div class="calendar-grid-nav">
-                    <button type="button" class="calendar-nav-btn" id="calendarTodayBtn" title="Jump to current month">Today</button>
-                    <button type="button" class="calendar-nav-btn" id="calendarPrevBtn" title="Previous month" aria-label="Previous month"><i data-lucide="chevron-left" class="icon-sm"></i></button>
-                    <button type="button" class="calendar-nav-btn" id="calendarNextBtn" title="Next month" aria-label="Next month"><i data-lucide="chevron-right" class="icon-sm"></i></button>
+                    <div class="calendar-filter-bar" role="group" aria-label="Months shown">
+                        <button type="button" class="calendar-filter-chip active" data-cal-months="1" title="Show 1 month">1 mo</button>
+                        <button type="button" class="calendar-filter-chip" data-cal-months="3" title="Show 3 months">3 mo</button>
+                        <button type="button" class="calendar-filter-chip" data-cal-months="4" title="Show 4 months">4 mo</button>
                     </div>
+                    <div class="calendar-head-actions workspace-toolbar-actions">
+                        <button type="button" class="workspace-toolbar-btn" id="calendarTeamBtn" title="Manage team roster"><i data-lucide="users" class="icon-sm"></i> Team</button>
+                        <button type="button" class="workspace-toolbar-btn" id="calendarSeedHolidaysBtn" title="Add US federal holidays for this year"><i data-lucide="flag" class="icon-sm"></i> US holidays</button>
+                    </div>
+                    <button type="button" class="calendar-add-btn" id="calendarAddEventBtn" aria-controls="calendarEventForm" aria-expanded="false"><i data-lucide="plus" class="icon-sm"></i> Add event</button>
                 </div>
             </div>
             <div class="calendar-grid-scroll">
@@ -31,8 +34,11 @@
             </div>
         </div>
         <aside class="calendar-sidebar" aria-label="Add events and PTO summary">
-            <form id="calendarEventForm" class="calendar-form-card">
-                <h3 class="calendar-form-title">Add to calendar</h3>
+            <form id="calendarEventForm" class="calendar-form-card" hidden>
+                <div class="calendar-form-head">
+                    <h3 class="calendar-form-title">Add to calendar</h3>
+                    <button type="button" class="modal-close icon-btn" id="calendarAddEventClose" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+                </div>
                 <div class="calendar-field calendar-field--full">
                     <span class="calendar-field-label" id="calendarEventTypeLabel">Type</span>
                     <div class="calendar-dd" id="calendarEventTypeDd" data-value="event" data-cal-type="event">

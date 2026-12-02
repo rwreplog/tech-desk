@@ -200,10 +200,14 @@ export function refreshColumnLabels() {
 }
 
 /** Local date for display; stored values are ISO timestamps (older rows may be locale strings). */
+/** Same short style as the card template: "Dec 2", with the year only when it isn't this year. */
 export function formatDisplayDate(raw) {
     if (!raw) return "";
     const d = new Date(raw);
-    return Number.isNaN(d.getTime()) ? String(raw) : d.toLocaleDateString();
+    if (Number.isNaN(d.getTime())) return String(raw);
+    const opts = { month: "short", day: "numeric" };
+    if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+    return d.toLocaleDateString(undefined, opts);
 }
 
 export function formatTime(seconds) {

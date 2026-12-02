@@ -1,7 +1,7 @@
 import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from './ui.js';
 import { logActivity, addXP } from './gamification.js';
 import { celebrateTaskComplete } from './completion-celebrations.js';
-import { rerenderCardInPlace } from './card-dom.js';
+import { rerenderCardInPlace, animateCardMove } from './card-dom.js';
 import { loadStats, updateCardCounts } from './stats.js';
 import { recordCardDeleteUndo } from './destructive-undo.js';
 import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from './utils.js';
@@ -90,7 +90,7 @@ async function moveCardTo(card, newStatus) {
         const destEmpty = targetContainer.querySelector('.empty-state');
         if (destEmpty) destEmpty.remove();
 
-        targetContainer.appendChild(card);
+        animateCardMove(card, () => targetContainer.appendChild(card));
         finalizeCardMove(card, newStatus, data);
         syncCardMinimizedForStatus(card, newStatus);
 

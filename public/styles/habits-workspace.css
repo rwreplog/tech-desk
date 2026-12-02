@@ -177,10 +177,9 @@
 }
 
 .habit-entry-label {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--text-muted);
 }
 

@@ -48,12 +48,8 @@ function initMobileNavigation() {
         tabsContainer = document.createElement("div");
         tabsContainer.className = "mobile-column-tabs";
 
-        const statsPanel = document.querySelector(".stats-panel");
-        if (statsPanel && statsPanel.nextSibling) {
-            statsPanel.parentNode.insertBefore(tabsContainer, statsPanel.nextSibling);
-        } else {
-            board.parentNode.insertBefore(tabsContainer, board);
-        }
+        // Directly above the cards (after the dashboard and the filter toolbar)
+        board.parentNode.insertBefore(tabsContainer, board);
 
         columns.forEach((col, idx) => {
             const columnName = col.dataset.column;

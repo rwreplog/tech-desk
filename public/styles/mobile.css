@@ -168,9 +168,7 @@
     }
     .navbar-left .greeting,
     .navbar-left .nav-divider,
-    .env-badge {
-        display: none;
-    }
+    
     .navbar-center {
         order: 10;
         flex: 1 1 100%;
@@ -187,7 +185,10 @@
     }
     .search-shortcut { display: none; }
     
-    /* Secondary navbar */
+    /* Secondary navbar: only the mini music player lives here now (filters moved into the board) */
+    .navbar-secondary:not(:has(.music-mini-mobile-host > :not([hidden]))) {
+        display: none;
+    }
     .navbar-secondary {
         padding: 6px 8px;
         gap: 6px;
@@ -304,10 +305,18 @@
         max-width: 64px;
     }
 
-    /* Stats panel */
+    /* Stats panel: collapsed on a phone is just the header and one line of numbers, so cards come first */
     .stats-panel {
         margin: 6px 10px;
         border-radius: var(--radius-md);
+    }
+    .stats-panel.collapsed .workspace-pto-strip--dashboard {
+        display: none !important;
+    }
+    .board-toolbar {
+        width: auto;
+        margin: 0 10px;
+        gap: 8px;
     }
     .table-view-container {
         margin: 6px 10px;

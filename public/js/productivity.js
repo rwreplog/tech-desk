@@ -24,6 +24,18 @@ function productivityEmptyHtml(message, { icon = "sparkles", cta = "" } = {}) {
     </li>`;
 }
 
+/** First load only: shimmer rows in lists that have never been filled, so the panel doesn't open blank. */
+function showListSkeletons(ids, rows = 2) {
+    const html = Array.from({ length: rows }, () => `<li class="productivity-skeleton" aria-hidden="true"><span class="loading-skeleton loading-skeleton--block"></span></li>`).join("");
+    for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && !el.dataset.loaded) {
+            el.innerHTML = html;
+            el.dataset.loaded = "1";
+        }
+    }
+}
+
 function productivityItemHtml({ text, meta = "", variant = "", icon = "circle", trailing = "" }) {
     const variantCls = variant ? ` productivity-item--${variant}` : "";
     return `<li class="productivity-item${variantCls}">
@@ -137,6 +149,7 @@ export function initProductivity() {
     }
 
     standupLoader = async () => {
+        showListSkeletons(["standupYesterday", "standupToday", "standupBlockers"]);
         try {
             const res = await fetch("/standup", { cache: "no-store" });
             const data = await res.json();
@@ -242,6 +255,7 @@ export function initProductivity() {
     let currentReviewData = null;
 
     weeklyReviewLoader = async () => {
+        showListSkeletons(["reviewQuickWinsList", "reviewCompletedList", "reviewInProgressList", "reviewAgingList", "reviewOverdueList"]);
         let data;
         try {
             const res = await fetch("/weekly-review", { cache: "no-store" });

@@ -1267,6 +1267,7 @@ async function submitEventForm(e) {
         setCalendarRangeValue(document.getElementById("calendarDatesPicker"), startDate, endDate);
         applyCreateEventTypePref();
         syncPersonSelect("calendarPersonSelect", "", { isCreate: true });
+        setAddFormOpen(false);
         await loadCalendarContent();
     } catch {
         showToast("Could not save event", "error");
@@ -1348,10 +1349,24 @@ async function seedHolidays() {
     }
 }
 
+/** The add form lives behind "Add event" so the month grid gets the room. */
+function setAddFormOpen(open) {
+    const form = document.getElementById("calendarEventForm");
+    const btn = document.getElementById("calendarAddEventBtn");
+    if (!form) return;
+    form.hidden = !open;
+    btn?.setAttribute("aria-expanded", open ? "true" : "false");
+    btn?.classList.toggle("active", open);
+    if (open) {
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        form.querySelector(".calendar-dd-trigger")?.focus({ preventScroll: true });
+    }
+}
+
 function prefillFormForDay(ymd) {
     setCalendarRangeValue(document.getElementById("calendarDatesPicker"), ymd, ymd);
     closeDayDetailModal();
-    document.getElementById("calendarEventForm")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setAddFormOpen(true);
 }
 
 export function initCalendarWorkspace() {
@@ -1422,6 +1437,10 @@ export function initCalendarWorkspace() {
     document.getElementById("calendarEventForm")?.addEventListener("submit", (e) => void submitEventForm(e));
     document.getElementById("calendarEventEditForm")?.addEventListener("submit", (e) => void submitEditForm(e));
 
+    document.getElementById("calendarAddEventBtn")?.addEventListener("click", () => {
+        setAddFormOpen(document.getElementById("calendarEventForm")?.hidden ?? true);
+    });
+    document.getElementById("calendarAddEventClose")?.addEventListener("click", () => setAddFormOpen(false));
     document.getElementById("calendarEventEditCancel")?.addEventListener("click", closeEditModal);
     document.getElementById("calendarEventEditCloseX")?.addEventListener("click", closeEditModal);
     document.getElementById("calendarDayDetailCloseX")?.addEventListener("click", closeDayDetailModal);

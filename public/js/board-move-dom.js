@@ -4,6 +4,7 @@ import { syncCardMinimizedForStatus } from "./cards.js";
 import { updateCardCounts } from "./stats.js";
 import { ensureBoardPrimaryView } from "./desk-files.js";
 import { isDoingStatus } from "./utils.js";
+import { animateCardMove } from "./card-dom.js";
 
 export const EMPTY_CONFIG = {
     "To Do": {
@@ -81,7 +82,7 @@ export function relocateCardToColumn(card, newStatus, options = {}) {
     if (!targetColumn) return false;
 
     targetColumn.querySelector(".empty-state")?.remove();
-    targetColumn.appendChild(card);
+    animateCardMove(card, () => targetColumn.appendChild(card));
     const completedAt = options.completedAt;
     finalizeCardMove(card, newStatus, {
         completedAt,

@@ -29,9 +29,19 @@ function localDay(ymd) {
     return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
-function shortDate(raw) {
-    const d = new Date(raw);
-    return Number.isNaN(d.getTime()) ? String(raw || "") : d.toLocaleDateString();
+/** "Dec 2" this year, "Dec 2, 2025" otherwise. */
+export function shortDate(raw, now = new Date()) {
+    const d = raw instanceof Date ? raw : new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw || "");
+    const opts = { month: "short", day: "numeric" };
+    if (d.getFullYear() !== now.getFullYear()) opts.year = "numeric";
+    return d.toLocaleDateString(undefined, opts);
+}
+
+/** Full date for tooltips: "Wednesday, December 2, 2026". */
+function longDate(raw) {
+    const d = raw instanceof Date ? raw : new Date(raw);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
 export function labelChipStyle(color) {
@@ -195,15 +205,16 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
     if (signals.length) meta.push(`<div class="card-signals" aria-label="Card status">${signals.join("")}</div>`);
     if (due && !done) {
         const cls = isOverdue ? "overdue" : isDueToday ? "due-today" : isDueTomorrow ? "due-tomorrow" : isDueSoon ? "due-soon" : "on-track";
-        const text = isDueToday ? "Due today" : isDueTomorrow ? "Due tomorrow" : `Due ${due.toLocaleDateString()}`;
-        meta.push(`<div class="due-date ${cls}">${esc(text)}</div>`);
+        const text = isDueToday ? "Due today" : isDueTomorrow ? "Due tomorrow" : `Due ${shortDate(due, now)}`;
+        meta.push(`<div class="due-date ${cls}" title="Due ${esc(longDate(due))}">${esc(text)}</div>`);
     }
     if (daysInColumn > 0 && !done) {
         meta.push(`<div class="time-in-column"><i data-lucide="clock" class="icon-sm"></i> ${daysInColumn}d in ${esc(columnName)}</div>`);
     }
-    if (card.CreatedAt) meta.push(`<div class="card-date"><i data-lucide="calendar-plus" class="icon-sm"></i> ${esc(shortDate(card.CreatedAt))}</div>`);
     if (card.CompletedAt) {
-        meta.push(`<div class="card-date completed-date"><i data-lucide="check-circle" class="icon-sm"></i> ${esc(shortDate(card.CompletedAt))}</div>`);
+        meta.push(`<div class="card-date completed-date" title="Completed ${esc(longDate(card.CompletedAt))}"><i data-lucide="check-circle" class="icon-sm"></i> ${esc(shortDate(card.CompletedAt, now))}</div>`);
+    } else if (card.CreatedAt) {
+        meta.push(`<div class="card-date" title="Added ${esc(longDate(card.CreatedAt))}">Added ${esc(shortDate(card.CreatedAt, now))}</div>`);
     }
 
     const labelsHtml = labels.length
@@ -244,7 +255,6 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
             <button class="hidden card-action-btn delete-btn" title="Delete">×</button>
         </div>
         <div class="card-header">
-            ${doing ? `<div class="card-flow-cue card-flow-cue--doing" aria-label="In Doing column, in progress" title="In Doing — in progress"><i data-lucide="hammer" class="icon-sm" aria-hidden="true"></i><span>In progress</span></div>` : ""}
             <div class="card-title-row">
                 <strong class="card-title-text">${esc(card.Title)}</strong>
                 ${subtasks.length && !done ? subtaskRingHtml(completed, subtasks.length) : ""}

@@ -35,15 +35,10 @@
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
 }
-.column[data-kind="todo"] { 
-    border-top: 2px solid var(--column-todo);
-}
-.column[data-kind="doing"] { 
-    border-top: 2px solid var(--column-doing);
-}
-.column[data-kind="done"] { 
-    border-top: 2px solid var(--column-done);
-}
+/* The column's state colour lives on its header icon, not on borders */
+.column[data-kind="todo"] .column-header h2 > .lucide { color: var(--column-todo); }
+.column[data-kind="doing"] .column-header h2 > .lucide { color: var(--column-doing); }
+.column[data-kind="done"] .column-header h2 > .lucide { color: var(--column-done); }
 
 .column-header {
     display: flex;
@@ -64,14 +59,13 @@
 }
 .column-header h2 {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 600;
     display: flex;
     align-items: center;
     gap: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--text-secondary);
+    letter-spacing: 0;
+    color: var(--text-primary);
     flex-wrap: wrap;
     min-width: 0;
 }
@@ -166,6 +160,7 @@
     color: var(--column-done-text);
 }
 .cards { 
+    position: relative;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
@@ -201,13 +196,19 @@
     transform: translateY(0);
 }
 
+/* Floats over the top of the list so it takes no room when you're not dragging */
 .cards-drop-hint {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    width: max-content;
+    margin: 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    align-self: center;
-    margin: 8px auto 4px;
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 0.66rem;
@@ -373,10 +374,9 @@ body.kanban-dragging .empty-state {
     background: var(--bg-inset);
     border-bottom: 2px solid var(--border-default);
     color: var(--text-secondary);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0;
     white-space: nowrap;
     cursor: pointer;
     user-select: none;

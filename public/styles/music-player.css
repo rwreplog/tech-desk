@@ -272,10 +272,9 @@
 
 .music-player-hero-kicker {
     margin: 0;
-    font-size: 0.62rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-muted);
 }
 
@@ -608,10 +607,9 @@
 
 .music-player-library-heading {
     margin: 0;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-secondary);
 }
 
@@ -1164,10 +1162,9 @@
 
 .music-library-thead th {
     padding: 0.42rem 0.35rem 0.45rem;
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     text-align: left;
     color: var(--text-muted);
     border-bottom: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
@@ -1692,10 +1689,9 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
 
 .music-player-focus-head-title {
     margin: 0 0 0.35rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-secondary);
 }
 
@@ -1726,10 +1722,9 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
 
 .music-player-focus-kicker {
     margin: 0;
-    font-size: 0.58rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-muted);
 }
 

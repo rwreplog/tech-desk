@@ -277,6 +277,8 @@ function applyRichEditorFontScale(scale) {
 }
 
 function clampDeskEditorZoomPct(raw) {
+    // Nothing saved yet (null / "") means the default, not Number("") === 0 clamped to the minimum
+    if (raw == null || String(raw).trim() === "") return 100;
     const v = Math.round(Number(raw));
     if (!Number.isFinite(v)) return 100;
     return Math.min(EDITOR_ZOOM_MAX, Math.max(EDITOR_ZOOM_MIN, v));
@@ -438,6 +440,9 @@ async function mountOrRefreshRichEditor() {
         showToast("Rich editor could not load. Try refreshing the page.", "error");
         return;
     }
+    // The editor re-serializes the note while it loads and adds an empty trailing paragraph on focus;
+    // neither is an edit. Only a body that differs from what was loaded marks the note unsaved.
+    let baseline = null;
     richEditorHandle = mountDeskRichEditor({
         root: richRootEl,
         textarea: bodyInput,
@@ -445,13 +450,15 @@ async function mountOrRefreshRichEditor() {
         placeholder:
             "Write something worth keeping — meeting notes, specs, scratch ideas… (Ctrl+S to save)",
         onMarkdownChange: () => {
-            if (!currentId) return;
+            if (!currentId || baseline === null) return;
+            if (!dirty && bodyInput.value.trimEnd() === baseline) return;
             dirty = true;
             setSaveState("dirty");
             updateFooterStats();
             scheduleAutoSave();
         }
     });
+    baseline = bodyInput.value.trimEnd();
     if (richEditorHandle?.getEditor) {
         bindDeskRichToolbar(richEditorHandle.getEditor());
     }
@@ -1237,6 +1244,13 @@ export function initDeskFiles() {
         zoomRange.addEventListener("input", () => applyDeskEditorZoom(zoomRange.value));
     }
     document.getElementById("deskFilesZoomReset")?.addEventListener("click", () => applyDeskEditorZoom(100));
+    // The text column is narrower than the editor; a click in the margin still puts the cursor in the note
+    richRootEl?.addEventListener("mousedown", (e) => {
+        if (e.target === richRootEl && richEditorHandle) {
+            e.preventDefault();
+            richEditorHandle.getEditor?.().commands.focus("end");
+        }
+    });
 
     const KNOWN_VIEWS = ["board", "desk-files", "note-compare", "music", "link-library", "calendar", "review", "people", "focus-timer", "habits"];
     let initial = "board";
