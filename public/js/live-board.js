@@ -5,7 +5,7 @@
  * A round is skipped while you're dragging, typing in a card or have a dialog open.
  */
 import { cardSignature } from "./card-render.js";
-import { createCardElement, rerenderCardInPlace } from "./card-dom.js";
+import { createCardElement, rerenderCardInPlace, animateCardMove } from "./card-dom.js";
 import { applyInitialMinimizedForCard } from "./cards.js";
 import { syncSubtaskRingOnCard } from "./card-ui.js";
 import { syncCardSnoozeClass, refreshSnoozedBanner } from "./snooze.js";
@@ -63,7 +63,7 @@ export async function syncBoardNow({ force = false } = {}) {
                 continue;
             }
             const moved = card.closest(".cards") !== container;
-            if (moved) insertCard(container, card);
+            if (moved) animateCardMove(card, () => insertCard(container, card));
             if (moved || card.dataset.sig !== cardSignature(row, status)) {
                 rerenderCardInPlace(card, row, status);
                 touched.push(card);

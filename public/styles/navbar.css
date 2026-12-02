@@ -74,18 +74,6 @@
     letter-spacing: -0.01em;
     white-space: nowrap;
 }
-.env-badge {
-    font-size: 0.58rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 2px 6px;
-    background: var(--accent-primary-subtle);
-    color: var(--accent-primary);
-    border: 1px solid var(--accent-primary-subtle);
-    border-radius: var(--radius-sm);
-    white-space: nowrap;
-}
 
 .nav-divider {
     width: 1px;
@@ -336,16 +324,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     cursor: pointer;
 }
 
-/* The secondary bar holds board filters (desktop) — nothing to show elsewhere */
-@media (min-width: 769px) {
-    body[data-primary-view]:not([data-primary-view="board"]) .navbar-secondary {
-        display: none;
-    }
-    /* …and the shell reclaims the bar's height (83px = main row + secondary bar) */
-    body[data-primary-view]:not([data-primary-view="board"]) .app-shell {
-        height: calc(100vh - var(--navbar-main-height, 49px));
-    }
-}
 
 /* Icon buttons */
 .icon-btn {
@@ -369,7 +347,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 /* ---- App Shell Layout ---- */
 .app-shell {
     display: flex;
-    height: calc(100vh - 85px); /* navbar main row + secondary filter bar */
+    height: calc(100vh - 85px); /* phones: navbar main row + secondary bar (desktop below) */
     overflow: hidden;
 }
 .main-content {
@@ -445,8 +423,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     color: var(--text-secondary);
     font-size: 0.76rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: 0;
 }
 .side-nav-brand .lucide {
     color: var(--accent-primary);
@@ -745,10 +722,15 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     height: auto;
     box-sizing: border-box;
 }
-.navbar-secondary:has(.board-lens--planning) {
-    align-items: stretch;
-    padding-top: 6px;
-    padding-bottom: 8px;
+/* Board filters live in the board toolbar; on desktop this bar has nothing left to show,
+   and the shell takes the full height under the main row */
+@media (min-width: 769px) {
+    .navbar-secondary {
+        display: none;
+    }
+    .app-shell {
+        height: calc(100vh - var(--navbar-main-height, 49px));
+    }
 }
 .navbar-secondary-left {
     display: flex;
@@ -756,9 +738,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     gap: 8px;
     flex: 1;
     min-width: 0;
-}
-.navbar-secondary:has(.board-lens--planning) .navbar-secondary-left {
-    align-items: stretch;
 }
 body:not([data-primary-view="board"]) .navbar-secondary-left {
     display: none;
@@ -810,10 +789,9 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
 }
 
 .filter-label {
-    font-size: 0.62rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0;
     color: var(--text-muted);
     white-space: nowrap;
 }

@@ -201,13 +201,13 @@ function populateEndOfDayModal() {
     const modal = document.getElementById("endOfDayModal");
     if (!modal) return;
 
-    const t = (id) => document.getElementById(id)?.textContent?.trim() || "—";
+    const t = (kind) => String(document.querySelectorAll(`.board .cards[data-kind="${kind}"] .card`).length);
     const elTodo = modal.querySelector("[data-eod-stat='todo']");
     const elDoing = modal.querySelector("[data-eod-stat='doing']");
     const elDone = modal.querySelector("[data-eod-stat='done']");
-    if (elTodo) elTodo.textContent = t("statToDo");
-    if (elDoing) elDoing.textContent = t("statDoing");
-    if (elDone) elDone.textContent = t("statDone");
+    if (elTodo) elTodo.textContent = t("todo");
+    if (elDoing) elDoing.textContent = t("doing");
+    if (elDone) elDone.textContent = t("done");
 
     const hour = typeof userProfile.endOfDayPromptHour === "number" ? userProfile.endOfDayPromptHour : 17;
     const sub = modal.querySelector("[data-eod-hour-label]");

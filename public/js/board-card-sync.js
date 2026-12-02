@@ -44,7 +44,7 @@ export function finalizeCardMove(card, newStatus, moveData = {}) {
 
 /**
  * Refresh column-specific card DOM after status changes without a full reload.
- * (Border color follows the parent `.column` automatically; class names and optional blocks do not.)
+ * (Class names and optional blocks follow the new column; the rest of the card is unchanged.)
  * @param {HTMLElement} card
  * @param {string} newStatus - "To Do" | "Doing" | "Done"
  */
@@ -58,22 +58,6 @@ export function syncCardDomAfterStatusChange(card, newStatus) {
     card.classList.toggle("stale", !isParked && dayCount >= 14 && notDone);
     card.classList.toggle("card--doing", isDoingStatus(newStatus));
 
-    const header = card.querySelector(".card-header");
-    const titleRow = card.querySelector(".card-title-row");
-    const existingCue = header?.querySelector(".card-flow-cue--doing");
-    if (isDoingStatus(newStatus) && header && titleRow && !existingCue) {
-        const div = document.createElement("div");
-        div.className = "card-flow-cue card-flow-cue--doing";
-        div.setAttribute("aria-label", "In Doing column, in progress");
-        div.title = "In Doing — in progress";
-        div.innerHTML =
-            '<i data-lucide="hammer" class="icon-sm" aria-hidden="true"></i><span>In progress</span>';
-        header.insertBefore(div, titleRow);
-        if (typeof lucide !== "undefined") lucide.createIcons({ node: div });
-    } else if (!isDoingStatus(newStatus) && existingCue) {
-        existingCue.remove();
-    }
-
     const order = columnKeys();
     const colIdx = order.indexOf(newStatus);
     const prevBtn = card.querySelector('.move-btn[data-direction="prev"]');
@@ -84,7 +68,7 @@ export function syncCardDomAfterStatusChange(card, newStatus) {
     const subtasksEl = card.querySelector(".card-content .subtasks");
     if (subtasksEl) subtasksEl.hidden = newStatus === "Done";
 
-    card.querySelectorAll(".card-meta-strip .due-date").forEach((el) => {
+    card.querySelectorAll(".card-meta-strip .due-date, .card-meta-strip .card-date:not(.completed-date)").forEach((el) => {
         el.hidden = newStatus === "Done";
     });
 

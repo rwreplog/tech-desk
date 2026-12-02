@@ -25,38 +25,21 @@
         </div>
         <div class="stats-snapshot-ribbon" aria-label="Board snapshot">
             <div class="stats-snapshot-metrics" id="statsSnapshotMetrics">
-                <div class="stat-pill" title="Cards in To Do or Doing (open work, not Done or Archive).">
+                <div class="stat-pill" title="Open cards: To Do and every in-progress column.">
                     <span class="stat-pill__value" id="statTotal">-</span>
-                    <span class="stat-pill__label">Active</span>
+                    <span class="stat-pill__label">active</span>
                 </div>
-                <div class="stat-pill" title="Cards in the To Do column.">
-                    <span class="stat-pill__value" id="statToDo">-</span>
-                    <span class="stat-pill__label" data-column-label="To Do"><%= (locals.columnLabels || {})["To Do"] || "To Do" %></span>
+                <div class="stat-pill stat-pill--warning" id="overdueCard" hidden title="Open cards with a due date before today.">
+                    <span class="stat-pill__value" id="statOverdue">-</span>
+                    <span class="stat-pill__label">overdue</span>
                 </div>
-                <% const _doingCols = (locals.columns || []).filter((c) => c.kind === "doing"); %>
-                <div class="stat-pill" title="Cards in progress (<%= _doingCols.map((c) => c.label).join(", ") || "no in-progress columns" %>).">
-                    <span class="stat-pill__value" id="statDoing">-</span>
-                    <span class="stat-pill__label"<%- _doingCols.length === 1 ? ` data-column-label="${_doingCols[0].key.replace(/"/g, "&quot;")}"` : "" %>><%= _doingCols.length === 1 ? _doingCols[0].label : "In progress" %></span>
-                </div>
-                <div class="stat-pill" title="Cards in the Done column.">
-                    <span class="stat-pill__value" id="statDone">-</span>
-                    <span class="stat-pill__label" data-column-label="Done"><%= (locals.columnLabels || {}).Done || "Done" %></span>
-                </div>
-                <div class="stat-pill" title="Tasks marked complete during the current calendar week.">
+                <div class="stat-pill" title="Cards completed during the current calendar week.">
                     <span class="stat-pill__value" id="statWeek">-</span>
-                    <span class="stat-pill__label">Week</span>
+                    <span class="stat-pill__label">done this week</span>
                 </div>
                 <div class="stat-pill" title="Average days from creation to completion (completed cards only).">
                     <span class="stat-pill__value" id="statAvg">-</span>
-                    <span class="stat-pill__label">Avg</span>
-                </div>
-                <div class="stat-pill" title="Cards in Archive status.">
-                    <span class="stat-pill__value" id="statArchived">-</span>
-                    <span class="stat-pill__label">Archived</span>
-                </div>
-                <div class="stat-pill stat-pill--warning" id="overdueCard" style="display:none;" title="To Do or Doing cards with a due date before today.">
-                    <span class="stat-pill__value" id="statOverdue">-</span>
-                    <span class="stat-pill__label">Overdue</span>
+                    <span class="stat-pill__label">avg days to done</span>
                 </div>
             </div>
             <div class="stats-snapshot-progress" title="Share of active work already in Done">
@@ -83,6 +66,42 @@
 
 
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- One toolbar above the columns: filters and modes on the left, board display on the right -->
+<div class="board-toolbar" id="boardToolbar">
+    <div class="board-lens" id="boardLens" role="toolbar" aria-label="Board filters and modes">
+        <div class="board-lens-scroll">
+            <div class="board-lens-chips" role="group" aria-label="Filters">
+                <button type="button" class="filter-btn" data-filter="overdue"><i data-lucide="alert-triangle" class="icon-sm"></i> Overdue</button>
+                <button type="button" class="filter-btn" data-filter="high"><i data-lucide="flame" class="icon-sm"></i> High</button>
+                <button type="button" class="filter-btn" data-filter="due-week"><i data-lucide="calendar" class="icon-sm"></i> Due this week</button>
+                <button type="button" class="filter-btn" data-filter="due-today"><i data-lucide="map-pin" class="icon-sm"></i> Due today</button>
+                <button type="button" class="filter-btn" data-filter="doing-aging" title="Cards in Doing 7+ days (orange) or 14+ days (red)"><i data-lucide="timer" class="icon-sm"></i> Aging in Doing</button>
+            </div>
+            <span class="board-lens-sep" id="boardLensModeSep" aria-hidden="true"></span>
+            <div class="board-lens-chips board-lens-chips--modes hidden" id="boardModeGroup" role="group" aria-label="Board mode">
+                <button type="button" class="filter-btn board-mode-btn" data-board-mode="deep-work" title="Hide stats and dim Done"><i data-lucide="moon" class="icon-sm"></i> Deep</button>
+                <button type="button" class="filter-btn board-mode-btn" data-board-mode="planning" title="Hide Done and surface planning tools"><i data-lucide="map" class="icon-sm"></i> Plan</button>
+            </div>
+            <div class="board-lens-context" id="boardLensContext" hidden>
+                <span class="board-lens-sep" aria-hidden="true"></span>
+                <div id="planningPanel" class="board-lens-detail planning-panel" hidden role="region" aria-label="Planning shortcuts">
+                    <div class="planning-panel-actions">
+                        <button type="button" class="planning-panel-btn" id="planningModeAddBtn"><i data-lucide="plus" class="icon-sm"></i> Add card</button>
+                        <button type="button" class="planning-panel-btn" id="manageTemplatesBtn"><i data-lucide="layout-template" class="icon-sm"></i> Templates</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="navbar-board-view-tools" aria-label="Board display">
+        <div class="view-toggle">
+            <button id="viewNormal" class="active" type="button" title="Board view" aria-label="Board view"><i data-lucide="rows-3" class="icon-sm"></i></button>
+            <button id="viewCompact" type="button" title="Collapse all cards" aria-label="Collapse all cards"><i data-lucide="chevrons-down-up" class="icon-sm"></i></button>
+            <button id="viewTable" type="button" title="Table view" aria-label="Table view"><i data-lucide="table" class="icon-sm"></i></button>
         </div>
     </div>
 </div>

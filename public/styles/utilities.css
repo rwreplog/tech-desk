@@ -426,10 +426,9 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 
 .kbd-legend-group-title {
     margin: 0 0 8px;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0;
     color: var(--text-muted);
 }
 
@@ -470,21 +469,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     background: var(--bg-elevated);
 }
 
-.kbd-legend-swatch--todo {
-    border-left-color: var(--column-todo);
-}
-
-.kbd-legend-swatch--doing {
-    border-left-color: var(--column-doing);
-    border-left-width: 4px;
-    box-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--column-doing) 28%, transparent);
-}
-
-.kbd-legend-swatch--done {
-    border-left-color: var(--column-done);
-    opacity: 0.72;
-}
-
 .kbd-legend-swatch--aging {
     border-left-color: var(--accent-orange) !important;
     background: var(--accent-orange-subtle);
@@ -509,7 +493,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 }
 
 .kbd-legend-swatch--pinned {
-    border-left-color: var(--column-todo);
     background: var(--bg-inset);
     border-color: var(--border-hover);
 }
@@ -573,14 +556,14 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 @media (max-width: 1400px) {
     .column { min-width: 260px; max-width: 350px; }
     .board { max-width: calc(3 * 350px + 2 * 16px + 32px); }
-    .stats-panel { max-width: calc(3 * 350px + 2 * 16px); }
+    .stats-panel, .board-toolbar { max-width: calc(3 * 350px + 2 * 16px); }
     .table-view-container { max-width: calc(3 * 350px + 2 * 16px); }
 }
 
 @media (max-width: 1100px) {
     .board { padding: 12px; gap: 12px; max-width: none; }
     .column { min-width: 240px; max-width: 320px; }
-    .stats-panel { max-width: calc(3 * 320px + 2 * 12px); }
+    .stats-panel, .board-toolbar { max-width: calc(3 * 320px + 2 * 12px); }
     .table-view-container { max-width: calc(3 * 320px + 2 * 12px); }
     .navbar-left .greeting { display: none; }
     .navbar-left .nav-divider:last-of-type { display: none; }
@@ -590,12 +573,12 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 @media (max-width: 900px) {
     .board { padding: 10px; gap: 10px; max-width: none; flex-wrap: wrap; }
     .column { min-width: 220px; max-width: none; }
-    .stats-panel { max-width: none; width: calc(100% - 20px); }
+    .stats-panel, .board-toolbar { max-width: none; width: calc(100% - 20px); }
     .table-view-container { max-width: none; width: calc(100% - 20px); }
         .stat-card { padding: 8px; }
         .navbar-main { flex-wrap: wrap; height: auto; padding: 8px 0; gap: 8px; }
     .navbar-center { flex: 1 1 100%; order: 3; max-width: none; }
-    .env-badge { display: none; }
+    
     .navbar-left .greeting { display: none; }
     .navbar-left .nav-divider { display: none; }
     .nav-xp-card { padding: 7px 8px 8px; }
@@ -608,7 +591,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 @media (min-width: 1600px) {
     .column { max-width: 480px; }
     .board { gap: 20px; padding: 18px 24px; max-width: calc(3 * 480px + 2 * 20px + 48px); }
-    .stats-panel { max-width: calc(3 * 480px + 2 * 20px); }
+    .stats-panel, .board-toolbar { max-width: calc(3 * 480px + 2 * 20px); }
     .table-view-container { max-width: calc(3 * 480px + 2 * 20px); }
 }
 
@@ -616,7 +599,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 @media (min-width: 1920px) {
     .column { max-width: 560px; min-width: 340px; }
     .board { gap: 24px; padding: 20px 32px; max-width: calc(3 * 560px + 2 * 24px + 64px); }
-    .stats-panel { max-width: calc(3 * 560px + 2 * 24px); }
+    .stats-panel, .board-toolbar { max-width: calc(3 * 560px + 2 * 24px); }
     .table-view-container { max-width: calc(3 * 560px + 2 * 24px); }
     .card-detail-modal { max-width: 720px; }
 }
@@ -625,7 +608,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 @media (min-width: 2400px) {
     .column { max-width: 640px; min-width: 400px; }
     .board { gap: 28px; padding: 24px 40px; max-width: calc(3 * 640px + 2 * 28px + 80px); }
-    .stats-panel { max-width: calc(3 * 640px + 2 * 28px); }
+    .stats-panel, .board-toolbar { max-width: calc(3 * 640px + 2 * 28px); }
     .table-view-container { max-width: calc(3 * 640px + 2 * 28px); }
 }
 

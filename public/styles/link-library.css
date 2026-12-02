@@ -201,10 +201,9 @@
 .link-library-table thead th {
     text-align: left;
     padding: 10px 12px;
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-muted);
     background: var(--bg-inset);
     border-bottom: 1px solid var(--border-default);

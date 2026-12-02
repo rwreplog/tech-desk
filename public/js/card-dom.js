@@ -46,3 +46,24 @@ export function rerenderCardInPlace(card, row, column) {
     card.innerHTML = fresh.innerHTML;
     return card;
 }
+
+/**
+ * Moves a card in the DOM (via `mutate`) and glides it from its old position to the new one.
+ * No animation for reduced motion or when the card wasn't visible before.
+ * @param {HTMLElement} card
+ * @param {() => void} mutate
+ */
+export function animateCardMove(card, mutate) {
+    const before = card.getBoundingClientRect();
+    mutate();
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !before.width || typeof card.animate !== "function") return;
+    const after = card.getBoundingClientRect();
+    const dx = before.left - after.left;
+    const dy = before.top - after.top;
+    if (!dx && !dy) return;
+    card.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0.85 }, { transform: "none", opacity: 1 }],
+        { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+    );
+}

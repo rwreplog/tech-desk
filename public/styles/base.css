@@ -491,6 +491,16 @@ body {
     to { opacity: 1; }
 }
 
+/* Switching views: the incoming workspace fades in (opacity only, so sticky/fixed children are unaffected;
+   reduced-motion users get none of this via the global rule) */
+.main-content > [id$="Workspace"]:not([hidden]) {
+    animation: viewFadeIn 0.16s ease-out;
+}
+@keyframes viewFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     body { animation: none; }
@@ -727,10 +737,9 @@ p {
 }
 .context-group-label {
     padding: 6px 10px 3px;
-    font-size: 0.6rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0;
     color: var(--text-muted);
 }
 .context-item {

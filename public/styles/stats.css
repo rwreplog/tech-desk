@@ -15,6 +15,20 @@
     overflow: hidden;
     animation: columnFadeIn 0.35s ease-out forwards;
 }
+/* Filters, modes and view switcher: one row between the dashboard and the columns */
+.board-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: calc(3 * 400px + 2 * var(--space-4, 16px) + 2 * var(--space-4, 16px));
+    width: calc(100% - 2 * var(--space-4, 16px));
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+.board-toolbar .navbar-board-view-tools {
+    margin-left: auto;
+}
+
 .stats-header {
     display: flex;
     align-items: center;
@@ -35,8 +49,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -97,61 +110,41 @@
     font-weight: 500;
     color: var(--text-muted);
 }
-/* ---- Snapshot ribbon (always visible) ---- */
+/* ---- Snapshot line (always visible): a few numbers inline, progress on the right ---- */
 .stats-snapshot-ribbon {
     display: flex;
-    align-items: stretch;
-    gap: 10px;
+    align-items: center;
+    gap: 16px;
     min-width: 0;
 }
 
 .stats-snapshot-metrics {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 20px;
     flex: 1;
     min-width: 0;
 }
 
-.stats-snapshot-metrics--cols-7 {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-
 .stat-pill {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
     min-width: 0;
-    padding: 6px 4px;
     cursor: help;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
-.stat-pill:hover {
-    border-color: var(--border-hover);
-    background: color-mix(in srgb, var(--bg-surface-hover) 40%, var(--bg-inset));
+.stat-pill[hidden] {
+    display: none;
 }
-
-.stat-pill:nth-child(1) { border-top: 2px solid var(--accent-primary); }
-.stat-pill:nth-child(2) { border-top: 2px solid var(--column-todo); }
-.stat-pill:nth-child(3) { border-top: 2px solid var(--column-doing); }
-.stat-pill:nth-child(4) { border-top: 2px solid var(--column-done); }
-.stat-pill:nth-child(5) { border-top: 2px solid var(--accent-success); }
-.stat-pill:nth-child(6) { border-top: 2px solid var(--accent-info); }
-.stat-pill:nth-child(7) { border-top: 2px solid var(--accent-orange); }
-.stat-pill--warning { border-top: 2px solid var(--accent-danger); }
 
 .stat-pill__value {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--accent-primary);
-    font-family: var(--font-mono);
-    line-height: 1.1;
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
 }
 
 .stat-pill__value.updated {
@@ -159,77 +152,48 @@
 }
 
 .stat-pill__label {
-    font-size: 0.58rem;
-    color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    font-size: 0.8rem;
+    color: var(--text-muted);
     white-space: nowrap;
 }
 
-.stat-pill--warning .stat-pill__value {
+.stat-pill--warning .stat-pill__value,
+.stat-pill--warning .stat-pill__label {
     color: var(--accent-danger);
 }
 
 .stats-snapshot-progress {
-    flex: 0 0 118px;
+    flex: 0 0 180px;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    padding: 6px 10px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    background: var(--bg-inset);
+    align-items: center;
+    gap: 10px;
 }
 
 .stats-snapshot-progress__value {
-    font-size: 0.95rem;
-    font-weight: 700;
-    font-family: var(--font-mono);
-    color: var(--accent-primary);
-    line-height: 1;
-    text-align: center;
+    flex: 0 0 auto;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
 }
 
 .progress-bar--ribbon {
+    flex: 1;
     height: 6px;
     border-radius: 999px;
-    border: 1px solid var(--border-default);
+    border: none;
+    background: var(--bg-inset);
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 720px) {
     .stats-snapshot-ribbon {
         flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
     }
 
     .stats-snapshot-progress {
         flex: none;
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .stats-snapshot-progress__value {
-        flex: 0 0 auto;
-        min-width: 2.5rem;
-    }
-
-    .progress-bar--ribbon {
-        flex: 1;
-    }
-}
-
-@media (max-width: 720px) {
-    .stats-snapshot-metrics,
-    .stats-snapshot-metrics--cols-7 {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 420px) {
-    .stats-snapshot-metrics,
-    .stats-snapshot-metrics--cols-7 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -379,11 +343,10 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.72rem;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 600;
     color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
 }
 
 .stats-dash-card__lead {
@@ -654,10 +617,9 @@
 .burndown-detail-label {
     display: block;
     margin-bottom: 4px;
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-secondary);
 }
 
@@ -812,10 +774,9 @@
 .chart-detail-label {
     display: block;
     margin-bottom: 4px;
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-secondary);
 }
 
@@ -908,27 +869,4 @@
     border: 1px solid color-mix(in srgb, var(--accent-info) 22%, var(--border-default));
     border-radius: var(--radius-md);
     overflow: hidden;
-}
-
-/* Phones: the collapsed dashboard is one swipeable row of stats instead of a 4-row grid */
-@media (max-width: 768px) {
-    .stats-panel.collapsed .stats-snapshot-ribbon {
-        flex-direction: row;
-        align-items: stretch;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-    .stats-panel.collapsed .stats-snapshot-metrics {
-        display: flex;
-        flex: 0 0 auto;
-        flex-wrap: nowrap;
-        gap: 6px;
-    }
-    .stats-panel.collapsed .stats-snapshot-metrics .stat-pill {
-        flex: 0 0 auto;
-        min-width: 72px;
-    }
-    .stats-panel.collapsed .stats-snapshot-progress {
-        flex: 0 0 120px;
-    }
 }

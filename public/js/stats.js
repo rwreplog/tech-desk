@@ -3,7 +3,7 @@ import { openEditModal, openDeleteModal } from './cards.js';
 import { buildCardLabelsHtml, escapeAttr, escapeHtml, getLabelPalette, resolveColorForLabelName } from './labels.js';
 import { ensureBoardPrimaryView } from './desk-files.js';
 import { bumpCountIfChanged } from "./ambient-counts.js";
-import { isDoingStatus } from "./utils.js";
+import { isDoingStatus, formatDisplayDate } from "./utils.js";
 
 let activeFilter = null;
 let activeLabelFilter = null;
@@ -81,26 +81,16 @@ export async function loadStats() {
         let mix = buildLabelMixFromBoardDom();
         if (!mix) mix = { totalCards: 0, totalAssignments: 0, items: [] };
         renderLabelMix(mix);
-        syncMetricsGridColumnCount();
         return;
     }
     const stats = await res.json();
 
     animateStatValue(document.getElementById("statTotal"), stats.total);
-    animateStatValue(document.getElementById("statToDo"), stats.toDo);
-    animateStatValue(document.getElementById("statDoing"), stats.doing);
-    animateStatValue(document.getElementById("statDone"), stats.done);
     animateStatValue(document.getElementById("statWeek"), stats.completedThisWeek);
     animateStatValue(document.getElementById("statAvg"), stats.avgCompletionDays);
-    animateStatValue(document.getElementById("statArchived"), stats.archived || 0);
-
-    if (stats.overdue > 0) {
-        document.getElementById("overdueCard").style.display = "block";
-        animateStatValue(document.getElementById("statOverdue"), stats.overdue);
-    } else {
-        document.getElementById("overdueCard").style.display = "none";
-    }
-    syncMetricsGridColumnCount();
+    const overdueCard = document.getElementById("overdueCard");
+    if (overdueCard) overdueCard.hidden = !(stats.overdue > 0);
+    if (stats.overdue > 0) animateStatValue(document.getElementById("statOverdue"), stats.overdue);
 
     const total = stats.toDo + stats.doing + stats.done;
     const progress = total > 0 ? Math.round((stats.done / total) * 100) : 0;
@@ -388,15 +378,6 @@ function wireBurndownInteractivity(chart, popover, data) {
     chart.addEventListener("focusout", () => {
         hideBurndownPopover(popover);
     });
-}
-
-/** When #overdueCard is hidden, metrics ribbon uses 7 columns instead of 8. */
-function syncMetricsGridColumnCount() {
-    const grid = document.getElementById("statsSnapshotMetrics");
-    const overdue = document.getElementById("overdueCard");
-    if (!grid || !overdue) return;
-    const hidden = overdue.style.display === "none" || window.getComputedStyle(overdue).display === "none";
-    grid.classList.toggle("stats-snapshot-metrics--cols-7", hidden);
 }
 
 /** localStorage key kept stable so existing users keep their collapsed state. */
@@ -866,7 +847,6 @@ export function initStats() {
         clearBoardLabelFilter();
     });
 
-    syncMetricsGridColumnCount();
     initDashboardDetailsCollapse();
     updateFilterCounts();
 
@@ -1008,8 +988,8 @@ export function initStats() {
 
         tbody.innerHTML = rows.map(r => {
             const statusClass = statusMap[r.status] || (isDoingStatus(r.status) ? "doing" : "todo");
-            const dueDateStr = r.dueDate ? new Date(r.dueDate + "T00:00:00").toLocaleDateString() : "—";
-            const createdStr = r.created ? new Date(r.created).toLocaleDateString() : "—";
+            const dueDateStr = r.dueDate ? formatDisplayDate(r.dueDate + "T00:00:00") : "—";
+            const createdStr = r.created ? formatDisplayDate(r.created) : "—";
             const labelsCell = buildCardLabelsHtml(r.labels || "");
             return `<tr class="table-row-card" data-card-title="${escapeAttr(r.title)}">
                 <td class="table-title">${escapeAttr(r.title)}</td>
