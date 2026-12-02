@@ -599,3 +599,14 @@ html[data-theme-moment="dawn"] body {
 .music-bc-link {
     color: var(--accent-primary-text, var(--accent-primary));
 }
+
+/* Row actions (table, Links, People): quiet until you point at the row or tab to them */
+@media (min-width: 769px) and (not (pointer: coarse)) {
+    .row-action {
+        opacity: 0;
+        transition: opacity var(--transition-fast);
+    }
+    :is(tr, li, .people-card):is(:hover, :focus-within) .row-action {
+        opacity: 1;
+    }
+}

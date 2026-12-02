@@ -668,3 +668,31 @@
         overflow: visible;
     }
 }
+
+/* Table view on phones: title, status and due date; tap a row for the rest */
+@media (max-width: 768px) {
+    .table-view-container .card-table :is(th, td):nth-child(3),
+    .table-view-container .card-table :is(th, td):nth-child(n + 5) {
+        display: none;
+    }
+    .table-view-container {
+        padding: 12px 0;
+    }
+    .card-table .table-title {
+        max-width: 46vw;
+    }
+    .card-table td:nth-child(4) {
+        white-space: nowrap;
+    }
+    /* No hover on touch: planning is in the long-press menu */
+    .card .today-btn {
+        display: none;
+    }
+    .card:not(.minimized) .card-header,
+    .card--doing:not(.minimized) .card-header {
+        padding-right: 34px;
+    }
+    .card--doing:not(.minimized) .card-header {
+        padding-right: 58px;
+    }
+}

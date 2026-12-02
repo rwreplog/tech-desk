@@ -170,23 +170,27 @@
     visibility: visible;
 }
 
+/* A centred box, like the command palette */
 .quick-capture-drawer {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    top: 16vh;
+    left: 50%;
     z-index: 261;
-    max-height: min(50vh, 320px);
+    width: min(560px, calc(100vw - 24px));
+    box-sizing: border-box;
     background: var(--bg-elevated);
     border: 1px solid var(--border-default);
-    border-bottom: none;
-    border-radius: 16px 16px 0 0;
-    box-shadow: var(--shadow-lg);
-    transform: translateY(105%);
-    transition: transform 0.25s ease;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl, var(--shadow-lg));
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -8px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
 }
 .quick-capture-drawer.open {
-    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
 }
 
 .quick-capture-inner {
@@ -229,6 +233,27 @@
 .quick-capture-actions {
     display: flex;
     justify-content: flex-end;
+}
+
+.quick-capture-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--accent-primary-fill, var(--accent-primary));
+    color: var(--text-on-accent);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    cursor: pointer;
+}
+.quick-capture-submit:hover:not(:disabled) {
+    background: var(--accent-primary-hover);
+}
+.quick-capture-submit:disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
 
