@@ -762,6 +762,10 @@ body:not([data-primary-view="board"]) .board-lens {
     gap: 8px;
 }
 
+.productivity-section[hidden] {
+    display: none;
+}
+
 .productivity-section + .productivity-section {
     margin-top: 14px;
     padding-top: 14px;

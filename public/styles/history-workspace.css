@@ -799,9 +799,15 @@
     }
 }
 
-/* Review is a full page, not a dialog: lists grow instead of scrolling inside 160px boxes */
+/* Review is a full page, not a dialog: lists grow instead of scrolling inside 160px boxes,
+   and the page scrolls instead of squeezing its blocks (the view is a fixed-height flex column) */
 .workspace-review .review-modal .productivity-item-list {
     max-height: none;
+    overflow: visible;
+}
+
+.workspace-review .review-view:not(#reviewViewHistory) > * {
+    flex-shrink: 0;
 }
 
 /* Footer actions sit on the page, not in a dialog footer bar */
