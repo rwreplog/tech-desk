@@ -1137,3 +1137,52 @@ body:not([data-primary-view="board"]) .board-lens {
 
 
 /* Phones: the board already has the "+" button; three floating buttons was too many */
+
+/* Quick capture: what the shorthand understood */
+.quick-capture-hint code {
+    font-size: 0.92em;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--bg-inset);
+    color: var(--text-secondary);
+}
+.quick-capture-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+    font-size: var(--fs-sm);
+}
+.quick-capture-preview:empty {
+    display: none;
+}
+.qc-title {
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-right: 2px;
+}
+.qc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--bg-inset);
+    color: var(--text-secondary);
+}
+.qc-chip .lucide {
+    width: 12px;
+    height: 12px;
+}
+.qc-chip--due {
+    color: var(--accent-info);
+    background: var(--accent-info-subtle);
+}
+.qc-chip--priority::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}

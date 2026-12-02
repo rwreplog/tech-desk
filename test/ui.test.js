@@ -32,6 +32,7 @@ before(async () => {
         await http.post("/create", card);
     }
     await http.post("/desk-files/create", { title: "Meeting notes", body: "# Notes\n\n- one\n- two", folder: "Work" });
+    await http.post("/profile", { ...(await http.get("/profile")), enableQuickCapture: true });
 });
 
 after(async () => {
@@ -197,6 +198,35 @@ test("wide screens: Review Today lists sit side by side; the calendar month fill
         return weeks.height / panel.height;
     });
     assert.ok(fill > 0.8, `month should fill the panel (filled ${Math.round(fill * 100)}%)`);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("quick capture: shorthand fills in due date, priority, labels and column", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    await page.keyboard.down("Control");
+    await page.keyboard.down("Shift");
+    await page.keyboard.press("K");
+    await page.keyboard.up("Shift");
+    await page.keyboard.up("Control");
+    await waitFor(page, () => document.getElementById("quickCaptureDrawer")?.classList.contains("open") || document.activeElement?.id === "quickCaptureInput");
+    await page.type("#quickCaptureInput", "Ship changelog tomorrow !high #backend @doing");
+    const preview = await page.$$eval("#quickCapturePreview > span", (ps) => ps.map((p) => p.textContent.trim()));
+    assert.equal(preview[0], "Ship changelog");
+    assert.match(preview[1], /^Due [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/);
+    assert.deepEqual(preview.slice(2), ["High priority", "#Backend", "→ Doing"]);
+    assert.equal(await page.$eval("#quickCaptureSubmitLabel", (e) => e.textContent), "Add to Doing");
+    await page.click("#quickCaptureSubmit");
+    const placed = await waitFor(page, () => document.querySelector('.card[data-title="Ship changelog"]')?.closest(".cards")?.dataset.kind);
+    assert.equal(placed, "doing");
+    const { cards } = await http.get("/board-sync?full=1");
+    const row = cards.find((c) => c.title === "Ship changelog").row;
+    const tomorrow = new Date(Date.now() + 86400000);
+    const ymd = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    assert.equal(row.DueDate, ymd);
+    assert.equal(row.Priority, "High");
+    assert.equal(row.Labels, "Backend");
     assert.deepEqual(errors, []);
     await page.close();
 });

@@ -77,12 +77,13 @@
             <h4 id="quickCaptureTitle" class="quick-capture-title">Quick capture</h4>
             <button type="button" class="modal-close icon-btn" id="quickCaptureClose" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
-        <p class="quick-capture-hint">Adds a minimal card to <strong>To Do</strong>. Use the full add form for details.</p>
-        <input type="text" id="quickCaptureInput" class="quick-capture-input" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done" />
+        <p class="quick-capture-hint">Shorthand: <code>tomorrow</code> <code>fri</code> <code>dec 5</code> for a due date, <code>!high</code>, <code>#label</code>, <code>@doing</code>.</p>
+        <input type="text" id="quickCaptureInput" class="quick-capture-input" placeholder="e.g. Fix login bug tomorrow !high #backend" autocomplete="off" enterkeyhint="done" aria-describedby="quickCapturePreview" />
+        <div class="quick-capture-preview" id="quickCapturePreview" aria-live="polite"></div>
         <div class="quick-capture-actions">
             <button type="submit" class="quick-capture-submit" id="quickCaptureSubmit">
                 <i data-lucide="list-plus" class="icon-sm" aria-hidden="true"></i>
-                <span>Add to To Do</span>
+                <span id="quickCaptureSubmitLabel">Add to To Do</span>
             </button>
         </div>
     </form>
