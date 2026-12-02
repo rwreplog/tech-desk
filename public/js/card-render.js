@@ -51,7 +51,7 @@ export function labelChipStyle(color) {
     const r = (n >> 16) & 255;
     const g = (n >> 8) & 255;
     const b = n & 255;
-    return `background:rgba(${r},${g},${b},0.14);color:${hex}`;
+    return `--label-color:${hex};background:rgba(${r},${g},${b},0.14);color:${hex}`;
 }
 
 function paletteColor(palette, name) {
@@ -252,7 +252,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         </div>`;
 
     return `<div class="${classes.join(" ")}" ${dataAttrs}>
-        <span class="card-drag-handle" data-drag-handle aria-label="Drag to move" title="Drag to move"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>
+        <span class="card-drag-handle" data-drag-handle aria-hidden="true" title="Drag to move"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>
         ${doing ? `<button type="button" class="focus-timer-btn" title="Focus timer" aria-label="Open focus timer for this card"><i data-lucide="timer" class="icon-sm" aria-hidden="true"></i></button>` : ""}
         ${done ? "" : `<button type="button" class="today-btn" aria-pressed="${isToday ? "true" : "false"}" title="${isToday ? "Remove from today" : "Plan for today"}" aria-label="${isToday ? "Remove from today" : "Plan for today"}"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></button>`}
         <button class="minimize-btn" title="${done ? "Maximize" : "Minimize"}">${done ? "+" : "−"}</button>
@@ -267,7 +267,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
             <div class="card-title-row">
                 ${isFocus ? `<span class="card-focus-mark" title="In this week's focus" aria-label="In this week's focus"><i data-lucide="target" class="icon-sm" aria-hidden="true"></i></span>` : ""}${isToday ? `<span class="card-today-mark" title="Planned for today" aria-label="Planned for today"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></span>` : ""}<strong class="card-title-text">${esc(card.Title)}</strong>
                 ${subtasks.length && !done ? subtaskRingHtml(completed, subtasks.length) : ""}
-                <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}" title="${priority} priority">${priority}</span></div>
+                <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}" title="${priority} priority"><span class="priority-badge__text">${priority} priority</span></span></div>
             </div>
         </div>
         <div class="card-content">

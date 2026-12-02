@@ -37,7 +37,7 @@ function renderFocus() {
     if (progress) progress.textContent = cards.length ? `${done} of ${cards.length} done` : "";
     list.innerHTML = cards.length
         ? cards.map(itemHtml).join("")
-        : `<li class="productivity-empty" role="status"><span class="productivity-empty__icon" aria-hidden="true"><i data-lucide="target" class="icon-sm"></i></span><span class="productivity-empty__text">No focus set for this week. Choose a few cards with Edit.</span></li>`;
+        : `<li class="productivity-empty"><span class="productivity-empty__icon" aria-hidden="true"><i data-lucide="target" class="icon-sm"></i></span><span class="productivity-empty__text">No focus set for this week. Choose a few cards with Edit.</span></li>`;
     if (next) {
         const n = plan.nextWeek.cards.length;
         next.hidden = n === 0;

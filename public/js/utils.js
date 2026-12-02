@@ -217,40 +217,62 @@ export function formatTime(seconds) {
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
-export function trapFocus(modal) {
-    const focusableElements = modal.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+
+/** Focusable controls in `root` that are actually visible now (looked up on each Tab, so added/hidden ones count). */
+function visibleFocusables(root) {
+    return [...root.querySelectorAll(FOCUSABLE)].filter(
+        (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("[inert]")
     );
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
+}
 
-    function handleTab(e) {
-        if (e.key !== 'Tab') return;
-
-        if (e.shiftKey) {
-            if (document.activeElement === firstElement) {
+/** Keeps Tab inside `modal`, closes it on Escape (via its own close button), and focuses into it. */
+export function trapFocus(modal) {
+    function onKey(e) {
+        if (e.key === "Escape" && !e.defaultPrevented) {
+            const close = [...modal.querySelectorAll('.modal-close, [data-dialog-close], [id$="CloseX"], [id$="Close"], .cancel-btn')].find(
+                (b) => b.getClientRects().length > 0
+            );
+            if (close) {
                 e.preventDefault();
-                lastElement?.focus();
+                close.click();
             }
-        } else {
-            if (document.activeElement === lastElement) {
-                e.preventDefault();
-                firstElement?.focus();
-            }
+            return;
+        }
+        if (e.key !== "Tab") return;
+        const list = visibleFocusables(modal);
+        if (!list.length) {
+            e.preventDefault();
+            return;
+        }
+        const first = list[0];
+        const last = list[list.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !modal.contains(active))) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && (active === last || !modal.contains(active))) {
+            e.preventDefault();
+            first.focus();
         }
     }
 
-    modal.addEventListener('keydown', handleTab);
-    firstElement?.focus();
-
-    return () => modal.removeEventListener('keydown', handleTab);
+    modal.addEventListener("keydown", onKey);
+    // Dialogs that focus a field themselves do so on the next frame; otherwise move focus in now
+    requestAnimationFrame(() => {
+        if (!modal.contains(document.activeElement)) visibleFocusables(modal)[0]?.focus();
+    });
+    return () => modal.removeEventListener("keydown", onKey);
 }
 
 const modalA11yState = new WeakMap();
+/** Drawers and overlays hidden off-screen (not display:none) must not be reachable by Tab while closed. */
+const INERT_WHEN_CLOSED = ".quick-capture-drawer, .command-palette-overlay";
 
 function syncModalA11y(modal) {
     if (!(modal instanceof HTMLElement)) return;
-    const isOpen = modal.classList.contains('open');
+    const isOpen = modal.classList.contains("open");
+    if (modal.matches(INERT_WHEN_CLOSED)) modal.inert = !isOpen;
     let state = modalA11yState.get(modal);
     if (!state) {
         state = {};
@@ -269,23 +291,26 @@ function syncModalA11y(modal) {
     state.isOpen = false;
     state.cleanup?.();
     state.cleanup = null;
-    const prev = state.previousFocus;
-    if (prev instanceof HTMLElement && document.contains(prev) && typeof prev.focus === 'function') {
-        prev.focus({ preventScroll: true });
+    // Back to what opened it: the trigger, or an element the opener named (e.g. the card being edited)
+    let target = modal._returnFocusTo || state.previousFocus;
+    modal._returnFocusTo = null;
+    if (target instanceof HTMLElement && document.contains(target)) {
+        if (!target.matches(FOCUSABLE) && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
     }
 }
 
 export function initFocusTrapping() {
-    const selector = '.modal-overlay, .kbd-modal-overlay';
+    const selector = ".modal-overlay, .kbd-modal-overlay, .quick-capture-drawer, .command-palette-overlay";
     const observer = new MutationObserver((mutations) => {
         mutations.forEach((mutation) => {
-            if (mutation.attributeName !== 'class') return;
+            if (mutation.attributeName !== "class") return;
             syncModalA11y(mutation.target);
         });
     });
 
     document.querySelectorAll(selector).forEach((modal) => {
-        observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
+        observer.observe(modal, { attributes: true, attributeFilter: ["class"] });
         syncModalA11y(modal);
     });
 }

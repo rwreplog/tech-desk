@@ -33,10 +33,10 @@
                 <div class="calendar-grid-host" id="calendarGridHost"></div>
             </div>
         </div>
-        <aside class="calendar-sidebar" aria-label="Add events and PTO summary">
+        <section class="calendar-sidebar" aria-label="Add events and PTO summary">
             <form id="calendarEventForm" class="calendar-form-card" hidden>
                 <div class="calendar-form-head">
-                    <h3 class="calendar-form-title">Add to calendar</h3>
+                    <h3 class="calendar-form-title" aria-level="2">Add to calendar</h3>
                     <button type="button" class="modal-close icon-btn" id="calendarAddEventClose" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
                 </div>
                 <div class="calendar-field calendar-field--full">
@@ -112,16 +112,16 @@
                 <button type="submit" class="calendar-submit-btn" id="calendarSubmitBtn">Add to calendar</button>
             </form>
             <section class="calendar-sidebar-section" id="calendarActivePtoSection" aria-labelledby="calendarActivePtoHeading">
-                <h3 class="calendar-sidebar-section-title" id="calendarActivePtoHeading"><i data-lucide="user-x" class="icon-sm" aria-hidden="true"></i> Out today</h3>
+                <h3 class="calendar-sidebar-section-title" id="calendarActivePtoHeading" aria-level="2"><i data-lucide="user-x" class="icon-sm" aria-hidden="true"></i> Out today</h3>
                 <div id="calendarActivePtoList"></div>
             </section>
             <section class="calendar-sidebar-section" aria-labelledby="calendarUpcomingPtoHeading">
-                <h3 class="calendar-sidebar-section-title" id="calendarUpcomingPtoHeading"><i data-lucide="calendar-clock" class="icon-sm" aria-hidden="true"></i> Upcoming PTO</h3>
+                <h3 class="calendar-sidebar-section-title" id="calendarUpcomingPtoHeading" aria-level="2"><i data-lucide="calendar-clock" class="icon-sm" aria-hidden="true"></i> Upcoming PTO</h3>
                 <div id="calendarUpcomingPtoList"></div>
             </section>
             <section class="calendar-sidebar-section" aria-labelledby="calendarUpcomingOtherHeading">
                 <div class="calendar-sidebar-section-head">
-                    <h3 class="calendar-sidebar-section-title" id="calendarUpcomingOtherHeading"><i data-lucide="calendar-days" class="icon-sm" aria-hidden="true"></i> Other events</h3>
+                    <h3 class="calendar-sidebar-section-title" id="calendarUpcomingOtherHeading" aria-level="2"><i data-lucide="calendar-days" class="icon-sm" aria-hidden="true"></i> Other events</h3>
                     <label class="calendar-sidebar-toggle" title="Include US holidays and other holiday entries in this list">
                         <input type="checkbox" id="calendarOtherHolidaysToggle" checked />
                         <span>Holidays</span>
@@ -129,6 +129,6 @@
                 </div>
                 <div id="calendarUpcomingOtherList"></div>
             </section>
-        </aside>
+        </section>
     </div>
 </div>

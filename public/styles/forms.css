@@ -82,7 +82,7 @@
     flex: 1;
     padding: 8px 14px;
     cursor: pointer;
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     color: var(--text-on-accent);
     border: none;
     border-radius: var(--radius-sm);

@@ -99,8 +99,8 @@ export function labelInlineStyle(color, fallbackHex = "#6b7280", { outline = tru
     const r = (n >> 16) & 255;
     const g = (n >> 8) & 255;
     const b = n & 255;
-    if (!outline) return `background:rgba(${r},${g},${b},0.14);color:${hex}`;
-    return `background:rgba(${r},${g},${b},0.16);color:${hex};border:1px solid rgba(${r},${g},${b},0.38)`;
+    if (!outline) return `--label-color:${hex};background:rgba(${r},${g},${b},0.14);color:${hex}`;
+    return `--label-color:${hex};background:rgba(${r},${g},${b},0.16);color:${hex};border:1px solid rgba(${r},${g},${b},0.38)`;
 }
 
 export function labelChipButtonStyle(def) {

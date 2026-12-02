@@ -346,6 +346,17 @@
     font-family: inherit;
 }
 .label-chip:hover { opacity: 0.8; }
+/* Unselected: neutral and fully legible (no fading); selected: the label's tint */
+.label-chip:not(.selected) {
+    opacity: 1;
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    border-color: var(--border-default) !important;
+}
+.label-chip:not(.selected):hover {
+    color: var(--text-primary) !important;
+    border-color: var(--border-hover) !important;
+}
 .label-chip.selected {
     opacity: 1;
     box-shadow: 0 0 0 1px currentColor;
@@ -406,7 +417,7 @@
     min-width: 6.5rem;
 }
 .modal-buttons .save-btn {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     color: var(--text-on-accent);
 }
 .modal-buttons .save-btn:hover {
@@ -985,7 +996,7 @@
 .break-text p { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .break-dismiss {
     padding: 7px 14px;
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     border: none;
     border-radius: 2px;
     color: var(--text-on-accent);
@@ -1408,7 +1419,7 @@ details.profile-card.profile-settings-section {
     transition: transform 0.2s ease;
 }
 .toggle-item input[type="checkbox"]:checked {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
 }
 .toggle-item input[type="checkbox"]:checked::after {
     transform: translateX(14px);
@@ -2131,7 +2142,7 @@ details.profile-card.profile-settings-section {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     transform: translateX(-50%);
     opacity: 0.85;
     pointer-events: none;
@@ -2309,7 +2320,7 @@ details.profile-card.profile-settings-section {
     stroke-width: 3;
 }
 .recurring-checklist-item-label:has(input:checked) .recurring-checklist-check-box {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     border-color: var(--accent-primary);
     color: #fff;
     transform: scale(1.04);

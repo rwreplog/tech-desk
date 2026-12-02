@@ -11,7 +11,7 @@
 
             <section class="productivity-section productivity-section--planned" aria-labelledby="standupPlannedHeading">
                 <div class="productivity-section-head">
-                    <h4 id="standupPlannedHeading"><i data-lucide="sun" class="icon-sm"></i> Planned for today</h4>
+                    <h4 id="standupPlannedHeading" aria-level="2"><i data-lucide="sun" class="icon-sm"></i> Planned for today</h4>
                     <button type="button" class="productivity-section-link" id="standupShowPlannedBtn" title="Show only today's cards on the board"><i data-lucide="kanban" class="icon-sm"></i> On the board</button>
                 </div>
                 <p class="productivity-section-subtitle">Cards you starred with the sun button</p>
@@ -19,14 +19,14 @@
             </section>
             <section class="productivity-section" aria-labelledby="standupYesterdayHeading">
                 <div class="productivity-section-head">
-                    <h4 id="standupYesterdayHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Yesterday</h4>
+                    <h4 id="standupYesterdayHeading" aria-level="2"><i data-lucide="check-circle-2" class="icon-sm"></i> Yesterday</h4>
                 </div>
                 <p class="productivity-section-subtitle">What you completed</p>
                 <ul class="productivity-item-list" id="standupYesterday"></ul>
             </section>
             <section class="productivity-section" aria-labelledby="standupTodayHeading">
                 <div class="productivity-section-head">
-                    <h4 id="standupTodayHeading"><i data-lucide="crosshair" class="icon-sm"></i> Today</h4>
+                    <h4 id="standupTodayHeading" aria-level="2"><i data-lucide="crosshair" class="icon-sm"></i> Today</h4>
                     <button type="button" class="productivity-section-link" id="standupOpenTodayBtn" title="Show cards due today on the board"><i data-lucide="map-pin" class="icon-sm"></i> Due today</button>
                 </div>
                 <p class="productivity-section-subtitle">What you're working on</p>
@@ -34,14 +34,14 @@
             </section>
             <section class="productivity-section" id="standupMeetingsSection" aria-labelledby="standupMeetingsHeading" hidden>
                 <div class="productivity-section-head">
-                    <h4 id="standupMeetingsHeading"><i data-lucide="calendar-clock" class="icon-sm"></i> Meetings</h4>
+                    <h4 id="standupMeetingsHeading" aria-level="2"><i data-lucide="calendar-clock" class="icon-sm"></i> Meetings</h4>
                 </div>
                 <p class="productivity-section-subtitle">From your calendar feeds</p>
                 <ul class="productivity-item-list" id="standupMeetings"></ul>
             </section>
             <section class="productivity-section" aria-labelledby="standupBlockersHeading">
                 <div class="productivity-section-head">
-                    <h4 id="standupBlockersHeading"><i data-lucide="construction" class="icon-sm"></i> Blockers</h4>
+                    <h4 id="standupBlockersHeading" aria-level="2"><i data-lucide="construction" class="icon-sm"></i> Blockers</h4>
                 </div>
                 <p class="productivity-section-subtitle">What's in your way</p>
                 <ul class="productivity-item-list" id="standupBlockers"></ul>
@@ -87,7 +87,7 @@
                 </div>
                 <section class="review-focus" id="reviewFocus" aria-labelledby="reviewFocusHeading">
                     <div class="review-focus-head">
-                        <h4 id="reviewFocusHeading"><i data-lucide="target" class="icon-sm" aria-hidden="true"></i> This week's focus <span class="review-focus-progress" id="reviewFocusProgress"></span></h4>
+                        <h4 id="reviewFocusHeading" aria-level="2"><i data-lucide="target" class="icon-sm" aria-hidden="true"></i> This week's focus <span class="review-focus-progress" id="reviewFocusProgress"></span></h4>
                         <div class="review-focus-actions">
                             <button type="button" class="productivity-section-link" id="reviewPlanThisBtn"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i> Edit</button>
                             <button type="button" class="productivity-section-link" id="reviewPlanNextBtn"><i data-lucide="calendar-plus" class="icon-sm" aria-hidden="true"></i> Plan next week</button>
@@ -99,31 +99,31 @@
                 <div class="review-sections">
                     <section class="review-section review-section--wins" aria-labelledby="reviewQuickWinsHeading">
                         <div class="productivity-section-head">
-                            <h4 id="reviewQuickWinsHeading"><i data-lucide="trophy" class="icon-sm"></i> Quick wins</h4>
+                            <h4 id="reviewQuickWinsHeading" aria-level="2"><i data-lucide="trophy" class="icon-sm"></i> Quick wins</h4>
                         </div>
                         <ul class="productivity-item-list" id="reviewQuickWinsList"></ul>
                     </section>
                     <section class="review-section review-section--completed" aria-labelledby="reviewCompletedHeading">
                         <div class="productivity-section-head">
-                            <h4 id="reviewCompletedHeading"><i data-lucide="check-circle-2" class="icon-sm"></i> Completed tasks</h4>
+                            <h4 id="reviewCompletedHeading" aria-level="2"><i data-lucide="check-circle-2" class="icon-sm"></i> Completed tasks</h4>
                         </div>
                         <ul class="productivity-item-list" id="reviewCompletedList"></ul>
                     </section>
                     <section class="review-section review-section--doing" aria-labelledby="reviewInProgressHeading">
                         <div class="productivity-section-head">
-                            <h4 id="reviewInProgressHeading"><i data-lucide="hammer" class="icon-sm"></i> In progress</h4>
+                            <h4 id="reviewInProgressHeading" aria-level="2"><i data-lucide="hammer" class="icon-sm"></i> In progress</h4>
                         </div>
                         <ul class="productivity-item-list" id="reviewInProgressList"></ul>
                     </section>
                     <section class="review-section review-section--aging" id="reviewAgingSection" aria-labelledby="reviewAgingHeading">
                         <div class="productivity-section-head">
-                            <h4 id="reviewAgingHeading"><i data-lucide="timer" class="icon-sm"></i> Aging in Doing <span class="review-section-sub" id="reviewAgingSub"></span></h4>
+                            <h4 id="reviewAgingHeading" aria-level="2"><i data-lucide="timer" class="icon-sm"></i> Aging in Doing <span class="review-section-sub" id="reviewAgingSub"></span></h4>
                         </div>
                         <ul class="productivity-item-list" id="reviewAgingList"></ul>
                     </section>
                     <section class="review-section review-section--overdue" aria-labelledby="reviewOverdueHeading">
                         <div class="productivity-section-head">
-                            <h4 id="reviewOverdueHeading"><i data-lucide="alert-circle" class="icon-sm"></i> Overdue</h4>
+                            <h4 id="reviewOverdueHeading" aria-level="2"><i data-lucide="alert-circle" class="icon-sm"></i> Overdue</h4>
                         </div>
                         <ul class="productivity-item-list" id="reviewOverdueList"></ul>
                     </section>
@@ -132,7 +132,7 @@
             <div class="stats-dash-layout stats-dash-layout--compact review-week-charts">
                 <section class="stats-dash-card stats-dash-card--burndown burndown-container" aria-labelledby="statsDashBurndownTitle" title="Open vs completed work over the last 14 days. Hover a day for card names.">
                     <header class="stats-dash-card__head">
-                        <h4 class="stats-dash-card__title" id="statsDashBurndownTitle"><i data-lucide="trending-down" class="icon-sm" aria-hidden="true"></i> Burndown</h4>
+                        <h4 class="stats-dash-card__title" id="statsDashBurndownTitle" aria-level="2"><i data-lucide="trending-down" class="icon-sm" aria-hidden="true"></i> Burndown</h4>
                     </header>
                     <div class="stats-dash-card__body">
                         <div class="burndown-legend" aria-hidden="true">
@@ -140,18 +140,18 @@
                             <span class="burndown-legend-item burndown-legend-item--done"><span class="burndown-legend-swatch"></span> Done</span>
                         </div>
                         <div class="burndown-chart-wrap">
-                            <div class="burndown-chart" id="burndownChart" role="img" aria-label="Burndown chart loading"></div>
+                            <div class="burndown-chart" id="burndownChart" role="group" aria-label="Burndown: open and done cards per day"></div>
                             <div class="burndown-detail-popover" id="burndownDetailPopover" hidden role="tooltip"></div>
                         </div>
                     </div>
                 </section>
                 <section class="stats-dash-card stats-dash-card--activity activity-heatmap-container" aria-labelledby="statsDashActivityTitle" title="Completions and quick wins per day (26 weeks). Hover for details.">
                     <header class="stats-dash-card__head">
-                        <h4 class="stats-dash-card__title" id="statsDashActivityTitle"><i data-lucide="grid-3x3" class="icon-sm" aria-hidden="true"></i> Activity</h4>
+                        <h4 class="stats-dash-card__title" id="statsDashActivityTitle" aria-level="2"><i data-lucide="grid-3x3" class="icon-sm" aria-hidden="true"></i> Activity</h4>
                     </header>
                     <div class="stats-dash-card__body">
                         <div class="activity-heatmap-chart-wrap">
-                            <div class="activity-heatmap-chart" id="activityHeatmapChart" role="img" aria-label="Activity heatmap loading"></div>
+                            <div class="activity-heatmap-chart" id="activityHeatmapChart" role="group" aria-label="Activity: completions per day"></div>
                             <div class="activity-heatmap-popover chart-detail-popover" id="activityHeatmapPopover" hidden role="tooltip"></div>
                         </div>
                     </div>
@@ -301,7 +301,7 @@
                 </div>
                 <div class="weekly-exports-preview-wrap" id="weeklyExportsPreviewWrap" hidden>
                     <div class="weekly-exports-preview-head">
-                        <h4 class="weekly-exports-preview-title"><i data-lucide="table" class="icon-sm"></i> Preview <span id="weeklyExportsPreviewName"></span></h4>
+                        <h4 class="weekly-exports-preview-title" aria-level="2"><i data-lucide="table" class="icon-sm"></i> Preview <span id="weeklyExportsPreviewName"></span></h4>
                         <a class="weekly-exports-download-link" id="weeklyExportsDownloadLink" href="#" download><i data-lucide="download" class="icon-sm"></i> Download</a>
                     </div>
                     <div class="weekly-exports-preview-scroll">

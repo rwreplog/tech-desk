@@ -303,7 +303,7 @@ body.kanban-dragging .empty-state {
     gap: 4px;
 }
 .empty-state .empty-cta-btn:hover {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     color: var(--text-on-accent);
 }
 

@@ -248,7 +248,7 @@ body.new-menu-open {
         height: 52px;
         border: none;
         border-radius: 50%;
-        background: var(--accent-primary);
+        background: var(--accent-primary-fill, var(--accent-primary));
         color: var(--text-on-accent, #fff);
         box-shadow: var(--shadow-lg, 0 8px 20px rgba(0, 0, 0, 0.35));
         cursor: pointer;

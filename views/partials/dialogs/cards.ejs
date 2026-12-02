@@ -2,7 +2,7 @@
 <div class="modal-overlay" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
     <div class="modal modal--board modal--board-wide">
         <div class="modal-header">
-            <h3 id="addModalTitle"><i data-lucide="plus-circle" class="icon-md"></i> New Card</h3>
+            <h3 id="addModalTitle" aria-level="2"><i data-lucide="plus-circle" class="icon-md"></i> New Card</h3>
             <button class="modal-close" id="addCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
         <form class="modal-form modal-form--add" id="addForm" data-status="To Do">
@@ -94,7 +94,7 @@
 <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" aria-describedby="editModalDesc">
     <div class="modal modal--board">
         <div class="modal-header">
-            <h3 id="editModalTitle"><i data-lucide="pencil" class="icon-md"></i> Edit Card</h3>
+            <h3 id="editModalTitle" aria-level="2"><i data-lucide="pencil" class="icon-md"></i> Edit Card</h3>
             <button class="modal-close" id="editCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
         <p id="editModalDesc" class="edit-modal-desc">Expand a section below to edit checklist, links, notes, and more.</p>
@@ -189,7 +189,7 @@
     <div class="modal modal--board confirm-dialog">
         <div class="modal-body confirm-dialog-body">
             <div class="confirm-icon"><i data-lucide="alert-triangle" class="icon-lg"></i></div>
-            <h3 class="confirm-dialog-title" id="deleteModalTitle">Delete Card?</h3>
+            <h3 class="confirm-dialog-title" id="deleteModalTitle" aria-level="2">Delete Card?</h3>
             <p>Are you sure you want to delete "<span id="deleteCardTitle"></span>"?</p>
             <p class="confirm-dialog-sub">You can undo from the toast after deleting, or with Ctrl+Z / ⌘Z on the board.</p>
         </div>
@@ -205,7 +205,7 @@
     <div class="modal modal--board confirm-dialog">
         <div class="modal-body confirm-dialog-body">
             <div class="confirm-icon"><i data-lucide="alert-triangle" class="icon-lg"></i></div>
-            <h3 class="confirm-dialog-title" id="deskFileDeleteModalTitle">Delete note?</h3>
+            <h3 class="confirm-dialog-title" id="deskFileDeleteModalTitle" aria-level="2">Delete note?</h3>
             <p>Are you sure you want to delete "<span id="deskFileDeleteTitle"></span>"?</p>
             <p class="confirm-dialog-sub">You can undo from the toast after deleting, or with Ctrl+Z / ⌘Z while not typing in a field.</p>
         </div>
@@ -220,7 +220,7 @@
 <div class="modal-overlay" id="snoozeModal" role="dialog" aria-modal="true" aria-labelledby="snoozeModalTitle">
     <div class="modal modal--board snooze-modal">
         <div class="modal-header">
-            <h3 id="snoozeModalTitle"><i data-lucide="moon" class="icon-md"></i> Snooze</h3>
+            <h3 id="snoozeModalTitle" aria-level="2"><i data-lucide="moon" class="icon-md"></i> Snooze</h3>
             <button type="button" class="modal-close" id="snoozeCloseX" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
         <div class="modal-body">

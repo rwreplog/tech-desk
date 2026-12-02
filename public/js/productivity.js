@@ -17,7 +17,7 @@ function productivityEmptyHtml(message, { icon = "sparkles", cta = "" } = {}) {
     const ctaHtml = cta
         ? `<div class="productivity-empty__cta">${cta}</div>`
         : "";
-    return `<li class="productivity-empty" role="status">
+    return `<li class="productivity-empty">
         <span class="productivity-empty__icon" aria-hidden="true"><i data-lucide="${icon}" class="icon-sm"></i></span>
         <span class="productivity-empty__text">${escapeHtml(message)}</span>
         ${ctaHtml}

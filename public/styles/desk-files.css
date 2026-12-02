@@ -439,7 +439,7 @@
     font-family: inherit;
     cursor: pointer;
     color: var(--text-on-accent);
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     box-shadow: none;
     transition: background var(--transition-fast);
 }
@@ -1441,7 +1441,7 @@
 
 .desk-files-action-btn--primary {
     color: var(--text-on-accent);
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     border: none;
     box-shadow: none;
 }
@@ -2038,7 +2038,7 @@ html[data-theme="dawn"] .desk-files-editor-meta .desk-files-note-folder-dd .desk
     flex-shrink: 0;
     font-size: var(--fs-2xs);
     font-weight: 400;
-    color: var(--text-muted);
+    color: var(--text-secondary);
 }
 .desk-files-scratchpad-preview {
     font-size: var(--fs-sm);

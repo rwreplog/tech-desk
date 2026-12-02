@@ -46,7 +46,7 @@ test("board: one toolbar above the columns, no second navbar row", async (t) => 
     if (skipReason) return t.skip(skipReason);
     const { page, errors } = await openDesk(browser, base);
     const r = await page.evaluate(() => ({
-        toolbarAboveBoard: !!document.querySelector("#boardToolbar + main.board, #boardToolbar ~ main.board"),
+        toolbarAboveBoard: !!document.querySelector("#boardToolbar ~ #mainContent.board"),
         filtersInToolbar: !!document.querySelector('#boardToolbar .filter-btn[data-filter="overdue"]'),
         secondaryHidden: getComputedStyle(document.querySelector(".navbar-secondary")).display === "none",
         shellFills: Math.round(document.querySelector(".app-shell").getBoundingClientRect().bottom) === innerHeight

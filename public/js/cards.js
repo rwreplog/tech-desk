@@ -519,6 +519,7 @@ function escapeLinkedNoteHtml(s) {
 
 export function openEditModal(card) {
     cardToEdit = card;
+    if (editModal) editModal._returnFocusTo = card; // focus goes back to the card on close
     void loadEditRepeat(card?.dataset?.id);
 
     editForm.querySelector('[name="cardId"]').value = cardToEdit.dataset.id || "";

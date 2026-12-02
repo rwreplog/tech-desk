@@ -731,7 +731,7 @@
     padding: 0.45rem 0.75rem;
     border: none;
     border-radius: var(--radius-sm);
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
     color: var(--text-on-accent);
     font-weight: 600;
     font-size: var(--fs-sm);

@@ -552,7 +552,7 @@
 }
 
 .burndown-legend-item--open .burndown-legend-swatch {
-    background: var(--accent-primary);
+    background: var(--accent-primary-fill, var(--accent-primary));
 }
 
 .burndown-legend-item--done .burndown-legend-swatch {
