@@ -70,8 +70,8 @@ const profileOps = {
         if (profiles.length === 0) {
             return {
                 Name: '', EnableStandup: 1, EnableQuickWin: 1, EnableFocus: 1,
-                EnableReview: 1, EnableXP: 0, EnableTheme: 1, EnableBreakReminder: 0,
-                EnableBadges: 0, Theme: 'default', AutoArchiveDoneDays: 14,
+                EnableReview: 1, EnableTheme: 1, EnableBreakReminder: 0,
+                Theme: 'default', AutoArchiveDoneDays: 14,
                 LabelPalette: DEFAULT_LABEL_PALETTE_JSON,
                 EnableQuickCapture: 1, WipLimitDoing: 0, EnableEndOfDayPrompt: 0, EndOfDayPromptHour: 17,
                 UIFontScalePct: 0,
@@ -178,9 +178,9 @@ const profileOps = {
 
         setSheet(wb, 'Profile', [{
             Name: p.name, EnableStandup: p.enable_standup, EnableQuickWin: p.enable_quick_win,
-            EnableFocus: p.enable_focus, EnableReview: p.enable_review, EnableXP: p.enable_xp,
+            EnableFocus: p.enable_focus, EnableReview: p.enable_review,
             EnableTheme: p.enable_theme, EnableBreakReminder: p.enable_break_reminder,
-            EnableBadges: p.enable_badges, Theme: p.theme,
+            Theme: p.theme,
             AutoArchiveDoneDays: archiveDays,
             LabelPalette: labelPaletteJson,
             EnableQuickCapture: enableQuickCapture,

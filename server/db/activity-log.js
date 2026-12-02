@@ -1,4 +1,4 @@
-/** User stats (XP/streaks) and the activity log. */
+/** Activity log sheet. */
 const {
     loadWorkbook,
     saveWorkbook,
@@ -6,27 +6,6 @@ const {
     setSheet,
     nextId
 } = require('./workbook');
-
-// --- User Stats Operations ---
-const userStatsOps = {
-    get() {
-        const wb = loadWorkbook();
-        const stats = getSheet(wb, 'UserStats');
-        if (stats.length === 0) {
-            return { Streak: 0, XP: 0, Level: 1, LastCompletionDate: '', Achievements: '', TotalCompleted: 0 };
-        }
-        return stats[0];
-    },
-    update(s) {
-        const wb = loadWorkbook();
-        setSheet(wb, 'UserStats', [{
-            Streak: s.streak, XP: s.xp, Level: s.level,
-            LastCompletionDate: s.last_completion_date,
-            Achievements: s.achievements, TotalCompleted: s.total_completed
-        }]);
-        saveWorkbook(wb);
-    }
-};
 
 // --- Activity Log Operations ---
 const ACTIVITY_DEDUPE_WINDOW_MS = 120000;
@@ -108,6 +87,5 @@ const activityOps = {
 };
 
 module.exports = {
-    userStatsOps,
     activityOps
 };

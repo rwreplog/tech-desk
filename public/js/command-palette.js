@@ -187,7 +187,7 @@ function staticCommands() {
             id: "act-quickwin",
             label: "Quick Win",
             hint: "Log a win",
-            keywords: "trophy celebrate",
+            keywords: "trophy",
             icon: "trophy",
             group: "Actions",
             run: () => clickNav("quickWinBtn")

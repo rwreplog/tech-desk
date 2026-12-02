@@ -31,7 +31,7 @@ app.use(require("./server/routes/music"));
 app.use(require("./server/routes/insights"));
 app.use(require("./server/routes/weekly-exports"));
 app.use(require("./server/routes/productivity"));
-app.use(require("./server/routes/gamification"));
+app.use(require("./server/routes/activity-log"));
 app.use(require("./server/routes/profile"));
 app.use(require("./server/routes/backups"));
 app.use(require("./server/routes/recurring"));

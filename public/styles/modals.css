@@ -219,7 +219,6 @@
 .modal > .confirm-dialog,
 .modal > p,
 .modal > .template-list,
-.modal > .achievements-grid,
 .modal > .activity-list {
     padding-left: 22px;
     padding-right: 22px;
@@ -892,68 +891,6 @@
 /* Activity Sidebar */
 
 
-
-/* Confetti Canvas */
-#confettiCanvas {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 9999;
-}
-
-/* Achievements Modal */
-.achievements-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    padding: 14px;
-    margin: 0 22px 4px;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    overflow-y: auto;
-    flex: 1;
-    min-height: 0;
-}
-.achievement-item {
-    text-align: center;
-    padding: 14px 10px;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    transition: all 0.2s;
-}
-.achievement-item:hover {
-    border-color: var(--border-hover);
-}
-.achievement-item.unlocked {
-    border-color: var(--accent-success);
-    background: var(--accent-success-subtle);
-}
-.achievement-item.unlocked:hover {
-    border-color: var(--accent-success);
-}
-.achievement-item.locked {
-    opacity: 0.35;
-    filter: grayscale(1);
-}
-.achievement-item .icon {
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent-primary);
-}
-.achievement-item.unlocked .icon {
-    color: var(--accent-success);
-}
-.achievement-item .name { font-weight: 600; font-size: var(--fs-sm); color: var(--text-primary); }
-.achievement-item .desc { font-size: var(--fs-2xs); color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
-
-
 /* Theme Switcher */
 
 /* Break Reminder */
@@ -1007,84 +944,6 @@
 }
 .break-dismiss:hover {
     background: var(--accent-primary-hover);
-}
-
-/* Achievement Popup */
-.achievement-popup {
-    position: fixed;
-    top: 64px;
-    left: 50%;
-    width: max-content;
-    max-width: calc(100vw - 32px);
-    transform: translate(-50%, calc(-100% - 72px));
-    visibility: hidden;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-left: 3px solid var(--accent-success);
-    padding: 14px 20px;
-    border-radius: 2px;
-    box-shadow: var(--shadow-lg);
-    z-index: 1001;
-    transition: transform 0.3s ease-out, visibility 0.3s;
-}
-.achievement-popup.visible { transform: translate(-50%, 0); visibility: visible; }
-.achievement-content {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--text-primary);
-}
-.achievement-icon {
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--accent-success-subtle);
-    border-radius: 50%;
-    flex-shrink: 0;
-    color: var(--accent-success);
-}
-.achievement-text strong { display: block; font-size: var(--fs-base); color: var(--accent-success); }
-.achievement-text p { margin: 2px 0 0; font-size: var(--fs-xs); color: var(--text-secondary); }
-
-/* Level Up Popup */
-.level-up-popup {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-top: 3px solid var(--accent-primary);
-    padding: 32px 48px;
-    border-radius: 2px;
-    box-shadow: var(--shadow-xl);
-    z-index: 1002;
-    text-align: center;
-    color: var(--text-primary);
-    transition: transform 0.3s ease-out;
-}
-.level-up-popup.visible { transform: translate(-50%, -50%) scale(1); }
-.level-up-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 10px;
-    width: 48px;
-    height: 48px;
-    background: var(--accent-primary-subtle);
-    border-radius: 50%;
-    color: var(--accent-primary);
-}
-.level-up-content strong { font-size: var(--fs-xl); letter-spacing: -0.01em; }
-.new-level {
-    display: block;
-    font-size: 1.8rem;
-    font-weight: 700;
-    margin-top: 8px;
-    color: var(--accent-primary);
-    font-variant-numeric: tabular-nums;
 }
 
 /* Profile Modal — single-column stack so sections use full modal width */

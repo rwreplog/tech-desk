@@ -427,3 +427,20 @@ test("dashboard: no labels section or expand toggle; the stats line stays", asyn
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("no gamification: XP, achievements and confetti are gone; finishing a card is still logged", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    assert.equal((await fetch(base + "/user-stats")).status, 404);
+    await http.post("/create", { title: "Finish me", status: "Doing" });
+    const { page, errors } = await openDesk(browser, base);
+    const left = await page.$$eval("#achievementsBtn, #achievementsModal, #levelUpPopup, #confettiCanvas, #gamificationBarMobile, #toggleXP, #toggleBadges", (e) => e.length);
+    assert.equal(left, 0);
+    await page.hover(cardSel("Finish me"));
+    await page.click(`${cardSel("Finish me")} .move-btn[data-direction="next"]`);
+    await waitFor(page, (s) => document.querySelector(s)?.closest(".cards")?.dataset.kind === "done", cardSel("Finish me"));
+    await sleep(500);
+    const log = await http.get("/activity-log");
+    assert.ok(log.some((l) => l.Action === "Completed task" && l.CardTitle === "Finish me"));
+    assert.deepEqual(errors, []);
+    await page.close();
+});

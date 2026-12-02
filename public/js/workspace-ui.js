@@ -77,8 +77,7 @@ function openMobileBoardToolsSheet() {
 function syncMobileToolVisibility() {
     const map = {
         musicPlayerBtn: userProfile.enableMusic !== false,
-        habitsWorkspaceBtn: userProfile.enableHabitsWorkspace === true,
-        achievementsBtn: userProfile.enableBadges === true
+        habitsWorkspaceBtn: userProfile.enableHabitsWorkspace === true
     };
     document.querySelectorAll(".mobile-board-tools-item[data-tool-trigger]").forEach((btn) => {
         const id = btn.getAttribute("data-tool-trigger");

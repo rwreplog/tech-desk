@@ -1,5 +1,5 @@
 import { showToast, showSaving, showSaved, dismissSaveIndicator } from "./ui.js";
-import { logActivity } from "./gamification.js";
+import { logActivity } from "./activity-log.js";
 import { syncCardStatusBadges } from "./labels.js";
 import { shouldShowStatusBanner, registerStatusBannerFingerprint, syncStatusBannerDockLayout } from "./status-banners.js";
 

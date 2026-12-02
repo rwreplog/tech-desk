@@ -34,7 +34,7 @@ test("every GET data route responds without a server error", async () => {
         "/saved-link-lists", "/calendar-events", "/calendar-summary", "/calendar-team",
         "/habits", "/music", "/music/tag-catalog", "/stats", "/burndown", "/quick-wins",
         "/weekly-review", "/api/weekly-exports", "/templates", "/standup",
-        "/user-stats", "/activity-log", "/profile"
+        "/activity-log", "/profile"
     ];
     for (const r of routes) {
         const { status } = await api("GET", r);

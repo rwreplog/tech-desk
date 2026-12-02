@@ -552,8 +552,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     
     .navbar-left .greeting { display: none; }
     .navbar-left .nav-divider { display: none; }
-    .nav-xp-card { padding: 7px 8px 8px; }
-    .achievements-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
 /* Note: 768px and below is handled by mobile.css */

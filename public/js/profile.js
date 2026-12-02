@@ -7,10 +7,8 @@ export let userProfile = {
     enableQuickWin: true,
     enableFocus: true,
     enableReview: true,
-    enableXP: false,
     enableTheme: true,
     enableBreakReminder: false,
-    enableBadges: false,
     theme: "midnight",
     autoArchiveDoneDays: 14,
     labelPalette: [],
@@ -377,14 +375,10 @@ function applyProfileSettings({ keepForm = false } = {}) {
     applyUIFontScalePct(Number.isFinite(fs) ? fs : 0);
 
     const quickWinBtn = document.getElementById("quickWinBtn");
-    const gamificationBarMobile = document.getElementById("gamificationBarMobile");
-    const achievementsBtn = document.getElementById("achievementsBtn");
 
     if (quickWinBtn) quickWinBtn.classList.toggle("hidden", !userProfile.enableQuickWin);
     document.getElementById("boardModeGroup")?.classList.toggle("hidden", !userProfile.enableFocus);
     applyMusicSetting();
-    if (gamificationBarMobile) gamificationBarMobile.classList.toggle("hidden", !userProfile.enableXP);
-    if (achievementsBtn) achievementsBtn.classList.toggle("hidden", !userProfile.enableBadges);
     syncOptionalWorkspaceNav();
 
     updateGreeting();
@@ -595,8 +589,6 @@ function updateProfileForm() {
     const toggleQuickWin = document.getElementById("toggleQuickWin");
     const toggleFocus = document.getElementById("toggleFocus");
     const toggleReview = document.getElementById("toggleReview");
-    const toggleXP = document.getElementById("toggleXP");
-    const toggleBadges = document.getElementById("toggleBadges");
     const toggleBreakReminder = document.getElementById("toggleBreakReminder");
 
     if (profileName) profileName.value = userProfile.name || "";
@@ -619,8 +611,6 @@ function updateProfileForm() {
     if (toggleQuickWin) toggleQuickWin.checked = userProfile.enableQuickWin;
     if (toggleFocus) toggleFocus.checked = userProfile.enableFocus;
     if (toggleReview) toggleReview.checked = userProfile.enableReview;
-    if (toggleXP) toggleXP.checked = userProfile.enableXP;
-    if (toggleBadges) toggleBadges.checked = userProfile.enableBadges;
     if (toggleBreakReminder) toggleBreakReminder.checked = userProfile.enableBreakReminder;
 
     const autoArchiveInput = document.getElementById("autoArchiveDoneDays");
@@ -787,8 +777,6 @@ function collectProfileFromForm() {
         enableQuickWin: document.getElementById("toggleQuickWin")?.checked ?? true,
         enableFocus: document.getElementById("toggleFocus")?.checked ?? true,
         enableReview: document.getElementById("toggleReview")?.checked ?? true,
-        enableXP: document.getElementById("toggleXP")?.checked ?? false,
-        enableBadges: document.getElementById("toggleBadges")?.checked ?? false,
         enableTheme: true,
         enableBreakReminder: document.getElementById("toggleBreakReminder")?.checked ?? false,
         enableMusic: document.getElementById("toggleMusic")?.checked ?? true,

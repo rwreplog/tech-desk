@@ -4,7 +4,6 @@ import { ensureBoardPrimaryView } from './desk-files.js';
 import { initDestructiveUndo } from './destructive-undo.js';
 import { setBoardFilter, getActiveFilter } from './stats.js';
 import { escapeHtml } from './labels.js';
-import { triggerConfetti } from './gamification.js';
 
 function formatShortDate(value) {
     if (!value) return "";
@@ -554,7 +553,6 @@ export function initProductivity() {
         quickWinForm.reset();
         await loadRecentQuickWins();
         showToast("Quick win logged!", "success");
-        triggerConfetti();
         const firstWin = document.querySelector("#recentQuickWins .productivity-item");
         if (firstWin) flashSuccess(firstWin);
     });

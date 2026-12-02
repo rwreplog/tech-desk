@@ -956,10 +956,9 @@ body:not([data-primary-view="board"]) .board-lens {
     }
 }
 
-/* EOD, Templates, Achievements productivity modals */
+/* EOD and Templates modals */
 .end-of-day-modal,
-.template-modal,
-.achievements-modal {
+.template-modal {
     max-width: 520px;
     width: min(520px, 94vw);
 }
@@ -969,8 +968,7 @@ body:not([data-primary-view="board"]) .board-lens {
 }
 
 .end-of-day-modal__body,
-.template-modal__body,
-.achievements-modal__body {
+.template-modal__body {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -983,14 +981,6 @@ body:not([data-primary-view="board"]) .board-lens {
 
 .eod-hint {
     margin: 0;
-}
-
-.achievements-summary-stats {
-    margin-bottom: 4px;
-}
-
-.achievements-modal .achievements-grid {
-    margin-top: 0;
 }
 
 .template-item-list {

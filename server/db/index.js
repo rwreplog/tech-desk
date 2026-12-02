@@ -12,7 +12,7 @@ module.exports = {
     ...require("./habits"),
     ...require("./quick-wins"),
     ...require("./templates"),
-    ...require("./gamification"),
+    ...require("./activity-log"),
     ...require("./profile"),
     ...require("./recurring"),
     ...require("./week-plans")

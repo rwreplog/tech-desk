@@ -7,8 +7,7 @@ const { ROOT } = require("../paths");
 const {
     cardOps,
     startOfWorkWeekLocal,
-    quickWinOps,
-    userStatsOps
+    quickWinOps
 } = require("../db");
 const {
     normalizeCardStatus,

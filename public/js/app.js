@@ -2,7 +2,7 @@ import { initFocusTrapping, initMarkdown, initModalPriorityDropdowns } from './u
 import { initLabelsFromPage, setLinkRules } from './labels.js';
 import { loadProfile, initProfile } from './profile.js';
 import { initNavTooltips } from './nav-tooltips.js';
-import { loadUserStats, initAchievements, initActivityLog } from './gamification.js';
+import { initActivityLog } from './activity-log.js';
 import { loadTemplates, initTemplates } from './templates.js';
 import { loadStats, initStats, setStatsPanelLoading } from './stats.js';
 import { initCards, openEditModal, openDeleteModal } from './cards.js';
@@ -61,7 +61,6 @@ initLabelsFromPage();
 setLinkRules(window.__linkRules);
 initProfile();
 initNavTooltips();
-initAchievements();
 initActivityLog();
 initTemplates();
 initStats();
@@ -101,7 +100,6 @@ void syncCalendarPresenceUi();
 
 // Load async data
 loadProfile();
-loadUserStats();
 void (async () => {
     setStatsPanelLoading(true);
     try {
