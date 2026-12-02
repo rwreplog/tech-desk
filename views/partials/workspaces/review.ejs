@@ -1,11 +1,14 @@
 <div id="reviewWorkspace" class="workspace-history workspace-review" role="region" aria-label="Review" hidden>
     <div class="review-workspace-main">
+        <header class="page-head review-page-head">
+        <h2>Review</h2>
         <div class="review-modal-tabs review-workspace-tabs" role="tablist" aria-label="Review views">
             <button type="button" class="review-tab is-active" role="tab" aria-selected="true" data-review-view="today" aria-controls="reviewViewToday"><i data-lucide="sun" class="icon-sm"></i> Today</button>
             <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="week" aria-controls="reviewViewWeek"><i data-lucide="bar-chart-3" class="icon-sm"></i> This week</button>
             <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="history" aria-controls="reviewViewHistory"><i data-lucide="history" class="icon-sm"></i> History</button>
             <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="exports" aria-controls="reviewViewExports"><i data-lucide="file-spreadsheet" class="icon-sm"></i> Saved CSVs</button>
         </div>
+        </header>
 
         <section id="reviewViewToday" class="review-view standup-modal__body" role="tabpanel" aria-label="Today">
 
@@ -165,31 +168,7 @@
         <section id="reviewViewHistory" class="review-view" role="tabpanel" aria-label="History" hidden>
 
     <div class="history-main">
-        <section class="history-dash workspace-dash" id="historyDash" aria-label="History summary" hidden>
-            <div class="workspace-dash-stats history-dash-stats">
-                <button type="button" class="workspace-stat-card workspace-stat-card--clickable history-dash-stat" data-history-dash="archive-all" title="Show archive tab">
-                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="archive" class="icon-sm"></i></span>
-                    <span class="workspace-stat-card__value" id="historyDashArchived">0</span>
-                    <span class="workspace-stat-card__label">Archived</span>
-                </button>
-                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--warning history-dash-stat history-dash-stat--auto" data-history-dash="archive-auto" title="Filter auto-archived">
-                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="timer" class="icon-sm"></i></span>
-                    <span class="workspace-stat-card__value" id="historyDashAuto">0</span>
-                    <span class="workspace-stat-card__label">Auto-archived</span>
-                </button>
-                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--info history-dash-stat history-dash-stat--activity" data-history-dash="activity-all" title="Show activity tab">
-                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="activity" class="icon-sm"></i></span>
-                    <span class="workspace-stat-card__value" id="historyDashWeekActivity">0</span>
-                    <span class="workspace-stat-card__label">Activity (7d)</span>
-                </button>
-                <button type="button" class="workspace-stat-card workspace-stat-card--clickable workspace-stat-card--success history-dash-stat history-dash-stat--completed" data-history-dash="activity-completed" title="Filter completions">
-                    <span class="workspace-stat-card__icon" aria-hidden="true"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
-                    <span class="workspace-stat-card__value" id="historyDashCompletions">0</span>
-                    <span class="workspace-stat-card__label">Completions (7d)</span>
-                </button>
-            </div>
-            <p class="history-dash-lead workspace-dash-lead" id="historyDashLead"></p>
-        </section>
+        <div class="history-head">
         <div class="history-tabs" role="tablist" aria-label="History views">
             <button type="button" class="history-tab active" role="tab" data-history-tab="archive" aria-selected="true" id="historyTabArchive">
                 <i data-lucide="archive" class="icon-sm" aria-hidden="true"></i>
@@ -201,6 +180,8 @@
                 Activity
                 <span class="history-tab-count" id="historyActivityCount">0</span>
             </button>
+        </div>
+        <p class="history-dash-lead" id="historyDashLead"></p>
         </div>
         <div id="historyPanelArchive" class="history-panel history-panel--active" role="tabpanel" aria-labelledby="historyTabArchive">
             <div class="history-toolbar">

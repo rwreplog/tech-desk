@@ -67,7 +67,7 @@ test/                  node:test end-to-end tests
 - **Live board**: changes made elsewhere (another tab, your phone, recurring cards) appear within about 20 seconds without reloading
 - **Import & export** (Settings → Data): import cards from a Trello board export or a CSV; export everything as JSON
 - No third-party requests on page load: fonts are self-hosted and link icons are fetched from each site by the server (cached in `.favicon-cache/`)
-- **Backup & restore**: the workbook is copied to `backups/` once a day (last 14 kept); download or restore from **Settings → Backup & restore** (the current workbook is kept before a restore)
+- **Backup & restore**: the workbook is copied to `backups/` once a day (last 14 kept) and images in notes to `backups/note-images/` (checked hourly, all kept); restoring puts missing images back. Downloads contain the workbook only; download or restore from **Settings → Backup & restore** (the current workbook is kept before a restore)
 - Quick wins, templates, a morning briefing (with an optional daily checklist), and opt-in break reminders; the Music player can be switched off in **Settings → Sidebar & tools**
 - Optional **weekly CSV export** (Fridays, in your Settings time zone): configurable in **Settings**; set `DISABLE_WEEKLY_EXPORT=1` in the environment to force it off
 - **Columns** (Settings → Board): rename them, or add in-progress columns between To Do and Done (e.g. Review, Blocked) — they behave like Doing; removing one moves its cards to the column before it

@@ -19,6 +19,9 @@ const {
 
 const router = express.Router();
 
+/** Card id for rows that can open the card; archived cards are not on the board. */
+const openId = (r) => (normalizeCardStatus(r.Status) === "Archive" ? null : r.ID);
+
 router.get("/activity-heatmap", (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const weeks = 26;
@@ -166,7 +169,7 @@ router.get("/weekly-review", (req, res) => {
     const completedThisWeek = rows.filter(r => {
         if (!r.CompletedAt) return false;
         return new Date(r.CompletedAt) >= weekStart;
-    }).map(r => ({ title: r.Title, completedAt: r.CompletedAt, priority: r.Priority }));
+    }).map(r => ({ id: openId(r), title: r.Title, completedAt: r.CompletedAt, priority: r.Priority }));
 
     const quickWinsThisWeek = wins.map(w => ({ id: w.ID, text: w.Text, createdAt: w.CreatedAt }));
 
@@ -176,13 +179,14 @@ router.get("/weekly-review", (req, res) => {
     });
 
     const inProgress = rows.filter((r) => isDoingStatus(r.Status))
-        .map(r => ({ title: r.Title, dueDate: r.DueDate, priority: r.Priority }));
+        .map(r => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, priority: r.Priority }));
 
     const agingInDoing = rows
         .filter((r) => isDoingStatus(r.Status))
         .map((r) => {
             const days = activeDaysInColumnFromRow(r);
             return {
+                id: openId(r),
                 title: r.Title,
                 days,
                 priority: r.Priority || "Medium",
@@ -197,7 +201,7 @@ router.get("/weekly-review", (req, res) => {
     const overdue = rows.filter(r => {
         if (!r.DueDate || r.Status === "Done" || r.Status === "Archive") return false;
         return new Date(r.DueDate) < now;
-    }).map(r => ({ title: r.Title, dueDate: r.DueDate, status: r.Status }));
+    }).map(r => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, status: r.Status }));
 
     let avgDays = 0;
     const completedWithDates = rows.filter(r => r.CompletedAt && r.CreatedAt && new Date(r.CompletedAt) >= weekStart);
@@ -233,10 +237,10 @@ router.get("/standup", (req, res) => {
         const completed = new Date(r.CompletedAt);
         const completedDate = new Date(completed.getFullYear(), completed.getMonth(), completed.getDate());
         return completedDate.getTime() === yesterday.getTime();
-    }).map(r => ({ title: r.Title, priority: r.Priority }));
+    }).map(r => ({ id: openId(r), title: r.Title, priority: r.Priority }));
 
     const inProgress = rows.filter((r) => isDoingStatus(r.Status))
-        .map(r => ({ title: r.Title, priority: r.Priority, dueDate: r.DueDate }));
+        .map(r => ({ id: openId(r), title: r.Title, priority: r.Priority, dueDate: r.DueDate }));
 
     const blockers = rows.filter(r => {
         if (r.Status === "Done" || r.Status === "Archive") return false;
@@ -246,7 +250,7 @@ router.get("/standup", (req, res) => {
         if (parts.length !== 3) return false;
         const dueDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
         return dueDate < today;
-    }).map(r => ({ title: r.Title, dueDate: r.DueDate, status: r.Status, isExplicitBlocker: r.IsBlocker == 1 }));
+    }).map(r => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, status: r.Status, isExplicitBlocker: r.IsBlocker == 1 }));
 
     // Planned for today (starred on the board), open or already done today
     const todayStr = deskToday();

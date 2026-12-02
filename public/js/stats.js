@@ -146,7 +146,7 @@ async function loadBurndown() {
                         <div class="burndown-bar burndown-bar--open" style="height:${openH}%"></div>
                         <div class="burndown-bar burndown-bar--done" style="height:${doneH}%"></div>
                     </div>
-                    ${showDate ? `<span class="burndown-day-label">${escapeHtml(dateLabel)}</span>` : `<span class="burndown-day-label burndown-day-label--spacer"></span>`}
+                    ${showDate ? `<span class="burndown-day-label">${escapeHtml(dateLabel)}</span>` : `<span class="burndown-day-label burndown-day-label--spacer" aria-hidden="true">&nbsp;</span>`}
                 </button>`;
             })
             .join("");
@@ -736,16 +736,18 @@ export function initStats() {
         });
     });
 
+    /** The board card behind a table row (by id: titles can repeat). */
+    function cardForRow(el) {
+        const id = el.closest("tr[data-card-id]")?.dataset.cardId;
+        return id ? document.querySelector(`.board .card[data-id="${CSS.escape(id)}"]`) : null;
+    }
+
     const tableViewBody = document.getElementById("tableViewBody");
     if (tableViewBody && !tableViewBody.dataset.rowOpenBound) {
         tableViewBody.dataset.rowOpenBound = "1";
         tableViewBody.addEventListener("click", (e) => {
             if (e.target.closest(".table-actions") || e.target.closest("button")) return;
-            const tr = e.target.closest("tr[data-card-title]");
-            if (!tr) return;
-            const title = tr.dataset.cardTitle;
-            if (!title) return;
-            const card = document.querySelector(`.card[data-title="${CSS.escape(title)}"]`);
+            const card = cardForRow(e.target);
             if (card) openEditModal(card);
         });
     }
@@ -756,7 +758,7 @@ export function initStats() {
 
         const cards = Array.from(document.querySelectorAll(".card"));
         let rows = cards.map(card => ({
-            el: card,
+            id: card.dataset.id || "",
             title: card.dataset.title || "",
             status: card.closest(".column")?.dataset.column || "",
             priority: card.dataset.priority || "Medium",
@@ -786,16 +788,16 @@ export function initStats() {
             const dueDateStr = r.dueDate ? formatDisplayDate(r.dueDate + "T00:00:00") : "—";
             const createdStr = r.created ? formatDisplayDate(r.created) : "—";
             const labelsCell = buildCardLabelsHtml(r.labels || "");
-            return `<tr class="table-row-card" data-card-title="${escapeAttr(r.title)}">
+            return `<tr class="table-row-card" data-card-id="${escapeAttr(r.id)}">
                 <td class="table-title">${escapeAttr(r.title)}</td>
                 <td><span class="table-status status-${statusClass}">${r.status}</span></td>
                 <td><span class="priority-badge priority-${r.priority.toLowerCase()}">${r.priority}</span></td>
                 <td>${dueDateStr}</td>
                 <td class="table-labels-cell">${labelsCell || "—"}</td>
-                <td style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);">${createdStr}</td>
+                <td class="table-created">${createdStr}</td>
                 <td class="table-actions">
-                    <button class="table-action-btn table-edit-btn"><i data-lucide="pencil" class="icon-sm"></i></button>
-                    <button class="table-action-btn table-delete-btn danger"><i data-lucide="trash-2" class="icon-sm"></i></button>
+                    <button type="button" class="table-action-btn table-edit-btn row-action" title="Edit" aria-label="Edit ${escapeAttr(r.title)}"><i data-lucide="pencil" class="icon-sm"></i></button>
+                    <button type="button" class="table-action-btn table-delete-btn danger row-action" title="Delete" aria-label="Delete ${escapeAttr(r.title)}"><i data-lucide="trash-2" class="icon-sm"></i></button>
                 </td>
             </tr>`;
         }).join("");
@@ -804,15 +806,13 @@ export function initStats() {
 
         tbody.querySelectorAll(".table-edit-btn").forEach(btn => {
             btn.addEventListener("click", () => {
-                const title = btn.closest("tr").dataset.cardTitle;
-                const card = document.querySelector(`.card[data-title="${CSS.escape(title)}"]`);
+                const card = cardForRow(btn);
                 if (card) openEditModal(card);
             });
         });
         tbody.querySelectorAll(".table-delete-btn").forEach(btn => {
             btn.addEventListener("click", () => {
-                const title = btn.closest("tr").dataset.cardTitle;
-                const card = document.querySelector(`.card[data-title="${CSS.escape(title)}"]`);
+                const card = cardForRow(btn);
                 if (card) openDeleteModal(card);
             });
         });

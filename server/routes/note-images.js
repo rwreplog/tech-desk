@@ -7,10 +7,9 @@ const express = require("express");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const { DATA_FILE } = require("../paths");
+const { NOTE_IMAGES_DIR: DIR } = require("../paths");
 
 const router = express.Router();
-const DIR = path.join(path.dirname(DATA_FILE), "note-images");
 const MAX_BYTES = 10 * 1024 * 1024;
 const NAME_RE = /^[a-f0-9]{64}\.(png|jpg|gif|webp)$/;
 const TYPES = { png: "image/png", jpg: "image/jpeg", gif: "image/gif", webp: "image/webp" };

@@ -22,46 +22,35 @@
         </div>
         <div class="desk-files-split-cell desk-files-split-cell--editor-column" id="deskFilesEditorColumn">
             <header class="desk-files-editor-header">
-                <div class="desk-files-editor-meta">
-                    <div class="desk-files-meta-row desk-files-meta-row--title">
-                        <div class="desk-files-title-pin-row">
-                            <div class="desk-files-title-shell">
-                                <input type="text" class="desk-files-title-input" id="deskFilesTitleInput" placeholder="Untitled" maxlength="200" autocomplete="off" disabled aria-label="File title" />
-                                <div class="desk-files-title-actions" role="group" aria-label="Note actions">
-                                    <button type="button" class="icon-btn desk-files-pin-btn" id="deskFilesPinBtn" title="Pin to top" aria-label="Pin to top" aria-pressed="false" disabled>
-                                        <i data-lucide="star" class="icon-sm" aria-hidden="true"></i>
-                                    </button>
-                                    <button type="button" class="icon-btn desk-files-copy-btn" id="deskFilesCopyBtn" title="Copy note text" aria-label="Copy note text" disabled>
-                                        <i data-lucide="copy" class="icon-sm" aria-hidden="true"></i>
-                                    </button>
-                                    <button type="button" class="icon-btn desk-files-compare-btn" id="deskFilesCompareBtn" title="Compare this note with other text" aria-label="Compare this note with other text" disabled>
-                                        <i data-lucide="git-compare" class="icon-sm" aria-hidden="true"></i>
-                                    </button>
-                                    <button type="button" class="icon-btn desk-files-close-note-btn" id="deskFilesCloseNoteBtn" title="Close note — saves if needed, then returns to the list" aria-label="Close note" disabled>
-                                        <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                <div class="desk-files-title-row">
+                    <input type="text" class="desk-files-title-input" id="deskFilesTitleInput" placeholder="Untitled" maxlength="200" autocomplete="off" disabled aria-label="File title" />
+                    <div class="desk-files-title-actions" role="group" aria-label="Note actions">
+                        <button type="button" class="icon-btn desk-files-pin-btn" id="deskFilesPinBtn" title="Pin to top" aria-label="Pin to top" aria-pressed="false" disabled>
+                            <i data-lucide="star" class="icon-sm" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="icon-btn desk-files-copy-btn" id="deskFilesCopyBtn" title="Copy note text" aria-label="Copy note text" disabled>
+                            <i data-lucide="copy" class="icon-sm" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="icon-btn desk-files-compare-btn" id="deskFilesCompareBtn" title="Compare this note with other text" aria-label="Compare this note with other text" disabled>
+                            <i data-lucide="git-compare" class="icon-sm" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="icon-btn desk-files-delete-note-btn" id="deskFilesDeleteBtn" title="Delete this note" aria-label="Delete this note" disabled>
+                            <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="icon-btn desk-files-close-note-btn" id="deskFilesCloseNoteBtn" title="Close note — saves if needed, then returns to the list" aria-label="Close note" disabled>
+                            <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+                        </button>
                     </div>
-                    <div class="desk-files-meta-row desk-files-meta-row--controls">
-                        <div class="desk-files-folder-assign desk-files-folder-assign--note">
-                            <div class="desk-files-folder-dd desk-files-note-folder-dd" id="deskFilesNoteFolderDd">
-                                <button type="button" class="desk-files-folder-dd-trigger" id="deskFilesNoteFolderDdTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="deskFilesNoteFolderDdList" disabled aria-label="Folder for this note">
-                                    <span class="desk-files-folder-dd-lead" aria-hidden="true"><i data-lucide="folder" class="icon-sm"></i></span>
-                                    <span class="desk-files-folder-dd-value" id="deskFilesNoteFolderDdValue">Unfiled</span>
-                                    <span class="desk-files-folder-dd-chevron" aria-hidden="true"><i data-lucide="chevron-down" class="icon-sm"></i></span>
-                                </button>
-                                <ul class="desk-files-folder-dd-list" id="deskFilesNoteFolderDdList" role="listbox" tabindex="-1" hidden aria-label="Choose folder for this note"></ul>
-                                <input type="hidden" id="deskFilesFolderInput" value="" />
-                            </div>
-                        </div>
-                        <div class="desk-files-editor-toolbar">
-                            <div class="desk-files-toolbar-cluster desk-files-toolbar-cluster--file">
-                                <button type="button" class="desk-files-action-btn desk-files-action-btn--danger" id="deskFilesDeleteBtn" disabled title="Delete this note">Delete</button>
-                                <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="deskFilesSaveBtn" disabled>Save</button>
-                            </div>
-                        </div>
+                </div>
+                <div class="desk-files-folder-assign desk-files-folder-assign--note">
+                    <div class="desk-files-folder-dd desk-files-note-folder-dd" id="deskFilesNoteFolderDd">
+                        <button type="button" class="desk-files-folder-dd-trigger" id="deskFilesNoteFolderDdTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="deskFilesNoteFolderDdList" disabled aria-label="Folder for this note">
+                            <span class="desk-files-folder-dd-lead" aria-hidden="true"><i data-lucide="folder" class="icon-sm"></i></span>
+                            <span class="desk-files-folder-dd-value" id="deskFilesNoteFolderDdValue">Unfiled</span>
+                            <span class="desk-files-folder-dd-chevron" aria-hidden="true"><i data-lucide="chevron-down" class="icon-sm"></i></span>
+                        </button>
+                        <ul class="desk-files-folder-dd-list" id="deskFilesNoteFolderDdList" role="listbox" tabindex="-1" hidden aria-label="Choose folder for this note"></ul>
+                        <input type="hidden" id="deskFilesFolderInput" value="" />
                     </div>
                 </div>
             </header>
@@ -74,13 +63,15 @@
             </div>
             <div class="desk-files-editor-frame" id="deskFilesEditorFrame">
                 <div class="desk-files-editor-empty" id="deskFilesEditorEmpty" hidden>
-                    <p class="desk-files-editor-empty-title">No note open</p>
-                    <p class="desk-files-editor-empty-text">Pick one from the list or use <strong>New note</strong>.</p>
+                    <div class="desk-files-recent-wrap" id="deskFilesRecentWrap">
+                        <h3 class="desk-files-editor-empty-title" aria-level="2">Recent notes</h3>
+                        <ul class="desk-files-recent" id="deskFilesRecent"></ul>
+                    </div>
+                    <button type="button" class="desk-files-new" id="deskFilesEmptyNewBtn"><i data-lucide="plus" class="icon-sm"></i> New note</button>
                 </div>
                 <div class="desk-files-body-area" id="deskFilesBodyArea">
                     <div class="desk-files-body-toolbars">
                     <div class="desk-files-rich-toolbar" id="deskFilesRichToolbar" role="toolbar" aria-label="Rich text formatting">
-                        <span class="desk-files-rich-toolbar-label" aria-hidden="true">Format</span>
                         <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="bold" title="Bold"><i data-lucide="bold" class="icon-sm" aria-hidden="true"></i></button>
                         <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="italic" title="Italic"><i data-lucide="italic" class="icon-sm" aria-hidden="true"></i></button>
                         <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="strike" title="Strikethrough"><i data-lucide="strikethrough" class="icon-sm" aria-hidden="true"></i></button>
@@ -106,11 +97,9 @@
                         </label>
                     </div>
                     <div class="desk-files-body-insert-bar" role="toolbar" aria-label="Insert into note">
-                        <span class="desk-files-rich-toolbar-label" aria-hidden="true">Icons</span>
                         <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="✅" title="Insert ✅" aria-label="Insert check mark"><i data-lucide="circle-check" class="icon-sm" aria-hidden="true"></i></button>
                         <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="⚠️" title="Insert ⚠️" aria-label="Insert warning sign"><i data-lucide="triangle-alert" class="icon-sm" aria-hidden="true"></i></button>
                         <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="📌" title="Insert 📌" aria-label="Insert pin"><i data-lucide="pin" class="icon-sm" aria-hidden="true"></i></button>
-                        <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="- [ ] " title="Insert task list line (- [ ])" aria-label="Insert task list item"><i data-lucide="list-checks" class="icon-sm" aria-hidden="true"></i></button>
                         <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" id="deskFilesImageBtn" disabled title="Insert image (or paste / drop one into the note)" aria-label="Insert image"><i data-lucide="image-plus" class="icon-sm" aria-hidden="true"></i></button>
                         <input type="file" id="deskFilesImageInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
                     </div>

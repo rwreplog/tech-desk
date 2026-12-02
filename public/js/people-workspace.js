@@ -85,8 +85,8 @@ function renderGrid() {
                 ${p.notes ? `<p class="people-card-notes">${escapeHtml(p.notes)}</p>` : ""}
                 ${bday ? `<p class="people-card-bday"><i data-lucide="cake" class="icon-sm" aria-hidden="true"></i> ${escapeHtml(bday)}</p>` : ""}
                 <div class="people-card-actions">
-                    <button type="button" class="people-card-btn" data-people-edit="${p.id}" title="Edit"><i data-lucide="pencil" class="icon-sm"></i></button>
-                    <button type="button" class="people-card-btn people-card-btn--danger" data-people-delete="${p.id}" title="Remove"><i data-lucide="trash-2" class="icon-sm"></i></button>
+                    <button type="button" class="people-card-btn row-action" data-people-edit="${p.id}" title="Edit" aria-label="Edit ${escapeHtml(p.name)}"><i data-lucide="pencil" class="icon-sm"></i></button>
+                    <button type="button" class="people-card-btn people-card-btn--danger row-action" data-people-delete="${p.id}" title="Remove" aria-label="Remove ${escapeHtml(p.name)}"><i data-lucide="trash-2" class="icon-sm"></i></button>
                 </div>
             </article>`;
         })

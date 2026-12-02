@@ -1,13 +1,17 @@
-/** Workbook backups: one automatic copy per day (newest KEEP_DAILY kept), plus download / restore. */
+/**
+ * Workbook backups: one automatic copy per day (newest KEEP_DAILY kept), plus download / restore.
+ * Note images are copied alongside, once each: their names are content hashes, so they never change.
+ */
 const fs = require("fs");
 const path = require("path");
 const xlsx = require("xlsx");
-const { DATA_FILE, BACKUP_DIR } = require("../paths");
+const { DATA_FILE, BACKUP_DIR, NOTE_IMAGES_DIR } = require("../paths");
 const { zonedDateString } = require("./time-zone");
 
 const KEEP_DAILY = 14;
 const DAILY_RE = /^kanban-(\d{4}-\d{2}-\d{2})\.xlsx$/;
 const BACKUP_NAME_RE = /^kanban-[\w.-]+\.xlsx$/;
+const IMAGES_BACKUP_DIR = path.join(BACKUP_DIR, "note-images");
 /** Sheets a workbook must have before we accept it as a restore. */
 const REQUIRED_SHEETS = ["Cards"];
 
@@ -36,7 +40,24 @@ function pruneDaily() {
     for (const old of daily.slice(KEEP_DAILY)) fs.rmSync(path.join(BACKUP_DIR, old), { force: true });
 }
 
-/** Copies the workbook to backups/kanban-YYYY-MM-DD.xlsx unless today's copy already exists. */
+/** Copies images that `to` lacks (or has only part of). Nothing is ever deleted. */
+function copyMissingImages(from, to) {
+    try {
+        if (!fs.existsSync(from)) return;
+        fs.mkdirSync(to, { recursive: true });
+        for (const name of fs.readdirSync(from)) {
+            const src = path.join(from, name);
+            const dest = path.join(to, name);
+            const st = fs.statSync(src);
+            if (!st.isFile()) continue;
+            if (!fs.existsSync(dest) || fs.statSync(dest).size < st.size) fs.copyFileSync(src, dest);
+        }
+    } catch (e) {
+        console.error("[kanban] Copying note images failed:", e.message);
+    }
+}
+
+/** Copies the workbook to backups/kanban-YYYY-MM-DD.xlsx unless today's copy already exists, and any new note images. */
 function runDailyBackup() {
     try {
         if (!fs.existsSync(DATA_FILE)) return null;
@@ -45,6 +66,7 @@ function runDailyBackup() {
         const dest = path.join(BACKUP_DIR, name);
         if (!fs.existsSync(dest)) fs.copyFileSync(DATA_FILE, dest);
         pruneDaily();
+        copyMissingImages(NOTE_IMAGES_DIR, IMAGES_BACKUP_DIR);
         return name;
     } catch (e) {
         console.error("[kanban] Daily backup failed:", e.message);
@@ -73,7 +95,7 @@ function validateWorkbookBuffer(buf) {
     return wb;
 }
 
-/** Replaces the workbook with `buf`, keeping the current file as backups/kanban-before-restore-<time>.xlsx. */
+/** Replaces the workbook with `buf` and puts back missing note images, keeping the current file as backups/kanban-before-restore-<time>.xlsx. */
 function restoreFromBuffer(buf) {
     validateWorkbookBuffer(buf);
     ensureDir();
@@ -86,6 +108,7 @@ function restoreFromBuffer(buf) {
     const tmp = `${DATA_FILE}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, buf);
     fs.renameSync(tmp, DATA_FILE);
+    for (const [from, to] of [[NOTE_IMAGES_DIR, IMAGES_BACKUP_DIR], [IMAGES_BACKUP_DIR, NOTE_IMAGES_DIR]]) copyMissingImages(from, to);
     return { savedAs };
 }
 

@@ -269,7 +269,7 @@
 .card:not(.minimized) .card-header {
     display: block;
     margin: 0 0 4px;
-    padding: 0 30px 6px 0;
+    padding: 0 0 2px;
     border-bottom: none;
 }
 .card-title-row {
@@ -664,8 +664,9 @@
 /* Due date */
 .due-date {
     font-size: var(--fs-xs);
-    padding: var(--space-1, 4px) var(--space-2, 8px);
-    border-radius: var(--radius-md);
+    padding: 1px 7px;
+    border-radius: 6px;
+    line-height: 1.5;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1, 4px);
@@ -766,8 +767,9 @@
 @media (min-width: 769px) and (not (pointer: coarse)) {
     .card-move-btns {
         position: absolute;
-        right: 8px;
-        bottom: 8px;
+        right: 10px;
+        bottom: -11px;
+        z-index: 12;
         margin: 0;
         pointer-events: none;
     }
@@ -1214,14 +1216,6 @@
 .card:not(.minimized) .card-title-row:has(.card-today-mark, .card-focus-mark) .card-title-badges {
     margin-left: auto;
 }
-/* Room for the hover corner buttons: minimize + today (+ focus timer on in-progress cards) */
-.card:not(.minimized) .card-header {
-    padding-right: 54px;
-}
-.card--doing:not(.minimized) .card-header {
-    padding-right: 78px;
-}
-
 /* Label text: the label's hue, mixed toward white (dark themes) or black (Dawn) so it reads at 4.5:1
    on its tinted chip */
 :root {
@@ -1235,4 +1229,32 @@
 .card-label,
 .label-chip.selected {
     color: color-mix(in srgb, var(--label-color, currentColor) var(--label-ink-mix), var(--label-ink)) !important;
+}
+
+/* With a mouse, a card's hover buttons sit on its top edge (and Previous / Next on its bottom edge), so
+   titles get the full width and nothing covers the checklist count or priority dot */
+@media (min-width: 769px) and (not (pointer: coarse)) {
+    .card:not(.minimized) :is(.minimize-btn, .today-btn, .focus-timer-btn) {
+        top: -12px;
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--border-default);
+        background: var(--bg-elevated);
+        box-shadow: var(--shadow-sm);
+    }
+    .card:not(.minimized) .minimize-btn {
+        right: 10px;
+    }
+    .card:not(.minimized) .today-btn {
+        right: 38px;
+    }
+    .card--doing:not(.minimized) .focus-timer-btn {
+        right: 38px;
+    }
+    .card--doing:not(.minimized) .today-btn {
+        right: 66px;
+    }
+    .card:not(.minimized) :is(.minimize-btn, .today-btn, .focus-timer-btn):hover {
+        background: var(--bg-surface-hover);
+    }
 }

@@ -1,25 +1,13 @@
 <div id="peopleWorkspace" class="workspace-people" role="region" aria-label="People" hidden>
     <div class="people-main">
-        <div class="people-toolbar">
+        <header class="page-head">
             <h2>People</h2>
-            <div class="people-toolbar-actions">
+            <p class="page-head-meta"><span id="peopleStatTotal">0</span> on the roster · <span id="peopleStatOut">0</span> out today</p>
+            <div class="page-head-actions">
                 <button type="button" class="workspace-toolbar-btn" id="peopleOpenCalendarBtn"><i data-lucide="calendar" class="icon-sm"></i> Calendar</button>
                 <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="peopleAddBtn"><i data-lucide="user-plus" class="icon-sm"></i> Add person</button>
             </div>
-        </div>
-        <div class="workspace-dash" aria-label="Roster summary">
-            <div class="workspace-dash-stats">
-                <div class="workspace-stat-card">
-                    <span class="workspace-stat-card__value" id="peopleStatTotal">0</span>
-                    <span class="workspace-stat-card__label">On roster</span>
-                </div>
-                <div class="workspace-stat-card workspace-stat-card--info">
-                    <span class="workspace-stat-card__value" id="peopleStatOut">0</span>
-                    <span class="workspace-stat-card__label">Out today</span>
-                </div>
-            </div>
-            <p class="workspace-dash-lead">Same roster as Calendar PTO. Edit roles, notes, and birthdays here.</p>
-        </div>
+        </header>
         <div class="people-grid" id="peopleGrid"></div>
     </div>
 </div>

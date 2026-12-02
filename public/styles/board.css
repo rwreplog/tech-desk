@@ -445,16 +445,19 @@ body.kanban-dragging .empty-state {
     font-size: var(--fs-2xs);
     padding: 2px 7px;
 }
+.card-table .table-created {
+    color: var(--text-muted);
+    white-space: nowrap;
+}
 .card-table .table-actions {
-    display: flex;
-    gap: 4px;
     cursor: default;
     white-space: nowrap;
 }
 .card-table .table-action-btn {
-    padding: 3px 8px;
+    padding: 4px 6px;
+    vertical-align: middle;
     background: transparent;
-    border: 1px solid var(--border-default);
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
     font-size: var(--fs-xs);

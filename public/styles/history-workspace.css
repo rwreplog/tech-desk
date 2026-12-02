@@ -9,19 +9,6 @@
 }
 
 
-.history-dash {
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.history-dash[hidden] {
-    display: none !important;
-}
-
-/* Stat card visuals live in utilities.css (.workspace-stat-card) */
-
 .history-dash-lead {
     margin: 0;
     font-size: var(--fs-xs);
@@ -710,8 +697,7 @@
     overflow: hidden;
 }
 
-.review-workspace-tabs {
-    flex-shrink: 0;
+.review-page-head {
     max-width: min(1200px, calc(100% - 32px));
     width: 100%;
     margin: 12px auto 0;
@@ -719,8 +705,15 @@
     box-sizing: border-box;
 }
 
+.review-workspace-tabs {
+    flex: 0 1 500px;
+    margin: 0 0 0 auto;
+}
+
 .review-workspace-tabs .review-tab {
     display: inline-flex;
+    justify-content: center;
+    white-space: nowrap;
     align-items: center;
     gap: 6px;
 }
@@ -773,9 +766,18 @@
 }
 
 @media (max-width: 720px) {
-    .review-workspace-tabs {
+    .review-page-head {
         max-width: 100%;
         padding: 0 12px;
+    }
+
+    /* The top bar already names the page on phones */
+    .review-page-head h2 {
+        display: none;
+    }
+
+    .review-workspace-tabs {
+        flex: 1 1 100%;
     }
 
     .workspace-review .review-view:not([hidden]):not(#reviewViewHistory) {
@@ -807,4 +809,23 @@
 .workspace-review .review-view:not([hidden]):not(#reviewViewHistory),
 .workspace-review .history-main {
     padding-bottom: 72px;
+}
+
+.history-head {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+}
+
+@media (max-width: 720px) {
+    .review-workspace-tabs .review-tab {
+        padding: 8px 4px;
+        font-size: var(--fs-xs);
+    }
+    .review-workspace-tabs .review-tab .lucide {
+        display: none;
+    }
 }

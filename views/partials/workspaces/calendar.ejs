@@ -22,10 +22,13 @@
                         <button type="button" class="calendar-filter-chip" data-cal-months="3" title="Show 3 months">3 mo</button>
                         <button type="button" class="calendar-filter-chip" data-cal-months="4" title="Show 4 months">4 mo</button>
                     </div>
-                    <div class="calendar-head-actions workspace-toolbar-actions">
+                    <details class="more-menu" id="calendarMoreMenu">
+                        <summary class="workspace-toolbar-btn" aria-label="More calendar actions" title="More"><i data-lucide="ellipsis" class="icon-sm"></i></summary>
+                        <div class="more-menu-panel">
                         <button type="button" class="workspace-toolbar-btn" id="calendarTeamBtn" title="Manage team roster"><i data-lucide="users" class="icon-sm"></i> Team</button>
                         <button type="button" class="workspace-toolbar-btn" id="calendarSeedHolidaysBtn" title="Add US federal holidays for this year"><i data-lucide="flag" class="icon-sm"></i> US holidays</button>
-                    </div>
+                        </div>
+                    </details>
                     <button type="button" class="calendar-add-btn" id="calendarAddEventBtn" aria-controls="calendarEventForm" aria-expanded="false"><i data-lucide="plus" class="icon-sm"></i> Add event</button>
                 </div>
             </div>

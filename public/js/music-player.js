@@ -213,9 +213,10 @@ function formatMusicTime(sec) {
 
 function updateHeroProgressUi() {
     const fill = document.getElementById("musicHeroProgressFill");
-    const timeEl = document.getElementById("musicHeroTime");
+    const nowEl = document.getElementById("musicHeroTimeNow");
+    const totalEl = document.getElementById("musicHeroTimeTotal");
     const bar = document.getElementById("musicHeroProgressBar");
-    if (!fill || !timeEl) return;
+    if (!fill || !nowEl || !totalEl) return;
     let cur = 0;
     let dur = 0;
     if (ytPlayer) {
@@ -228,14 +229,16 @@ function updateHeroProgressUi() {
     }
     if (!Number.isFinite(dur) || dur <= 0) {
         fill.style.width = "0%";
-        timeEl.textContent = "— / —";
+        nowEl.textContent = "0:00";
+        totalEl.textContent = "--:--";
         bar?.setAttribute("aria-valuenow", "0");
         bar?.setAttribute("aria-valuetext", "0:00");
         return;
     }
     const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
     fill.style.width = `${pct}%`;
-    timeEl.textContent = `${formatMusicTime(cur)} / ${formatMusicTime(dur)}`;
+    nowEl.textContent = formatMusicTime(cur);
+    totalEl.textContent = formatMusicTime(dur);
     bar?.setAttribute("aria-valuenow", String(Math.round(pct)));
     bar?.setAttribute("aria-valuetext", formatMusicTime(cur));
 }
@@ -624,13 +627,12 @@ function updateMusicQueuePanel() {
 
     if (currentIndex >= 0) {
         if (currentIndex >= n - 1) {
-            summaryEl.textContent = `Now on track ${n} of ${n} — nothing follows.`;
+            summaryEl.textContent = "This is the last track.";
         } else {
-            summaryEl.textContent = `Now on track ${currentIndex + 1} of ${n} in Library.`;
+            summaryEl.textContent = `Track ${currentIndex + 1} of ${n}`;
         }
     } else {
-        summaryEl.textContent =
-            n === 1 ? "Choose the saved track in Library to start." : `Choose a track in Library to play (${n} saved).`;
+        summaryEl.textContent = "Pick a track to start.";
     }
 
     if (upcoming.length === 0) {
@@ -722,9 +724,15 @@ function updateMusicHero() {
     const playing = getMusicPlaybackPlaying();
 
     const hp = document.getElementById("musicHeroPlayBtn");
-    const hq = document.getElementById("musicHeroPauseBtn");
-    if (hp) hp.disabled = !canControl || playing;
-    if (hq) hq.disabled = !canControl || !playing;
+    if (hp) {
+        hp.disabled = !canControl;
+        const next = playing ? "pause" : "play";
+        if (hp.dataset.action !== next) {
+            hp.dataset.action = next;
+            hp.setAttribute("aria-label", playing ? "Pause" : "Play");
+            hp.innerHTML = `<i data-lucide="${next}" class="icon-sm" aria-hidden="true"></i>`;
+        }
+    }
 
     const hero = document.getElementById("musicPlayerHero");
     if (hero) {
@@ -1801,10 +1809,6 @@ export async function openMusicPlayer() {
     updateMusicHero();
 }
 
-export function closeMusicPlayer() {
-    setPrimaryView("board");
-}
-
 export function initMusicPlayer() {
     // Settings → Music player off: stop whatever is playing.
     window.addEventListener("kanban:music-disabled", () => {
@@ -1893,15 +1897,10 @@ export function initMusicPlayer() {
     document.getElementById("musicHeroNextBtn")?.addEventListener("click", () => {
         if (currentIndex >= 0 && currentIndex < tracks.length - 1) playAt(currentIndex + 1);
     });
-    document.getElementById("musicHeroPauseBtn")?.addEventListener("click", () => {
-        sendYoutubeCommand("pauseVideo");
-        miniUserThinksPlaying = false;
-        updateMiniBar();
-        updateMusicHero();
-    });
     document.getElementById("musicHeroPlayBtn")?.addEventListener("click", () => {
-        sendYoutubeCommand("playVideo");
-        miniUserThinksPlaying = true;
+        const play = !getMusicPlaybackPlaying();
+        sendYoutubeCommand(play ? "playVideo" : "pauseVideo");
+        miniUserThinksPlaying = play;
         updateMiniBar();
         updateMusicHero();
     });
@@ -1943,7 +1942,6 @@ export function initMusicPlayer() {
 
     document.getElementById("musicPlayerBtn")?.addEventListener("click", () => void openMusicPlayer());
     document.getElementById("musicPlayerMobileBtn")?.addEventListener("click", () => void openMusicPlayer());
-    document.getElementById("musicBreadcrumbBoard")?.addEventListener("click", () => closeMusicPlayer());
 
     bindMusicVolumeControls();
 

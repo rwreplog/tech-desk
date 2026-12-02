@@ -37,7 +37,7 @@
 
 @media (min-width: 1700px) {
     /* ---- Review: wider pages; Today's lists side by side ---- */
-    .review-workspace-tabs,
+    .review-page-head,
     .workspace-review .review-view:not([hidden]):not(#reviewViewHistory),
     .history-main {
         max-width: min(1760px, calc(100% - 48px));

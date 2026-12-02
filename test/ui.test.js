@@ -417,12 +417,10 @@ test("dashboard: no labels section or expand toggle; the stats line stays", asyn
     if (skipReason) return t.skip(skipReason);
     const { page, errors } = await openDesk(browser, base);
     const r = await page.evaluate(() => ({
-        labels: !!document.querySelector("#labelMixChart, .label-mix-container, #statsDashboardDetails"),
-        toggle: document.getElementById("statsHeader").getAttribute("role"),
+        labels: !!document.querySelector("#labelMixChart, .label-mix-container, #statsDashboardDetails, #statsHeader"),
         active: document.getElementById("statTotal").textContent
     }));
     assert.equal(r.labels, false);
-    assert.equal(r.toggle, null);
     assert.match(r.active, /^\d+$/);
     assert.deepEqual(errors, []);
     await page.close();
@@ -443,4 +441,64 @@ test("no gamification: XP, achievements and confetti are gone; finishing a card 
     assert.ok(log.some((l) => l.Action === "Completed task" && l.CardTitle === "Finish me"));
     assert.deepEqual(errors, []);
     await page.close();
+});
+
+test("Review rows open their card; the calendar ⋯ menu opens, closes on Escape and leads to People", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const made = await http.post("/create", { title: "Late row", status: "To Do", priority: "Low", dueDate: "2020-01-02" });
+    const { page, errors } = await openDesk(browser, base, { hash: "review/today" });
+    const id = made.card.ID;
+    const meta = await waitFor(page, (i) => document.querySelector(`#standupBlockers [data-review-card="${i}"]`)?.parentElement.querySelector(".productivity-item__meta")?.textContent, id);
+    assert.equal(meta, "Due Jan 2", "a plain date is shown as that local day");
+    await page.evaluate((i) => document.querySelector(`#standupBlockers [data-review-card="${i}"]`).click(), id);
+    assert.ok(await waitFor(page, () => document.getElementById("editModal").classList.contains("open")));
+    assert.equal(await page.$eval("#editCardTitle", (e) => e.value), "Late row");
+    await page.close();
+
+    const cal = await openDesk(browser, base, { hash: "calendar" });
+    await cal.page.click("#calendarMoreMenu > summary");
+    assert.equal(await cal.page.$eval("#calendarMoreMenu", (m) => m.open), true);
+    await cal.page.keyboard.press("Escape");
+    assert.equal(await cal.page.$eval("#calendarMoreMenu", (m) => m.open), false);
+    await cal.page.click("#calendarMoreMenu > summary");
+    await cal.page.click("#calendarTeamBtn");
+    assert.ok(await waitFor(cal.page, () => document.getElementById("peopleWorkspace").offsetParent));
+    assert.deepEqual([...errors, ...cal.errors], []);
+    await cal.page.close();
+});
+
+test("notebook: folders start open and closed ones are remembered; no note open lists recent notes", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    const toggle = '.desk-files-folder-toggle[data-folder-key="Work"]';
+    const expanded = () => page.$eval(toggle, (b) => b.getAttribute("aria-expanded"));
+    await waitFor(page, (s) => !!document.querySelector(s), toggle);
+    assert.equal(await expanded(), "true");
+    await page.click(toggle);
+    assert.equal(await expanded(), "false");
+    await page.reload({ waitUntil: "networkidle0" });
+    await waitFor(page, (s) => !!document.querySelector(s), toggle);
+    assert.equal(await expanded(), "false");
+    await page.click(toggle);
+    const recent = await page.$$eval("#deskFilesRecent .desk-files-recent-item", (b) => b.length);
+    assert.ok(recent >= 1 && recent <= 5);
+    await page.click("#deskFilesRecent .desk-files-recent-item");
+    assert.ok(await waitFor(page, () => !document.getElementById("deskFilesTitleInput").disabled && document.getElementById("deskFilesTitleInput").value));
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("music: one Play/Pause button, and Up next lists the following tracks", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const before = await http.get("/profile");
+    await http.post("/profile", { ...before, enableMusic: true });
+    for (const n of [1, 2]) await http.post("/music/create", { url: `https://www.youtube.com/watch?v=abcdefghi0${n}`, title: `Track ${n}` });
+    const { page, errors } = await openDesk(browser, base, { hash: "music" });
+    await waitFor(page, () => document.querySelector("#musicQueueNext button"));
+    assert.equal(await page.$$eval("#musicPlayerHero .music-hero-btn--primary", (b) => b.length), 1);
+    assert.equal(await page.$eval("#musicHeroPlayBtn", (b) => b.getAttribute("aria-label")), "Play");
+    assert.ok((await page.$$eval("#musicQueueNext button", (b) => b.length)) >= 1);
+    assert.deepEqual(errors, []);
+    await page.close();
+    await http.post("/profile", before);
 });

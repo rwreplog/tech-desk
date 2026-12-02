@@ -7,7 +7,7 @@
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
-    margin: 16px auto 12px;
+    margin: 12px auto 8px;
     /* Match .board max-width so dashboard spans the same row as columns */
     max-width: calc(3 * 400px + 2 * var(--space-4, 16px) + 2 * var(--space-4, 16px));
     width: calc(100% - 2 * var(--space-4, 16px));
@@ -29,30 +29,14 @@
     margin-left: auto;
 }
 
-.stats-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 14px;
-    background: var(--bg-inset);
-    border-bottom: 1px solid var(--border-default);
-}
-.stats-header h3 {
-    margin: 0;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--text-secondary);
-    letter-spacing: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-    min-width: 0;
-}
+/* One line when it fits: numbers, who's out, progress */
 .stats-content {
     position: relative;
-    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    padding: 8px 14px;
     overflow: visible;
 }
 .stats-busy {
@@ -66,7 +50,7 @@
     padding: 12px;
     background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
     backdrop-filter: blur(3px);
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    border-radius: var(--radius-lg);
 }
 .stats-busy[hidden] {
     display: none !important;
@@ -91,10 +75,7 @@
 }
 /* ---- Snapshot line (always visible): a few numbers inline, progress on the right ---- */
 .stats-snapshot-ribbon {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-width: 0;
+    display: contents;
 }
 
 .stats-snapshot-metrics {
@@ -102,7 +83,6 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px 20px;
-    flex: 1;
     min-width: 0;
 }
 
@@ -142,7 +122,9 @@
 }
 
 .stats-snapshot-progress {
-    flex: 0 0 180px;
+    order: 2;
+    flex: 0 0 150px;
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -165,14 +147,8 @@
 }
 
 @media (max-width: 720px) {
-    .stats-snapshot-ribbon {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-
     .stats-snapshot-progress {
-        flex: none;
+        flex: 1 1 100%;
     }
 }
 
@@ -729,8 +705,11 @@
 /* Who's-out strip inside the dashboard (was a full-width band above every workspace) */
 /* On the board it's one plain line, like the stats under it: names and dates as text, no chips or tint */
 .stats-panel .workspace-pto-strip--dashboard {
+    order: 1;
+    flex: 1 1 340px;
     width: auto;
-    margin: 0 0 6px;
+    min-width: 0;
+    margin: 0;
     border: none;
     background: none;
 }

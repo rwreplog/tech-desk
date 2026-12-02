@@ -24,6 +24,10 @@ before(async () => {
     await http.post("/create", { title: "In flight", status: "Doing", priority: "Low" });
     await http.post("/create", { title: "Shipped", status: "Done" });
     await http.post("/desk-files/create", { title: "Notes", body: "# Heading\n\n- item", folder: "Work" });
+    await http.post("/saved-links/create", { title: "Wiki", url: "https://wiki.example.com", listId: 1 });
+    await http.post("/calendar-team/create", { name: "Alex Kim", role: "Backend" });
+    await http.post("/music/create", { url: "https://www.youtube.com/watch?v=abcdefghi01", title: "Track" });
+    await http.post("/profile", { ...(await http.get("/profile")), enableMusic: true });
 });
 
 after(async () => {
@@ -34,10 +38,14 @@ after(async () => {
 const VIEWS = [
     ["board", "", null],
     ["notebook", "desk-files", null],
+    ["open note", "desk-files", async (p) => p.evaluate(() => document.querySelector("#deskFilesRecent button").click())],
     ["calendar", "calendar", null],
     ["review today", "review/today", null],
     ["review week", "review/week", null],
+    ["review history", "review/history", null],
     ["links", "link-library", null],
+    ["people", "people", null],
+    ["music", "music", null],
     ["settings", "", async (p) => p.click("#profileBtn")],
     ["edit card", "", async (p) => p.evaluate(() => document.querySelector(".board .card .card-title-text").click())],
     ["help", "", async (p) => p.keyboard.press("?")]
