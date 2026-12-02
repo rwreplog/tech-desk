@@ -246,7 +246,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 .calendar-range-trigger:focus-visible,
 .burndown-day:focus-visible,
 .activity-heatmap-cell:focus-visible,
-.label-mix-strip-seg:focus-visible,
 .workspace-stat-card--clickable:focus-visible,
 .history-tab:focus-visible,
 .history-source-filter:focus-visible,
@@ -267,7 +266,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 [data-theme="dawn"] .productivity-empty__text,
 [data-theme="dawn"] .workspace-empty-state-hint,
 [data-theme="dawn"] .burndown-detail-head span,
-[data-theme="dawn"] .label-mix-hint,
 [data-theme="dawn"] .stats-dash-card__lead,
 [data-theme="dawn"] .stat-pill__label {
     color: var(--text-secondary);

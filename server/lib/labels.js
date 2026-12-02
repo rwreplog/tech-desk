@@ -1,6 +1,4 @@
 /** Label palette parsing and chip colors. */
-const { profileOps } = require("../db");
-const { isBoardKanbanRow } = require("./cards");
 
 const DEFAULT_LABEL_PALETTE = [
     { name: "Frontend", color: "#5b8def" },
@@ -96,38 +94,8 @@ function findPaletteColorForLabelName(palette, name) {
     return fallbackHexFromString(name);
 }
 
-/** Label counts on cards on the visible board only (To Do / Doing / Done). */
-function computeLabelMix(rows) {
-    const palette = parseLabelPalette(profileOps.get().LabelPalette);
-    const boardRows = rows.filter(isBoardKanbanRow);
-    const counts = new Map();
-    for (const row of boardRows) {
-        const labels = String(row.Labels || "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        if (labels.length === 0) {
-            counts.set("Unlabeled", (counts.get("Unlabeled") || 0) + 1);
-        } else {
-            for (const lab of labels) {
-                counts.set(lab, (counts.get(lab) || 0) + 1);
-            }
-        }
-    }
-    const totalAssignments = [...counts.values()].reduce((a, b) => a + b, 0);
-    const items = [...counts.entries()]
-        .map(([name, count]) => ({
-            name,
-            count,
-            color: findPaletteColorForLabelName(palette, name)
-        }))
-        .sort((a, b) => b.count - a.count);
-    return { items, totalCards: boardRows.length, totalAssignments };
-}
-
 module.exports = {
     parseLabelPalette,
     labelChipStyle,
-    findPaletteColorForLabelName,
-    computeLabelMix
+    findPaletteColorForLabelName
 };

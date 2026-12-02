@@ -1507,6 +1507,7 @@
 .desk-files-rich-root .tiptap,
 .desk-files-rich-root .desk-files-tiptap {
     min-height: 12rem;
+    zoom: var(--desk-editor-zoom, 1);
     /* A readable column (~72 characters) centred in the editor, like a document page */
     max-width: calc(72ch + 3rem);
     margin: 0 auto;
@@ -1778,7 +1779,7 @@
 
 .desk-files-footer-zoom {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.3rem 0.4rem;
     flex: 1 1 auto;

@@ -305,12 +305,12 @@
         max-width: 64px;
     }
 
-    /* Stats panel: collapsed on a phone is just the header and one line of numbers, so cards come first */
+    /* Stats panel: on a phone it is just the header and one line of numbers, so cards come first */
     .stats-panel {
         margin: 6px 10px;
         border-radius: var(--radius-md);
     }
-    .stats-panel.collapsed .workspace-pto-strip--dashboard {
+    .stats-panel .workspace-pto-strip--dashboard {
         display: none !important;
     }
     .board-toolbar {

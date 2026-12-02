@@ -295,10 +295,10 @@ function stepDeskEditorZoom(dir) {
     applyDeskEditorZoom((dir > 0 ? Math.floor(n) + 1 : Math.ceil(n) - 1) * EDITOR_ZOOM_STEP);
 }
 
-/** Whole editor frame zoom (CSS `zoom`); separate from rich-text font size. */
+/** Zooms the note text only, so the toolbar and these buttons stay put; separate from rich-text font size. */
 function applyDeskEditorZoom(pct) {
     const p = clampDeskEditorZoomPct(pct);
-    if (editorFrame) editorFrame.style.zoom = `${p}%`;
+    editorFrame?.style.setProperty("--desk-editor-zoom", String(p / 100));
     const value = document.getElementById("deskFilesZoomValue");
     if (value) {
         value.textContent = `${p}%`;

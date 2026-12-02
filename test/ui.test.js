@@ -412,3 +412,18 @@ test("notebook zoom: − and + step by 10 within 80–200%, the value resets, an
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("dashboard: no labels section or expand toggle; the stats line stays", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    const r = await page.evaluate(() => ({
+        labels: !!document.querySelector("#labelMixChart, .label-mix-container, #statsDashboardDetails"),
+        toggle: document.getElementById("statsHeader").getAttribute("role"),
+        active: document.getElementById("statTotal").textContent
+    }));
+    assert.equal(r.labels, false);
+    assert.equal(r.toggle, null);
+    assert.match(r.active, /^\d+$/);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
