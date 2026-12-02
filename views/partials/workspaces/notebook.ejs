@@ -124,22 +124,9 @@
                         <span class="desk-files-last-saved" id="deskFilesLastSaved" hidden></span>
                     </div>
                     <div class="desk-files-footer-zoom" role="group" aria-label="Editor zoom">
-                        <label class="desk-files-zoom" for="deskFilesZoomRange">
-                            <span class="desk-files-zoom__label">Zoom</span>
-                            <input
-                                type="range"
-                                id="deskFilesZoomRange"
-                                class="desk-files-zoom__range"
-                                min="80"
-                                max="200"
-                                step="5"
-                                value="100"
-                                aria-valuetext="100%"
-                                title="Scale the note editor (saved for this browser)"
-                            />
-                            <span class="desk-files-zoom__value" id="deskFilesZoomValue" aria-hidden="true">100%</span>
-                        </label>
-                        <button type="button" class="desk-files-zoom-reset" id="deskFilesZoomReset" title="Reset zoom to 100%">Reset</button>
+                        <button type="button" class="desk-files-zoom-btn" id="deskFilesZoomOut" title="Zoom out" aria-label="Zoom out"><i data-lucide="minus" class="icon-sm" aria-hidden="true"></i></button>
+                        <button type="button" class="desk-files-zoom-btn desk-files-zoom-btn--value" id="deskFilesZoomValue" title="Reset zoom to 100%" aria-label="Zoom 100%, reset to 100%">100%</button>
+                        <button type="button" class="desk-files-zoom-btn" id="deskFilesZoomIn" title="Zoom in" aria-label="Zoom in"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i></button>
                     </div>
                     <span class="desk-files-footer-stats" id="deskFilesStats" aria-live="polite"></span>
                 </footer>

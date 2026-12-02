@@ -380,3 +380,35 @@ test("calendar drag: across days opens the form; event edges and middle change i
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("notebook zoom: − and + step by 10 within 80–200%, the value resets, and it's remembered", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const note = await http.post("/desk-files/create", { title: "Zoom note", body: "Text", folder: "" });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    const open = () => page.evaluate(async (id) => (await import("/js/desk-files.js")).openDeskFileById(id), note.id);
+    const value = () => page.$eval("#deskFilesZoomValue", (e) => e.textContent);
+    await open();
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await page.click("#deskFilesZoomIn");
+    await page.click("#deskFilesZoomIn");
+    assert.equal(await value(), "120%");
+    await page.reload({ waitUntil: "networkidle0" });
+    assert.equal(await value(), "120%");
+    await open();
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await page.click("#deskFilesZoomValue");
+    assert.equal(await value(), "100%");
+    for (let i = 0; i < 4; i++) await page.click("#deskFilesZoomOut");
+    assert.equal(await value(), "80%");
+    assert.equal(await page.$eval("#deskFilesZoomOut", (b) => b.getAttribute("aria-disabled")), "true");
+    // A value saved by the old slider snaps to the next step
+    await page.evaluate(() => localStorage.setItem("kanban-desk-editor-zoom-pct", "85"));
+    await page.reload({ waitUntil: "networkidle0" });
+    await open();
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    await page.click("#deskFilesZoomIn");
+    assert.equal(await value(), "90%");
+    await page.click("#deskFilesZoomValue");
+    assert.deepEqual(errors, []);
+    await page.close();
+});

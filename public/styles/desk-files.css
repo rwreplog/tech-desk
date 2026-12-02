@@ -1054,67 +1054,41 @@
     display: none !important;
 }
 
-.desk-files-zoom {
-    display: flex;
-    flex-wrap: wrap;
+.desk-files-zoom-btn {
+    display: inline-flex;
     align-items: center;
-    gap: 0.35rem 0.45rem;
-    margin: 0;
-    min-width: 0;
-    flex: 0 1 auto;
-    max-width: min(100%, 17rem);
-    cursor: default;
-}
-
-.desk-files-zoom__label {
-    flex-shrink: 0;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
     font-size: var(--fs-xs);
     font-weight: 600;
-    letter-spacing: 0;
-    color: var(--text-muted);
-    padding: 0.2rem 0;
-}
-
-.desk-files-zoom__range {
-    flex: 1 1 5.5rem;
-    min-width: 4rem;
-    max-width: 11rem;
-    height: 6px;
-    accent-color: var(--accent-primary);
-    cursor: pointer;
-}
-
-.desk-files-zoom__value {
-    flex-shrink: 0;
-    font-size: var(--fs-2xs);
-    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--text-secondary);
-    min-width: 2.5rem;
-}
-
-.desk-files-zoom-reset {
-    flex-shrink: 0;
-    padding: 0.22rem 0.45rem;
-    margin: 0;
-    border: 1px solid color-mix(in srgb, var(--border-default) 82%, transparent);
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--bg-inset) 55%, transparent);
-    color: var(--text-secondary);
-    font-family: inherit;
-    font-size: var(--fs-2xs);
-    font-weight: 600;
     cursor: pointer;
-    transition:
-        border-color 0.12s ease,
-        color 0.12s ease,
-        background 0.12s ease;
 }
 
-.desk-files-zoom-reset:hover {
-    border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
-    color: var(--accent-primary);
-    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-inset));
+.desk-files-zoom-btn--value {
+    min-width: 48px;
+}
+
+.desk-files-zoom-btn:hover:not([aria-disabled="true"]) {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+.desk-files-zoom-btn:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 1px;
+}
+
+.desk-files-zoom-btn[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
 }
 
 .desk-files-toolbar-cluster--file {

@@ -117,6 +117,7 @@ const RICH_FONT_SCALE_ALLOWED = new Set(["0.85", "1", "1.15", "1.3"]);
 const EDITOR_ZOOM_LS_KEY = "kanban-desk-editor-zoom-pct";
 const EDITOR_ZOOM_MIN = 80;
 const EDITOR_ZOOM_MAX = 200;
+const EDITOR_ZOOM_STEP = 10;
 
 let boardWorkspace;
 let deskWorkspace;
@@ -286,17 +287,27 @@ function clampDeskEditorZoomPct(raw) {
     return Math.min(EDITOR_ZOOM_MAX, Math.max(EDITOR_ZOOM_MIN, v));
 }
 
+let editorZoomPct = 100;
+
+/** Next step up (1) or down (-1); in-between values saved by the old slider snap to a step. */
+function stepDeskEditorZoom(dir) {
+    const n = editorZoomPct / EDITOR_ZOOM_STEP;
+    applyDeskEditorZoom((dir > 0 ? Math.floor(n) + 1 : Math.ceil(n) - 1) * EDITOR_ZOOM_STEP);
+}
+
 /** Whole editor frame zoom (CSS `zoom`); separate from rich-text font size. */
 function applyDeskEditorZoom(pct) {
     const p = clampDeskEditorZoomPct(pct);
     if (editorFrame) editorFrame.style.zoom = `${p}%`;
-    const zr = document.getElementById("deskFilesZoomRange");
-    if (zr instanceof HTMLInputElement) {
-        zr.value = String(p);
-        zr.setAttribute("aria-valuetext", `${p}%`);
+    const value = document.getElementById("deskFilesZoomValue");
+    if (value) {
+        value.textContent = `${p}%`;
+        value.setAttribute("aria-label", `Zoom ${p}%, reset to 100%`);
     }
-    const zv = document.getElementById("deskFilesZoomValue");
-    if (zv) zv.textContent = `${p}%`;
+    // aria-disabled (not disabled) so keyboard focus isn't lost on reaching a limit
+    document.getElementById("deskFilesZoomOut")?.setAttribute("aria-disabled", String(p <= EDITOR_ZOOM_MIN));
+    document.getElementById("deskFilesZoomIn")?.setAttribute("aria-disabled", String(p >= EDITOR_ZOOM_MAX));
+    editorZoomPct = p;
     try {
         localStorage.setItem(EDITOR_ZOOM_LS_KEY, String(p));
     } catch {
@@ -1326,11 +1337,9 @@ export function initDeskFiles() {
         /* ignore */
     }
     applyDeskEditorZoom(savedZoomPct);
-    const zoomRange = document.getElementById("deskFilesZoomRange");
-    if (zoomRange instanceof HTMLInputElement) {
-        zoomRange.addEventListener("input", () => applyDeskEditorZoom(zoomRange.value));
-    }
-    document.getElementById("deskFilesZoomReset")?.addEventListener("click", () => applyDeskEditorZoom(100));
+    document.getElementById("deskFilesZoomOut")?.addEventListener("click", () => stepDeskEditorZoom(-1));
+    document.getElementById("deskFilesZoomIn")?.addEventListener("click", () => stepDeskEditorZoom(1));
+    document.getElementById("deskFilesZoomValue")?.addEventListener("click", () => applyDeskEditorZoom(100));
     // Toolbar: Insert image (file picker); paste and drop are handled in note-images.js
     const imageInput = document.getElementById("deskFilesImageInput");
     document.getElementById("deskFilesImageBtn")?.addEventListener("click", () => imageInput?.click());
