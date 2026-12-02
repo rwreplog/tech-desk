@@ -5,6 +5,7 @@ const { startServer } = require("./support/start-server");
 
 let base;
 let stopServer;
+let dataDir;
 
 async function api(method, url, body) {
     const res = await fetch(base + url, {
@@ -23,7 +24,7 @@ async function api(method, url, body) {
 }
 
 before(async () => {
-    ({ base, stop: stopServer } = await startServer());
+    ({ base, stop: stopServer, dataDir } = await startServer());
 });
 
 after(() => stopServer?.());
@@ -360,4 +361,24 @@ test("note images: PNG uploads are stored by hash and served safely; SVG and jun
     assert.equal(fake.status, 415);
     assert.equal((await fetch(base + "/note-images/../kanban.xlsx")).status, 404);
     assert.equal((await fetch(base + "/note-images/abc.png")).status, 404);
+});
+
+test("note images are backed up, and a restore puts back missing or cut-off ones", async () => {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const png = fs.readFileSync(path.join(__dirname, "fixtures", "pixel.png"));
+    const { url } = await (await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png })).json();
+    const live = path.join(dataDir, url);
+    const copy = path.join(dataDir, "backups", url);
+    await api("POST", "/backups/run", {});
+    assert.deepEqual(fs.readFileSync(copy), png);
+    const workbook = Buffer.from(await (await fetch(base + "/backup")).arrayBuffer());
+    const restore = () => fetch(base + "/backups/restore", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: workbook });
+    fs.rmSync(live);
+    assert.equal((await restore()).status, 200);
+    assert.deepEqual(fs.readFileSync(live), png);
+    fs.writeFileSync(live, png.subarray(0, 10));
+    assert.equal((await restore()).status, 200);
+    assert.deepEqual(fs.readFileSync(live), png);
+    assert.deepEqual(fs.readFileSync(copy), png, "the good copy is never replaced by a shorter one");
 });

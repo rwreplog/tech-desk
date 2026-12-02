@@ -17,7 +17,7 @@ function freePort() {
     });
 }
 
-/** Resolves to { base, stop() }. */
+/** Resolves to { base, stop(), dataDir }. */
 async function startServer() {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "desk-test-"));
     const dataFile = path.join(tmpDir, "kanban.xlsx");
@@ -38,7 +38,7 @@ async function startServer() {
     server.stderr.on("data", (d) => (log += d));
     for (let i = 0; i < 80; i++) {
         try {
-            if ((await fetch(base + "/board-sync")).ok) return { base, stop };
+            if ((await fetch(base + "/board-sync")).ok) return { base, stop, dataDir: tmpDir };
         } catch {
             /* not up yet */
         }
