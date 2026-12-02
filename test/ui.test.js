@@ -254,3 +254,20 @@ test("today: the sun plans a card, it moves up, the Today filter and Review list
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("card history: the editor's History section shows what happened", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { json } = { json: await http.post("/create", { title: "Timeline card", status: "To Do" }) };
+    await http.post("/move", { id: json.card.ID, newStatus: "Doing" });
+    const { page, errors } = await openDesk(browser, base);
+    await page.click(`${cardSel("Timeline card")} .card-title-text`);
+    await waitFor(page, () => document.getElementById("editModal").classList.contains("open"));
+    await page.click("#editSectionHistory > summary");
+    const items = await waitFor(page, () => {
+        const xs = [...document.querySelectorAll("#editCardHistory .card-history-text")].map((e) => e.textContent);
+        return xs.length >= 2 && xs;
+    });
+    assert.deepEqual(items, ["Moved to Doing", "Created in To Do"]);
+    assert.deepEqual(errors, []);
+    await page.close();
+});

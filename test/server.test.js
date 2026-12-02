@@ -293,3 +293,20 @@ test("plan for today: POST /today sets and clears the flag; planned cards are li
     assert.equal(off.json.card.Today, "");
     assert.equal((await api("POST", "/today", { id: 999999, today: true })).status, 404);
 });
+
+test("card history records changes and is returned newest first", async () => {
+    const { json } = await api("POST", "/create", { title: "History card", status: "To Do" });
+    const id = json.card.ID;
+    await api("POST", "/move", { id, newStatus: "Doing" });
+    await api("POST", "/update", { id, originalTitle: "History card", title: "History card v2", priority: "High" });
+    await api("POST", "/blocker", { id, isBlocker: true });
+    await api("POST", "/move", { id, newStatus: "Done" });
+    const { status, json: h } = await api("GET", `/card-history?id=${id}`);
+    assert.equal(status, 200);
+    assert.deepEqual(
+        h.events.map((e) => e.type),
+        ["completed", "blocker", "priority", "renamed", "moved", "created"]
+    );
+    assert.equal(h.events.find((e) => e.type === "renamed").detail, "History card → History card v2");
+    assert.equal((await api("GET", "/card-history?id=999999")).status, 404);
+});

@@ -2877,3 +2877,48 @@ body.writing-room-active {
     from { transform: translateX(32px); opacity: 0; }
     to { transform: none; opacity: 1; }
 }
+
+/* Edit card → History: a compact timeline, newest first */
+.card-history {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.card-history-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 60%, transparent);
+    font-size: var(--fs-base);
+}
+.card-history-item:last-child {
+    border-bottom: none;
+}
+.card-history-icon {
+    display: inline-flex;
+    justify-content: center;
+    color: var(--text-muted);
+}
+.card-history-icon .lucide {
+    width: 14px;
+    height: 14px;
+}
+.card-history-text {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+.card-history-when {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.card-history-empty {
+    padding: 6px 0;
+    font-size: var(--fs-base);
+    color: var(--text-muted);
+}

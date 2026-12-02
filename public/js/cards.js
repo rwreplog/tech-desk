@@ -2,6 +2,7 @@ import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } 
 import { logActivity, addXP } from './gamification.js';
 import { celebrateTaskComplete } from './completion-celebrations.js';
 import { rerenderCardInPlace, animateCardMove } from './card-dom.js';
+import { renderCardHistory } from './card-history.js';
 import { loadStats, updateCardCounts } from './stats.js';
 import { recordCardDeleteUndo } from './destructive-undo.js';
 import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from './utils.js';
@@ -525,6 +526,18 @@ export function openEditModal(card) {
     if (snoozeEl) snoozeEl.value = cardToEdit.dataset.snoozeUntil || "";
 
     syncEditModalAccordionState(cardToEdit);
+
+    // History loads when its section is open (now, or when the user expands it)
+    const historySection = document.getElementById("editSectionHistory");
+    const historyList = document.getElementById("editCardHistory");
+    if (historyList) historyList.innerHTML = "";
+    if (historySection?.open) void renderCardHistory(cardToEdit.dataset.id, historyList);
+    if (historySection && !historySection.dataset.wired) {
+        historySection.dataset.wired = "1";
+        historySection.addEventListener("toggle", () => {
+            if (historySection.open && cardToEdit) void renderCardHistory(cardToEdit.dataset.id, historyList);
+        });
+    }
 
     editModal.classList.add("open");
     if (typeof lucide !== "undefined") lucide.createIcons({ node: editModal });

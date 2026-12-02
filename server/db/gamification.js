@@ -57,6 +57,9 @@ function dedupeActivityLogsNewestFirst(sortedDesc) {
 }
 
 const activityOps = {
+    getAll() {
+        return getSheet(loadWorkbook(), 'ActivityLog');
+    },
     getRecent() {
         const wb = loadWorkbook();
         const logs = getSheet(wb, 'ActivityLog');
