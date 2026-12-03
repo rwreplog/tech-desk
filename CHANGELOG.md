@@ -2,6 +2,24 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.3.0 — 2026-12-03
+
+### Added
+
+- A real checklist when you edit a card: tick, reword, reorder and remove items.
+- Change a card's column while editing it, and choose the column for a new card.
+- Quick choices for due dates and snoozing, such as Tomorrow and Next week.
+
+### Changed
+
+- New card and Edit card share a simpler layout: the title on top, options as small buttons, and empty sections hidden behind "+ Notes" and "+ Links". On big screens the options have their own column.
+
+### Fixed
+
+- On phones the tab bar no longer covers the buttons of an open dialog.
+- Date picker icons are visible in the dark themes.
+- Ticking a checklist item with a colon in it no longer cuts off its text.
+
 ## 3.2.1 — 2026-12-03
 
 ### Changed

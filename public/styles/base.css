@@ -460,6 +460,14 @@ textarea {
     scrollbar-color: #c0c4d0 #e8eaef;
 }
 
+/* Native date and time pickers (and their icons) follow the theme */
+input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
+    color-scheme: dark;
+}
+[data-theme="dawn"] input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
+    color-scheme: light;
+}
+
 html {
     scroll-behavior: smooth;
     /* Ensure spacing scale exists for every theme */

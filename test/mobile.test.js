@@ -156,6 +156,7 @@ test("New button and bottom tab bar", async (t) => {
     await sleep(800);
     assert.equal(await page.evaluate(() => document.body.dataset.primaryView), "board");
     assert.equal(await page.evaluate(() => document.getElementById("addModal").classList.contains("open")), true);
+    assert.equal(await shown("#mobileTabBar"), false, "the tab bar must not cover the dialog's buttons");
     await page.close();
 });
 

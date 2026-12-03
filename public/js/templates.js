@@ -101,13 +101,7 @@ export function initTemplates() {
             description: form.querySelector('[name="description"]')?.value || "",
             priority: form.querySelector('[name="priority"]')?.value || "Medium",
             labels: addLabelsInput?.value || "",
-            subtasks:
-                form
-                    .querySelector('[name="subtasks"]')
-                    ?.value.split("\n")
-                    .filter((s) => s.trim())
-                    .map((s) => `0:${s.trim()}`)
-                    .join("|") || ""
+            subtasks: form.elements.subtasks.value.replace(/(^|\|)1:/g, "$10:") // a template starts unticked
         };
 
         try {

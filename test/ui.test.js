@@ -942,3 +942,135 @@ test("notebook: an open note is a bordered page that uses a wide screen", async 
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("edit card: options, checklist and column save together", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { card } = await http.post("/create", {
+        title: "Panel card",
+        status: "To Do",
+        labels: "Mystery",
+        subtasksAsStored: "1:Call at 3:00|0:Second"
+    });
+    const stored = async () => (await http.get("/board-sync")).cards.find((c) => String(c.id) === String(card.ID));
+    const { page, errors } = await openDesk(browser, base);
+    const open = async () => {
+        await page.click(`${cardSel("Panel card")} .card-title-text`);
+        await waitFor(page, () => document.getElementById("editModal").classList.contains("open"));
+    };
+    const pick = async (prop, text) => {
+        await page.click(`#editForm [data-prop="${prop}"] .card-prop-btn`);
+        await page.evaluate(
+            (p, x) =>
+                [...document.querySelectorAll(`#editForm [data-prop="${p}"] .card-prop-option, #editForm .label-chip`)]
+                    .find((b) => b.textContent.startsWith(x) && b.getClientRects().length)
+                    .click(),
+            prop,
+            text
+        );
+    };
+    await open();
+    assert.equal(await page.$eval('#editForm [data-section="notes"]', (s) => s.hidden), true, "empty sections are hidden");
+
+    // Escape closes the picker, not the panel
+    await page.click('#editForm [data-prop="dueDate"] .card-prop-btn');
+    await page.keyboard.press("Escape");
+    assert.deepEqual(
+        await page.evaluate(() => [
+            document.getElementById("editModal").classList.contains("open"),
+            document.getElementById("editProp-dueDate").hidden
+        ]),
+        [true, true]
+    );
+
+    await pick("priority", "High");
+    await pick("dueDate", "Tomorrow");
+    await pick("labels", "Backend");
+    await pick("status", "Doing");
+    // Reword the ticked item, add one after it, move that one down
+    await page.click("#editForm .card-checklist-item:first-child .card-checklist-text");
+    await page.keyboard.press("End");
+    await page.keyboard.type("pm");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("New one");
+    await page.keyboard.down("Alt");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.up("Alt");
+    await page.click("#editForm .save-btn");
+    assert.equal(
+        await waitFor(
+            page,
+            (s) => document.querySelector(s)?.closest(".cards").dataset.status === "Doing",
+            cardSel("Panel card")
+        ),
+        true
+    );
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const tomorrow = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const ds = await page.$eval(cardSel("Panel card"), (c) => ({ ...c.dataset }));
+    assert.equal(ds.priority, "High");
+    assert.equal(ds.dueDate, tomorrow);
+    assert.equal(ds.labels, "Mystery,Backend", "labels outside the palette are kept");
+    assert.equal(ds.subtasks, "1:Call at 3:00pm|0:Second|0:New one");
+    assert.equal((await stored()).status, "Doing");
+
+    // An untouched checklist isn't written back over a tick made elsewhere
+    await open();
+    await http.post("/subtask", { id: card.ID, subtaskIndex: 0, completed: false });
+    await http.post("/subtask", { id: card.ID, subtaskIndex: 1, completed: true });
+    await page.click("#editForm .save-btn");
+    assert.equal(
+        await waitFor(
+            page,
+            (s) => document.querySelector(s).dataset.subtasks === "0:Call at 3:00pm|1:Second|0:New one",
+            cardSel("Panel card")
+        ),
+        true
+    );
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("new card: column, checklist paste, and a clean form next time; wide screens give options a column", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { width: 2560, height: 1440 });
+    await page.keyboard.press("n");
+    await waitFor(page, () => document.activeElement?.id === "addCardTitle");
+    await page.keyboard.type("Made in the panel");
+    await page.click('#addForm [data-prop="status"] .card-prop-btn');
+    await page.click('#addForm [data-option="Doing"]');
+    await page.click('#addForm [data-reveal="subtasks"]');
+    await page.evaluate(() => {
+        const data = new DataTransfer();
+        data.setData("text", "one\ntwo\nthree");
+        document.activeElement.dispatchEvent(
+            new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true })
+        );
+    });
+    const layout = await page.evaluate(() => ({
+        width: document.querySelector("#addModal .modal").getBoundingClientRect().width,
+        beside:
+            document.querySelector("#addForm .card-props").getBoundingClientRect().left >=
+            document.querySelector("#addForm .card-form-content").getBoundingClientRect().right
+    }));
+    assert.deepEqual(layout, { width: 860, beside: true });
+    await page.click("#addForm .save-btn");
+    const made = await waitFor(
+        page,
+        (s) => {
+            const c = document.querySelector(s);
+            return c && [c.closest(".cards").dataset.status, c.dataset.subtasks];
+        },
+        cardSel("Made in the panel")
+    );
+    assert.deepEqual(made, ["Doing", "0:one|0:two|0:three"]);
+    assert.deepEqual(
+        await page.evaluate(() => {
+            const f = document.getElementById("addForm").elements;
+            return [f.title.value, f.status.value, f.priority.value, f.subtasks.value];
+        }),
+        ["", "To Do", "Medium", ""]
+    );
+    assert.deepEqual(errors, []);
+    await page.close();
+});

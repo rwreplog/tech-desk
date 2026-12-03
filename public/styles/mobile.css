@@ -414,12 +414,6 @@
         border-radius: var(--radius-md);
     }
 
-    /* Add card: stack priority + due date on narrow screens */
-    #addModal .form-row.add-form-row-2 {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
     /* Toast notifications */
     .toast-container {
         bottom: max(88px, calc(72px + env(safe-area-inset-bottom, 0px)));

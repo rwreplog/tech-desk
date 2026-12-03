@@ -265,6 +265,7 @@ body.new-menu-open {
 
     /* Never over an open dialog, sheet or menu */
     body:has(.modal-overlay.open) .new-fab,
+    body:has(.modal-overlay.open) .mobile-tab-bar,
     body.mobile-board-tools-open .new-fab,
     body.new-menu-open .new-fab {
         display: none;
