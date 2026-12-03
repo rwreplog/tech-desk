@@ -2,6 +2,12 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.2.1 — 2026-12-03
+
+### Changed
+
+- An open note is a page with a visible border, and it is wider on big screens.
+
 ## 3.2.0 — 2026-12-03
 
 ### Added
