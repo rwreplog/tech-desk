@@ -159,9 +159,10 @@
                         </div>
                     </div>
                 </section>
-                <section class="stats-dash-card stats-dash-card--activity activity-heatmap-container" aria-labelledby="statsDashActivityTitle" title="Completions and quick wins per day (26 weeks). Hover for details.">
+                <section class="stats-dash-card stats-dash-card--activity activity-heatmap-container" aria-labelledby="statsDashActivityTitle" title="Completions and quick wins per day. Hover for details.">
                     <header class="stats-dash-card__head">
                         <h4 class="stats-dash-card__title" id="statsDashActivityTitle" aria-level="2"><i data-lucide="grid-3x3" class="icon-sm" aria-hidden="true"></i> Activity</h4>
+                        <p class="stats-dash-card__lead" id="activityHeatmapSummary"></p>
                     </header>
                     <div class="stats-dash-card__body">
                         <div class="activity-heatmap-chart-wrap">
@@ -244,30 +245,15 @@
                     <input type="search" id="historyActivitySearchInput" placeholder="Search activity…" autocomplete="off" aria-label="Search activity" />
                 </div>
                 <div class="history-activity-filters" id="historyActivityFilters" role="group" aria-label="Filter by action type">
-                    <button type="button" class="history-activity-filter active" data-activity-filter="all">All</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="moved">Moved</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="completed">Completed</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="archived">Archived</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="created">Created</button>
-                    <button type="button" class="history-activity-filter" data-activity-filter="deleted">Deleted</button>
+                    <button type="button" class="history-activity-filter active" data-activity-filter="all" aria-pressed="true">All</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="moved" aria-pressed="false">Moved</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="completed" aria-pressed="false">Completed</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="archived" aria-pressed="false">Archived</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="created" aria-pressed="false">Created</button>
+                    <button type="button" class="history-activity-filter" data-activity-filter="deleted" aria-pressed="false">Deleted</button>
                 </div>
             </div>
-            <div class="history-table-wrap">
-                <table class="card-table" id="historyActivityTable" aria-label="Activity log">
-                    <thead>
-                        <tr>
-                            <th class="history-sort" data-sort="time">Time</th>
-                            <th class="history-sort" data-sort="action">Action</th>
-                            <th class="history-sort" data-sort="card">Card</th>
-                            <th class="history-sort" data-sort="details">Details</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyActivityTbody">
-                        <tr><td colspan="4" class="history-table-empty">Loading…</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <nav class="history-pagination" id="historyActivityPagination" aria-label="Activity table pagination"></nav>
+            <div class="activity-feed" id="historyActivityFeed" tabindex="0" role="region" aria-label="Activity log"></div>
         </div>
     </div>
 

@@ -66,12 +66,43 @@ export async function loadStats() {
     loadActivityHeatmap();
 }
 
+/** Tall, wide monitors stack the charts (see wide.css), which leaves room for a whole year. */
+const heatmapYearQuery = window.matchMedia("(min-width: 1700px) and (min-height: 1200px)");
+heatmapYearQuery.addEventListener("change", () => void loadActivityHeatmap());
+
+/** A label over the first column of each month, unless the next month's label would touch it. */
+function heatmapMonthLabels(start, columns) {
+    const months = [];
+    for (let col = 0; col < columns; col++) {
+        const d = new Date(start);
+        d.setDate(d.getDate() + col * 7);
+        const name = d.toLocaleDateString(undefined, { month: "short" });
+        if (months.at(-1)?.name !== name) months.push({ name, col });
+    }
+    return months
+        .filter((m, i) => (months[i + 1]?.col ?? columns) - m.col >= (i === months.length - 1 ? 2 : 3))
+        .map((m) => `<span style="grid-column:${m.col + 1}">${m.name}</span>`)
+        .join("");
+}
+
+function renderHeatmapSummary(counts, start, weeks) {
+    const el = document.getElementById("activityHeatmapSummary");
+    if (!el) return;
+    const shown = Object.entries(counts).filter(([key]) => new Date(`${key}T12:00:00`) >= start);
+    const total = shown.reduce((n, [, c]) => n + c, 0);
+    const days = shown.filter(([, c]) => c > 0).length;
+    const period = weeks > 26 ? "year" : "6 months";
+    el.textContent = total
+        ? `${total} finished on ${days} day${days === 1 ? "" : "s"}, last ${period}`
+        : `Nothing finished in the last ${period}`;
+}
+
 async function loadActivityHeatmap() {
     const chart = document.getElementById("activityHeatmapChart");
     const popover = document.getElementById("activityHeatmapPopover");
     if (!chart) return;
     try {
-        const res = await fetch("/activity-heatmap", { cache: "no-store" });
+        const res = await fetch(`/activity-heatmap?weeks=${heatmapYearQuery.matches ? 52 : 26}`, { cache: "no-store" });
         if (!res.ok) throw new Error("heatmap");
         const data = await res.json();
         const counts = data.counts || {};
@@ -107,7 +138,13 @@ async function loadActivityHeatmap() {
             return;
         }
 
-        chart.innerHTML = `<div class="activity-heatmap-grid" style="--heatmap-weeks:${weeks}">${cells.join("")}</div>`;
+        const columns = Math.ceil(cells.length / 7);
+        chart.innerHTML = `<div class="activity-heatmap" style="--heatmap-columns:${columns}">
+            <div class="activity-heatmap-months" aria-hidden="true">${heatmapMonthLabels(start, columns)}</div>
+            <div class="activity-heatmap-days" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+            <div class="activity-heatmap-grid">${cells.join("")}</div>
+        </div>`;
+        renderHeatmapSummary(counts, start, weeks);
         chart.setAttribute("aria-label", `Activity heatmap, ${weeks} weeks of completions`);
         wireActivityHeatmapInteractivity(chart, popover);
     } catch {
