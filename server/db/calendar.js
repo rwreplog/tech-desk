@@ -1,6 +1,6 @@
 /** Calendar events (incl. seeded public holidays) and team presence. */
 const { buildHolidayDefs } = require("../lib/holidays");
-const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
 function parseCalendarYmd(raw) {
     const s = String(raw || "").trim();
@@ -25,8 +25,8 @@ function normalizeCalendarEventType(raw) {
 
 const calendarEventOps = {
     getAll() {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarEvents");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarEvents");
         return [...rows].sort((a, b) => {
             const sa = String(a.StartDate || "");
             const sb = String(b.StartDate || "");
@@ -57,8 +57,8 @@ const calendarEventOps = {
         if (type === "pto" && !person) return { error: "person_required" };
         if (type === "pto" && !titleStr) titleStr = `${person} — PTO`;
         if (!titleStr && type !== "pto") titleStr = "Event";
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarEvents");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarEvents");
         const id = nextId(rows);
         const now = new Date().toISOString();
         const row = {
@@ -73,15 +73,15 @@ const calendarEventOps = {
             UpdatedAt: now
         };
         rows.push(row);
-        setSheet(wb, "CalendarEvents", rows);
-        saveWorkbook(wb);
+        setRows(store, "CalendarEvents", rows);
+        saveStore(store);
         return { lastInsertRowid: id, row };
     },
     update({ id, title, personName, eventType, startDate, endDate, notes }) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return null;
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarEvents");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarEvents");
         const idx = rows.findIndex((r) => Number(r.ID) === n);
         if (idx === -1) return null;
         const cur = { ...rows[idx] };
@@ -103,19 +103,19 @@ const calendarEventOps = {
         if (notes !== undefined) cur.Notes = String(notes).slice(0, 2000);
         cur.UpdatedAt = new Date().toISOString();
         rows[idx] = cur;
-        setSheet(wb, "CalendarEvents", rows);
-        saveWorkbook(wb);
+        setRows(store, "CalendarEvents", rows);
+        saveStore(store);
         return cur;
     },
     delete(id) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return { changes: 0 };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarEvents");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarEvents");
         const next = rows.filter((r) => Number(r.ID) !== n);
         if (next.length === rows.length) return { changes: 0 };
-        setSheet(wb, "CalendarEvents", next);
-        saveWorkbook(wb);
+        setRows(store, "CalendarEvents", next);
+        saveStore(store);
         return { changes: 1 };
     },
     /** Active PTO + holidays for morning briefing and /calendar-summary */
@@ -305,8 +305,8 @@ function addCalendarDaysYmd(ymd, days) {
 
 const calendarTeamOps = {
     getAll() {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarTeam");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarTeam");
         return [...rows].sort((a, b) => {
             const sa = Number(a.SortOrder);
             const sb = Number(b.SortOrder);
@@ -324,8 +324,8 @@ const calendarTeamOps = {
             .trim()
             .slice(0, 120);
         if (!n) return { error: "name_required" };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarTeam");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarTeam");
         if (
             rows.some(
                 (r) =>
@@ -351,15 +351,15 @@ const calendarTeamOps = {
             SortOrder: sortOrder,
             CreatedAt: now
         });
-        setSheet(wb, "CalendarTeam", rows);
-        saveWorkbook(wb);
+        setRows(store, "CalendarTeam", rows);
+        saveStore(store);
         return { lastInsertRowid: id };
     },
     update({ id, name, role, notes, birthday }) {
         const nid = parseInt(String(id), 10);
         if (!Number.isFinite(nid)) return null;
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarTeam");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarTeam");
         const idx = rows.findIndex((r) => Number(r.ID) === nid);
         if (idx === -1) return null;
         if (name !== undefined) {
@@ -386,22 +386,22 @@ const calendarTeamOps = {
                 .slice(0, 120);
         if (notes !== undefined) rows[idx].Notes = notes != null ? String(notes).slice(0, 2000) : "";
         if (birthday !== undefined) rows[idx].Birthday = normalizeOptionalYmd(birthday);
-        setSheet(wb, "CalendarTeam", rows);
-        saveWorkbook(wb);
+        setRows(store, "CalendarTeam", rows);
+        saveStore(store);
         return rows[idx];
     },
     delete(id) {
         const nid = parseInt(String(id), 10);
         if (!Number.isFinite(nid)) return { changes: 0 };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarTeam");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarTeam");
         const next = rows.filter((r) => Number(r.ID) !== nid);
         if (next.length === rows.length) return { changes: 0 };
         next.forEach((r, i) => {
             r.SortOrder = i;
         });
-        setSheet(wb, "CalendarTeam", next);
-        saveWorkbook(wb);
+        setRows(store, "CalendarTeam", next);
+        saveStore(store);
         return { changes: 1 };
     }
 };

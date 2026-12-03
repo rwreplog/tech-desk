@@ -9,7 +9,7 @@ const {
     clampRecurringChecklistHour,
     clampRecurringChecklistMinute
 } = require("../lib/settings");
-const { DEFAULT_LABEL_PALETTE_JSON, loadWorkbook, saveWorkbook, getSheet, setSheet } = require("./workbook");
+const { DEFAULT_LABEL_PALETTE_JSON, loadStore, saveStore, getRows, setRows } = require("./store");
 
 const DEFAULT_RECURRING_CHECKLIST_ITEMS_JSON = "[]";
 
@@ -57,8 +57,8 @@ function normalizeRecurringChecklistItemsJson(raw) {
 // --- Profile Operations ---
 const profileOps = {
     get() {
-        const wb = loadWorkbook();
-        const profiles = getSheet(wb, "Profile");
+        const store = loadStore();
+        const profiles = getRows(store, "Profile");
         if (profiles.length === 0) {
             return {
                 Name: "",
@@ -97,8 +97,8 @@ const profileOps = {
         return profiles[0];
     },
     update(p) {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "Profile");
+        const store = loadStore();
+        const rows = getRows(store, "Profile");
         const prev = rows[0] || {};
         const archiveDays =
             p.auto_archive_done_days !== undefined && p.auto_archive_done_days !== null && p.auto_archive_done_days !== ""
@@ -190,7 +190,7 @@ const profileOps = {
         const keep = (incoming, stored, fallback) =>
             incoming !== undefined && incoming !== null ? incoming : (stored ?? fallback);
 
-        setSheet(wb, "Profile", [
+        setRows(store, "Profile", [
             {
                 Name: p.name,
                 EnableStandup: p.enable_standup,
@@ -228,7 +228,7 @@ const profileOps = {
                 AppliedMigrations: prev.AppliedMigrations ?? ""
             }
         ]);
-        saveWorkbook(wb);
+        saveStore(store);
     }
 };
 

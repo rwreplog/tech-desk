@@ -1,11 +1,11 @@
-/** DeskFiles sheet (notebook). */
-const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
+/** DeskFiles table (notebook). */
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
-// --- Notebook / desk files (saved text documents in workbook, same pattern as Cards) ---
+// --- Notebook / desk files (saved text documents, same pattern as Cards) ---
 const deskFileOps = {
     getAll() {
-        const wb = loadWorkbook();
-        return getSheet(wb, "DeskFiles");
+        const store = loadStore();
+        return getRows(store, "DeskFiles");
     },
     getById(id) {
         const n = parseInt(String(id), 10);
@@ -14,8 +14,8 @@ const deskFileOps = {
     },
     /** `meeting` ({ key, uid, start }) ties the note to a calendar feed occurrence. */
     create({ title, body, folder, meeting }) {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "DeskFiles");
+        const store = loadStore();
+        const rows = getRows(store, "DeskFiles");
         const id = nextId(rows);
         const now = new Date().toISOString();
         rows.push({
@@ -30,13 +30,13 @@ const deskFileOps = {
             MeetingUid: meeting?.uid || "",
             MeetingStart: meeting?.start || ""
         });
-        setSheet(wb, "DeskFiles", rows);
-        saveWorkbook(wb);
+        setRows(store, "DeskFiles", rows);
+        saveStore(store);
         return { lastInsertRowid: id };
     },
     update({ id, title, body, pinned, folder }) {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "DeskFiles");
+        const store = loadStore();
+        const rows = getRows(store, "DeskFiles");
         const idx = rows.findIndex((r) => Number(r.ID) === id);
         if (idx === -1) return null;
         if (title !== undefined) {
@@ -52,19 +52,19 @@ const deskFileOps = {
             rows[idx].Folder = folder != null ? String(folder).trim() : "";
         }
         rows[idx].UpdatedAt = new Date().toISOString();
-        setSheet(wb, "DeskFiles", rows);
-        saveWorkbook(wb);
+        setRows(store, "DeskFiles", rows);
+        saveStore(store);
         return rows[idx];
     },
     delete(id) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return { changes: 0 };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "DeskFiles");
+        const store = loadStore();
+        const rows = getRows(store, "DeskFiles");
         const next = rows.filter((r) => Number(r.ID) !== n);
         if (next.length === rows.length) return { changes: 0 };
-        setSheet(wb, "DeskFiles", next);
-        saveWorkbook(wb);
+        setRows(store, "DeskFiles", next);
+        saveStore(store);
         return { changes: 1 };
     }
 };

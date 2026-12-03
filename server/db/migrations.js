@@ -1,10 +1,10 @@
 /** One-time data migrations/repairs run at startup. */
-const { loadWorkbook, saveWorkbook, getSheet, setSheet } = require("./workbook");
+const { loadStore, saveStore, getRows, setRows } = require("./store");
 const { mergeCardLinkFields } = require("./cards");
 
 /** One-time style migration: move legacy AhaLink into Links and clear AhaLink. Idempotent. */
-function migrateAhaLinkIntoLinks(wb) {
-    const cards = getSheet(wb, "Cards");
+function migrateAhaLinkIntoLinks(store) {
+    const cards = getRows(store, "Cards");
     if (cards.length === 0) return 0;
     let migratedCount = 0;
     let dirty = false;
@@ -20,15 +20,15 @@ function migrateAhaLinkIntoLinks(wb) {
         };
     });
     if (dirty) {
-        setSheet(wb, "Cards", next);
-        saveWorkbook(wb);
+        setRows(store, "Cards", next);
+        saveStore(store);
     }
     return migratedCount;
 }
 
 /** Backfill StatusEnteredAt from CreatedAt for cards saved before column-aging tracking. Idempotent. */
-function migrateStatusEnteredAt(wb) {
-    const cards = getSheet(wb, "Cards");
+function migrateStatusEnteredAt(store) {
+    const cards = getRows(store, "Cards");
     if (cards.length === 0) return 0;
     let count = 0;
     let dirty = false;
@@ -42,16 +42,16 @@ function migrateStatusEnteredAt(wb) {
         };
     });
     if (dirty) {
-        setSheet(wb, "Cards", next);
-        saveWorkbook(wb);
+        setRows(store, "Cards", next);
+        saveStore(store);
     }
     return count;
 }
 
 /** Correct StatusEnteredAt from activity log when moves predated column-timer tracking. Idempotent. */
-function repairStatusEnteredAtFromActivityLog(wb) {
-    const cards = getSheet(wb, "Cards");
-    const logs = getSheet(wb, "ActivityLog");
+function repairStatusEnteredAtFromActivityLog(store) {
+    const cards = getRows(store, "Cards");
+    const logs = getRows(store, "ActivityLog");
     if (cards.length === 0 || logs.length === 0) return 0;
 
     const activeStatuses = new Set(require("../lib/columns").columnKeys());
@@ -86,15 +86,15 @@ function repairStatusEnteredAtFromActivityLog(wb) {
     });
 
     if (dirty) {
-        setSheet(wb, "Cards", next);
-        saveWorkbook(wb);
+        setRows(store, "Cards", next);
+        saveStore(store);
     }
     return repaired;
 }
 
 /** Profile.AppliedMigrations is a comma list of one-time migrations already run (so later user choices stick). */
-function appliedMigrations(wb) {
-    const profile = getSheet(wb, "Profile")[0] || {};
+function appliedMigrations(store) {
+    const profile = getRows(store, "Profile")[0] || {};
     return new Set(
         String(profile.AppliedMigrations || "")
             .split(",")
@@ -103,27 +103,27 @@ function appliedMigrations(wb) {
     );
 }
 
-function markMigration(wb, name) {
-    const rows = getSheet(wb, "Profile");
-    // A fresh workbook has no Profile row yet; start from the defaults so get() still sees every field.
+function markMigration(store, name) {
+    const rows = getRows(store, "Profile");
+    // A fresh desk has no Profile row yet; start from the defaults so get() still sees every field.
     const row = rows[0] || { ...require("./profile").profileOps.get() };
-    const done = appliedMigrations(wb);
+    const done = appliedMigrations(store);
     done.add(name);
     row.AppliedMigrations = [...done].join(",");
-    setSheet(wb, "Profile", rows.length ? rows : [row]);
+    setRows(store, "Profile", rows.length ? rows : [row]);
 }
 
 /**
  * Snippets and Scratchpad became Notebook notes: snippets land in a "Snippets" folder,
- * the scratchpad becomes a pinned "Scratchpad" note. Old sheets are emptied, not deleted.
+ * the scratchpad becomes a pinned "Scratchpad" note. Old tables are emptied, not deleted.
  */
-function migrateSnippetsAndScratchpadIntoNotes(wb) {
-    if (appliedMigrations(wb).has("notes-merge")) return 0;
-    const notes = getSheet(wb, "DeskFiles");
+function migrateSnippetsAndScratchpadIntoNotes(store) {
+    if (appliedMigrations(store).has("notes-merge")) return 0;
+    const notes = getRows(store, "DeskFiles");
     let nextId = notes.reduce((m, r) => Math.max(m, Number(r.ID) || 0), 0) + 1;
     const now = new Date().toISOString();
     let moved = 0;
-    for (const s of getSheet(wb, "Snippets")) {
+    for (const s of getRows(store, "Snippets")) {
         const tags = String(s.Tags || "").trim();
         const body = String(s.Body ?? "") + (tags ? `\n\nTags: ${tags}` : "");
         notes.push({
@@ -137,7 +137,7 @@ function migrateSnippetsAndScratchpadIntoNotes(wb) {
         });
         moved++;
     }
-    const scratch = getSheet(wb, "Scratchpad")[0];
+    const scratch = getRows(store, "Scratchpad")[0];
     const scratchBody = scratch && scratch.Body != null ? String(scratch.Body) : "";
     if (!notes.some((n) => String(n.Title).trim().toLowerCase() === "scratchpad")) {
         notes.push({
@@ -151,63 +151,63 @@ function migrateSnippetsAndScratchpadIntoNotes(wb) {
         });
         moved++;
     }
-    setSheet(wb, "DeskFiles", notes);
-    if (wb.SheetNames.includes("Snippets")) setSheet(wb, "Snippets", []);
-    if (wb.SheetNames.includes("Scratchpad")) setSheet(wb, "Scratchpad", []);
-    markMigration(wb, "notes-merge");
-    saveWorkbook(wb);
+    setRows(store, "DeskFiles", notes);
+    if (store.tableNames.includes("Snippets")) setRows(store, "Snippets", []);
+    if (store.tableNames.includes("Scratchpad")) setRows(store, "Scratchpad", []);
+    markMigration(store, "notes-merge");
+    saveStore(store);
     return moved;
 }
 
 /** Break reminders became opt-in; switch them off once for existing desks. */
-function migrateQuietDefaults(wb) {
-    if (appliedMigrations(wb).has("quiet-defaults")) return false;
-    const rows = getSheet(wb, "Profile");
+function migrateQuietDefaults(store) {
+    if (appliedMigrations(store).has("quiet-defaults")) return false;
+    const rows = getRows(store, "Profile");
     if (rows[0]) {
         Object.assign(rows[0], { EnableBreakReminder: 0 });
-        setSheet(wb, "Profile", rows);
+        setRows(store, "Profile", rows);
     }
-    markMigration(wb, "quiet-defaults");
-    saveWorkbook(wb);
+    markMigration(store, "quiet-defaults");
+    saveStore(store);
     return true;
 }
 
 /** Interface size gained "Auto"; 100% was simply the old default, so it becomes Auto once (same size on laptops). */
-function migrateUiScaleAuto(wb) {
-    if (appliedMigrations(wb).has("ui-scale-auto")) return false;
-    const rows = getSheet(wb, "Profile");
+function migrateUiScaleAuto(store) {
+    if (appliedMigrations(store).has("ui-scale-auto")) return false;
+    const rows = getRows(store, "Profile");
     const cur = rows[0]?.UIFontScalePct;
     if (rows[0] && (cur === undefined || cur === null || cur === "" || Number(cur) === 100)) {
         rows[0].UIFontScalePct = 0;
-        setSheet(wb, "Profile", rows);
+        setRows(store, "Profile", rows);
     }
-    markMigration(wb, "ui-scale-auto");
-    saveWorkbook(wb);
+    markMigration(store, "ui-scale-auto");
+    saveStore(store);
     return true;
 }
 
 function initializeDatabase() {
-    const wb = loadWorkbook();
-    const migrated = migrateAhaLinkIntoLinks(wb);
+    const store = loadStore();
+    const migrated = migrateAhaLinkIntoLinks(store);
     if (migrated > 0) {
         console.log(`[kanban] Migrated legacy ClickUp link (AhaLink) into Links for ${migrated} card(s).`);
     }
-    const entered = migrateStatusEnteredAt(loadWorkbook());
+    const entered = migrateStatusEnteredAt(loadStore());
     if (entered > 0) {
         console.log(`[kanban] Backfilled StatusEnteredAt for ${entered} card(s).`);
     }
-    const repaired = repairStatusEnteredAtFromActivityLog(loadWorkbook());
+    const repaired = repairStatusEnteredAtFromActivityLog(loadStore());
     if (repaired > 0) {
         console.log(`[kanban] Repaired StatusEnteredAt from activity log for ${repaired} card(s).`);
     }
-    const notesMoved = migrateSnippetsAndScratchpadIntoNotes(loadWorkbook());
+    const notesMoved = migrateSnippetsAndScratchpadIntoNotes(loadStore());
     if (notesMoved > 0) {
         console.log(`[kanban] Moved snippets and scratchpad into ${notesMoved} Notebook note(s).`);
     }
-    if (migrateQuietDefaults(loadWorkbook())) {
+    if (migrateQuietDefaults(loadStore())) {
         console.log("[kanban] Break reminders are now opt-in (turned off once; re-enable in Settings).");
     }
-    migrateUiScaleAuto(loadWorkbook());
+    migrateUiScaleAuto(loadStore());
 }
 
 module.exports = {

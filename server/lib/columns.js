@@ -8,8 +8,6 @@
  *
  * Stored in Profile.Columns as JSON [{ key, label }]. Older desks only have Profile.ColumnLabels.
  */
-const fs = require("fs");
-const { DATA_FILE } = require("../paths");
 
 const FIRST = "To Do";
 const LAST = "Done";
@@ -62,20 +60,15 @@ function parseColumns(rawColumns, rawLegacyLabels) {
     ];
 }
 
-let cache = { mtime: -1, columns: null };
+let cache = { version: -1, columns: null };
 
-/** Current columns (cached until the workbook changes on disk). */
+/** Current columns (cached until something is saved). */
 function getColumns() {
-    let mtime = 0;
-    try {
-        mtime = fs.statSync(DATA_FILE).mtimeMs;
-    } catch {
-        /* new desk */
-    }
-    if (cache.columns && cache.mtime === mtime) return cache.columns;
+    const { storeVersion } = require("../db/store");
+    if (cache.columns && cache.version === storeVersion()) return cache.columns;
     const { profileOps } = require("../db");
     const p = profileOps.get();
-    cache = { mtime, columns: parseColumns(p.Columns, p.ColumnLabels) };
+    cache = { version: storeVersion(), columns: parseColumns(p.Columns, p.ColumnLabels) };
     return cache.columns;
 }
 

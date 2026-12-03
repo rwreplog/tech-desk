@@ -1,5 +1,5 @@
-/** Cards sheet. */
-const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
+/** Cards table. */
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
 function mergeCardLinkFields(linksField, ahaLink) {
     const seen = new Set();
@@ -58,8 +58,8 @@ function buildCardRow(id, card) {
 
 const cardOps = {
     getAll() {
-        const wb = loadWorkbook();
-        return getSheet(wb, "Cards");
+        const store = loadStore();
+        return getRows(store, "Cards");
     },
     getByTitle(title) {
         return this.getAll().find((c) => c.Title === title) || null;
@@ -67,32 +67,32 @@ const cardOps = {
     getById(id) {
         return this.getAll().find((c) => c.ID === id) || null;
     },
-    /** Inserts many cards with one workbook write (imports). Returns the new ids. */
+    /** Inserts many cards with one write (imports). Returns the new ids. */
     createMany(list) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const ids = [];
         for (const card of list) {
             const id = nextId(cards);
             cards.push(buildCardRow(id, card));
             ids.push(id);
         }
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
         return ids;
     },
     create(card) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const id = nextId(cards);
         cards.push(buildCardRow(id, card));
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
         return { lastInsertRowid: id };
     },
     update(card) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === card.id);
         if (idx === -1) return;
         cards[idx].Title = card.title;
@@ -110,21 +110,21 @@ const cardOps = {
         if (card.snooze_until !== undefined) {
             cards[idx].SnoozeUntil = card.snooze_until || "";
         }
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     updateSnooze(id, snoozeUntil) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         cards[idx].SnoozeUntil = snoozeUntil || "";
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     updateStatus(id, status, completedAt, opts = {}) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return null;
         const prevStatus = cards[idx].Status;
@@ -147,23 +147,23 @@ const cardOps = {
         } else {
             cards[idx].AutoArchived = 0;
         }
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
         return cards[idx];
     },
     updateSubtasks(id, subtasks) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         cards[idx].Subtasks = subtasks;
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     /** Appends to the card's own history (Cards.History, JSON, newest last, capped). */
     appendHistory(id, event, max = 60) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         let list = [];
@@ -175,85 +175,85 @@ const cardOps = {
         if (!Array.isArray(list)) list = [];
         list.push(event);
         cards[idx].History = JSON.stringify(list.slice(-max));
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     /** TodaySlot = "start+length" in minutes (Review → Today's timeline); it only counts together with TodayDate. */
     updateTodaySlot(id, dateStr, slot) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         cards[idx].TodayDate = dateStr;
         cards[idx].TodaySlot = slot || "";
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     /** TodayDate = the YYYY-MM-DD the card was planned for (it counts only on that day); "" clears it. */
     updateToday(id, dateStr) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         if (cards[idx].TodayDate !== dateStr) cards[idx].TodaySlot = "";
         cards[idx].TodayDate = dateStr || "";
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     updatePin(id, pinned) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         cards[idx].Pinned = pinned;
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     updateBlocker(id, isBlocker) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         cards[idx].IsBlocker = isBlocker;
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     updateTitle(id, title) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         cards[idx].Title = title;
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     updateParked(id, { isParked, parkedAt, parkedMsAccum }) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const idx = cards.findIndex((c) => c.ID === id);
         if (idx === -1) return;
         cards[idx].IsParked = isParked ? 1 : 0;
         cards[idx].ParkedAt = parkedAt != null ? String(parkedAt) : "";
         cards[idx].ParkedMsAccum = Math.max(0, Math.floor(Number(parkedMsAccum) || 0));
-        setSheet(wb, "Cards", cards);
-        saveWorkbook(wb);
+        setRows(store, "Cards", cards);
+        saveStore(store);
     },
     delete(id) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const filtered = cards.filter((c) => c.ID !== id);
-        setSheet(wb, "Cards", filtered);
-        saveWorkbook(wb);
+        setRows(store, "Cards", filtered);
+        saveStore(store);
     },
     /** Remove every card with this exact title (handles duplicate-title edge cases). */
     deleteByTitle(title) {
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const before = cards.length;
         const filtered = cards.filter((c) => c.Title !== title);
         if (filtered.length === before) return 0;
-        setSheet(wb, "Cards", filtered);
-        saveWorkbook(wb);
+        setRows(store, "Cards", filtered);
+        saveStore(store);
         return before - filtered.length;
     },
     /**
@@ -264,8 +264,8 @@ const cardOps = {
         if (!thresholdDays || thresholdDays < 1) {
             return { archivedTitles: [] };
         }
-        const wb = loadWorkbook();
-        const cards = getSheet(wb, "Cards");
+        const store = loadStore();
+        const cards = getRows(store, "Cards");
         const archivedTitles = [];
 
         const startToday = new Date();
@@ -297,8 +297,8 @@ const cardOps = {
         }
 
         if (archivedTitles.length > 0) {
-            setSheet(wb, "Cards", cards);
-            saveWorkbook(wb);
+            setRows(store, "Cards", cards);
+            saveStore(store);
         }
 
         return { archivedTitles };

@@ -1,6 +1,6 @@
 /**
  * Web Push for due-date reminders, so they arrive while the desk is closed.
- * Keys (VAPID) and browser subscriptions live in push.json next to the workbook (created on first use).
+ * Keys (VAPID) and browser subscriptions live in push.json next to the database (created on first use).
  * Every CHECK_MS the server notifies about open cards due today or overdue — once per card per day.
  * Browsers only allow push on secure origins: localhost or HTTPS (not http://<LAN IP>).
  */

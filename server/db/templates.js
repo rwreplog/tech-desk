@@ -1,15 +1,15 @@
-/** Card templates sheet. */
-const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
+/** Card templates table. */
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
 // --- Template Operations ---
 const templateOps = {
     getAll() {
-        const wb = loadWorkbook();
-        return getSheet(wb, "Templates");
+        const store = loadStore();
+        return getRows(store, "Templates");
     },
     create(t) {
-        const wb = loadWorkbook();
-        const templates = getSheet(wb, "Templates");
+        const store = loadStore();
+        const templates = getRows(store, "Templates");
         const id = nextId(templates);
         templates.push({
             ID: id,
@@ -20,17 +20,17 @@ const templateOps = {
             Labels: t.labels || "",
             Subtasks: t.subtasks
         });
-        setSheet(wb, "Templates", templates);
-        saveWorkbook(wb);
+        setRows(store, "Templates", templates);
+        saveStore(store);
         return { lastInsertRowid: id };
     },
     delete(id) {
-        const wb = loadWorkbook();
-        const templates = getSheet(wb, "Templates");
+        const store = loadStore();
+        const templates = getRows(store, "Templates");
         const filtered = templates.filter((t) => t.ID !== id);
         const changed = templates.length !== filtered.length;
-        setSheet(wb, "Templates", filtered);
-        saveWorkbook(wb);
+        setRows(store, "Templates", filtered);
+        saveStore(store);
         return { changes: changed ? 1 : 0 };
     }
 };

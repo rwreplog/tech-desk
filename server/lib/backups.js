@@ -1,19 +1,20 @@
 /**
- * Workbook backups: one automatic copy per day (newest KEEP_DAILY kept), plus download / restore.
+ * Backups: one automatic copy of the database per day (newest KEEP_DAILY kept), plus download / restore.
+ * Workbook (.xlsx) backups from before the move to SQLite can still be downloaded and restored; they are never pruned.
  * Note images are copied alongside, once each: their names are content hashes, so they never change.
  */
 const fs = require("fs");
 const path = require("path");
-const xlsx = require("xlsx");
 const { DATA_FILE, BACKUP_DIR, NOTE_IMAGES_DIR } = require("../paths");
+const { closeStore, snapshotTo, buildDatabase, tableNames, openFile } = require("../db/store");
+const { readWorkbook } = require("./excel");
 const { zonedDateString } = require("./time-zone");
 
 const KEEP_DAILY = 14;
-const DAILY_RE = /^kanban-(\d{4}-\d{2}-\d{2})\.xlsx$/;
-const BACKUP_NAME_RE = /^kanban-[\w.-]+\.xlsx$/;
+const DAILY_RE = /^desk-(\d{4}-\d{2}-\d{2})\.db$/;
+const BACKUP_NAME_RE = /^(?:desk-[\w.-]+\.db|kanban-[\w.-]+\.xlsx)$/;
 const IMAGES_BACKUP_DIR = path.join(BACKUP_DIR, "note-images");
-/** Sheets a workbook must have before we accept it as a restore. */
-const REQUIRED_SHEETS = ["Cards"];
+const SQLITE_MAGIC = "SQLite format 3\0";
 
 function ensureDir() {
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
@@ -57,14 +58,19 @@ function copyMissingImages(from, to) {
     }
 }
 
-/** Copies the workbook to backups/kanban-YYYY-MM-DD.xlsx unless today's copy already exists, and any new note images. */
+/** Copies the database to backups/desk-YYYY-MM-DD.db unless today's copy already exists, and any new note images. */
 function runDailyBackup() {
     try {
-        if (!fs.existsSync(DATA_FILE)) return null;
         ensureDir();
-        const name = `kanban-${zonedDateString()}.xlsx`;
+        const name = `desk-${zonedDateString()}.db`;
         const dest = path.join(BACKUP_DIR, name);
-        if (!fs.existsSync(dest)) fs.copyFileSync(DATA_FILE, dest);
+        if (!fs.existsSync(dest)) {
+            // Finish the copy before it gets a backup's name.
+            const tmp = `${dest}.${process.pid}.tmp`;
+            fs.rmSync(tmp, { force: true });
+            snapshotTo(tmp);
+            fs.renameSync(tmp, dest);
+        }
         pruneDaily();
         copyMissingImages(NOTE_IMAGES_DIR, IMAGES_BACKUP_DIR);
         return name;
@@ -82,32 +88,49 @@ function scheduleDailyBackups() {
     timer.unref?.();
 }
 
-/** Throws with a user-facing message if `buf` isn't a desk workbook. */
-function validateWorkbookBuffer(buf) {
-    let wb;
-    try {
-        wb = xlsx.read(buf, { type: "buffer" });
-    } catch {
-        throw new Error("That file isn't a readable .xlsx workbook.");
+/** Writes the uploaded backup to `file` as a checked database. Throws with a user-facing message if it isn't one. */
+function prepareRestore(buf, file) {
+    if (buf.subarray(0, 16).toString("latin1") === SQLITE_MAGIC) {
+        fs.writeFileSync(file, buf);
+        let db;
+        try {
+            db = openFile(file);
+            const ok = Object.values(db.prepare("PRAGMA integrity_check").get())[0] === "ok";
+            if (!ok) throw new Error("damaged");
+        } catch {
+            db?.close();
+            throw new Error("That database file is damaged.");
+        }
+        const isDesk = tableNames(db).includes("Cards");
+        db.close();
+        if (!isDesk) throw new Error("That database has no Cards table, so it isn't a desk backup.");
+        return;
     }
-    const missing = REQUIRED_SHEETS.filter((s) => !wb.SheetNames.includes(s));
-    if (missing.length) throw new Error(`That workbook has no ${missing.join(", ")} sheet, so it isn't a desk backup.`);
-    return wb;
+    let tables;
+    try {
+        // SheetJS reads almost anything as text; a real .xlsx is a zip file.
+        if (buf.subarray(0, 2).toString("latin1") !== "PK") throw new Error("not a zip");
+        tables = readWorkbook(buf);
+    } catch {
+        throw new Error("That file isn't a desk backup (.db or .xlsx).");
+    }
+    if (!tables.Cards) throw new Error("That workbook has no Cards sheet, so it isn't a desk backup.");
+    buildDatabase(file, tables);
 }
 
-/** Replaces the workbook with `buf` and puts back missing note images, keeping the current file as backups/kanban-before-restore-<time>.xlsx. */
+/** Replaces the database with `buf` and puts back missing note images, keeping the current one as backups/desk-before-restore-<time>.db. */
 function restoreFromBuffer(buf) {
-    validateWorkbookBuffer(buf);
     ensureDir();
-    let savedAs = null;
-    if (fs.existsSync(DATA_FILE)) {
-        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-        savedAs = `kanban-before-restore-${stamp}.xlsx`;
-        fs.copyFileSync(DATA_FILE, path.join(BACKUP_DIR, savedAs));
-    }
     const tmp = `${DATA_FILE}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, buf);
-    fs.renameSync(tmp, DATA_FILE);
+    const savedAs = `desk-before-restore-${new Date().toISOString().replace(/[:.]/g, "-")}.db`;
+    try {
+        prepareRestore(buf, tmp);
+        snapshotTo(path.join(BACKUP_DIR, savedAs));
+        closeStore();
+        fs.renameSync(tmp, DATA_FILE);
+    } finally {
+        fs.rmSync(tmp, { force: true });
+    }
     for (const [from, to] of [
         [NOTE_IMAGES_DIR, IMAGES_BACKUP_DIR],
         [IMAGES_BACKUP_DIR, NOTE_IMAGES_DIR]
@@ -122,4 +145,4 @@ function backupPath(name) {
     return fs.existsSync(p) ? p : null;
 }
 
-module.exports = { listBackups, runDailyBackup, scheduleDailyBackups, restoreFromBuffer, backupPath, validateWorkbookBuffer };
+module.exports = { listBackups, runDailyBackup, scheduleDailyBackups, restoreFromBuffer, backupPath };

@@ -1,5 +1,5 @@
 /** Music tracks and tag catalog. */
-const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
 /** Parse YouTube watch / short / embed URLs to an 11-character video id, or null. */
 function extractYoutubeVideoId(input) {
@@ -68,8 +68,8 @@ const MUSIC_TAG_CATALOG_MAX = 400;
 
 const musicTagCatalogOps = {
     getAll() {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "MusicTagCatalog");
+        const store = loadStore();
+        const rows = getRows(store, "MusicTagCatalog");
         const out = [];
         const seen = new Set();
         for (const r of rows) {
@@ -86,8 +86,8 @@ const musicTagCatalogOps = {
     add(raw) {
         const t = normalizeMusicCatalogTagName(raw);
         if (!t) return { error: "empty" };
-        const wb = loadWorkbook();
-        const rows = [...getSheet(wb, "MusicTagCatalog")];
+        const store = loadStore();
+        const rows = [...getRows(store, "MusicTagCatalog")];
         if (rows.length >= MUSIC_TAG_CATALOG_MAX) return { error: "limit" };
         const existing = new Set(
             rows
@@ -97,19 +97,19 @@ const musicTagCatalogOps = {
         );
         if (existing.has(t.toLowerCase())) return { error: "duplicate" };
         rows.push({ Name: t });
-        setSheet(wb, "MusicTagCatalog", rows);
-        saveWorkbook(wb);
+        setRows(store, "MusicTagCatalog", rows);
+        saveStore(store);
         return { ok: true, tag: t };
     },
     remove(raw) {
         const want = normalizeMusicCatalogTagName(raw).toLowerCase();
         if (!want) return { error: "empty" };
-        const wb = loadWorkbook();
-        const rows = [...getSheet(wb, "MusicTagCatalog")];
+        const store = loadStore();
+        const rows = [...getRows(store, "MusicTagCatalog")];
         const next = rows.filter((r) => normalizeMusicCatalogTagName(r.Name ?? r.name ?? r.Tag ?? r.tag).toLowerCase() !== want);
         if (next.length === rows.length) return { error: "not_found" };
-        setSheet(wb, "MusicTagCatalog", next);
-        saveWorkbook(wb);
+        setRows(store, "MusicTagCatalog", next);
+        saveStore(store);
         return { ok: true };
     }
 };
@@ -120,11 +120,11 @@ function compactMusicSortOrder(rows) {
     });
 }
 
-// --- Saved YouTube links (playlist in workbook) ---
+// --- Saved YouTube links (playlist) ---
 const musicOps = {
     getAll() {
-        const wb = loadWorkbook();
-        const rows = [...getSheet(wb, "MusicTracks")];
+        const store = loadStore();
+        const rows = [...getRows(store, "MusicTracks")];
         let changed = false;
         for (const r of rows) {
             if (r.Tags == null && r.tags == null) {
@@ -141,8 +141,8 @@ const musicOps = {
         if (changed) {
             rows.sort((a, b) => new Date(b.CreatedAt || 0) - new Date(a.CreatedAt || 0));
             compactMusicSortOrder(rows);
-            setSheet(wb, "MusicTracks", rows);
-            saveWorkbook(wb);
+            setRows(store, "MusicTracks", rows);
+            saveStore(store);
         }
         return rows;
     },
@@ -152,8 +152,8 @@ const musicOps = {
         return this.getAll().find((r) => Number(r.ID ?? r.id) === n) || null;
     },
     create({ url, videoId, title, tags }) {
-        const wb = loadWorkbook();
-        const rows = [...getSheet(wb, "MusicTracks")];
+        const store = loadStore();
+        const rows = [...getRows(store, "MusicTracks")];
         const vid = String(videoId || "").trim();
         if (!vid || !/^[\w-]{11}$/.test(vid)) return { error: "invalid_video_id" };
         if (rows.some((r) => String(r.VideoId ?? r.videoId ?? "") === vid)) return { error: "duplicate" };
@@ -170,41 +170,41 @@ const musicOps = {
             SortOrder: 0
         });
         compactMusicSortOrder(rows);
-        setSheet(wb, "MusicTracks", rows);
-        saveWorkbook(wb);
+        setRows(store, "MusicTracks", rows);
+        saveStore(store);
         return { lastInsertRowid: id };
     },
     delete(id) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return { changes: 0 };
-        const wb = loadWorkbook();
-        const rows = [...getSheet(wb, "MusicTracks")];
+        const store = loadStore();
+        const rows = [...getRows(store, "MusicTracks")];
         const next = rows.filter((r) => Number(r.ID ?? r.id) !== n);
         if (next.length === rows.length) return { changes: 0 };
         next.sort((a, b) => Number(a.SortOrder ?? 0) - Number(b.SortOrder ?? 0));
         compactMusicSortOrder(next);
-        setSheet(wb, "MusicTracks", next);
-        saveWorkbook(wb);
+        setRows(store, "MusicTracks", next);
+        saveStore(store);
         return { changes: 1 };
     },
     deleteMany(ids) {
         const want = new Set((Array.isArray(ids) ? ids : []).map((x) => Number(x)).filter((n) => Number.isFinite(n)));
         if (want.size === 0) return { changes: 0 };
-        const wb = loadWorkbook();
-        const rows = [...getSheet(wb, "MusicTracks")];
+        const store = loadStore();
+        const rows = [...getRows(store, "MusicTracks")];
         const next = rows.filter((r) => !want.has(Number(r.ID ?? r.id)));
         const removed = rows.length - next.length;
         if (removed === 0) return { changes: 0 };
         next.sort((a, b) => Number(a.SortOrder ?? 0) - Number(b.SortOrder ?? 0));
         compactMusicSortOrder(next);
-        setSheet(wb, "MusicTracks", next);
-        saveWorkbook(wb);
+        setRows(store, "MusicTracks", next);
+        saveStore(store);
         return { changes: removed };
     },
     setOrder(orderedIds) {
         const order = (Array.isArray(orderedIds) ? orderedIds : []).map((x) => Number(x)).filter((n) => Number.isFinite(n));
-        const wb = loadWorkbook();
-        const rows = [...getSheet(wb, "MusicTracks")];
+        const store = loadStore();
+        const rows = [...getRows(store, "MusicTracks")];
         if (order.length !== rows.length) return { error: "bad_order" };
         const byId = new Map(rows.map((r) => [Number(r.ID ?? r.id), r]));
         const seen = new Set();
@@ -216,33 +216,33 @@ const musicOps = {
             next.push(r);
         }
         compactMusicSortOrder(next);
-        setSheet(wb, "MusicTracks", next);
-        saveWorkbook(wb);
+        setRows(store, "MusicTracks", next);
+        saveStore(store);
         return { ok: true };
     },
     updateTitle(id, title) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return null;
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "MusicTracks");
+        const store = loadStore();
+        const rows = getRows(store, "MusicTracks");
         const idx = rows.findIndex((r) => Number(r.ID ?? r.id) === n);
         if (idx === -1) return null;
         const nextTitle = String(title ?? "").trim();
         if (nextTitle) rows[idx].Title = nextTitle;
-        setSheet(wb, "MusicTracks", rows);
-        saveWorkbook(wb);
+        setRows(store, "MusicTracks", rows);
+        saveStore(store);
         return rows[idx];
     },
     updateTags(id, tags) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return null;
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "MusicTracks");
+        const store = loadStore();
+        const rows = getRows(store, "MusicTracks");
         const idx = rows.findIndex((r) => Number(r.ID ?? r.id) === n);
         if (idx === -1) return null;
         rows[idx].Tags = normalizeMusicTagsString(tags);
-        setSheet(wb, "MusicTracks", rows);
-        saveWorkbook(wb);
+        setRows(store, "MusicTracks", rows);
+        saveStore(store);
         return rows[idx];
     }
 };

@@ -61,7 +61,7 @@ export function refreshSettingsData() {
 async function restoreFromFile(file) {
     if (!file) return;
     const ok = window.confirm(
-        `Replace everything on this desk with "${file.name}"?\n\nThe current workbook is saved to backups/ first, and the page reloads afterwards.`
+        `Replace everything on this desk with "${file.name}"?\n\nThe current desk is saved to backups/ first, and the page reloads afterwards.`
     );
     if (!ok) return;
     try {

@@ -1,6 +1,7 @@
-/** GET /export.json (everything), POST /import (Trello JSON or CSV; ?dryRun=1 previews). */
+/** GET /export.json and /export.xlsx (everything), POST /import (Trello JSON or CSV; ?dryRun=1 previews). */
 const express = require("express");
-const { exportAll, parseImport, summarize, importCards } = require("../lib/import-export");
+const { writeWorkbook } = require("../lib/excel");
+const { allTables, exportAll, parseImport, summarize, importCards } = require("../lib/import-export");
 const { zonedDateString } = require("../lib/time-zone");
 
 const router = express.Router();
@@ -8,6 +9,11 @@ const router = express.Router();
 router.get("/export.json", (req, res) => {
     res.setHeader("Content-Disposition", `attachment; filename="desk-export-${zonedDateString()}.json"`);
     res.json(exportAll());
+});
+
+router.get("/export.xlsx", (req, res) => {
+    res.attachment(`desk-export-${zonedDateString()}.xlsx`);
+    res.send(writeWorkbook(allTables()));
 });
 
 router.post("/import", (req, res) => {

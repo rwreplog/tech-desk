@@ -1,19 +1,19 @@
-/** RecurringCards sheet: rules that create a fresh card on a schedule. */
-const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
+/** RecurringCards table: rules that create a fresh card on a schedule. */
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
-const SHEET = "RecurringCards";
+const TABLE = "RecurringCards";
 
 const recurringOps = {
     getAll() {
-        return getSheet(loadWorkbook(), SHEET);
+        return getRows(loadStore(), TABLE);
     },
     getById(id) {
         const n = Number(id);
         return this.getAll().find((r) => Number(r.ID) === n) || null;
     },
     create(rule) {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, SHEET);
+        const store = loadStore();
+        const rows = getRows(store, TABLE);
         const id = nextId(rows);
         rows.push({
             ID: id,
@@ -30,28 +30,28 @@ const recurringOps = {
             Paused: rule.paused ? 1 : 0,
             CreatedAt: new Date().toISOString()
         });
-        setSheet(wb, SHEET, rows);
-        saveWorkbook(wb);
+        setRows(store, TABLE, rows);
+        saveStore(store);
         return id;
     },
-    /** Shallow-merges `fields` (sheet column names) into the rule. */
+    /** Shallow-merges `fields` (column names) into the rule. */
     patch(id, fields) {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, SHEET);
+        const store = loadStore();
+        const rows = getRows(store, TABLE);
         const idx = rows.findIndex((r) => Number(r.ID) === Number(id));
         if (idx === -1) return null;
         rows[idx] = { ...rows[idx], ...fields };
-        setSheet(wb, SHEET, rows);
-        saveWorkbook(wb);
+        setRows(store, TABLE, rows);
+        saveStore(store);
         return rows[idx];
     },
     delete(id) {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, SHEET);
+        const store = loadStore();
+        const rows = getRows(store, TABLE);
         const next = rows.filter((r) => Number(r.ID) !== Number(id));
         if (next.length === rows.length) return false;
-        setSheet(wb, SHEET, next);
-        saveWorkbook(wb);
+        setRows(store, TABLE, next);
+        saveStore(store);
         return true;
     }
 };

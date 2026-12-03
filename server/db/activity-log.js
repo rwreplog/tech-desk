@@ -1,5 +1,5 @@
-/** Activity log sheet. */
-const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
+/** Activity log table. */
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
 // --- Activity Log Operations ---
 const ACTIVITY_DEDUPE_WINDOW_MS = 120000;
@@ -29,11 +29,11 @@ function dedupeActivityLogsNewestFirst(sortedDesc) {
 
 const activityOps = {
     getAll() {
-        return getSheet(loadWorkbook(), "ActivityLog");
+        return getRows(loadStore(), "ActivityLog");
     },
     getRecent() {
-        const wb = loadWorkbook();
-        const logs = getSheet(wb, "ActivityLog");
+        const store = loadStore();
+        const logs = getRows(store, "ActivityLog");
         const sorted = [...logs].sort((a, b) => {
             const ta = new Date(a.Timestamp || 0).getTime();
             const tb = new Date(b.Timestamp || 0).getTime();
@@ -42,8 +42,8 @@ const activityOps = {
         return dedupeActivityLogsNewestFirst(sorted).slice(0, 50);
     },
     create(log) {
-        const wb = loadWorkbook();
-        const logs = getSheet(wb, "ActivityLog");
+        const store = loadStore();
+        const logs = getRows(store, "ActivityLog");
         const newTs = new Date(log.timestamp || 0).getTime();
         const newFp = activityFingerprint({
             Action: log.action,
@@ -71,8 +71,8 @@ const activityOps = {
             Timestamp: log.timestamp
         });
         const trimmed = logs.slice(-200);
-        setSheet(wb, "ActivityLog", trimmed);
-        saveWorkbook(wb);
+        setRows(store, "ActivityLog", trimmed);
+        saveStore(store);
     }
 };
 

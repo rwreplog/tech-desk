@@ -1,6 +1,6 @@
 /**
  * Images pasted or dropped into Notebook notes. Stored by content hash in note-images/ next to the
- * workbook and referenced from the note's Markdown as ![](/note-images/<hash>.<ext>).
+ * database and referenced from the note's Markdown as ![](/note-images/<hash>.<ext>).
  * Raster formats only (no SVG, which can carry script); the file's own bytes decide the type.
  */
 const express = require("express");

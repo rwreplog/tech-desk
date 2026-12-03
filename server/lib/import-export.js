@@ -1,15 +1,17 @@
 /** Whole-desk JSON export, and card import from a Trello board export (.json) or a CSV. */
 const { cardOps, activityOps } = require("../db");
-const { loadWorkbook, getSheet } = require("../db/workbook");
+const { loadStore, getRows } = require("../db/store");
 const { getColumns, doingKeys } = require("./columns");
 
 const MAX_IMPORT = 2000;
 
+function allTables() {
+    const store = loadStore();
+    return Object.fromEntries(store.tableNames.map((name) => [name, getRows(store, name)]));
+}
+
 function exportAll() {
-    const wb = loadWorkbook();
-    const sheets = {};
-    for (const name of wb.SheetNames) sheets[name] = getSheet(wb, name);
-    return { app: "desk", version: 1, exportedAt: new Date().toISOString(), sheets };
+    return { app: "desk", version: 1, exportedAt: new Date().toISOString(), sheets: allTables() };
 }
 
 /** List/column names → board status. Anything unrecognised lands in the first column. */
@@ -217,4 +219,4 @@ function importCards(parsed) {
     return ids.length;
 }
 
-module.exports = { exportAll, parseImport, summarize, importCards, parseCsv, statusFromName };
+module.exports = { allTables, exportAll, parseImport, summarize, importCards, parseCsv, statusFromName };

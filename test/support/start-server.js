@@ -1,4 +1,4 @@
-// Boots the real server on a free port against a temp copy of the sample workbook.
+// Boots the real server on a free port against a temp copy of the sample workbook, which it imports into SQLite.
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");

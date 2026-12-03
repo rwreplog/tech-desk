@@ -222,11 +222,26 @@ test("backup download and restore", async () => {
         body: snapshot
     });
     assert.equal(restored.status, 200);
-    assert.match((await restored.json()).savedAs, /^kanban-before-restore-/);
+    assert.match((await restored.json()).savedAs, /^desk-before-restore-/);
     const titles = (await api("GET", "/board-sync")).json.cards.map((c) => c.title);
     assert.ok(!titles.includes("Made after the backup"));
     const { json } = await api("GET", "/backups");
-    assert.ok(json.backups.some((b) => b.name.startsWith("kanban-before-restore-")));
+    assert.ok(json.backups.some((b) => b.name.startsWith("desk-before-restore-")));
+});
+
+test("Excel export restores as a backup; damaged and foreign files are refused without touching the desk", async () => {
+    const xlsx = Buffer.from(await (await fetch(base + "/export.xlsx")).arrayBuffer());
+    const send = (body) =>
+        fetch(base + "/backups/restore", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body });
+    const titles = async () => (await api("GET", "/board-sync")).json.cards.map((c) => c.title).sort();
+    const before = await titles();
+    await api("POST", "/create", { title: "Made after the export", status: "To Do" });
+    for (const bad of [Buffer.from("PK nonsense"), Buffer.from("SQLite format 3\0 nonsense"), xlsx.subarray(0, 400)]) {
+        assert.equal((await send(bad)).status, 400);
+    }
+    assert.ok((await titles()).includes("Made after the export"));
+    assert.equal((await send(xlsx)).status, 200);
+    assert.deepEqual(await titles(), before);
 });
 
 test("calendar feed events: empty without feeds, validates the range", async () => {
@@ -465,12 +480,12 @@ test("note images are backed up, and a restore puts back missing or cut-off ones
     const copy = path.join(dataDir, "backups", url);
     await api("POST", "/backups/run", {});
     assert.deepEqual(fs.readFileSync(copy), png);
-    const workbook = Buffer.from(await (await fetch(base + "/backup")).arrayBuffer());
+    const backup = Buffer.from(await (await fetch(base + "/backup")).arrayBuffer());
     const restore = () =>
         fetch(base + "/backups/restore", {
             method: "POST",
             headers: { "Content-Type": "application/octet-stream" },
-            body: workbook
+            body: backup
         });
     fs.rmSync(live);
     assert.equal((await restore()).status, 200);
