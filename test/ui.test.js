@@ -794,3 +794,31 @@ test("music: the tags dialog saves tags on a track and adds them to the saved li
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("review: activity is a day-grouped list that filters; tall screens get a year of heatmap without overflow", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/activity-log", { action: "Moved card", cardTitle: "Feed card", details: "to Doing" });
+    await http.post("/activity-log", { action: "Deleted card", cardTitle: "Other feed card" });
+    const { page, errors } = await openDesk(browser, base, { hash: "history/activity", width: 2560, height: 1440 });
+    assert.ok(await waitFor(page, () => document.querySelector(".activity-feed-row")));
+    assert.match(await page.$eval(".activity-feed-date", (el) => el.textContent), /^Today/);
+    await page.click('[data-activity-filter="moved"]');
+    const rows = await page.$$eval(".activity-feed-row", (r) =>
+        r.map((x) => [x.dataset.category, x.innerText.replace(/\s+/g, " ")])
+    );
+    assert.ok(rows.every(([c]) => c === "moved"));
+    assert.ok(rows.some(([, text]) => /Feed card Moved to Doing/.test(text)));
+    const gap = await page.$eval("#historyActivityFeed", (el) => window.innerHeight - el.getBoundingClientRect().bottom);
+    assert.ok(gap >= 0 && gap < 40, `the list reaches the bottom of the window (gap ${gap})`);
+
+    await page.click('[data-review-view="week"]');
+    const columns = () => page.$eval(".activity-heatmap", (el) => Number(el.style.getPropertyValue("--heatmap-columns")));
+    assert.ok(await waitFor(page, () => document.querySelector(".activity-heatmap")));
+    assert.ok((await columns()) >= 52);
+    await page.setViewport({ width: 390, height: 844 });
+    await waitFor(page, () => document.querySelectorAll(".activity-heatmap-cell").length < 200);
+    assert.ok((await columns()) <= 27);
+    assert.ok(await page.$eval(".activity-heatmap", (el) => el.scrollWidth <= el.clientWidth + 1));
+    assert.deepEqual(errors, []);
+    await page.close();
+});

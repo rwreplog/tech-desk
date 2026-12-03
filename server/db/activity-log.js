@@ -2,6 +2,8 @@
 const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
 // --- Activity Log Operations ---
+/** How many entries are kept (and shown in Review → History). */
+const ACTIVITY_KEEP = 500;
 const ACTIVITY_DEDUPE_WINDOW_MS = 120000;
 
 function activityFingerprint(row) {
@@ -39,7 +41,7 @@ const activityOps = {
             const tb = new Date(b.Timestamp || 0).getTime();
             return tb - ta;
         });
-        return dedupeActivityLogsNewestFirst(sorted).slice(0, 50);
+        return dedupeActivityLogsNewestFirst(sorted);
     },
     create(log) {
         const store = loadStore();
@@ -70,7 +72,7 @@ const activityOps = {
             Details: log.details,
             Timestamp: log.timestamp
         });
-        const trimmed = logs.slice(-200);
+        const trimmed = logs.slice(-ACTIVITY_KEEP);
         setRows(store, "ActivityLog", trimmed);
         saveStore(store);
     }

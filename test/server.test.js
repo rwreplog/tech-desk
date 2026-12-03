@@ -537,3 +537,13 @@ test("a card due today isn't overdue; one due earlier is", async () => {
     await api("POST", "/create", { title: "Due before", status: "To Do", dueDate: day(-1) });
     assert.equal(await count(), before + 1);
 });
+
+test("the activity log returns more than the latest 50 changes; the heatmap covers 26 or 52 weeks", async () => {
+    for (let i = 0; i < 60; i++) {
+        await api("POST", "/activity-log", { action: "Created card", cardTitle: `Logged ${i}` });
+    }
+    const log = (await api("GET", "/activity-log")).json;
+    assert.equal(log.filter((row) => /^Logged \d+$/.test(row.CardTitle)).length, 60);
+    assert.equal((await api("GET", "/activity-heatmap")).json.weeks, 26);
+    assert.equal((await api("GET", "/activity-heatmap?weeks=52")).json.weeks, 52);
+});

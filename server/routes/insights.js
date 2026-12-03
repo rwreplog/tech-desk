@@ -16,7 +16,7 @@ const openId = (r) => (normalizeCardStatus(r.Status) === "Archive" ? null : r.ID
 
 router.get("/activity-heatmap", (req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    const weeks = 26;
+    const weeks = req.query.weeks === "52" ? 52 : 26;
     const rows = cardOps.getAll();
     const wins = quickWinOps.getAll();
     const counts = {};

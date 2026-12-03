@@ -162,6 +162,10 @@
     flex-direction: column;
 }
 
+.history-panel {
+    gap: 10px;
+}
+
 .history-panel[hidden] {
     display: none !important;
 }
@@ -281,35 +285,12 @@
     background: var(--bg-surface-hover) !important;
 }
 
-.history-activity-row {
-    cursor: default;
-}
-
-.history-activity-row:hover {
-    background: var(--bg-surface-hover) !important;
-}
-
-.history-desc-cell,
-.history-details-cell {
+.history-desc-cell {
     max-width: 220px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--fs-sm);
-    color: var(--text-secondary);
-}
-
-.history-time-cell {
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-}
-
-.history-activity-icon {
-    display: inline-flex;
-    vertical-align: middle;
-    margin-right: 6px;
     color: var(--text-secondary);
 }
 
@@ -770,6 +751,24 @@
     }
 }
 
+/* The burndown fills its card, however tall the heatmap beside it is */
+.review-week-charts .burndown-chart-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.review-week-charts .burndown-chart {
+    align-items: stretch;
+}
+.review-week-charts .burndown-day {
+    height: auto;
+}
+.review-week-charts .burndown-day-bars {
+    flex: 1;
+    height: auto;
+    min-height: 52px;
+}
+
 /* Panels reuse modal body classes that set display; [hidden] must still win. */
 .workspace-review .review-view[hidden] {
     display: none !important;
@@ -815,10 +814,12 @@
     margin: 0;
 }
 
-/* Leave room for the floating Capture button under the last row */
-.workspace-review .review-view:not([hidden]):not(#reviewViewHistory),
-.workspace-review .history-main {
-    padding-bottom: 72px;
+/* Phones: leave room for the floating New button under the last row */
+@media (max-width: 768px) {
+    .workspace-review .review-view:not([hidden]):not(#reviewViewHistory),
+    .workspace-review .history-main {
+        padding-bottom: 72px;
+    }
 }
 
 .history-head {
@@ -837,5 +838,135 @@
     }
     .review-workspace-tabs .review-tab .lucide {
         display: none;
+    }
+}
+
+/* ---- History → Activity: one scrolling list, grouped by day ---- */
+.activity-feed {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 16px 16px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    container-type: inline-size;
+}
+
+.activity-feed:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+.activity-feed-day + .activity-feed-day {
+    border-top: 1px solid var(--border-default);
+}
+
+.activity-feed-date {
+    position: sticky;
+    top: -4px;
+    z-index: 1;
+    margin: 0;
+    padding: 12px 0 8px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+}
+
+.activity-feed-count {
+    margin-left: 4px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.activity-feed-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 8px;
+}
+
+/* Narrow: title and time on one line, what happened below */
+.activity-feed-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-areas:
+        "icon title time"
+        "icon what what";
+    align-items: center;
+    gap: 0 10px;
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+}
+
+.activity-feed-row:hover {
+    background: var(--bg-surface-hover);
+}
+
+.activity-feed-icon {
+    grid-area: icon;
+    display: inline-flex;
+    color: var(--text-muted);
+}
+
+.activity-feed-row[data-category="completed"] .activity-feed-icon {
+    color: var(--accent-success);
+}
+.activity-feed-row[data-category="created"] .activity-feed-icon {
+    color: var(--accent-primary-text, var(--accent-primary));
+}
+.activity-feed-row[data-category="moved"] .activity-feed-icon {
+    color: var(--accent-warning);
+}
+.activity-feed-row[data-category="deleted"] .activity-feed-icon {
+    color: var(--accent-danger);
+}
+
+.activity-feed-title {
+    grid-area: title;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.activity-feed-what {
+    grid-area: what;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.activity-feed-time {
+    grid-area: time;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}
+
+/* Roomier: one line per change */
+@container (min-width: 640px) {
+    .activity-feed-row {
+        grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 72px;
+        grid-template-areas: "icon title what time";
+    }
+    .activity-feed-time {
+        text-align: right;
+    }
+}
+
+/* Wide: the date moves beside its changes, so days need no extra lines */
+@container (min-width: 1000px) {
+    .activity-feed-day {
+        display: grid;
+        grid-template-columns: 170px minmax(0, 1fr);
+        padding: 8px 0;
+    }
+    .activity-feed-date {
+        top: 0;
+        align-self: start;
+        padding: 7px 0;
+    }
+    .activity-feed-list {
+        padding: 0;
     }
 }

@@ -16,11 +16,8 @@ let activeTab = TAB_ARCHIVE;
 
 let archiveSortCol = "completed";
 let archiveSortDir = "desc";
-let activitySortCol = "time";
-let activitySortDir = "desc";
 
 let archivePage = 1;
-let activityPage = 1;
 let pageSize = 25;
 let archiveSourceFilter = "all";
 let activityActionFilter = "all";
@@ -56,18 +53,6 @@ function archiveSourceCellHtml(card) {
     return isAutoArchived(card)
         ? `<span class="history-source-badge history-source-badge--auto" title="Auto-archived from Done after the configured number of days">Auto</span>`
         : `<span class="history-source-badge history-source-badge--manual">Manual</span>`;
-}
-
-function formatDateTime(val) {
-    if (!val) return "—";
-    const d = new Date(val);
-    if (Number.isNaN(d.getTime())) return "—";
-    return d.toLocaleString(undefined, {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit"
-    });
 }
 
 /** History is the Review workspace's History tab. */
@@ -106,7 +91,7 @@ function setActiveTab(tab) {
     if (isHistoryOpen()) syncHistoryHash();
 
     if (activeTab === TAB_ARCHIVE) renderArchiveTable();
-    else renderActivityTable();
+    else renderActivityFeed();
 }
 
 function getArchiveFilter() {
@@ -235,11 +220,13 @@ function applyArchiveSourceFilter(source) {
 
 function applyActivityActionFilter(filter) {
     activityActionFilter = filter;
-    activityPage = 1;
     document.querySelectorAll(".history-activity-filter").forEach((b) => {
-        b.classList.toggle("active", b.dataset.activityFilter === activityActionFilter);
+        const on = b.dataset.activityFilter === activityActionFilter;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
     });
-    renderActivityTable();
+    renderActivityFeed();
+    document.getElementById("historyActivityFeed")?.scrollTo(0, 0);
 }
 
 /** One quiet line under the tabs: what happened in the last 7 days. */
@@ -418,83 +405,78 @@ function getActivityFilter() {
     return (document.getElementById("historyActivitySearchInput")?.value || "").toLowerCase().trim();
 }
 
-function getFilteredSortedActivityRows() {
+/** Newest first, narrowed by the search box and the action buttons. */
+function filteredActivity() {
     const query = getActivityFilter();
-    let rows = query
-        ? activityData.filter((log) => {
-              const blob = [log.Action, log.CardTitle, log.Details, log.Timestamp]
-                  .map((x) => String(x || "").toLowerCase())
-                  .join(" ");
-              return blob.includes(query);
-          })
-        : [...activityData];
-
-    if (activityActionFilter !== "all") {
-        rows = rows.filter((log) => activityCategory(log.Action) === activityActionFilter);
-    }
-
-    rows.sort((a, b) => {
-        let cmp = 0;
-        if (activitySortCol === "action") cmp = (a.Action || "").localeCompare(b.Action || "");
-        else if (activitySortCol === "card") cmp = (a.CardTitle || "").localeCompare(b.CardTitle || "");
-        else if (activitySortCol === "details") cmp = (a.Details || "").localeCompare(b.Details || "");
-        else cmp = (a.Timestamp || "").localeCompare(b.Timestamp || "");
-        return activitySortDir === "desc" ? -cmp : cmp;
-    });
-    return { rows, query };
+    return activityData
+        .filter((log) => activityActionFilter === "all" || activityCategory(log.Action) === activityActionFilter)
+        .filter((log) => !query || [log.Action, log.CardTitle, log.Details].join(" ").toLowerCase().includes(query))
+        .sort((a, b) => String(b.Timestamp || "").localeCompare(String(a.Timestamp || "")));
 }
 
-function renderActivityTable() {
-    const tbody = document.getElementById("historyActivityTbody");
+function activityDayLabel(date) {
+    const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const days = Math.round((startOf(new Date()) - startOf(date)) / 86400000);
+    if (days === 0) return "Today";
+    if (days === 1) return "Yesterday";
+    const otherYear = date.getFullYear() !== new Date().getFullYear();
+    return date.toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        ...(otherYear ? { year: "numeric" } : {})
+    });
+}
+
+function activityRowHtml(log, date) {
+    const time = date ? date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+    // "Moved card" reads better as "Moved" right after the card's name.
+    const action = log.CardTitle ? String(log.Action || "").replace(/^(\w+) card$/, "$1") : log.Action;
+    const what = [action, log.Details].filter(Boolean).map((x) => escapeHtml(String(x)));
+    const title = log.CardTitle ? escapeHtml(String(log.CardTitle)) : what[0] || "";
+    const rest = log.CardTitle ? what : what.slice(1);
+    return `<li class="activity-feed-row" data-category="${activityCategory(log.Action)}">
+        <span class="activity-feed-icon" aria-hidden="true"><i data-lucide="${activityIconName(log.Action)}" class="icon-sm"></i></span>
+        <span class="activity-feed-title">${title}</span>
+        <span class="activity-feed-what">${rest.join(" ")}</span>
+        <time class="activity-feed-time"${date ? ` datetime="${date.toISOString()}"` : ""}>${escapeHtml(time)}</time>
+    </li>`;
+}
+
+function renderActivityFeed() {
+    const feed = document.getElementById("historyActivityFeed");
     const countEl = document.getElementById("historyActivityCount");
-    const pagerEl = document.getElementById("historyActivityPagination");
-    const tableWrap = document.querySelector("#historyPanelActivity .history-table-wrap");
-    if (!tbody) return;
-
-    const { rows, query } = getFilteredSortedActivityRows();
-
+    if (!feed) return;
     if (countEl) countEl.textContent = String(activityData.length);
 
-    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize) || 1);
-    activityPage = clampPage(activityPage, totalPages);
-    const pageRows = rows.slice((activityPage - 1) * pageSize, activityPage * pageSize);
-
-    renderHistoryPagination(pagerEl, {
-        page: activityPage,
-        total: rows.length,
-        onPage: (p) => {
-            activityPage = p;
-            renderActivityTable();
-            tableWrap?.scrollTo({ top: 0, behavior: "smooth" });
-        }
-    });
-
+    const rows = filteredActivity();
     if (rows.length === 0) {
-        const emptyMsg = query
+        const msg = getActivityFilter()
             ? "No matching activity"
             : activityActionFilter !== "all"
               ? `No ${activityActionFilter} activity`
               : "No activity yet";
-        tbody.innerHTML = `<tr><td colspan="4" class="history-table-empty">${escapeHtml(emptyMsg)}</td></tr>`;
+        feed.innerHTML = `<p class="history-table-empty">${msg}</p>`;
         return;
     }
 
-    tbody.innerHTML = pageRows
-        .map((log) => {
-            const icon = activityIconName(log.Action);
-            const action = escapeHtml(log.Action || "");
-            const title = log.CardTitle ? escapeHtml(String(log.CardTitle)) : "—";
-            const details = log.Details ? escapeHtml(String(log.Details)) : "—";
-            return `<tr class="history-activity-row">
-                <td class="history-time-cell"><span class="history-activity-icon" aria-hidden="true"><i data-lucide="${icon}" class="icon-sm"></i></span>${formatDateTime(log.Timestamp)}</td>
-                <td>${action}</td>
-                <td class="table-title">${title}</td>
-                <td class="history-details-cell">${details}</td>
-            </tr>`;
-        })
+    const days = [];
+    for (const log of rows) {
+        const d = new Date(log.Timestamp || NaN);
+        const date = Number.isNaN(d.getTime()) ? null : d;
+        const label = date ? activityDayLabel(date) : "Undated";
+        if (days.at(-1)?.label !== label) days.push({ label, rows: [] });
+        days.at(-1).rows.push(activityRowHtml(log, date));
+    }
+    feed.innerHTML = days
+        .map(
+            (day) => `<section class="activity-feed-day">
+                <h3 class="activity-feed-date">${escapeHtml(day.label)} <span class="activity-feed-count">${day.rows.length}</span></h3>
+                <ul class="activity-feed-list">${day.rows.join("")}</ul>
+            </section>`
+        )
         .join("");
-
-    if (typeof lucide !== "undefined") lucide.createIcons({ node: tbody });
+    if (typeof lucide !== "undefined") lucide.createIcons({ node: feed });
 }
 
 async function fetchArchive() {
@@ -524,10 +506,10 @@ export async function loadActivity() {
     if (!isHistoryOpen()) return;
     try {
         await fetchActivity();
-        renderActivityTable();
+        renderActivityFeed();
     } catch {
-        const tbody = document.getElementById("historyActivityTbody");
-        if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="history-table-empty">Failed to load activity.</td></tr>';
+        const feed = document.getElementById("historyActivityFeed");
+        if (feed) feed.innerHTML = '<p class="history-table-empty">Failed to load activity.</p>';
     }
 }
 
@@ -539,9 +521,9 @@ export function refreshActivityIfOpen() {
 
 async function loadHistoryContent() {
     const archiveTbody = document.getElementById("historyArchiveTbody");
-    const activityTbody = document.getElementById("historyActivityTbody");
+    const feed = document.getElementById("historyActivityFeed");
     if (archiveTbody) archiveTbody.innerHTML = tableLoadingSkeletonHtml(8, 6);
-    if (activityTbody) activityTbody.innerHTML = tableLoadingSkeletonHtml(4, 6);
+    if (feed && activityData.length === 0) feed.innerHTML = '<p class="history-table-empty">Loading…</p>';
     try {
         await Promise.all([fetchArchive(), fetchActivity()]);
         renderHistorySummary();
@@ -660,10 +642,7 @@ export function initHistoryWorkspace() {
         applyArchiveSourceFilter(next);
     });
 
-    document.getElementById("historyActivitySearchInput")?.addEventListener("input", () => {
-        activityPage = 1;
-        renderActivityTable();
-    });
+    document.getElementById("historyActivitySearchInput")?.addEventListener("input", renderActivityFeed);
 
     document.getElementById("historyActivityFilters")?.addEventListener("click", (e) => {
         const btn = e.target.closest(".history-activity-filter");
@@ -687,21 +666,6 @@ export function initHistoryWorkspace() {
         renderArchiveTable();
     });
 
-    wireTableSort("historyActivityTable", (col, th) => {
-        if (activitySortCol === col) activitySortDir = activitySortDir === "asc" ? "desc" : "asc";
-        else {
-            activitySortCol = col;
-            activitySortDir = "desc";
-        }
-        activityPage = 1;
-        document.querySelectorAll("#historyActivityTable .history-sort").forEach((h) => {
-            h.classList.remove("sorted-asc", "sorted-desc");
-        });
-        th.classList.add(`sorted-${activitySortDir}`);
-        renderActivityTable();
-    });
-
-    // Default sort indicators
+    // Default sort indicator
     document.querySelector('#historyArchiveTable .history-sort[data-sort="completed"]')?.classList.add("sorted-desc");
-    document.querySelector('#historyActivityTable .history-sort[data-sort="time"]')?.classList.add("sorted-desc");
 }

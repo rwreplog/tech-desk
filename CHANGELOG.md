@@ -2,6 +2,13 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.1.0 — 2026-12-03
+
+### Changed
+
+- Review → History → Activity is one scrolling list grouped by day. It keeps and shows the last 500 changes (it showed 50).
+- The activity chart in Review → This week fills its card, with month and weekday names. Tall monitors show a full year.
+
 ## 3.0.0 — 2026-12-03
 
 ### Added

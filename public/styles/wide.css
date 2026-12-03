@@ -121,3 +121,19 @@
         grid-template-columns: minmax(0, 1fr) 360px;
     }
 }
+
+/* ---- Review → This week on tall monitors: charts stack full width (a year of activity, see stats.js)
+   and the burndown takes the height that's left ---- */
+@media (min-width: 1700px) and (min-height: 1200px) {
+    .workspace-review .review-view#reviewViewWeek > .review-week-charts {
+        flex: 1 0 auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(180px, 1fr);
+    }
+    .review-week-charts .stats-dash-card--activity {
+        order: -1;
+    }
+    .review-week-charts .stats-dash-card--burndown {
+        max-height: 520px;
+    }
+}
