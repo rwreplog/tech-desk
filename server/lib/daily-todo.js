@@ -1,4 +1,5 @@
 /** The rolling "Today's TODO" card. */
+const log = require("./log");
 const { cardOps, activityOps } = require("../db");
 const { getAppTimeZone, zonedDateString } = require("./time-zone");
 const { cardToFrontend } = require("./cards");
@@ -59,7 +60,7 @@ function createDailyTodoCard() {
         timestamp: createdAt
     });
 
-    console.log(`Daily TODO: created "${DAILY_TODO_TITLE}" (${todayYMD})`);
+    log.info(`Daily TODO: created "${DAILY_TODO_TITLE}" (${todayYMD})`);
     return { created: true, renamed, card: cardToFrontend(row) };
 }
 

@@ -134,6 +134,7 @@
     font-size: var(--fs-xs);
 }
 .modal.modal--board .profile-card input[type="text"],
+.modal.modal--board .profile-card input[type="password"],
 .modal.modal--board .profile-card input[type="number"],
 .modal.modal--board .profile-card input[type="time"],
 .modal.modal--board .profile-card select {
@@ -1119,7 +1120,8 @@ details.profile-card.profile-settings-section {
     letter-spacing: 0;
     margin-bottom: 6px;
 }
-.profile-card input[type="text"] {
+.profile-card input[type="text"],
+.profile-card input[type="password"] {
     width: 100%;
     padding: 9px 11px;
     background: var(--bg-surface);
@@ -1131,7 +1133,8 @@ details.profile-card.profile-settings-section {
     transition: border-color var(--transition-fast);
     box-sizing: border-box;
 }
-.profile-card input[type="text"]:focus {
+.profile-card input[type="text"]:focus,
+.profile-card input[type="password"]:focus {
     outline: none;
     border-color: var(--accent-primary);
 }
@@ -2939,4 +2942,21 @@ body.writing-room-active {
     width: 32px;
     min-width: 32px;
     padding: 0;
+}
+
+/* Settings → Data → Password */
+.desk-password-fields {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    max-width: 320px;
+}
+.desk-password-fields > div {
+    width: 100%;
+}
+.desk-password-fields[hidden] {
+    display: none;
+}
+#deskSignOut {
+    margin-top: 12px;
 }

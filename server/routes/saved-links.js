@@ -1,4 +1,5 @@
 /** Link library: saved links and lists. */
+const log = require("../lib/log");
 const express = require("express");
 const { savedLinkOps, savedLinkListOps } = require("../db");
 
@@ -61,7 +62,7 @@ router.get("/saved-links", (req, res) => {
             });
         res.json(list);
     } catch (e) {
-        console.error("[saved-links]", e);
+        log.error("[saved-links]", e);
         res.status(500).json({ error: "Failed to load links" });
     }
 });
@@ -72,7 +73,7 @@ router.get("/saved-link-lists", (req, res) => {
         const list = rows.map((row) => savedLinkListToJson(row)).filter(Boolean);
         res.json(list);
     } catch (e) {
-        console.error("[saved-link-lists]", e);
+        log.error("[saved-link-lists]", e);
         res.status(500).json({ error: "Failed to load link lists" });
     }
 });
@@ -87,7 +88,7 @@ router.post("/saved-link-lists/create", (req, res) => {
         const row = savedLinkListOps.getById(result.lastInsertRowid);
         res.json(savedLinkListToJson(row));
     } catch (e) {
-        console.error("[saved-link-lists/create]", e);
+        log.error("[saved-link-lists/create]", e);
         res.status(500).json({ error: "Failed to create list" });
     }
 });
@@ -108,7 +109,7 @@ router.post("/saved-link-lists/update", (req, res) => {
         }
         res.json(savedLinkListToJson(updated));
     } catch (e) {
-        console.error("[saved-link-lists/update]", e);
+        log.error("[saved-link-lists/update]", e);
         res.status(500).json({ error: "Failed to update list" });
     }
 });
@@ -128,7 +129,7 @@ router.post("/saved-link-lists/delete", (req, res) => {
         }
         res.json({ success: true });
     } catch (e) {
-        console.error("[saved-link-lists/delete]", e);
+        log.error("[saved-link-lists/delete]", e);
         res.status(500).json({ error: "Failed to delete list" });
     }
 });
@@ -150,7 +151,7 @@ router.post("/saved-links/create", (req, res) => {
         const row = savedLinkOps.getById(result.lastInsertRowid);
         res.json(savedLinkToJson(row));
     } catch (e) {
-        console.error("[saved-links/create]", e);
+        log.error("[saved-links/create]", e);
         res.status(500).json({ error: "Failed to save link" });
     }
 });
@@ -187,7 +188,7 @@ router.post("/saved-links/update", (req, res) => {
         }
         res.json(savedLinkToJson(updated));
     } catch (e) {
-        console.error("[saved-links/update]", e);
+        log.error("[saved-links/update]", e);
         res.status(500).json({ error: "Failed to update link" });
     }
 });
@@ -204,7 +205,7 @@ router.post("/saved-links/delete", (req, res) => {
         }
         res.json({ success: true });
     } catch (e) {
-        console.error("[saved-links/delete]", e);
+        log.error("[saved-links/delete]", e);
         res.status(500).json({ error: "Failed to delete link" });
     }
 });
@@ -225,7 +226,7 @@ router.post("/saved-links/reorder", (req, res) => {
         }
         res.json({ success: true });
     } catch (e) {
-        console.error("[saved-links/reorder]", e);
+        log.error("[saved-links/reorder]", e);
         res.status(500).json({ error: "Failed to reorder links" });
     }
 });

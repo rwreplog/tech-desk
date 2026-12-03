@@ -1,4 +1,5 @@
 /** Weekly CSV export: file writer, CSV parsing for preview, and the cron schedule. */
+const log = require("./log");
 const path = require("path");
 const fs = require("fs");
 const cron = require("node-cron");
@@ -99,11 +100,11 @@ function writeWeeklyCardsExport() {
         const fname = `kanban-weekly-${zonedDateString(anchor)}.csv`;
         const fpath = path.join(EXPORTS_DIR, fname);
         fs.writeFileSync(fpath, lines.join("\n"), "utf8");
-        console.log(
+        log.info(
             `[weekly-export] Wrote ${rows.length} card row(s), ${winsThisWeek.length} quick win(s) (Mon–now work week) → ${fpath}`
         );
     } catch (err) {
-        console.error("[weekly-export] Failed:", err.message);
+        log.error("[weekly-export] Failed:", err.message);
     }
 }
 
@@ -190,7 +191,7 @@ function scheduleWeeklyExport() {
         weeklyExportCronTask = null;
     }
     if (process.env.DISABLE_WEEKLY_EXPORT === "1" || process.env.DISABLE_WEEKLY_EXPORT === "true") {
-        console.log("Weekly CSV export: disabled (DISABLE_WEEKLY_EXPORT env overrides Settings)");
+        log.info("Weekly CSV export: disabled (DISABLE_WEEKLY_EXPORT env overrides Settings)");
         return;
     }
     const profile = profileOps.get();
@@ -201,7 +202,7 @@ function scheduleWeeklyExport() {
             ? true
             : Number(profile.EnableWeeklyCsvExport) === 1;
     if (!enabled) {
-        console.log("Weekly CSV export: off (Settings → Weekly CSV export)");
+        log.info("Weekly CSV export: off (Settings → Weekly CSV export)");
         return;
     }
     const hour = clampWeeklyCsvExportHour(profile.WeeklyCsvExportHour);
@@ -217,7 +218,7 @@ function scheduleWeeklyExport() {
     );
     const hh = String(hour).padStart(2, "0");
     const mm = String(minute).padStart(2, "0");
-    console.log(`Weekly CSV export: Fridays ${hh}:${mm} ${tz} → ./exports/kanban-weekly-YYYY-MM-DD.csv`);
+    log.info(`Weekly CSV export: Fridays ${hh}:${mm} ${tz} → ./exports/kanban-weekly-YYYY-MM-DD.csv`);
 }
 
 module.exports = {

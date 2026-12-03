@@ -3,6 +3,7 @@
  * Workbook (.xlsx) backups from before the move to SQLite can still be downloaded and restored; they are never pruned.
  * Note images are copied alongside, once each: their names are content hashes, so they never change.
  */
+const log = require("./log");
 const fs = require("fs");
 const path = require("path");
 const { DATA_FILE, BACKUP_DIR, NOTE_IMAGES_DIR } = require("../paths");
@@ -54,7 +55,7 @@ function copyMissingImages(from, to) {
             if (!fs.existsSync(dest) || fs.statSync(dest).size < st.size) fs.copyFileSync(src, dest);
         }
     } catch (e) {
-        console.error("[kanban] Copying note images failed:", e.message);
+        log.error("Copying note images failed:", e.message);
     }
 }
 
@@ -75,7 +76,7 @@ function runDailyBackup() {
         copyMissingImages(NOTE_IMAGES_DIR, IMAGES_BACKUP_DIR);
         return name;
     } catch (e) {
-        console.error("[kanban] Daily backup failed:", e.message);
+        log.error("Daily backup failed:", e.message);
         return null;
     }
 }

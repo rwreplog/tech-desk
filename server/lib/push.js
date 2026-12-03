@@ -4,6 +4,7 @@
  * Every CHECK_MS the server notifies about open cards due today or overdue — once per card per day.
  * Browsers only allow push on secure origins: localhost or HTTPS (not http://<LAN IP>).
  */
+const log = require("./log");
 const fs = require("fs");
 const { isOpenStatus } = require("./columns");
 const path = require("path");
@@ -156,7 +157,7 @@ async function runDueReminders() {
 
 let timer = null;
 function scheduleDueReminders() {
-    const tick = () => runDueReminders().catch((e) => console.error("[kanban] Push reminders failed:", e.message));
+    const tick = () => runDueReminders().catch((e) => log.error("Push reminders failed:", e.message));
     tick();
     if (timer) clearInterval(timer);
     timer = setInterval(tick, CHECK_MS);

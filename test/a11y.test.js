@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const { startServer } = require("./support/start-server");
 const { sleep, launchBrowser, openDesk, api } = require("./support/browser");
 
-const AXE = require.resolve("axe-core/axe.min.js");
+const AXE_SOURCE = require("axe-core").source;
 let base;
 let stopServer;
 let browser;
@@ -71,7 +71,7 @@ for (const theme of ["midnight", "dawn"]) {
                 await act(page);
                 await sleep(400);
             }
-            await page.addScriptTag({ path: AXE });
+            await page.evaluate(AXE_SOURCE); // evaluate, not a <script> tag: the page only runs its own scripts
             const violations = await page.evaluate(async () => {
                 const r = await axe.run(document, {
                     runOnly: ["wcag2a", "wcag2aa", "best-practice"],

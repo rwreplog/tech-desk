@@ -4,6 +4,7 @@
  * before that also get matching entries from the activity log (by title, following renames) plus their
  * created / completed dates, so older cards still show something useful.
  */
+const log = require("./log");
 const { cardOps, activityOps } = require("../db");
 
 /** Records one event on a card. `type` is a short key the client turns into words; `detail` is free text. */
@@ -12,7 +13,7 @@ function recordCardEvent(id, type, detail = "") {
     try {
         cardOps.appendHistory(Number(id), { at: new Date().toISOString(), type, detail: String(detail ?? "") });
     } catch (err) {
-        console.error("[card-history] could not record", type, err.message);
+        log.error("[card-history] could not record", type, err.message);
     }
 }
 

@@ -71,7 +71,7 @@ async function moveCardTo(card, newStatus) {
                 emptyState.className = "empty-state";
                 const cta =
                     sourceColumn === "To Do"
-                        ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
+                        ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
                         : "";
                 emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "clipboard"}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "No items"}</span>${cta}`;
                 sourceContainer.appendChild(emptyState);
@@ -111,7 +111,7 @@ async function moveCardTo(card, newStatus) {
             emptyState.className = "empty-state";
             const cta =
                 sourceColumn === "To Do"
-                    ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
+                    ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
                     : "";
             emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "clipboard"}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "No items"}</span>${cta}`;
             sourceContainer.appendChild(emptyState);
@@ -1030,7 +1030,7 @@ export function initCards() {
                 emptyState.className = "empty-state";
                 const cta =
                     columnStatus === "To Do"
-                        ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
+                        ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
                         : "";
                 emptyState.innerHTML = `
                     <span class="empty-icon"><i data-lucide="${icons[isDoingStatus(columnStatus) ? "Doing" : columnStatus] || "clipboard"}" class="icon-xl"></i></span>

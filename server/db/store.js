@@ -5,6 +5,7 @@
  * saveStore() compares with what is on disk and writes only the rows that changed, in one transaction.
  * Columns are added the first time a row uses them, so a new field needs no migration.
  */
+const log = require("../lib/log");
 const fs = require("fs");
 const { DatabaseSync } = require("node:sqlite");
 const { DATA_FILE, LEGACY_XLSX } = require("../paths");
@@ -175,9 +176,7 @@ function importLegacyWorkbook() {
     buildDatabase(tmp, tables);
     fs.renameSync(tmp, DATA_FILE);
     const rows = Object.values(tables).reduce((n, t) => n + t.length, 0);
-    console.log(
-        `[desk] Imported ${rows} rows from ${LEGACY_XLSX} into ${DATA_FILE}. The workbook was not changed and is no longer used.`
-    );
+    log.info(`Imported ${rows} rows from ${LEGACY_XLSX} into ${DATA_FILE}. The workbook was not changed and is no longer used.`);
 }
 
 let connection = null;

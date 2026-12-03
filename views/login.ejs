@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Sign in — Tech Desk</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="stylesheet" href="/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="/styles/base.css">
+    <link rel="stylesheet" href="/styles/login.css">
+    <script nonce="<%= locals.cspNonce %>">document.documentElement.setAttribute("data-theme", localStorage.getItem("kanban-theme") || "midnight");</script>
+</head>
+<body class="login-page">
+    <main class="login-card">
+        <img src="/icon.svg" alt="" width="48" height="48">
+        <h1><%= needsSetup ? "Password needed" : "Tech Desk" %></h1>
+        <% if (error) { %><p class="login-error" role="alert"><%= error %></p><% } %>
+        <% if (!needsSetup) { %>
+        <form method="post" action="/auth/login">
+            <input type="text" name="username" value="desk" autocomplete="username" hidden>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" maxlength="200" required autofocus>
+            <button type="submit">Sign in</button>
+        </form>
+        <% } %>
+    </main>
+</body>
+</html>

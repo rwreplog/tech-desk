@@ -1,4 +1,5 @@
 /** Today's timeline: meetings and the time slots of cards planned for today. */
+const log = require("../lib/log");
 const express = require("express");
 const { cardOps } = require("../db");
 const { deskToday, normalizeCardStatus } = require("../lib/cards");
@@ -38,7 +39,7 @@ router.get("/day-plan", async (req, res) => {
             }));
         res.json({ date, now: zonedMinutes(new Date(), timeZone), meetings, cards });
     } catch (e) {
-        console.error("[day-plan]", e);
+        log.error("[day-plan]", e);
         res.status(500).json({ error: "Could not load the day plan" });
     }
 });

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<script>
+<script nonce="<%= locals.cspNonce %>">
 (function(){
 var t=localStorage.getItem('kanban-theme');if(t)document.documentElement.setAttribute('data-theme',t);
 var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if(!isNaN(p)&&p>=85&&p<=160)document.documentElement.style.setProperty('--ui-font-scale',String(p/100));else document.documentElement.setAttribute('data-ui-scale','auto');
@@ -96,12 +96,12 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if
 
 <%- include('partials/dialogs/help') %>
 
-<script>window.__labelPalette = <%- JSON.stringify(locals.labelPalette || []).replace(/</g, '\\u003c') %>;
+<script nonce="<%= locals.cspNonce %>">window.__labelPalette = <%- JSON.stringify(locals.labelPalette || []).replace(/</g, '\\u003c') %>;
 window.__columnLabels = <%- JSON.stringify(locals.columnLabels || {}).replace(/</g, '\\u003c') %>;
 window.__columns = <%- JSON.stringify(locals.columns || []).replace(/</g, '\\u003c') %>;
 window.__linkRules = <%- JSON.stringify(locals.linkRules || []).replace(/</g, '\\u003c') %>;</script>
 <script type="module" src="/js/app.js"></script>
-<script>
+<script nonce="<%= locals.cspNonce %>">
     document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); });
 </script>
 

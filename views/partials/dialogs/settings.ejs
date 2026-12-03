@@ -351,6 +351,24 @@
                     </div>
                     </div>
                 </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionPassword" id="deskPasswordSection" open>
+                    <summary class="profile-card-summary" id="profileSectionPassword"><i data-lucide="lock" class="icon-sm" aria-hidden="true"></i> Password</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc" id="deskPasswordStatus" role="status"></p>
+                    <div id="deskPasswordFields" class="desk-password-fields">
+                        <div id="deskPasswordCurrentRow" hidden>
+                            <label class="profile-field-name-label" for="deskPasswordCurrent">Current password</label>
+                            <input type="password" id="deskPasswordCurrent" autocomplete="current-password" maxlength="200" />
+                        </div>
+                        <div>
+                            <label class="profile-field-name-label" for="deskPasswordNext">New password</label>
+                            <input type="password" id="deskPasswordNext" autocomplete="new-password" maxlength="200" />
+                        </div>
+                        <button type="button" class="desk-files-action-btn" id="deskPasswordSave">Set password</button>
+                    </div>
+                    <button type="button" class="desk-files-action-btn" id="deskSignOut" hidden><i data-lucide="log-out" class="icon-sm"></i> Sign out</button>
+                    </div>
+                </details>
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionImportExport" open>
                     <summary class="profile-card-summary" id="profileSectionImportExport"><i data-lucide="arrow-down-up" class="icon-sm" aria-hidden="true"></i> Import &amp; export</summary>
                     <div class="profile-card-inner">

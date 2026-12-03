@@ -108,9 +108,6 @@ export function cardLinkPillLabel(url) {
 }
 
 /** Merge pipe-separated Links; optional legacy clickUpLink for undo snapshots only. */
-const FAVICON_IMG_ONERROR =
-    "this.style.display='none';this.nextElementSibling&&this.nextElementSibling.classList.add('is-visible')";
-
 const FAVICON_FALLBACK_SVG =
     '<svg class="card-link-favicon-fallback-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
@@ -118,7 +115,7 @@ function cardLinkFaviconMarkup(favDomain) {
     if (!favDomain) {
         return `<span class="card-link-favicon-fallback is-visible" aria-hidden="true">${FAVICON_FALLBACK_SVG}</span>`;
     }
-    return `<img src="/favicon/${favDomain}" alt="" class="card-link-favicon" loading="lazy" decoding="async" onerror="${FAVICON_IMG_ONERROR}" /><span class="card-link-favicon-fallback" aria-hidden="true">${FAVICON_FALLBACK_SVG}</span>`;
+    return `<img src="/favicon/${favDomain}" alt="" class="card-link-favicon" loading="lazy" decoding="async" /><span class="card-link-favicon-fallback" aria-hidden="true">${FAVICON_FALLBACK_SVG}</span>`;
 }
 
 export function collectCardLinkUrls(linksField, clickUpLink = "") {

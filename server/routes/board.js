@@ -1,4 +1,5 @@
 /** Board page and card CRUD / state changes. */
+const log = require("../lib/log");
 const express = require("express");
 const { mergeCardLinkFields, cardOps, profileOps, recurringOps } = require("../db");
 const { runAutoArchiveStaleDone } = require("../lib/auto-archive");
@@ -39,7 +40,7 @@ router.get("/", async (req, res) => {
     try {
         runRecurringCards();
     } catch (e) {
-        console.error("[kanban] Recurring cards failed:", e.message);
+        log.error("Recurring cards failed:", e.message);
     }
 
     const columns = getColumns();
@@ -244,7 +245,7 @@ router.post("/daily-todo/create", (req, res) => {
             pinned: card?.Pinned === "1"
         });
     } catch (e) {
-        console.error("[daily-todo/create]", e);
+        log.error("[daily-todo/create]", e);
         res.status(500).json({ error: "Failed to create Today's TODO" });
     }
 });

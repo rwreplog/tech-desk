@@ -1,3 +1,5 @@
+import { initSession } from "./session.js";
+import { initCardLinkFavicons } from "./card-link-favicons.js";
 import { initFocusTrapping, initMarkdown, initModalPriorityDropdowns } from "./utils.js";
 import { initLabelsFromPage, setLinkRules } from "./labels.js";
 import { loadProfile, initProfile } from "./profile.js";
@@ -95,6 +97,8 @@ initCalendarWorkspace();
 initReviewWorkspace();
 initNewMenu();
 initSettingsData();
+initSession();
+initCardLinkFavicons();
 initDueReminders();
 initPeopleWorkspace();
 initFocusTimerWorkspace();

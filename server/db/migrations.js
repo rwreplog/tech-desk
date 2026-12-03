@@ -1,4 +1,5 @@
 /** One-time data migrations/repairs run at startup. */
+const log = require("../lib/log");
 const { loadStore, saveStore, getRows, setRows } = require("./store");
 const { mergeCardLinkFields } = require("./cards");
 
@@ -190,22 +191,22 @@ function initializeDatabase() {
     const store = loadStore();
     const migrated = migrateAhaLinkIntoLinks(store);
     if (migrated > 0) {
-        console.log(`[kanban] Migrated legacy ClickUp link (AhaLink) into Links for ${migrated} card(s).`);
+        log.info(`Migrated legacy ClickUp link (AhaLink) into Links for ${migrated} card(s).`);
     }
     const entered = migrateStatusEnteredAt(loadStore());
     if (entered > 0) {
-        console.log(`[kanban] Backfilled StatusEnteredAt for ${entered} card(s).`);
+        log.info(`Backfilled StatusEnteredAt for ${entered} card(s).`);
     }
     const repaired = repairStatusEnteredAtFromActivityLog(loadStore());
     if (repaired > 0) {
-        console.log(`[kanban] Repaired StatusEnteredAt from activity log for ${repaired} card(s).`);
+        log.info(`Repaired StatusEnteredAt from activity log for ${repaired} card(s).`);
     }
     const notesMoved = migrateSnippetsAndScratchpadIntoNotes(loadStore());
     if (notesMoved > 0) {
-        console.log(`[kanban] Moved snippets and scratchpad into ${notesMoved} Notebook note(s).`);
+        log.info(`Moved snippets and scratchpad into ${notesMoved} Notebook note(s).`);
     }
     if (migrateQuietDefaults(loadStore())) {
-        console.log("[kanban] Break reminders are now opt-in (turned off once; re-enable in Settings).");
+        log.info("Break reminders are now opt-in (turned off once; re-enable in Settings).");
     }
     migrateUiScaleAuto(loadStore());
 }

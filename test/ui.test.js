@@ -708,3 +708,38 @@ test("notes: Make cards turns lines into linked cards; links to finished cards a
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("the page's security policy blocks nothing the app needs", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    const blocked = [];
+    page.on("console", (m) => /Content Security Policy/i.test(m.text()) && blocked.push(m.text()));
+    await page.reload({ waitUntil: "networkidle0" });
+    for (const hash of ["desk-files", "calendar", "review", "music", "link-library", "people", "focus-timer", "board"]) {
+        await page.evaluate((h) => (window.location.hash = h), hash);
+        await sleep(250);
+    }
+    assert.deepEqual(blocked, []);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("settings: set a password, sign out, sign back in", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const own = await startServer();
+    t.after(own.stop);
+    const { page, errors } = await openDesk(browser, own.base);
+    await page.click("#profileBtn");
+    await page.click("#settingsTab-data");
+    await page.type("#deskPasswordNext", "correct horse");
+    await page.click("#deskPasswordSave");
+    await waitFor(page, () => !document.getElementById("deskSignOut").hidden);
+    await Promise.all([page.waitForNavigation(), page.click("#deskSignOut")]);
+    assert.equal(new URL(page.url()).pathname, "/login");
+    await page.type("#password", "correct horse");
+    await Promise.all([page.waitForNavigation(), page.click(".login-card button")]);
+    assert.equal(new URL(page.url()).pathname, "/");
+    assert.ok(await page.$("#boardWorkspace"));
+    assert.deepEqual(errors, []);
+    await page.close();
+});

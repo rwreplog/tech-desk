@@ -2,6 +2,7 @@
  * Recurring cards: each rule creates a new To Do card (due that day) on its schedule.
  * If the previous card from a rule is still open, no duplicate is added; the day is skipped.
  */
+const log = require("./log");
 const { cardOps, recurringOps, activityOps } = require("../db");
 const { isOpenStatus } = require("./columns");
 const { zonedDateString } = require("./time-zone");
@@ -163,9 +164,9 @@ function scheduleRecurringCards() {
     const tick = () => {
         try {
             const n = runRecurringCards();
-            if (n) console.log(`[kanban] Created ${n} recurring card(s).`);
+            if (n) log.info(`Created ${n} recurring card(s).`);
         } catch (e) {
-            console.error("[kanban] Recurring cards failed:", e.message);
+            log.error("Recurring cards failed:", e.message);
         }
     };
     tick();
