@@ -89,9 +89,7 @@ router.get("/api/weekly-exports/preview", (req, res) => {
         const totalDataRows = dataRows.length;
         const rowStart = (page - 1) * pageSize;
         const slice = dataRows.slice(rowStart, rowStart + pageSize);
-        const rows = slice.map((row) =>
-            indices.map((ci) => (row[ci] != null ? String(row[ci]) : ""))
-        );
+        const rows = slice.map((row) => indices.map((ci) => (row[ci] != null ? String(row[ci]) : "")));
         res.json({
             filename: file,
             columns: displayCols,

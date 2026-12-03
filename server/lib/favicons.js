@@ -20,7 +20,10 @@ const memory = new Map();
 const inflight = new Map();
 
 function normalizeDomain(raw) {
-    const d = String(raw || "").trim().toLowerCase().replace(/^www\./, "");
+    const d = String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^www\./, "");
     if (!HOST_RE.test(d) || net.isIP(d) || d === "localhost" || d.endsWith(".local") || d.endsWith(".internal")) return null;
     return d;
 }

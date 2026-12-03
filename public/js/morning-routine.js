@@ -13,9 +13,7 @@ function todayKey() {
 }
 
 function findTodaysTodoCard() {
-    return Array.from(document.querySelectorAll(".board .card")).find(
-        (c) => c.dataset.title === TODAYS_TODO_TITLE
-    );
+    return Array.from(document.querySelectorAll(".board .card")).find((c) => c.dataset.title === TODAYS_TODO_TITLE);
 }
 
 function countDoingCards() {
@@ -94,7 +92,10 @@ function formatOutLine(summary) {
     const parts = [];
     if (summary.holidayToday?.title) parts.push(`Holiday: ${summary.holidayToday.title}`);
     if (Array.isArray(summary.outToday) && summary.outToday.length) {
-        const names = summary.outToday.map((o) => o.personName).filter(Boolean).join(", ");
+        const names = summary.outToday
+            .map((o) => o.personName)
+            .filter(Boolean)
+            .join(", ");
         if (names) parts.push(`Out today: ${names}`);
     }
     const tomorrow = new Date();
@@ -112,7 +113,10 @@ function formatOutLine(summary) {
         if (names.length) parts.push(`Out tomorrow: ${names.join(", ")}`);
     }
     if (Array.isArray(summary.returningTomorrow) && summary.returningTomorrow.length) {
-        const names = summary.returningTomorrow.map((o) => o.personName).filter(Boolean).join(", ");
+        const names = summary.returningTomorrow
+            .map((o) => o.personName)
+            .filter(Boolean)
+            .join(", ");
         if (names) parts.push(`Back tomorrow: ${names}`);
     }
     return parts.join(" · ");
@@ -243,7 +247,10 @@ function renderMorningBriefingModal({ counts, calSummary, aging }) {
     const empty = document.getElementById("morningBriefingEmpty");
     if (empty) {
         const quiet =
-            (!counts.doing && !counts.dueToday && !counts.overdue && !counts.blockers) &&
+            !counts.doing &&
+            !counts.dueToday &&
+            !counts.overdue &&
+            !counts.blockers &&
             !outLine &&
             aging.length === 0 &&
             meetingCount === 0 &&

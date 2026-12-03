@@ -73,9 +73,7 @@ const YOUTUBE_OEMBED_HEADERS = {
 
 function oEmbedFetchOpts() {
     const signal =
-        typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
-            ? AbortSignal.timeout(12000)
-            : undefined;
+        typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(12000) : undefined;
     return { headers: YOUTUBE_OEMBED_HEADERS, signal };
 }
 

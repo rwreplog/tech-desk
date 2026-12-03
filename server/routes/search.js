@@ -12,7 +12,10 @@ const PER_KIND = 8;
 
 /** Plain-text excerpt around the first match. */
 function snippet(text, q) {
-    const flat = String(text || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const flat = String(text || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     const i = flat.toLowerCase().indexOf(q);
     if (i === -1) return flat.slice(0, 90);
     const from = Math.max(0, i - 30);
@@ -41,7 +44,11 @@ function editDistance(a, b, max) {
     return prev[b.length];
 }
 
-const words = (text) => String(text || "").toLowerCase().replace(/<[^>]+>/g, " ").match(/[\p{L}\p{N}]+/gu) || [];
+const words = (text) =>
+    String(text || "")
+        .toLowerCase()
+        .replace(/<[^>]+>/g, " ")
+        .match(/[\p{L}\p{N}]+/gu) || [];
 
 /** 0 = no match; higher is better. */
 function wordScore(qw, textWords, text) {
@@ -90,7 +97,10 @@ function rank(items, q, titleOf, bodyOf, recencyOf) {
 }
 
 router.get("/search", (req, res) => {
-    const q = String(req.query.q || "").trim().toLowerCase().slice(0, 100);
+    const q = String(req.query.q || "")
+        .trim()
+        .toLowerCase()
+        .slice(0, 100);
     if (q.length < 2) return res.json({ cards: [], notes: [], links: [], events: [], people: [] });
 
     const cards = rank(

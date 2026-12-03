@@ -41,10 +41,20 @@ export function normalizeLinkRules(raw) {
     if (!Array.isArray(list)) return DEFAULT_LINK_RULES.map((r) => ({ ...r }));
     const out = [];
     for (const r of list.slice(0, MAX_LINK_RULES)) {
-        const name = String(r?.name ?? "").trim().slice(0, 40);
-        const host = String(r?.host ?? "").trim().toLowerCase().slice(0, 100);
-        const pattern = String(r?.pattern ?? "").trim().slice(0, 300);
-        const label = String(r?.label ?? "").trim().slice(0, 60) || "{1}";
+        const name = String(r?.name ?? "")
+            .trim()
+            .slice(0, 40);
+        const host = String(r?.host ?? "")
+            .trim()
+            .toLowerCase()
+            .slice(0, 100);
+        const pattern = String(r?.pattern ?? "")
+            .trim()
+            .slice(0, 300);
+        const label =
+            String(r?.label ?? "")
+                .trim()
+                .slice(0, 60) || "{1}";
         if (!name || !host || !pattern) continue;
         try {
             new RegExp(pattern, "i");

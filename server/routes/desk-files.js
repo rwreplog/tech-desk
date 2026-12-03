@@ -14,7 +14,9 @@ function deskFileToJson(row) {
         updatedAt: row.UpdatedAt || "",
         pinned: row.Pinned === 1 || row.Pinned === "1",
         folder: String(row.Folder != null ? row.Folder : "").trim(),
-        meeting: row.MeetingKey ? { key: String(row.MeetingKey), uid: String(row.MeetingUid || ""), start: String(row.MeetingStart || "") } : null
+        meeting: row.MeetingKey
+            ? { key: String(row.MeetingKey), uid: String(row.MeetingUid || ""), start: String(row.MeetingStart || "") }
+            : null
     };
 }
 
@@ -27,13 +29,23 @@ router.get("/card-mentions", (req, res) => {
         .getAll()
         .filter((r) => re.test(String(r.Body || "")))
         .sort((a, b) => String(b.UpdatedAt || "").localeCompare(String(a.UpdatedAt || "")))
-        .map((r) => ({ id: r.ID, title: r.Title || "Untitled", folder: String(r.Folder || "").trim(), updatedAt: r.UpdatedAt || "" }));
+        .map((r) => ({
+            id: r.ID,
+            title: r.Title || "Untitled",
+            folder: String(r.Folder || "").trim(),
+            updatedAt: r.UpdatedAt || ""
+        }));
     res.json({ notes });
 });
 
 /** Which of the cards ?ids=1,2 are done (archived ones included) — notes strike through links to them. */
 router.get("/card-done", (req, res) => {
-    const ids = new Set(String(req.query.ids || "").split(",").map(Number).filter(Number.isFinite));
+    const ids = new Set(
+        String(req.query.ids || "")
+            .split(",")
+            .map(Number)
+            .filter(Number.isFinite)
+    );
     const done = cardOps
         .getAll()
         .filter((r) => ids.has(r.ID) && (r.Status === "Done" || r.Status === "Archive"))
@@ -72,7 +84,10 @@ router.post("/desk-files/create", (req, res) => {
         body: body != null ? String(body) : "",
         folder: folder != null ? String(folder) : "",
         // Sent when a deleted meeting note is restored, so it stays that meeting's note
-        meeting: meeting && meeting.key ? { key: String(meeting.key), uid: String(meeting.uid || ""), start: String(meeting.start || "") } : undefined
+        meeting:
+            meeting && meeting.key
+                ? { key: String(meeting.key), uid: String(meeting.uid || ""), start: String(meeting.start || "") }
+                : undefined
     });
     const row = deskFileOps.getById(result.lastInsertRowid);
     res.json(deskFileToJson(row));

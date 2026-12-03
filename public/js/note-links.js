@@ -69,7 +69,10 @@ export function attachNoteLinkPicker(editor, { getNotes, currentNoteId }) {
         popup.innerHTML = items.length
             ? items
                   .map(
-                      (it, i) => `<div class="note-link-option${i === active ? " is-active" : ""}" role="option" aria-selected="${i === active}" data-i="${i}">
+                      (
+                          it,
+                          i
+                      ) => `<div class="note-link-option${i === active ? " is-active" : ""}" role="option" aria-selected="${i === active}" data-i="${i}">
                 <i data-lucide="${it.kind === "card" ? "square-kanban" : "file-text"}" class="icon-sm" aria-hidden="true"></i>
                 <span class="note-link-option-title">${escapeHtml(it.title)}</span>
                 <span class="note-link-option-meta">${escapeHtml(it.kind === "card" ? it.meta : "Note")}</span>

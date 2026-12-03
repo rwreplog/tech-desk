@@ -1,89 +1,108 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
-    <title>Offline — My Desk</title>
-    <script>
-    (function () {
-        var themes = {
-            midnight: { bg: "#0a0e14", text: "#e2e8f0", muted: "#94a3b8", accent: "#38bdf8", scheme: "dark" },
-            slate: { bg: "#111318", text: "#e5e7eb", muted: "#9ca3af", accent: "#60a5fa", scheme: "dark" },
-            dawn: { bg: "#f4f5f8", text: "#1e293b", muted: "#64748b", accent: "#2563eb", scheme: "light" },
-            evergreen: { bg: "#0c1410", text: "#e2ece6", muted: "#8fa99a", accent: "#34d399", scheme: "dark" },
-            ember: { bg: "#14100e", text: "#f5ebe6", muted: "#b8a59c", accent: "#fb923c", scheme: "dark" }
-        };
-        var saved = localStorage.getItem("kanban-theme");
-        var theme = themes[saved] || themes.midnight;
-        var root = document.documentElement;
-        root.style.setProperty("--bg", theme.bg);
-        root.style.setProperty("--text", theme.text);
-        root.style.setProperty("--muted", theme.muted);
-        root.style.setProperty("--accent", theme.accent);
-        root.style.colorScheme = theme.scheme;
-        if (saved) root.setAttribute("data-theme", saved);
-        var meta = document.getElementById("metaThemeColor");
-        if (meta) meta.setAttribute("content", theme.bg);
-    })();
-    </script>
-    <style>
-        :root {
-            color-scheme: dark;
-            --bg: #0a0e14;
-            --text: #e2e8f0;
-            --muted: #94a3b8;
-            --accent: #38bdf8;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            text-align: center;
-        }
-        .offline-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 52px;
-            height: 52px;
-            margin-bottom: 0.75rem;
-            border-radius: 999px;
-            background: color-mix(in srgb, var(--accent) 14%, transparent);
-            color: var(--accent);
-            font-size: 1.5rem;
-        }
-        h1 { font-size: 1.25rem; font-weight: 700; margin: 0 0 0.5rem; }
-        p { margin: 0; max-width: 22rem; line-height: 1.5; color: var(--muted); font-size: 0.9rem; }
-        a {
-            display: inline-block;
-            margin-top: 1.25rem;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            background: color-mix(in srgb, var(--accent) 22%, transparent);
-            color: var(--accent);
-            font-weight: 600;
-            text-decoration: none;
-            border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-        }
-        a:hover { background: color-mix(in srgb, var(--accent) 32%, transparent); }
-    </style>
-</head>
-<body>
-    <div class="offline-icon" aria-hidden="true">☁</div>
-    <h1>You are offline</h1>
-    <p>
-        This page is not cached yet, or the network is unavailable. Saved data on the server cannot load until you reconnect.
-        Music playback needs a connection for YouTube.
-    </p>
-    <a href="/">Try again</a>
-</body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
+        <title>Offline — My Desk</title>
+        <script>
+            (function () {
+                var themes = {
+                    midnight: { bg: "#0a0e14", text: "#e2e8f0", muted: "#94a3b8", accent: "#38bdf8", scheme: "dark" },
+                    slate: { bg: "#111318", text: "#e5e7eb", muted: "#9ca3af", accent: "#60a5fa", scheme: "dark" },
+                    dawn: { bg: "#f4f5f8", text: "#1e293b", muted: "#64748b", accent: "#2563eb", scheme: "light" },
+                    evergreen: { bg: "#0c1410", text: "#e2ece6", muted: "#8fa99a", accent: "#34d399", scheme: "dark" },
+                    ember: { bg: "#14100e", text: "#f5ebe6", muted: "#b8a59c", accent: "#fb923c", scheme: "dark" }
+                };
+                var saved = localStorage.getItem("kanban-theme");
+                var theme = themes[saved] || themes.midnight;
+                var root = document.documentElement;
+                root.style.setProperty("--bg", theme.bg);
+                root.style.setProperty("--text", theme.text);
+                root.style.setProperty("--muted", theme.muted);
+                root.style.setProperty("--accent", theme.accent);
+                root.style.colorScheme = theme.scheme;
+                if (saved) root.setAttribute("data-theme", saved);
+                var meta = document.getElementById("metaThemeColor");
+                if (meta) meta.setAttribute("content", theme.bg);
+            })();
+        </script>
+        <style>
+            :root {
+                color-scheme: dark;
+                --bg: #0a0e14;
+                --text: #e2e8f0;
+                --muted: #94a3b8;
+                --accent: #38bdf8;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 1.5rem;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    Segoe UI,
+                    Roboto,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                text-align: center;
+            }
+            .offline-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 52px;
+                height: 52px;
+                margin-bottom: 0.75rem;
+                border-radius: 999px;
+                background: color-mix(in srgb, var(--accent) 14%, transparent);
+                color: var(--accent);
+                font-size: 1.5rem;
+            }
+            h1 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                margin: 0 0 0.5rem;
+            }
+            p {
+                margin: 0;
+                max-width: 22rem;
+                line-height: 1.5;
+                color: var(--muted);
+                font-size: 0.9rem;
+            }
+            a {
+                display: inline-block;
+                margin-top: 1.25rem;
+                padding: 0.5rem 1rem;
+                border-radius: 8px;
+                background: color-mix(in srgb, var(--accent) 22%, transparent);
+                color: var(--accent);
+                font-weight: 600;
+                text-decoration: none;
+                border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+            }
+            a:hover {
+                background: color-mix(in srgb, var(--accent) 32%, transparent);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="offline-icon" aria-hidden="true">☁</div>
+        <h1>You are offline</h1>
+        <p>
+            This page is not cached yet, or the network is unavailable. Saved data on the server cannot load until you reconnect.
+            Music playback needs a connection for YouTube.
+        </p>
+        <a href="/">Try again</a>
+    </body>
 </html>

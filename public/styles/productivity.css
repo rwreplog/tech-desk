@@ -147,14 +147,7 @@
 
 /* Quick capture FAB — pill with label on wider viewports */
 
-
-
-
-
-
-
 /* Notebook / compare / music workspaces: avoid stacking over focused UI */
-
 
 .quick-capture-backdrop {
     position: fixed;
@@ -163,7 +156,9 @@
     z-index: 260;
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition-fast), visibility var(--transition-fast);
+    transition:
+        opacity var(--transition-fast),
+        visibility var(--transition-fast);
 }
 .quick-capture-backdrop.open {
     opacity: 1;
@@ -185,7 +180,10 @@
     opacity: 0;
     visibility: hidden;
     transform: translate(-50%, -8px);
-    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+    transition:
+        opacity 0.16s ease,
+        transform 0.16s ease,
+        visibility 0.16s;
 }
 .quick-capture-drawer.open {
     opacity: 1;
@@ -255,7 +253,6 @@
     opacity: 0.5;
     cursor: default;
 }
-
 
 /* --- Snooze: hide snoozed cards unless board is in “show snoozed” mode --- */
 .board:not(.board--show-snoozed) .card.card--snoozed {
@@ -415,7 +412,6 @@
     box-shadow: var(--shadow-accent-glow);
 }
 
-
 /* Planning context drops below filter chips instead of clipping in the 34px bar */
 .board-lens--planning {
     flex-direction: column;
@@ -449,17 +445,6 @@
     display: inline-flex;
     flex-shrink: 0;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 .filter-btn--today.active,
 #todayViewBtn.side-nav-tool--on {
@@ -495,7 +480,10 @@
     font-family: inherit;
     cursor: pointer;
     white-space: nowrap;
-    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .planning-panel-btn:hover {
@@ -736,7 +724,9 @@ body:not([data-primary-view="board"]) .board-lens {
     color: var(--text-muted);
     cursor: pointer;
     flex-shrink: 0;
-    transition: color var(--transition-fast), background var(--transition-fast);
+    transition:
+        color var(--transition-fast),
+        background var(--transition-fast);
 }
 
 .productivity-item__delete:hover {
@@ -811,7 +801,10 @@ body:not([data-primary-view="board"]) .board-lens {
     font-size: var(--fs-2xs);
     font-weight: 600;
     cursor: pointer;
-    transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+    transition:
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        background var(--transition-fast);
 }
 
 .productivity-section-link:hover {
@@ -835,9 +828,6 @@ body:not([data-primary-view="board"]) .board-lens {
 .productivity-modal .modal-buttons {
     flex-shrink: 0;
 }
-
-
-
 
 .review-modal__footer {
     border-top: 1px solid var(--border-default);
@@ -1136,9 +1126,7 @@ body:not([data-primary-view="board"]) .board-lens {
     background: color-mix(in srgb, var(--bg-inset) 45%, var(--bg-surface));
 }
 
-
 /* Off the board the Capture button shrinks to an icon so it covers less of the workspace */
-
 
 /* Phones: the board already has the "+" button; three floating buttons was too many */
 

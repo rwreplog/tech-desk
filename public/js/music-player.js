@@ -352,8 +352,7 @@ function updateMusicTagsModalPreview() {
     const norm = normalizeMusicTagsString(inp.value);
     const tagsList = tagsFromNormalizedString(norm);
     if (tagsList.length === 0) {
-        prevEl.innerHTML =
-            '<span class="music-tags-modal-preview-empty">No tags on this track.</span>';
+        prevEl.innerHTML = '<span class="music-tags-modal-preview-empty">No tags on this track.</span>';
         renderMusicTagsModalCatalogChips();
         return;
     }
@@ -557,9 +556,7 @@ function getDisplayTracks() {
     const q = libraryFilterText.trim().toLowerCase();
     if (q) {
         list = list.filter(
-            (t) =>
-                (t.title || "").toLowerCase().includes(q) ||
-                parseTagsFromTrack(t).some((tag) => tag.toLowerCase().includes(q))
+            (t) => (t.title || "").toLowerCase().includes(q) || parseTagsFromTrack(t).some((tag) => tag.toLowerCase().includes(q))
         );
     }
     if (libraryTagFilter) {
@@ -819,11 +816,8 @@ let ytApiPromise = null;
 const IFRAME_INNER_HTML = `<iframe id="musicPlayerIframe" title="YouTube player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="music-player-empty-hint" id="musicPlayerEmptyHint">Choose a track from the list or add a YouTube link.</p>`;
 
 function embedUrl(videoId) {
-    const origin =
-        typeof location !== "undefined" && location.origin ? encodeURIComponent(location.origin) : "";
-    return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0&enablejsapi=1${
-        origin ? `&origin=${origin}` : ""
-    }`;
+    const origin = typeof location !== "undefined" && location.origin ? encodeURIComponent(location.origin) : "";
+    return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0&enablejsapi=1${origin ? `&origin=${origin}` : ""}`;
 }
 
 function ensureYoutubeIframeApi() {
@@ -888,14 +882,12 @@ function bindYoutubePlayerIfNeeded() {
                     },
                     onStateChange: (ev) => {
                         try {
-                            const st =
-                                typeof ev?.data === "number" ? ev.data : ytPlayer?.getPlayerState?.();
+                            const st = typeof ev?.data === "number" ? ev.data : ytPlayer?.getPlayerState?.();
                             if (typeof st === "number") {
                                 miniUserThinksPlaying = st === 1;
                                 if (st === 1 || st === 2 || st === 3 || st === 5) setEmbedLoading(false);
                                 const YTg = window.YT;
-                                const ended =
-                                    YTg?.PlayerState != null ? st === YTg.PlayerState.ENDED : st === 0;
+                                const ended = YTg?.PlayerState != null ? st === YTg.PlayerState.ENDED : st === 0;
                                 if (ended && currentIndex >= 0 && currentIndex < tracks.length - 1) {
                                     playAt(currentIndex + 1);
                                 }
@@ -1049,8 +1041,7 @@ function applyMiniBarTitleCrossfade(t) {
         scheduleMiniTitleMarqueeSync();
         return;
     }
-    const reduceMotion =
-        typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
         if (miniTitleFadeTimeoutId !== null) {
             window.clearTimeout(miniTitleFadeTimeoutId);
@@ -1575,8 +1566,7 @@ function renderList() {
 }
 
 async function loadTracks() {
-    const resumeId =
-        currentIndex >= 0 && tracks.length > 0 && tracks[currentIndex] ? tracks[currentIndex].id : null;
+    const resumeId = currentIndex >= 0 && tracks.length > 0 && tracks[currentIndex] ? tracks[currentIndex].id : null;
     try {
         const sortParam = encodeURIComponent(musicSortMode || "manual");
         const res = await fetch(`/music?sort=${sortParam}`, { cache: "no-store" });

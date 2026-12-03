@@ -10,29 +10,47 @@ function columnLabel(key) {
 }
 
 function dateOnly(ymd) {
-    const [y, m, d] = String(ymd || "").split("-").map(Number);
+    const [y, m, d] = String(ymd || "")
+        .split("-")
+        .map(Number);
     return y ? formatDisplayDate(new Date(y, m - 1, d)) : "";
 }
 
 /** [icon, text] for one event. */
 export function describeEvent({ type, detail }) {
     switch (type) {
-        case "created": return ["plus-circle", detail ? `Created in ${columnLabel(detail)}` : "Created"];
-        case "moved": return ["arrow-right", `Moved to ${columnLabel(detail)}`];
-        case "completed": return ["check-circle-2", "Completed"];
-        case "archived": return ["archive", detail === "auto" ? "Archived automatically" : "Archived"];
-        case "restored": return ["rotate-ccw", `Restored to ${columnLabel(detail)}`];
-        case "renamed": return ["pencil", `Renamed: ${detail}`];
-        case "priority": return ["flag", `Priority ${detail}`];
-        case "due": return ["calendar", detail ? `Due date set to ${dateOnly(detail)}` : "Due date removed"];
-        case "blocker": return ["construction", "Marked as blocker"];
-        case "unblocked": return ["check", "Blocker cleared"];
-        case "parked": return ["pause-circle", "Parked"];
-        case "unparked": return ["play-circle", "Unparked"];
-        case "snoozed": return ["moon", `Snoozed until ${dateOnly(detail)}`];
-        case "unsnoozed": return ["sun-dim", "Snooze cleared"];
-        case "planned": return ["sun", "Planned for today"];
-        default: return ["history", detail || type];
+        case "created":
+            return ["plus-circle", detail ? `Created in ${columnLabel(detail)}` : "Created"];
+        case "moved":
+            return ["arrow-right", `Moved to ${columnLabel(detail)}`];
+        case "completed":
+            return ["check-circle-2", "Completed"];
+        case "archived":
+            return ["archive", detail === "auto" ? "Archived automatically" : "Archived"];
+        case "restored":
+            return ["rotate-ccw", `Restored to ${columnLabel(detail)}`];
+        case "renamed":
+            return ["pencil", `Renamed: ${detail}`];
+        case "priority":
+            return ["flag", `Priority ${detail}`];
+        case "due":
+            return ["calendar", detail ? `Due date set to ${dateOnly(detail)}` : "Due date removed"];
+        case "blocker":
+            return ["construction", "Marked as blocker"];
+        case "unblocked":
+            return ["check", "Blocker cleared"];
+        case "parked":
+            return ["pause-circle", "Parked"];
+        case "unparked":
+            return ["play-circle", "Unparked"];
+        case "snoozed":
+            return ["moon", `Snoozed until ${dateOnly(detail)}`];
+        case "unsnoozed":
+            return ["sun-dim", "Snooze cleared"];
+        case "planned":
+            return ["sun", "Planned for today"];
+        default:
+            return ["history", detail || type];
     }
 }
 

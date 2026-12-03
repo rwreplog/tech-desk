@@ -60,7 +60,11 @@ function addSubscription(sub) {
     if (!isValidSubscription(sub)) throw new Error("Invalid push subscription");
     const store = ensureKeys();
     const subs = (store.subscriptions || []).filter((s) => s.endpoint !== sub.endpoint);
-    subs.push({ endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth }, addedAt: new Date().toISOString() });
+    subs.push({
+        endpoint: sub.endpoint,
+        keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+        addedAt: new Date().toISOString()
+    });
     store.subscriptions = subs.slice(-MAX_SUBSCRIPTIONS);
     writeStore(store);
     return store.subscriptions.length;
@@ -159,4 +163,12 @@ function scheduleDueReminders() {
     timer.unref?.();
 }
 
-module.exports = { publicKey, addSubscription, removeSubscription, hasSubscription, sendToAll, runDueReminders, scheduleDueReminders };
+module.exports = {
+    publicKey,
+    addSubscription,
+    removeSubscription,
+    hasSubscription,
+    sendToAll,
+    runDueReminders,
+    scheduleDueReminders
+};

@@ -3,42 +3,64 @@
    Board layout, columns, headers, empty states
    ========================================== */
 
-.board { 
-    display: flex; 
-    gap: var(--space-4, 16px); 
-    padding: var(--space-3, 12px) var(--space-4, 16px); 
-    justify-content: center; 
+.board {
+    display: flex;
+    gap: var(--space-4, 16px);
+    padding: var(--space-3, 12px) var(--space-4, 16px);
+    justify-content: center;
     flex-wrap: nowrap;
     /* --board-columns is set on the element (Settings → Board → Columns) */
-    max-width: calc(var(--board-columns, 3) * 400px + (var(--board-columns, 3) - 1) * var(--space-4, 16px) + 2 * var(--space-4, 16px));
+    max-width: calc(
+        var(--board-columns, 3) * 400px + (var(--board-columns, 3) - 1) * var(--space-4, 16px) + 2 * var(--space-4, 16px)
+    );
     margin: 0 auto;
 }
 
-.column { 
-    flex: 1; 
-    min-width: 280px; 
-    max-width: 400px; 
-    padding: var(--space-3, 12px); 
+.column {
+    flex: 1;
+    min-width: 280px;
+    max-width: 400px;
+    padding: var(--space-3, 12px);
     border-radius: var(--radius-lg);
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     animation: columnFadeIn 0.35s ease-out forwards;
-    transition: opacity 0.35s ease, transform 0.35s ease;
+    transition:
+        opacity 0.35s ease,
+        transform 0.35s ease;
     display: flex;
     flex-direction: column;
     align-self: stretch;
 }
-.column:nth-child(1) { animation-delay: 0ms; }
-.column:nth-child(2) { animation-delay: 60ms; }
-.column:nth-child(3) { animation-delay: 120ms; }
+.column:nth-child(1) {
+    animation-delay: 0ms;
+}
+.column:nth-child(2) {
+    animation-delay: 60ms;
+}
+.column:nth-child(3) {
+    animation-delay: 120ms;
+}
 @keyframes columnFadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 /* The column's state colour lives on its header icon, not on borders */
-.column[data-kind="todo"] .column-header h2 > .lucide { color: var(--column-todo); }
-.column[data-kind="doing"] .column-header h2 > .lucide { color: var(--column-doing); }
-.column[data-kind="done"] .column-header h2 > .lucide { color: var(--column-done); }
+.column[data-kind="todo"] .column-header h2 > .lucide {
+    color: var(--column-todo);
+}
+.column[data-kind="doing"] .column-header h2 > .lucide {
+    color: var(--column-doing);
+}
+.column[data-kind="done"] .column-header h2 > .lucide {
+    color: var(--column-done);
+}
 
 .column-header {
     display: flex;
@@ -140,9 +162,15 @@
     animation: countBump 0.45s ease-out;
 }
 @keyframes countBump {
-    0% { transform: scale(1); }
-    35% { transform: scale(1.2); }
-    100% { transform: scale(1); }
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 .column[data-kind="todo"] .card-count {
     background: var(--column-todo-subtle);
@@ -159,13 +187,16 @@
     border-color: var(--column-done-border);
     color: var(--column-done-text);
 }
-.cards { 
+.cards {
     position: relative;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     min-height: 120px;
-    transition: background-color var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast);
     border-radius: var(--radius-md);
 }
 
@@ -219,7 +250,9 @@
     opacity: 0;
     transform: translateY(-4px);
     pointer-events: none;
-    transition: opacity 0.16s ease, transform 0.16s ease;
+    transition:
+        opacity 0.16s ease,
+        transform 0.16s ease;
 }
 
 body.kanban-dragging .column.column--drop-ready .cards-drop-hint {
@@ -257,13 +290,7 @@ body.kanban-dragging .empty-state {
     border: 1px dashed var(--border-default);
     border-radius: var(--radius-md);
     text-align: center;
-    background: repeating-linear-gradient(
-        -45deg,
-        transparent,
-        transparent 8px,
-        var(--empty-stripe) 8px,
-        var(--empty-stripe) 9px
-    );
+    background: repeating-linear-gradient(-45deg, transparent, transparent 8px, var(--empty-stripe) 8px, var(--empty-stripe) 9px);
 }
 .empty-state .empty-icon {
     font-size: 2rem;
@@ -384,8 +411,14 @@ body.kanban-dragging .empty-state {
 .card-table th:hover {
     color: var(--text-primary);
 }
-.card-table th.sorted-asc::after { content: " ▲"; font-size: var(--fs-2xs); }
-.card-table th.sorted-desc::after { content: " ▼"; font-size: var(--fs-2xs); }
+.card-table th.sorted-asc::after {
+    content: " ▲";
+    font-size: var(--fs-2xs);
+}
+.card-table th.sorted-desc::after {
+    content: " ▼";
+    font-size: var(--fs-2xs);
+}
 .card-table td {
     padding: 8px 10px;
     border-bottom: 1px solid var(--border-default);
@@ -425,9 +458,18 @@ body.kanban-dragging .empty-state {
     font-weight: 700;
     letter-spacing: 0.02em;
 }
-.card-table .table-status.status-todo { background: var(--column-todo-subtle); color: var(--column-todo-text); }
-.card-table .table-status.status-doing { background: var(--column-doing-subtle); color: var(--column-doing-text); }
-.card-table .table-status.status-done { background: var(--column-done-subtle); color: var(--column-done-text); }
+.card-table .table-status.status-todo {
+    background: var(--column-todo-subtle);
+    color: var(--column-todo-text);
+}
+.card-table .table-status.status-doing {
+    background: var(--column-doing-subtle);
+    color: var(--column-doing-text);
+}
+.card-table .table-status.status-done {
+    background: var(--column-done-subtle);
+    color: var(--column-done-text);
+}
 .card-table .table-title {
     font-weight: 600;
     max-width: 300px;
@@ -479,7 +521,9 @@ body.kanban-dragging .empty-state {
     text-align: center;
     padding: 12px;
 }
-.cards:empty + .empty-cta { display: block; }
+.cards:empty + .empty-cta {
+    display: block;
+}
 .empty-cta button {
     padding: 8px 16px;
     background: transparent;
@@ -509,7 +553,9 @@ body.kanban-dragging .board .cards {
     outline: 2px dashed var(--border-hover);
     outline-offset: 3px;
     border-radius: var(--radius-md);
-    transition: outline-color 0.2s ease, background 0.2s ease;
+    transition:
+        outline-color 0.2s ease,
+        background 0.2s ease;
 }
 body.kanban-dragging .board .column[data-kind="todo"] .cards {
     outline-color: var(--column-todo);

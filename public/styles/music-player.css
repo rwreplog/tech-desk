@@ -45,7 +45,6 @@
     width: 100%;
 }
 
-
 /* --- Now playing hero (reference-style strip; no background image) --- */
 .music-player-hero {
     flex-shrink: 0;
@@ -587,7 +586,6 @@
     margin: 0;
 }
 
-
 .music-player-url-input {
     flex: 1;
     min-width: 0;
@@ -622,7 +620,6 @@
 }
 
 /* Placeholder in the music stage — iframe is fixed over this rect (see music-player.js). */
-
 
 .music-player-iframe-wrap.is-embed-loading {
     position: relative;
@@ -1577,7 +1574,6 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
     border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
 }
 
-
 .music-player-track-empty {
     padding: 1rem 0.75rem;
     font-size: var(--fs-sm);
@@ -1652,7 +1648,9 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
     text-align: left;
     cursor: pointer;
     min-width: 0;
-    transition: border-color 0.12s ease, background 0.12s ease;
+    transition:
+        border-color 0.12s ease,
+        background 0.12s ease;
 }
 
 .music-player-coming-next-btn:hover {
@@ -1718,10 +1716,6 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
     max-height: 100%;
     object-fit: cover;
 }
-
-
-
-
 
 .music-player-iframe-wrap {
     flex: 1;
@@ -1795,7 +1789,6 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
         max-width: 100%;
     }
 
-    
     .music-player-iframe-wrap iframe {
         min-height: 200px;
     }
@@ -1929,7 +1922,9 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
     border-radius: 0;
     border: 1px solid color-mix(in srgb, var(--border-default) 88%, transparent);
     background: color-mix(in srgb, var(--bg-elevated) 92%, var(--bg-primary));
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--text-primary) 5%, transparent) inset, 0 1px 6px rgba(0, 0, 0, 0.08);
+    box-shadow:
+        0 1px 0 color-mix(in srgb, var(--text-primary) 5%, transparent) inset,
+        0 1px 6px rgba(0, 0, 0, 0.08);
     transition:
         border-color 0.2s ease,
         box-shadow 0.2s ease,

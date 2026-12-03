@@ -24,11 +24,7 @@ function syncSideNavTipAttrs() {
     if (!sideNav) return;
 
     const collapsed = sideNav.classList.contains("collapsed");
-    const selectors = [
-        ".side-nav-item",
-        ".side-nav-toggle--head",
-        "#musicMiniDock .music-mini-btn:not(:disabled)"
-    ];
+    const selectors = [".side-nav-item", ".side-nav-toggle--head", "#musicMiniDock .music-mini-btn:not(:disabled)"];
 
     sideNav.querySelectorAll(selectors.join(",")).forEach((el) => {
         const { full, short } = storeTip(el);

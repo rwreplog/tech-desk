@@ -18,7 +18,9 @@ function ymdParts(ymd) {
 
 /** Validates client input; returns { rule } or { error }. `today` anchors defaults. */
 function normalizeRuleInput(body, today) {
-    const title = String(body?.title || "").trim().slice(0, 300);
+    const title = String(body?.title || "")
+        .trim()
+        .slice(0, 300);
     if (!title) return { error: "Title is required" };
     const schedule = String(body?.schedule || "").toLowerCase();
     if (!SCHEDULES.includes(schedule)) return { error: `Schedule must be one of ${SCHEDULES.join(", ")}` };
@@ -79,7 +81,8 @@ function describeSchedule(row) {
             return `Every ${WEEKDAY_NAMES[Number(row.Weekday)] || "week"}`;
         case "monthly": {
             const n = Number(row.MonthDay) || 1;
-            const sfx = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
+            const sfx =
+                n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
             return `Monthly on the ${n}${sfx}`;
         }
         default:
@@ -120,7 +123,12 @@ function createCardForRule(row, ymd) {
         links: "",
         created_at: now
     });
-    activityOps.create({ action: "Recurring card created", card_title: String(row.Title), details: describeSchedule(row), timestamp: now });
+    activityOps.create({
+        action: "Recurring card created",
+        card_title: String(row.Title),
+        details: describeSchedule(row),
+        timestamp: now
+    });
     return lastInsertRowid;
 }
 

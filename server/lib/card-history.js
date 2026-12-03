@@ -70,7 +70,8 @@ function cardHistory(id) {
     const when = (e) => order.get(e) ?? new Date(e.at).getTime();
 
     const events = [...legacy, ...stored];
-    const has = (type) => events.some((e) => e.type === type || (e.type === "log" && /^Created card/.test(e.detail) && type === "created"));
+    const has = (type) =>
+        events.some((e) => e.type === type || (e.type === "log" && /^Created card/.test(e.detail) && type === "created"));
     if (row.CreatedAt && !has("created")) events.push({ at: row.CreatedAt, type: "created", detail: "" });
     if (row.CompletedAt && !events.some((e) => e.type === "completed" || (e.type === "log" && /^Completed/.test(e.detail)))) {
         events.push({ at: row.CompletedAt, type: "completed", detail: "" });

@@ -122,7 +122,9 @@ const HOLIDAY_REGIONS = {
 
 /** "US" | "CA" | "GB" | "none"; anything unknown falls back to US (the original behavior). */
 function normalizeHolidayRegion(raw) {
-    const v = String(raw ?? "").trim().toUpperCase();
+    const v = String(raw ?? "")
+        .trim()
+        .toUpperCase();
     if (v === "NONE") return "none";
     return HOLIDAY_REGIONS[v] ? v : "US";
 }

@@ -1,7 +1,7 @@
-import { parseDateLocal } from './utils.js';
-import { openEditModal, openDeleteModal } from './cards.js';
-import { buildCardLabelsHtml, escapeAttr, escapeHtml } from './labels.js';
-import { ensureBoardPrimaryView } from './desk-files.js';
+import { parseDateLocal } from "./utils.js";
+import { openEditModal, openDeleteModal } from "./cards.js";
+import { buildCardLabelsHtml, escapeAttr, escapeHtml } from "./labels.js";
+import { ensureBoardPrimaryView } from "./desk-files.js";
 import { bumpCountIfChanged } from "./ambient-counts.js";
 import { isDoingStatus, formatDisplayDate } from "./utils.js";
 
@@ -421,7 +421,7 @@ export function updateFilterCounts() {
 }
 
 function clearHighlights() {
-    document.querySelectorAll('.search-highlight').forEach(mark => {
+    document.querySelectorAll(".search-highlight").forEach((mark) => {
         const parent = mark.parentNode;
         parent.replaceChild(document.createTextNode(mark.textContent), mark);
         parent.normalize();
@@ -434,14 +434,14 @@ function highlightText(el, query) {
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
 
-    nodes.forEach(node => {
+    nodes.forEach((node) => {
         const idx = node.textContent.toLowerCase().indexOf(query);
         if (idx === -1) return;
         const before = node.textContent.slice(0, idx);
         const match = node.textContent.slice(idx, idx + query.length);
         const after = node.textContent.slice(idx + query.length);
-        const mark = document.createElement('mark');
-        mark.className = 'search-highlight';
+        const mark = document.createElement("mark");
+        mark.className = "search-highlight";
         mark.textContent = match;
         const frag = document.createDocumentFragment();
         if (before) frag.appendChild(document.createTextNode(before));
@@ -461,7 +461,7 @@ export function applyFilters() {
 
     clearHighlights();
 
-    cards.forEach(card => {
+    cards.forEach((card) => {
         const title = card.dataset.title.toLowerCase();
         const description = card.dataset.description.toLowerCase();
         const notes = card.dataset.notes.toLowerCase();
@@ -471,11 +471,7 @@ export function applyFilters() {
         const column = card.closest(".column").dataset.column;
 
         const matchesSearch =
-            !query ||
-            title.includes(query) ||
-            description.includes(query) ||
-            notes.includes(query) ||
-            labels.includes(query);
+            !query || title.includes(query) || description.includes(query) || notes.includes(query) || labels.includes(query);
         let matchesFilter = true;
 
         if (activeFilter === "planned") {
@@ -498,8 +494,8 @@ export function applyFilters() {
         if (matchesSearch && matchesFilter) {
             card.classList.remove("filtered-out");
             if (query) {
-                const titleEl = card.querySelector('.card-title-text') || card.querySelector('.card-header strong');
-                const descEl = card.querySelector('.card-content p');
+                const titleEl = card.querySelector(".card-title-text") || card.querySelector(".card-header strong");
+                const descEl = card.querySelector(".card-content p");
                 highlightText(titleEl, query);
                 highlightText(descEl, query);
             }
@@ -522,10 +518,7 @@ function syncColumnFilterTint() {
     document.querySelectorAll(".column").forEach((column) => {
         const total = column.querySelectorAll(".cards .card").length;
         const visible = column.querySelectorAll(".cards .card:not(.filtered-out)").length;
-        column.classList.toggle(
-            "column--filtered-view",
-            filtering && total > 0 && visible > 0 && visible < total
-        );
+        column.classList.toggle("column--filtered-view", filtering && total > 0 && visible > 0 && visible < total);
     });
 }
 
@@ -560,7 +553,7 @@ function syncColumnFilterEmptyStates() {
 
 function clearActiveFilter() {
     activeFilter = null;
-    document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+    document.querySelectorAll(".filter-btn").forEach((btn) => btn.classList.remove("active"));
     persistBoardFilter();
 }
 
@@ -569,7 +562,7 @@ function setFilter(filter) {
         clearActiveFilter();
     } else {
         activeFilter = filter;
-        document.querySelectorAll(".filter-btn").forEach(btn => {
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
             btn.classList.toggle("active", btn.dataset.filter === filter);
         });
     }
@@ -585,7 +578,7 @@ export function setBoardFilter(filter) {
         return;
     }
     activeFilter = filter;
-    document.querySelectorAll(".filter-btn").forEach(btn => {
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.filter === filter);
     });
     applyFilters();
@@ -602,7 +595,7 @@ export function updateCardCounts() {
         }
     });
     updateFilterCounts();
-    cardCountCallbacks.forEach(fn => fn());
+    cardCountCallbacks.forEach((fn) => fn());
 }
 
 function syncSearchUi() {
@@ -636,7 +629,7 @@ export function initStats() {
     syncSearchUi();
 
     // Filter buttons
-    document.querySelectorAll(".filter-btn[data-filter]").forEach(btn => {
+    document.querySelectorAll(".filter-btn[data-filter]").forEach((btn) => {
         btn.addEventListener("click", () => setFilter(btn.dataset.filter));
     });
 
@@ -723,12 +716,15 @@ export function initStats() {
     }
 
     // Table sort
-    document.querySelectorAll(".table-sort").forEach(th => {
+    document.querySelectorAll(".table-sort").forEach((th) => {
         th.addEventListener("click", () => {
             const col = th.dataset.sort;
             if (tableSortCol === col) tableSortDir = tableSortDir === "asc" ? "desc" : "asc";
-            else { tableSortCol = col; tableSortDir = "asc"; }
-            document.querySelectorAll(".table-sort").forEach(h => h.classList.remove("sorted-asc", "sorted-desc"));
+            else {
+                tableSortCol = col;
+                tableSortDir = "asc";
+            }
+            document.querySelectorAll(".table-sort").forEach((h) => h.classList.remove("sorted-asc", "sorted-desc"));
             th.classList.add(`sorted-${tableSortDir}`);
             persistTableSort();
             populateTable();
@@ -756,7 +752,7 @@ export function initStats() {
         if (!tbody) return;
 
         const cards = Array.from(document.querySelectorAll(".card"));
-        const rows = cards.map(card => ({
+        const rows = cards.map((card) => ({
             id: card.dataset.id || "",
             title: card.dataset.title || "",
             status: card.closest(".column")?.dataset.column || "",
@@ -780,14 +776,15 @@ export function initStats() {
             });
         }
 
-        const statusMap = { "To Do": "todo", "Doing": "doing", "Done": "done" };
+        const statusMap = { "To Do": "todo", Doing: "doing", Done: "done" };
 
-        tbody.innerHTML = rows.map(r => {
-            const statusClass = statusMap[r.status] || (isDoingStatus(r.status) ? "doing" : "todo");
-            const dueDateStr = r.dueDate ? formatDisplayDate(r.dueDate + "T00:00:00") : "—";
-            const createdStr = r.created ? formatDisplayDate(r.created) : "—";
-            const labelsCell = buildCardLabelsHtml(r.labels || "");
-            return `<tr class="table-row-card" data-card-id="${escapeAttr(r.id)}">
+        tbody.innerHTML = rows
+            .map((r) => {
+                const statusClass = statusMap[r.status] || (isDoingStatus(r.status) ? "doing" : "todo");
+                const dueDateStr = r.dueDate ? formatDisplayDate(r.dueDate + "T00:00:00") : "—";
+                const createdStr = r.created ? formatDisplayDate(r.created) : "—";
+                const labelsCell = buildCardLabelsHtml(r.labels || "");
+                return `<tr class="table-row-card" data-card-id="${escapeAttr(r.id)}">
                 <td class="table-title">${escapeAttr(r.title)}</td>
                 <td><span class="table-status status-${statusClass}">${r.status}</span></td>
                 <td><span class="priority-badge priority-${r.priority.toLowerCase()}">${r.priority}</span></td>
@@ -799,17 +796,18 @@ export function initStats() {
                     <button type="button" class="table-action-btn table-delete-btn danger row-action" title="Delete" aria-label="Delete ${escapeAttr(r.title)}"><i data-lucide="trash-2" class="icon-sm"></i></button>
                 </td>
             </tr>`;
-        }).join("");
+            })
+            .join("");
 
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        if (typeof lucide !== "undefined") lucide.createIcons();
 
-        tbody.querySelectorAll(".table-edit-btn").forEach(btn => {
+        tbody.querySelectorAll(".table-edit-btn").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const card = cardForRow(btn);
                 if (card) openEditModal(card);
             });
         });
-        tbody.querySelectorAll(".table-delete-btn").forEach(btn => {
+        tbody.querySelectorAll(".table-delete-btn").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const card = cardForRow(btn);
                 if (card) openDeleteModal(card);

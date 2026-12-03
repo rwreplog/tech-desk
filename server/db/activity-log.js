@@ -1,19 +1,11 @@
 /** Activity log sheet. */
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet,
-    nextId
-} = require('./workbook');
+const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
 
 // --- Activity Log Operations ---
 const ACTIVITY_DEDUPE_WINDOW_MS = 120000;
 
 function activityFingerprint(row) {
-    return [row.Action, row.CardTitle, row.Details]
-        .map((x) => String(x ?? '').trim())
-        .join('\x01');
+    return [row.Action, row.CardTitle, row.Details].map((x) => String(x ?? "").trim()).join("\x01");
 }
 
 /** Newest-first: drop older rows that match a newer row within the time window (same action, card, details). */
@@ -37,11 +29,11 @@ function dedupeActivityLogsNewestFirst(sortedDesc) {
 
 const activityOps = {
     getAll() {
-        return getSheet(loadWorkbook(), 'ActivityLog');
+        return getSheet(loadWorkbook(), "ActivityLog");
     },
     getRecent() {
         const wb = loadWorkbook();
-        const logs = getSheet(wb, 'ActivityLog');
+        const logs = getSheet(wb, "ActivityLog");
         const sorted = [...logs].sort((a, b) => {
             const ta = new Date(a.Timestamp || 0).getTime();
             const tb = new Date(b.Timestamp || 0).getTime();
@@ -51,7 +43,7 @@ const activityOps = {
     },
     create(log) {
         const wb = loadWorkbook();
-        const logs = getSheet(wb, 'ActivityLog');
+        const logs = getSheet(wb, "ActivityLog");
         const newTs = new Date(log.timestamp || 0).getTime();
         const newFp = activityFingerprint({
             Action: log.action,
@@ -59,7 +51,7 @@ const activityOps = {
             Details: log.details
         });
         let latestT = -Infinity;
-        let latestFp = '';
+        let latestFp = "";
         for (const row of logs) {
             const t = new Date(row.Timestamp || 0).getTime();
             if (!Number.isNaN(t) && t >= latestT) {
@@ -67,21 +59,19 @@ const activityOps = {
                 latestFp = activityFingerprint(row);
             }
         }
-        if (
-            latestFp === newFp &&
-            !Number.isNaN(newTs) &&
-            newTs >= latestT &&
-            newTs - latestT < 8000
-        ) {
+        if (latestFp === newFp && !Number.isNaN(newTs) && newTs >= latestT && newTs - latestT < 8000) {
             return;
         }
         const id = nextId(logs);
         logs.push({
-            ID: id, Action: log.action, CardTitle: log.card_title,
-            Details: log.details, Timestamp: log.timestamp
+            ID: id,
+            Action: log.action,
+            CardTitle: log.card_title,
+            Details: log.details,
+            Timestamp: log.timestamp
         });
         const trimmed = logs.slice(-200);
-        setSheet(wb, 'ActivityLog', trimmed);
+        setSheet(wb, "ActivityLog", trimmed);
         saveWorkbook(wb);
     }
 };

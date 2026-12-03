@@ -214,8 +214,7 @@ function closeDeskFileDeleteModal() {
 function openDeskFileDeleteModal(numId) {
     const summary = fileSummaries.find((x) => Number(x.id) === numId);
     const fromList = summary?.title?.trim() || "Untitled";
-    const displayName =
-        Number(numId) === Number(currentId) ? (titleInput?.value?.trim() || fromList) : fromList;
+    const displayName = Number(numId) === Number(currentId) ? titleInput?.value?.trim() || fromList : fromList;
 
     const titleEl = document.getElementById("deskFileDeleteTitle");
     if (titleEl) titleEl.textContent = displayName;
@@ -483,8 +482,7 @@ async function mountOrRefreshRichEditor() {
         root: richRootEl,
         textarea: bodyInput,
         initialMarkdown: bodyInput.value,
-        placeholder:
-            "Write something worth keeping — meeting notes, specs, scratch ideas… (Ctrl+S to save)",
+        placeholder: "Write something worth keeping — meeting notes, specs, scratch ideas… (Ctrl+S to save)",
         onMarkdownChange: () => {
             if (!currentId || baseline === null) return;
             if (!dirty && bodyInput.value.trimEnd() === baseline) return;
@@ -576,9 +574,7 @@ function newFileFolderFromFilter() {
 }
 
 function sortedUniqueFolderNames() {
-    return [...new Set(fileSummaries.map((f) => f.folder).filter(Boolean))].sort((a, b) =>
-        a.localeCompare(b)
-    );
+    return [...new Set(fileSummaries.map((f) => f.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }
 
 function syncNoteFolderTriggerLabel() {
@@ -994,14 +990,23 @@ function deskNoteRowHtml(f) {
 
 /** The note titled "Scratchpad" (made from the old scratchpad) is pinned above the folders as a sticky. */
 function isScratchpadNote(f) {
-    return String(f?.title || "").trim().toLowerCase() === "scratchpad";
+    return (
+        String(f?.title || "")
+            .trim()
+            .toLowerCase() === "scratchpad"
+    );
 }
 
 /** First line of a note's text, without Markdown markers, for the sticky's preview. */
 function notePreviewLine(body) {
     const line = String(body || "")
         .split("\n")
-        .map((l) => l.replace(/^\s*(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?|\d+\.\s+|>\s*)/, "").replace(/[*_`~]/g, "").trim())
+        .map((l) =>
+            l
+                .replace(/^\s*(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?|\d+\.\s+|>\s*)/, "")
+                .replace(/[*_`~]/g, "")
+                .trim()
+        )
         .find(Boolean);
     return line ? (line.length > 90 ? `${line.slice(0, 90)}…` : line) : "";
 }
@@ -1085,7 +1090,8 @@ function renderList() {
             icon: "file-text",
             messageHtml: "No notes yet.",
             hintHtml: "Use New note to capture ideas, meeting notes, or drafts.",
-            ctaHtml: '<button type="button" class="workspace-empty-cta" data-desk-empty-new><i data-lucide="plus" class="icon-sm"></i> New note</button>'
+            ctaHtml:
+                '<button type="button" class="workspace-empty-cta" data-desk-empty-new><i data-lucide="plus" class="icon-sm"></i> New note</button>'
         });
         listEl.querySelector("[data-desk-empty-new]")?.addEventListener("click", () => {
             document.getElementById("deskFilesNewBtn")?.click();
@@ -1407,7 +1413,17 @@ export function initDeskFiles() {
         }
     });
 
-    const KNOWN_VIEWS = ["board", "desk-files", "note-compare", "music", "link-library", "calendar", "review", "people", "focus-timer"];
+    const KNOWN_VIEWS = [
+        "board",
+        "desk-files",
+        "note-compare",
+        "music",
+        "link-library",
+        "calendar",
+        "review",
+        "people",
+        "focus-timer"
+    ];
     let initial = "board";
     try {
         const saved = localStorage.getItem(PRIMARY_VIEW_KEY);

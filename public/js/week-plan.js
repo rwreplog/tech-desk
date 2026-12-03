@@ -14,7 +14,9 @@ let picked = new Set();
 let wired = false;
 
 function weekLabel(ymd) {
-    const [y, m, d] = String(ymd || "").split("-").map(Number);
+    const [y, m, d] = String(ymd || "")
+        .split("-")
+        .map(Number);
     return y ? `from ${formatDisplayDate(new Date(y, m - 1, d))}` : "";
 }
 
@@ -63,7 +65,9 @@ function renderPicker() {
     const list = document.getElementById("weekPlanList");
     if (!modal || !list || !plan) return;
     const q = (document.getElementById("weekPlanSearch")?.value || "").toLowerCase().trim();
-    modal.querySelectorAll(".week-plan-tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.week === pickerWeek ? "true" : "false"));
+    modal
+        .querySelectorAll(".week-plan-tab")
+        .forEach((t) => t.setAttribute("aria-selected", t.dataset.week === pickerWeek ? "true" : "false"));
     modal.querySelectorAll("[data-week-label]").forEach((el) => {
         el.textContent = weekLabel(plan[el.dataset.weekLabel === "this" ? "thisWeek" : "nextWeek"].weekStart);
     });

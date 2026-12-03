@@ -138,6 +138,8 @@ export function initCardUi() {
 
     // Rings are rebuilt when subtasks change or cards are added; keep their button semantics.
     new MutationObserver(() => {
-        document.querySelectorAll(".board .card .subtask-progress-ring:not([role])").forEach((r) => syncRingA11y(r.closest(".card")));
+        document
+            .querySelectorAll(".board .card .subtask-progress-ring:not([role])")
+            .forEach((r) => syncRingA11y(r.closest(".card")));
     }).observe(document.querySelector(".board") || document.body, { childList: true, subtree: true });
 }

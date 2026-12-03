@@ -17,7 +17,9 @@ function personColor(name) {
 }
 
 function isOutToday(name) {
-    const key = String(name || "").trim().toLowerCase();
+    const key = String(name || "")
+        .trim()
+        .toLowerCase();
     return key && outTodayNames.has(key);
 }
 
@@ -42,7 +44,11 @@ async function loadOutToday() {
         const data = await res.json();
         outTodayNames = new Set(
             (Array.isArray(data?.outToday) ? data.outToday : [])
-                .map((o) => String(o.personName || "").trim().toLowerCase())
+                .map((o) =>
+                    String(o.personName || "")
+                        .trim()
+                        .toLowerCase()
+                )
                 .filter(Boolean)
         );
     } catch {
@@ -54,7 +60,8 @@ function renderStats() {
     const total = document.getElementById("peopleStatTotal");
     const out = document.getElementById("peopleStatOut");
     if (total) total.textContent = String(people.length);
-    if (out) out.textContent = String([...outTodayNames].filter((n) => people.some((p) => p.name.trim().toLowerCase() === n)).length);
+    if (out)
+        out.textContent = String([...outTodayNames].filter((n) => people.some((p) => p.name.trim().toLowerCase() === n)).length);
 }
 
 function renderGrid() {

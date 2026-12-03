@@ -75,8 +75,7 @@ function staticCommands() {
             keywords: "desk files notes snippets scratchpad",
             icon: "file-text",
             group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./desk-files.js").then((m) => m.openDeskFiles()))
+            run: () => goWorkspace(() => import("./desk-files.js").then((m) => m.openDeskFiles()))
         },
         {
             id: "ws-compare",
@@ -85,8 +84,7 @@ function staticCommands() {
             keywords: "diff text compare notebook",
             icon: "git-compare",
             group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./note-compare.js").then((m) => m.openNoteCompare()))
+            run: () => goWorkspace(() => import("./note-compare.js").then((m) => m.openNoteCompare()))
         },
         {
             id: "ws-calendar",
@@ -95,8 +93,7 @@ function staticCommands() {
             keywords: "pto holiday release meetings ics",
             icon: "calendar",
             group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./calendar-workspace.js").then((m) => m.openCalendarWorkspace()))
+            run: () => goWorkspace(() => import("./calendar-workspace.js").then((m) => m.openCalendarWorkspace()))
         },
         {
             id: "ws-people",
@@ -105,8 +102,7 @@ function staticCommands() {
             keywords: "roster team calendar",
             icon: "users",
             group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./people-workspace.js").then((m) => m.openPeopleWorkspace()))
+            run: () => goWorkspace(() => import("./people-workspace.js").then((m) => m.openPeopleWorkspace()))
         },
         {
             id: "ws-links",
@@ -115,8 +111,7 @@ function staticCommands() {
             keywords: "bookmarks urls",
             icon: "bookmark",
             group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./link-library.js").then((m) => m.openLinkLibrary()))
+            run: () => goWorkspace(() => import("./link-library.js").then((m) => m.openLinkLibrary()))
         },
         ...(userProfile.enableMusic !== false
             ? [
@@ -127,8 +122,7 @@ function staticCommands() {
                       keywords: "audio player",
                       icon: "headphones",
                       group: "Workspaces",
-                      run: () =>
-                          goWorkspace(() => import("./music-player.js").then((m) => m.openMusicPlayer()))
+                      run: () => goWorkspace(() => import("./music-player.js").then((m) => m.openMusicPlayer()))
                   }
               ]
             : []),
@@ -157,8 +151,7 @@ function staticCommands() {
             keywords: "pomodoro timer focus",
             icon: "timer",
             group: "Workspaces",
-            run: () =>
-                goWorkspace(() => import("./focus-timer-workspace.js").then((m) => m.openFocusTimerWorkspace()))
+            run: () => goWorkspace(() => import("./focus-timer-workspace.js").then((m) => m.openFocusTimerWorkspace()))
         },
         {
             id: "act-standup",
@@ -238,8 +231,7 @@ function cardCommands() {
                 closeCommandPalette();
                 await ensureBoardPrimaryView();
                 setPrimaryView("board");
-                const found =
-                    [...document.querySelectorAll(".board .card")].find((c) => c.dataset.title === title) || card;
+                const found = [...document.querySelectorAll(".board .card")].find((c) => c.dataset.title === title) || card;
                 found.scrollIntoView({ behavior: "smooth", block: "nearest" });
                 found.classList.add("kb-selected");
                 openEditModal(found);

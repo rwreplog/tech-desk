@@ -53,7 +53,11 @@ async function createCard(text) {
     const res = await fetch("/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: long ? `${text.slice(0, MAX_TITLE - 1)}…` : text, description: long ? text : "", status: "To Do" })
+        body: JSON.stringify({
+            title: long ? `${text.slice(0, MAX_TITLE - 1)}…` : text,
+            description: long ? text : "",
+            status: "To Do"
+        })
     });
     if (!res.ok) throw new Error();
     const id = Number((await res.json()).card?.ID);
@@ -109,7 +113,13 @@ export async function makeCardsFromSelection(editor) {
     if (made.length) {
         void import("./live-board.js").then((m) => m.syncBoardNow({ force: true }));
     }
-    if (failed) showToast(made.length ? `Made ${made.length} of ${lines.length} cards, then the server stopped responding` : "Could not make the cards", "error");
+    if (failed)
+        showToast(
+            made.length
+                ? `Made ${made.length} of ${lines.length} cards, then the server stopped responding`
+                : "Could not make the cards",
+            "error"
+        );
     else showToast(made.length === 1 ? "Card added to To Do" : `${made.length} cards added to To Do`, "success");
 }
 
@@ -145,7 +155,10 @@ export function attachCardDoneMarks(editor) {
         try {
             const { done = [] } = await (await fetch(`/card-done?ids=${ids}`, { cache: "no-store" })).json();
             if (ids !== known) return; // a newer check is under way
-            const links = done.flatMap((id) => [`.desk-files-rich-root .desk-files-tiptap a[href="card:${Number(id)}"]`, `.desk-files-rich-root .desk-files-tiptap a[href="card://${Number(id)}"]`]);
+            const links = done.flatMap((id) => [
+                `.desk-files-rich-root .desk-files-tiptap a[href="card:${Number(id)}"]`,
+                `.desk-files-rich-root .desk-files-tiptap a[href="card://${Number(id)}"]`
+            ]);
             style.textContent = links.length
                 ? `${links.join(",")}{text-decoration:line-through;color:var(--text-muted);background:var(--bg-inset);--note-link-icon:var(--note-link-icon-done)}`
                 : "";

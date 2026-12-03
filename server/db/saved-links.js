@@ -1,11 +1,5 @@
 /** Saved links and link lists. */
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet,
-    nextId
-} = require('./workbook');
+const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
 
 // --- Saved links (bookmark library, same workbook pattern as notebook / DeskFiles sheet) ---
 const SAVED_LINK_LIST_NAME_MAX = 80;
@@ -34,8 +28,7 @@ const savedLinkListOps = {
         const wb = loadWorkbook();
         const rows = getSheet(wb, "SavedLinkLists");
         const newId = nextId(rows);
-        const sortOrder =
-            rows.length > 0 ? Math.max(...rows.map((r) => Number(r.SortOrder) || 0)) + 1 : 0;
+        const sortOrder = rows.length > 0 ? Math.max(...rows.map((r) => Number(r.SortOrder) || 0)) + 1 : 0;
         rows.push({ ID: newId, Name: trimmed, SortOrder: sortOrder });
         setSheet(wb, "SavedLinkLists", rows);
         saveWorkbook(wb);

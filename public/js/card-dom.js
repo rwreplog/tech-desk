@@ -63,7 +63,10 @@ export function animateCardMove(card, mutate) {
     const dy = before.top - after.top;
     if (!dx && !dy) return;
     card.animate(
-        [{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0.85 }, { transform: "none", opacity: 1 }],
+        [
+            { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.85 },
+            { transform: "none", opacity: 1 }
+        ],
         { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
     );
 }

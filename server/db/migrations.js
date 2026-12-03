@@ -1,11 +1,6 @@
 /** One-time data migrations/repairs run at startup. */
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet
-} = require('./workbook');
-const { mergeCardLinkFields } = require('./cards');
+const { loadWorkbook, saveWorkbook, getSheet, setSheet } = require("./workbook");
+const { mergeCardLinkFields } = require("./cards");
 
 /** One-time style migration: move legacy AhaLink into Links and clear AhaLink. Idempotent. */
 function migrateAhaLinkIntoLinks(wb) {
@@ -97,11 +92,15 @@ function repairStatusEnteredAtFromActivityLog(wb) {
     return repaired;
 }
 
-
 /** Profile.AppliedMigrations is a comma list of one-time migrations already run (so later user choices stick). */
 function appliedMigrations(wb) {
     const profile = getSheet(wb, "Profile")[0] || {};
-    return new Set(String(profile.AppliedMigrations || "").split(",").map((s) => s.trim()).filter(Boolean));
+    return new Set(
+        String(profile.AppliedMigrations || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+    );
 }
 
 function markMigration(wb, name) {

@@ -3,12 +3,7 @@ const path = require("path");
 const fs = require("fs");
 const cron = require("node-cron");
 const { ROOT } = require("../paths");
-const {
-    cardOps,
-    startOfWorkWeekLocal,
-    quickWinOps,
-    profileOps
-} = require("../db");
+const { cardOps, startOfWorkWeekLocal, quickWinOps, profileOps } = require("../db");
 const { clampWeeklyCsvExportHour, clampWeeklyCsvExportMinute } = require("./settings");
 const { getAppTimeZone, zonedDateString } = require("./time-zone");
 
@@ -92,9 +87,9 @@ function writeWeeklyCardsExport() {
         const lines = [WEEKLY_EXPORT_COLUMNS.join(",")];
         for (const r of rows) {
             lines.push(
-                WEEKLY_EXPORT_COLUMNS.map((col) =>
-                    col === "RowKind" ? csvEscapeField("Card") : csvEscapeField(r[col])
-                ).join(",")
+                WEEKLY_EXPORT_COLUMNS.map((col) => (col === "RowKind" ? csvEscapeField("Card") : csvEscapeField(r[col]))).join(
+                    ","
+                )
             );
         }
         for (const w of winsThisWeek) {
@@ -115,16 +110,7 @@ function writeWeeklyCardsExport() {
 const WEEKLY_EXPORT_FILENAME_RE = /^kanban-weekly-\d{4}-\d{2}-\d{2}\.csv$/;
 
 /** Subset of columns for in-app preview (full file still downloadable). */
-const WEEKLY_PREVIEW_COLUMN_ORDER = [
-    "Title",
-    "Status",
-    "Priority",
-    "DueDate",
-    "Labels",
-    "CompletedAt",
-    "CreatedAt",
-    "RowKind"
-];
+const WEEKLY_PREVIEW_COLUMN_ORDER = ["Title", "Status", "Priority", "DueDate", "Labels", "CompletedAt", "CreatedAt", "RowKind"];
 
 function isSafeWeeklyExportBasename(name) {
     return typeof name === "string" && WEEKLY_EXPORT_FILENAME_RE.test(name);
@@ -209,7 +195,9 @@ function scheduleWeeklyExport() {
     }
     const profile = profileOps.get();
     const enabled =
-        profile.EnableWeeklyCsvExport === undefined || profile.EnableWeeklyCsvExport === null || profile.EnableWeeklyCsvExport === ""
+        profile.EnableWeeklyCsvExport === undefined ||
+        profile.EnableWeeklyCsvExport === null ||
+        profile.EnableWeeklyCsvExport === ""
             ? true
             : Number(profile.EnableWeeklyCsvExport) === 1;
     if (!enabled) {
@@ -229,9 +217,7 @@ function scheduleWeeklyExport() {
     );
     const hh = String(hour).padStart(2, "0");
     const mm = String(minute).padStart(2, "0");
-    console.log(
-        `Weekly CSV export: Fridays ${hh}:${mm} ${tz} → ./exports/kanban-weekly-YYYY-MM-DD.csv`
-    );
+    console.log(`Weekly CSV export: Fridays ${hh}:${mm} ${tz} → ./exports/kanban-weekly-YYYY-MM-DD.csv`);
 }
 
 module.exports = {

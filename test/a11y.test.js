@@ -20,7 +20,13 @@ before(async () => {
     }
     ({ base, stop: stopServer } = await startServer());
     const http = api(base);
-    await http.post("/create", { title: "Accessible card", status: "To Do", priority: "High", labels: "Backend", dueDate: "2026-01-01" });
+    await http.post("/create", {
+        title: "Accessible card",
+        status: "To Do",
+        priority: "High",
+        labels: "Backend",
+        dueDate: "2026-01-01"
+    });
     await http.post("/create", { title: "In flight", status: "Doing", priority: "Low" });
     await http.post("/create", { title: "Shipped", status: "Done" });
     await http.post("/desk-files/create", { title: "Notes", body: "# Heading\n\n- item", folder: "Work" });
@@ -67,8 +73,17 @@ for (const theme of ["midnight", "dawn"]) {
             }
             await page.addScriptTag({ path: AXE });
             const violations = await page.evaluate(async () => {
-                const r = await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "best-practice"], resultTypes: ["violations"] });
-                return r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+                const r = await axe.run(document, {
+                    runOnly: ["wcag2a", "wcag2aa", "best-practice"],
+                    resultTypes: ["violations"]
+                });
+                return r.violations.map(
+                    (v) =>
+                        `${v.id} (${v.impact}): ${v.nodes
+                            .slice(0, 3)
+                            .map((n) => n.target.join(" "))
+                            .join(" | ")}`
+                );
             });
             violations.forEach((v) => problems.push(`${name}: ${v}`));
             await page.close();
@@ -78,20 +93,38 @@ for (const theme of ["midnight", "dawn"]) {
 }
 
 const DIALOGS = [
-    ["settings", "#profileModal", async (p) => { await p.focus("#profileBtn"); await p.keyboard.press("Enter"); }, "profileBtn"],
+    [
+        "settings",
+        "#profileModal",
+        async (p) => {
+            await p.focus("#profileBtn");
+            await p.keyboard.press("Enter");
+        },
+        "profileBtn"
+    ],
     ["help", "#kbdModalOverlay", async (p) => p.keyboard.press("?"), null],
-    ["quick capture", "#quickCaptureDrawer", async (p) => {
-        await p.keyboard.down("Control");
-        await p.keyboard.down("Shift");
-        await p.keyboard.press("K");
-        await p.keyboard.up("Shift");
-        await p.keyboard.up("Control");
-    }, null],
-    ["command palette", "#commandPaletteOverlay", async (p) => {
-        await p.keyboard.down("Control");
-        await p.keyboard.press("k");
-        await p.keyboard.up("Control");
-    }, null]
+    [
+        "quick capture",
+        "#quickCaptureDrawer",
+        async (p) => {
+            await p.keyboard.down("Control");
+            await p.keyboard.down("Shift");
+            await p.keyboard.press("K");
+            await p.keyboard.up("Shift");
+            await p.keyboard.up("Control");
+        },
+        null
+    ],
+    [
+        "command palette",
+        "#commandPaletteOverlay",
+        async (p) => {
+            await p.keyboard.down("Control");
+            await p.keyboard.press("k");
+            await p.keyboard.up("Control");
+        },
+        null
+    ]
 ];
 
 test("dialogs: focus moves in, Tab stays inside, Escape closes, focus returns", async (t) => {
@@ -109,8 +142,17 @@ test("dialogs: focus moves in, Tab stays inside, Escape closes, focus returns", 
         }
         await page.keyboard.press("Escape");
         await sleep(300);
-        assert.equal(await page.evaluate((s) => document.querySelector(s).classList.contains("open"), sel), false, `${name}: Escape closes`);
-        if (triggerId) assert.equal(await page.evaluate(() => document.activeElement?.id), triggerId, `${name}: focus returns to its trigger`);
+        assert.equal(
+            await page.evaluate((s) => document.querySelector(s).classList.contains("open"), sel),
+            false,
+            `${name}: Escape closes`
+        );
+        if (triggerId)
+            assert.equal(
+                await page.evaluate(() => document.activeElement?.id),
+                triggerId,
+                `${name}: focus returns to its trigger`
+            );
         assert.deepEqual(errors, []);
         await page.close();
     }

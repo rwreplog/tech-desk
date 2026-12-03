@@ -40,7 +40,9 @@ function drawOverlay(host, start, end) {
     clearOverlay(host);
     for (const week of host.querySelectorAll(".calendar-week")) {
         const cells = [...week.querySelectorAll(".calendar-week-head > .calendar-day")];
-        const cols = cells.map((c, i) => (c.dataset.date && c.dataset.date >= start && c.dataset.date <= end ? i : -1)).filter((i) => i >= 0);
+        const cols = cells
+            .map((c, i) => (c.dataset.date && c.dataset.date >= start && c.dataset.date <= end ? i : -1))
+            .filter((i) => i >= 0);
         if (!cols.length) continue;
         const el = document.createElement("div");
         el.className = "calendar-drag-range";

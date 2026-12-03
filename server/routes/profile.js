@@ -73,14 +73,41 @@ router.get("/profile", async (req, res) => {
 });
 
 router.post("/profile", async (req, res) => {
-    const { name, enableStandup, enableQuickWin, enableFocus, enableReview,
-        enableTheme, enableBreakReminder, theme, autoArchiveDoneDays, labelPalette,
-        enableQuickCapture, wipLimitDoing, enableEndOfDayPrompt, endOfDayPromptHour,
-        enableWeeklyCsvExport, weeklyCsvExportHour, weeklyCsvExportMinute, uiFontScalePct,
-        enableRecurringChecklist, recurringChecklistTitle, recurringChecklistSchedule,
-        recurringChecklistDays, recurringChecklistHour, recurringChecklistMinute, recurringChecklistItems,
-        timeZone, holidayRegion, columnLabels, columns, linkRules,
-        enableMusic, enableDueReminders, calendarFeeds } = req.body;
+    const {
+        name,
+        enableStandup,
+        enableQuickWin,
+        enableFocus,
+        enableReview,
+        enableTheme,
+        enableBreakReminder,
+        theme,
+        autoArchiveDoneDays,
+        labelPalette,
+        enableQuickCapture,
+        wipLimitDoing,
+        enableEndOfDayPrompt,
+        endOfDayPromptHour,
+        enableWeeklyCsvExport,
+        weeklyCsvExportHour,
+        weeklyCsvExportMinute,
+        uiFontScalePct,
+        enableRecurringChecklist,
+        recurringChecklistTitle,
+        recurringChecklistSchedule,
+        recurringChecklistDays,
+        recurringChecklistHour,
+        recurringChecklistMinute,
+        recurringChecklistItems,
+        timeZone,
+        holidayRegion,
+        columnLabels,
+        columns,
+        linkRules,
+        enableMusic,
+        enableDueReminders,
+        calendarFeeds
+    } = req.body;
     const { normalizeLinkRules } = await getCardLinksModule();
 
     // Columns: [{ key?, label }] in board order (first To Do, last Done). Cards in removed columns

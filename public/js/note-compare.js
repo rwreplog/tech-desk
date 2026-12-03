@@ -23,8 +23,7 @@ function renderDiff(hunks) {
     metaEl.textContent = `+${ins} lines · −${dels} lines · ${eq} unchanged`;
 
     if (hunks.length === 0) {
-        diffOut.innerHTML =
-            '<p class="note-compare-empty">Nothing to show. Paste or type in both sides, then Compare.</p>';
+        diffOut.innerHTML = '<p class="note-compare-empty">Nothing to show. Paste or type in both sides, then Compare.</p>';
         return;
     }
 
@@ -48,8 +47,7 @@ function runCompare() {
     const rb = rightInput.value ?? "";
     if (!lb.trim() && !rb.trim()) {
         metaEl.textContent = "";
-        diffOut.innerHTML =
-            '<p class="note-compare-empty">Paste or type in both sides, then Compare.</p>';
+        diffOut.innerHTML = '<p class="note-compare-empty">Paste or type in both sides, then Compare.</p>';
         return;
     }
     const hunks = diffLines(lb, rb);

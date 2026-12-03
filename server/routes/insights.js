@@ -4,17 +4,8 @@ const { isDoingStatus } = require("../lib/columns");
 const path = require("path");
 const fs = require("fs");
 const { ROOT } = require("../paths");
-const {
-    cardOps,
-    startOfWorkWeekLocal,
-    quickWinOps
-} = require("../db");
-const {
-    normalizeCardStatus,
-    isActiveKanbanRow,
-    activeDaysInColumnFromRow,
-    deskToday
-} = require("../lib/cards");
+const { cardOps, startOfWorkWeekLocal, quickWinOps } = require("../db");
+const { normalizeCardStatus, isActiveKanbanRow, activeDaysInColumnFromRow, deskToday } = require("../lib/cards");
 
 const { parseSlot } = require("../lib/day-plan");
 
@@ -66,33 +57,32 @@ router.get("/stats", (req, res) => {
 
     const stats = {
         total: rows.filter(isActiveKanbanRow).length,
-        toDo: rows.filter(r => normalizeCardStatus(r.Status) === "To Do").length,
+        toDo: rows.filter((r) => normalizeCardStatus(r.Status) === "To Do").length,
         doing: rows.filter((r) => isDoingStatus(r.Status)).length,
-        done: rows.filter(r => normalizeCardStatus(r.Status) === "Done").length,
-        archived: rows.filter(r => normalizeCardStatus(r.Status) === "Archive").length,
-        completedThisWeek: rows.filter(r => {
+        done: rows.filter((r) => normalizeCardStatus(r.Status) === "Done").length,
+        archived: rows.filter((r) => normalizeCardStatus(r.Status) === "Archive").length,
+        completedThisWeek: rows.filter((r) => {
             if (!r.CompletedAt) return false;
             return new Date(r.CompletedAt) >= weekAgo;
         }).length,
-        overdue: rows.filter(r => {
+        overdue: rows.filter((r) => {
             const st = normalizeCardStatus(r.Status);
             if (!r.DueDate || st === "Done" || st === "Archive") return false;
             return new Date(r.DueDate) < now;
         }).length
     };
 
-    const completedItems = rows.filter(r => r.CompletedAt && r.CreatedAt);
+    const completedItems = rows.filter((r) => r.CompletedAt && r.CreatedAt);
     if (completedItems.length > 0) {
         const totalDays = completedItems.reduce((sum, r) => {
             const created = new Date(r.CreatedAt);
             const completed = new Date(r.CompletedAt);
             return sum + (completed - created) / (1000 * 60 * 60 * 24);
         }, 0);
-        stats.avgCompletionDays = Math.round(totalDays / completedItems.length * 10) / 10;
+        stats.avgCompletionDays = Math.round((totalDays / completedItems.length) * 10) / 10;
     } else {
         stats.avgCompletionDays = 0;
     }
-
 
     res.json(stats);
 });
@@ -151,13 +141,15 @@ router.get("/burndown", (req, res) => {
         });
     }
 
-    res.json(out.map(({ date, remaining, completed, openCards, completedOnDay }) => ({
-        date,
-        remaining,
-        completed,
-        openCards,
-        completedOnDay
-    })));
+    res.json(
+        out.map(({ date, remaining, completed, openCards, completedOnDay }) => ({
+            date,
+            remaining,
+            completed,
+            openCards,
+            completedOnDay
+        }))
+    );
 });
 
 // Weekly review
@@ -167,20 +159,23 @@ router.get("/weekly-review", (req, res) => {
     const now = new Date();
     const weekStart = startOfWorkWeekLocal(now);
 
-    const completedThisWeek = rows.filter(r => {
-        if (!r.CompletedAt) return false;
-        return new Date(r.CompletedAt) >= weekStart;
-    }).map(r => ({ id: openId(r), title: r.Title, completedAt: r.CompletedAt, priority: r.Priority }));
+    const completedThisWeek = rows
+        .filter((r) => {
+            if (!r.CompletedAt) return false;
+            return new Date(r.CompletedAt) >= weekStart;
+        })
+        .map((r) => ({ id: openId(r), title: r.Title, completedAt: r.CompletedAt, priority: r.Priority }));
 
-    const quickWinsThisWeek = wins.map(w => ({ id: w.ID, text: w.Text, createdAt: w.CreatedAt }));
+    const quickWinsThisWeek = wins.map((w) => ({ id: w.ID, text: w.Text, createdAt: w.CreatedAt }));
 
-    const createdThisWeek = rows.filter(r => {
+    const createdThisWeek = rows.filter((r) => {
         if (!r.CreatedAt) return false;
         return new Date(r.CreatedAt) >= weekStart;
     });
 
-    const inProgress = rows.filter((r) => isDoingStatus(r.Status))
-        .map(r => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, priority: r.Priority }));
+    const inProgress = rows
+        .filter((r) => isDoingStatus(r.Status))
+        .map((r) => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, priority: r.Priority }));
 
     const agingInDoing = rows
         .filter((r) => isDoingStatus(r.Status))
@@ -199,18 +194,20 @@ router.get("/weekly-review", (req, res) => {
         .filter((x) => x.aging)
         .sort((a, b) => b.days - a.days);
 
-    const overdue = rows.filter(r => {
-        if (!r.DueDate || r.Status === "Done" || r.Status === "Archive") return false;
-        return new Date(r.DueDate) < now;
-    }).map(r => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, status: r.Status }));
+    const overdue = rows
+        .filter((r) => {
+            if (!r.DueDate || r.Status === "Done" || r.Status === "Archive") return false;
+            return new Date(r.DueDate) < now;
+        })
+        .map((r) => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, status: r.Status }));
 
     let avgDays = 0;
-    const completedWithDates = rows.filter(r => r.CompletedAt && r.CreatedAt && new Date(r.CompletedAt) >= weekStart);
+    const completedWithDates = rows.filter((r) => r.CompletedAt && r.CreatedAt && new Date(r.CompletedAt) >= weekStart);
     if (completedWithDates.length > 0) {
         const totalDays = completedWithDates.reduce((sum, r) => {
             return sum + (new Date(r.CompletedAt) - new Date(r.CreatedAt)) / (1000 * 60 * 60 * 24);
         }, 0);
-        avgDays = Math.round(totalDays / completedWithDates.length * 10) / 10;
+        avgDays = Math.round((totalDays / completedWithDates.length) * 10) / 10;
     }
 
     res.json({
@@ -233,31 +230,49 @@ router.get("/standup", (req, res) => {
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
 
-    const completedYesterday = rows.filter(r => {
-        if (!r.CompletedAt) return false;
-        const completed = new Date(r.CompletedAt);
-        const completedDate = new Date(completed.getFullYear(), completed.getMonth(), completed.getDate());
-        return completedDate.getTime() === yesterday.getTime();
-    }).map(r => ({ id: openId(r), title: r.Title, priority: r.Priority }));
+    const completedYesterday = rows
+        .filter((r) => {
+            if (!r.CompletedAt) return false;
+            const completed = new Date(r.CompletedAt);
+            const completedDate = new Date(completed.getFullYear(), completed.getMonth(), completed.getDate());
+            return completedDate.getTime() === yesterday.getTime();
+        })
+        .map((r) => ({ id: openId(r), title: r.Title, priority: r.Priority }));
 
-    const inProgress = rows.filter((r) => isDoingStatus(r.Status))
-        .map(r => ({ id: openId(r), title: r.Title, priority: r.Priority, dueDate: r.DueDate }));
+    const inProgress = rows
+        .filter((r) => isDoingStatus(r.Status))
+        .map((r) => ({ id: openId(r), title: r.Title, priority: r.Priority, dueDate: r.DueDate }));
 
-    const blockers = rows.filter(r => {
-        if (r.Status === "Done" || r.Status === "Archive") return false;
-        if (r.IsBlocker == 1) return true;
-        if (!r.DueDate) return false;
-        const parts = String(r.DueDate).split('-');
-        if (parts.length !== 3) return false;
-        const dueDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-        return dueDate < today;
-    }).map(r => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, status: r.Status, isExplicitBlocker: r.IsBlocker == 1 }));
+    const blockers = rows
+        .filter((r) => {
+            if (r.Status === "Done" || r.Status === "Archive") return false;
+            if (r.IsBlocker == 1) return true;
+            if (!r.DueDate) return false;
+            const parts = String(r.DueDate).split("-");
+            if (parts.length !== 3) return false;
+            const dueDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            return dueDate < today;
+        })
+        .map((r) => ({
+            id: openId(r),
+            title: r.Title,
+            dueDate: r.DueDate,
+            status: r.Status,
+            isExplicitBlocker: r.IsBlocker == 1
+        }));
 
     // Planned for today (starred on the board), open or already done today
     const todayStr = deskToday();
     const planned = rows
         .filter((r) => r.TodayDate === todayStr && r.Status !== "Archive")
-        .map((r) => ({ id: r.ID, title: r.Title, priority: r.Priority, status: normalizeCardStatus(r.Status), done: r.Status === "Done", slot: parseSlot(r.TodaySlot) }));
+        .map((r) => ({
+            id: r.ID,
+            title: r.Title,
+            priority: r.Priority,
+            status: normalizeCardStatus(r.Status),
+            done: r.Status === "Done",
+            slot: parseSlot(r.TodaySlot)
+        }));
 
     res.json({ yesterday: completedYesterday, today: inProgress, blockers, planned });
 });

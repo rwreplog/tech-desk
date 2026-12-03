@@ -14,7 +14,20 @@
  */
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const MONTHS = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december"
+];
 
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -59,42 +72,65 @@ const DATE_PATTERNS = [
     [String.raw`(\d{4})-(\d{1,2})-(\d{1,2})`, (m) => validDate(+m[1], +m[2] - 1, +m[3])],
     [String.raw`(\d{1,2})\/(\d{1,2})\/(\d{2,4})`, (m) => validDate(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[1] - 1, +m[2])],
     [String.raw`(\d{1,2})\/(\d{1,2})`, (m, now) => upcoming(now, +m[1] - 1, +m[2])],
-    [String.raw`([a-z]{3,9}\.?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?`, (m, now) => {
-        const mo = monthIndex(m[1]);
-        if (mo < 0) return null;
-        return m[3] ? validDate(+m[3], mo, +m[2]) : upcoming(now, mo, +m[2]);
-    }],
-    [String.raw`(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9}\.?)(?:\s+(\d{4}))?`, (m, now) => {
-        const mo = monthIndex(m[2]);
-        if (mo < 0) return null;
-        return m[3] ? validDate(+m[3], mo, +m[1]) : upcoming(now, mo, +m[1]);
-    }],
+    [
+        String.raw`([a-z]{3,9}\.?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?`,
+        (m, now) => {
+            const mo = monthIndex(m[1]);
+            if (mo < 0) return null;
+            return m[3] ? validDate(+m[3], mo, +m[2]) : upcoming(now, mo, +m[2]);
+        }
+    ],
+    [
+        String.raw`(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9}\.?)(?:\s+(\d{4}))?`,
+        (m, now) => {
+            const mo = monthIndex(m[2]);
+            if (mo < 0) return null;
+            return m[3] ? validDate(+m[3], mo, +m[1]) : upcoming(now, mo, +m[1]);
+        }
+    ],
     [String.raw`in\s+(\d{1,3})\s+(day|days|week|weeks)`, (m, now) => addDays(now, +m[1] * (m[2].startsWith("week") ? 7 : 1))],
     [String.raw`(\d{1,3})(d|w)`, (m, now) => addDays(now, +m[1] * (m[2].toLowerCase() === "w" ? 7 : 1))],
     // "next week" = next Monday; "next fri" = the Friday of next week (Mon–Sun)
     [String.raw`next\s+week`, (m, now) => nextWeekday(addDays(now, 1), 1)],
-    [String.raw`next\s+([a-z]{3,9})`, (m, now) => {
-        const idx = weekdayIndex(m[1]);
-        if (idx < 0) return null;
-        const nextMonday = nextWeekday(addDays(now, 1), 1);
-        return addDays(nextMonday, (idx + 6) % 7);
-    }],
+    [
+        String.raw`next\s+([a-z]{3,9})`,
+        (m, now) => {
+            const idx = weekdayIndex(m[1]);
+            if (idx < 0) return null;
+            const nextMonday = nextWeekday(addDays(now, 1), 1);
+            return addDays(nextMonday, (idx + 6) % 7);
+        }
+    ],
     [String.raw`(?:eow|end\s+of\s+(?:the\s+)?week)`, (m, now) => nextWeekday(now, 5)],
     [String.raw`(?:today|tod)`, (m, now) => now],
     [String.raw`(?:tomorrow|tmrw|tmr)`, (m, now) => addDays(now, 1)],
-    [String.raw`([a-z]{3,9})`, (m, now) => {
-        const idx = weekdayIndex(m[1]);
-        return idx < 0 ? null : nextWeekday(now, idx);
-    }]
+    [
+        String.raw`([a-z]{3,9})`,
+        (m, now) => {
+            const idx = weekdayIndex(m[1]);
+            return idx < 0 ? null : nextWeekday(now, idx);
+        }
+    ]
 ];
 
 const PRIORITY_WORDS = {
-    high: "High", h: "High", hi: "High", urgent: "High", "!": "High",
-    medium: "Medium", med: "Medium", m: "Medium",
-    low: "Low", l: "Low", lo: "Low"
+    high: "High",
+    h: "High",
+    hi: "High",
+    urgent: "High",
+    "!": "High",
+    medium: "Medium",
+    med: "Medium",
+    m: "Medium",
+    low: "Low",
+    l: "Low",
+    lo: "Low"
 };
 
-const squash = (s) => String(s).toLowerCase().replace(/[\s_-]+/g, "");
+const squash = (s) =>
+    String(s)
+        .toLowerCase()
+        .replace(/[\s_-]+/g, "");
 
 /**
  * @param {string} text

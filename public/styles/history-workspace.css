@@ -8,7 +8,6 @@
     background: var(--bg-primary);
 }
 
-
 .history-dash-lead {
     margin: 0;
     font-size: var(--fs-xs);
@@ -51,7 +50,10 @@
     font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
-    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .history-tab:hover {
@@ -136,7 +138,10 @@
     font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
-    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .history-source-filter:hover {
@@ -450,7 +455,9 @@
     margin-top: 1px;
     color: var(--text-muted);
     opacity: 0;
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease;
 }
 
 .history-title-cell--truncated .history-title-expand-icon {
@@ -521,7 +528,9 @@
     margin-top: 1px;
     color: var(--text-muted);
     opacity: 0;
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease;
 }
 
 .history-desc-cell-btn--truncated .history-desc-expand-icon {
@@ -609,7 +618,10 @@
     font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
-    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .history-activity-filter:hover {
@@ -651,8 +663,6 @@
     color: var(--text-muted);
     border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
 }
-
-
 
 /* Slate theme — flat history workspace surfaces */
 [data-theme="slate"] .history-table-wrap {

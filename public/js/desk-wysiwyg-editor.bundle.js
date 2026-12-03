@@ -26469,7 +26469,10 @@ function mountDeskRichEditor(opts) {
         openOnClick: false,
         autolink: true,
         defaultProtocol: "https",
-        protocols: [{ scheme: "card", optionalSlashes: true }, { scheme: "note", optionalSlashes: true }]
+        protocols: [
+          { scheme: "card", optionalSlashes: true },
+          { scheme: "note", optionalSlashes: true }
+        ]
       }),
       // Pasted / dropped images are uploaded to /note-images and stored as ![](/note-images/…)
       src_default4.configure({ inline: false, allowBase64: false }),

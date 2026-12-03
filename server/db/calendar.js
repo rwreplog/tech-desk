@@ -1,12 +1,6 @@
 /** Calendar events (incl. seeded public holidays) and team presence. */
-const { buildHolidayDefs } = require('../lib/holidays');
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet,
-    nextId
-} = require('./workbook');
+const { buildHolidayDefs } = require("../lib/holidays");
+const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
 
 function parseCalendarYmd(raw) {
     const s = String(raw || "").trim();
@@ -22,7 +16,9 @@ function parseCalendarYmd(raw) {
 }
 
 function normalizeCalendarEventType(raw) {
-    const t = String(raw || "event").trim().toLowerCase();
+    const t = String(raw || "event")
+        .trim()
+        .toLowerCase();
     if (t === "pto" || t === "event" || t === "release" || t === "holiday" || t === "other") return t;
     return "event";
 }
@@ -52,8 +48,12 @@ const calendarEventOps = {
         if (!endYmd) endYmd = startYmd;
         if (endYmd < startYmd) return { error: "invalid_range" };
         const type = normalizeCalendarEventType(eventType);
-        const person = String(personName != null ? personName : "").trim().slice(0, 120);
-        let titleStr = String(title != null ? title : "").trim().slice(0, 200);
+        const person = String(personName != null ? personName : "")
+            .trim()
+            .slice(0, 120);
+        let titleStr = String(title != null ? title : "")
+            .trim()
+            .slice(0, 200);
         if (type === "pto" && !person) return { error: "person_required" };
         if (type === "pto" && !titleStr) titleStr = `${person} — PTO`;
         if (!titleStr && type !== "pto") titleStr = "Event";
@@ -137,9 +137,7 @@ const calendarEventOps = {
             .map((e) => {
                 const startDate = parseCalendarYmd(e.StartDate) || String(e.StartDate || "").trim();
                 const endDate =
-                    parseCalendarYmd(e.EndDate) ||
-                    parseCalendarYmd(e.StartDate) ||
-                    String(e.EndDate || e.StartDate || "").trim();
+                    parseCalendarYmd(e.EndDate) || parseCalendarYmd(e.StartDate) || String(e.EndDate || e.StartDate || "").trim();
                 return { ...e, StartDate: startDate, EndDate: endDate };
             })
             .filter((e) => e.StartDate && e.EndDate);
@@ -248,8 +246,7 @@ const calendarEventOps = {
             .map(mapEventRow)
             .sort(
                 (a, b) =>
-                    a.startDate.localeCompare(b.startDate) ||
-                    a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
+                    a.startDate.localeCompare(b.startDate) || a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
             );
 
         return { outToday, returningTomorrow, holidayToday, eventsToday, upcomingPto, upcomingEvents };
@@ -262,7 +259,12 @@ const calendarEventOps = {
         const seen = new Set(
             existing
                 .filter((e) => String(e.EventType || "").toLowerCase() === "holiday")
-                .map((e) => `${String(e.Title || "").trim().toLowerCase()}|${e.StartDate}`)
+                .map(
+                    (e) =>
+                        `${String(e.Title || "")
+                            .trim()
+                            .toLowerCase()}|${e.StartDate}`
+                )
         );
         let added = 0;
         let skipped = 0;
@@ -318,11 +320,20 @@ const calendarTeamOps = {
         return this.getAll().find((r) => Number(r.ID) === n) || null;
     },
     create({ name, role, notes, birthday }) {
-        const n = String(name || "").trim().slice(0, 120);
+        const n = String(name || "")
+            .trim()
+            .slice(0, 120);
         if (!n) return { error: "name_required" };
         const wb = loadWorkbook();
         const rows = getSheet(wb, "CalendarTeam");
-        if (rows.some((r) => String(r.Name || "").trim().toLowerCase() === n.toLowerCase())) {
+        if (
+            rows.some(
+                (r) =>
+                    String(r.Name || "")
+                        .trim()
+                        .toLowerCase() === n.toLowerCase()
+            )
+        ) {
             return { error: "duplicate" };
         }
         const id = nextId(rows);
@@ -332,7 +343,9 @@ const calendarTeamOps = {
         rows.push({
             ID: id,
             Name: n,
-            Role: String(role || "").trim().slice(0, 120),
+            Role: String(role || "")
+                .trim()
+                .slice(0, 120),
             Notes: notes != null ? String(notes).slice(0, 2000) : "",
             Birthday: bday,
             SortOrder: sortOrder,
@@ -350,14 +363,27 @@ const calendarTeamOps = {
         const idx = rows.findIndex((r) => Number(r.ID) === nid);
         if (idx === -1) return null;
         if (name !== undefined) {
-            const n = String(name || "").trim().slice(0, 120);
+            const n = String(name || "")
+                .trim()
+                .slice(0, 120);
             if (!n) return { error: "name_required" };
-            if (rows.some((r, i) => i !== idx && String(r.Name || "").trim().toLowerCase() === n.toLowerCase())) {
+            if (
+                rows.some(
+                    (r, i) =>
+                        i !== idx &&
+                        String(r.Name || "")
+                            .trim()
+                            .toLowerCase() === n.toLowerCase()
+                )
+            ) {
                 return { error: "duplicate" };
             }
             rows[idx].Name = n;
         }
-        if (role !== undefined) rows[idx].Role = String(role || "").trim().slice(0, 120);
+        if (role !== undefined)
+            rows[idx].Role = String(role || "")
+                .trim()
+                .slice(0, 120);
         if (notes !== undefined) rows[idx].Notes = notes != null ? String(notes).slice(0, 2000) : "";
         if (birthday !== undefined) rows[idx].Birthday = normalizeOptionalYmd(birthday);
         setSheet(wb, "CalendarTeam", rows);

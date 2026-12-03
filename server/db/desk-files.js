@@ -1,11 +1,5 @@
 /** DeskFiles sheet (notebook). */
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet,
-    nextId
-} = require('./workbook');
+const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
 
 // --- Notebook / desk files (saved text documents in workbook, same pattern as Cards) ---
 const deskFileOps = {

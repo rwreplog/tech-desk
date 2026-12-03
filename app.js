@@ -49,8 +49,7 @@ app.listen(PORT, HOST, () => {
     scheduleRecurringCards();
     scheduleDueReminders();
     const ad = getAutoArchiveDoneDays();
-    const envOverride =
-        process.env.AUTO_ARCHIVE_DONE_DAYS !== undefined && process.env.AUTO_ARCHIVE_DONE_DAYS !== "";
+    const envOverride = process.env.AUTO_ARCHIVE_DONE_DAYS !== undefined && process.env.AUTO_ARCHIVE_DONE_DAYS !== "";
     console.log(`Kanban running at http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`);
     if (envOverride) {
         console.log(

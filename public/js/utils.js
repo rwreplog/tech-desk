@@ -3,31 +3,31 @@
  * innerHTML, and descriptions / notes are user text (a literal "<img onerror=…>" must stay text).
  */
 export function parseInlineMarkdown(text) {
-    if (!text) return '';
+    if (!text) return "";
     return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
         .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/`(.*?)`/g, '<code>$1</code>');
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.*?)\*/g, "<em>$1</em>")
+        .replace(/`(.*?)`/g, "<code>$1</code>");
 }
 
 /** Card blurbs: inline markdown + newlines → &lt;br&gt; */
 export function parseMarkdown(text) {
-    if (!text) return '';
-    return parseInlineMarkdown(text).replace(/\n/g, '<br>');
+    if (!text) return "";
+    return parseInlineMarkdown(text).replace(/\n/g, "<br>");
 }
 
 /**
  * Notebook notes / longer text: headings (#–###), bullets (-/*), task lists (- [ ] / - [x]), numbered (1.), paragraphs.
  */
 export function parseMarkdownDocument(text) {
-    if (!text) return '';
-    const lines = text.split('\n');
-    let html = '';
+    if (!text) return "";
+    const lines = text.split("\n");
+    let html = "";
     let ulOpen = false;
     let taskUlOpen = false;
     let olOpen = false;
@@ -173,7 +173,7 @@ export function diffLines(leftText, rightText) {
 
 export function parseDateLocal(dateStr) {
     if (!dateStr) return null;
-    const parts = String(dateStr).split('-');
+    const parts = String(dateStr).split("-");
     if (parts.length === 3) {
         return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
     }
@@ -214,10 +214,11 @@ export function formatTime(seconds) {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
-    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 }
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+    'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 
 /** Focusable controls in `root` that are actually visible now (looked up on each Tab, so added/hidden ones count). */
 function visibleFocusables(root) {
@@ -230,9 +231,9 @@ function visibleFocusables(root) {
 export function trapFocus(modal) {
     function onKey(e) {
         if (e.key === "Escape" && !e.defaultPrevented) {
-            const close = [...modal.querySelectorAll('.modal-close, [data-dialog-close], [id$="CloseX"], [id$="Close"], .cancel-btn')].find(
-                (b) => b.getClientRects().length > 0
-            );
+            const close = [
+                ...modal.querySelectorAll('.modal-close, [data-dialog-close], [id$="CloseX"], [id$="Close"], .cancel-btn')
+            ].find((b) => b.getClientRects().length > 0);
             if (close) {
                 e.preventDefault();
                 close.click();
@@ -316,9 +317,9 @@ export function initFocusTrapping() {
 }
 
 export function initMarkdown() {
-    document.querySelectorAll('.card p').forEach(p => {
+    document.querySelectorAll(".card p").forEach((p) => {
         const original = p.textContent;
-        if (original.includes('**') || original.includes('*') || original.includes('`') || original.includes('[')) {
+        if (original.includes("**") || original.includes("*") || original.includes("`") || original.includes("[")) {
             p.innerHTML = parseMarkdown(original);
         }
     });
@@ -589,7 +590,6 @@ export function positionFloatingMenu(el, clientX, clientY, padding = 8) {
     el.style.top = `${Math.round(top)}px`;
     el.style.visibility = prevVisibility;
 }
-
 
 /** Board columns in order: [{ key, label, kind: "todo"|"doing"|"done" }] (Settings → Board → Columns). */
 export function getBoardColumns() {

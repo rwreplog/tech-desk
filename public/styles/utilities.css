@@ -4,7 +4,9 @@
    ========================================== */
 
 /* Hidden utility class */
-.hidden { display: none !important; }
+.hidden {
+    display: none !important;
+}
 
 /* Shared empty state for workspace lists and panels */
 .workspace-empty-state {
@@ -60,7 +62,10 @@
     font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
-    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .workspace-empty-cta:hover {
@@ -106,8 +111,12 @@
 }
 
 @keyframes loading-skeleton-shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -204,8 +213,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     color: var(--accent-warning, #fbbf24);
 }
 
-
-
 /* Focus-visible polish */
 .filter-btn:focus-visible,
 .board-mode-btn:focus-visible,
@@ -245,7 +252,10 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 }
 .kbd-modal-overlay {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     background: var(--overlay-bg);
     backdrop-filter: blur(4px);
     z-index: 4000;
@@ -492,60 +502,155 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
    ========================================== */
 
 @media (max-width: 1400px) {
-    .column { min-width: 260px; max-width: 350px; }
-    .board { max-width: calc(3 * 350px + 2 * 16px + 32px); }
-    .stats-panel, .board-toolbar { max-width: calc(3 * 350px + 2 * 16px); }
-    .table-view-container { max-width: calc(3 * 350px + 2 * 16px); }
+    .column {
+        min-width: 260px;
+        max-width: 350px;
+    }
+    .board {
+        max-width: calc(3 * 350px + 2 * 16px + 32px);
+    }
+    .stats-panel,
+    .board-toolbar {
+        max-width: calc(3 * 350px + 2 * 16px);
+    }
+    .table-view-container {
+        max-width: calc(3 * 350px + 2 * 16px);
+    }
 }
 
 @media (max-width: 1100px) {
-    .board { padding: 12px; gap: 12px; max-width: none; }
-    .column { min-width: 240px; max-width: 320px; }
-    .stats-panel, .board-toolbar { max-width: calc(3 * 320px + 2 * 12px); }
-    .table-view-container { max-width: calc(3 * 320px + 2 * 12px); }
-    .navbar-left .greeting { display: none; }
-    .navbar-left .nav-divider:last-of-type { display: none; }
-    .navbar-center { max-width: 280px; }
+    .board {
+        padding: 12px;
+        gap: 12px;
+        max-width: none;
+    }
+    .column {
+        min-width: 240px;
+        max-width: 320px;
+    }
+    .stats-panel,
+    .board-toolbar {
+        max-width: calc(3 * 320px + 2 * 12px);
+    }
+    .table-view-container {
+        max-width: calc(3 * 320px + 2 * 12px);
+    }
+    .navbar-left .greeting {
+        display: none;
+    }
+    .navbar-left .nav-divider:last-of-type {
+        display: none;
+    }
+    .navbar-center {
+        max-width: 280px;
+    }
 }
 
 @media (max-width: 900px) {
-    .board { padding: 10px; gap: 10px; max-width: none; flex-wrap: wrap; }
-    .column { min-width: 220px; max-width: none; }
-    .stats-panel, .board-toolbar { max-width: none; width: calc(100% - 20px); }
-    .table-view-container { max-width: none; width: calc(100% - 20px); }
-        .stat-card { padding: 8px; }
-        .navbar-main { flex-wrap: wrap; height: auto; padding: 8px 0; gap: 8px; }
-    .navbar-center { flex: 1 1 100%; order: 3; max-width: none; }
-    
-    .navbar-left .greeting { display: none; }
-    .navbar-left .nav-divider { display: none; }
+    .board {
+        padding: 10px;
+        gap: 10px;
+        max-width: none;
+        flex-wrap: wrap;
     }
+    .column {
+        min-width: 220px;
+        max-width: none;
+    }
+    .stats-panel,
+    .board-toolbar {
+        max-width: none;
+        width: calc(100% - 20px);
+    }
+    .table-view-container {
+        max-width: none;
+        width: calc(100% - 20px);
+    }
+    .stat-card {
+        padding: 8px;
+    }
+    .navbar-main {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 8px 0;
+        gap: 8px;
+    }
+    .navbar-center {
+        flex: 1 1 100%;
+        order: 3;
+        max-width: none;
+    }
+
+    .navbar-left .greeting {
+        display: none;
+    }
+    .navbar-left .nav-divider {
+        display: none;
+    }
+}
 
 /* Note: 768px and below is handled by mobile.css */
 
 /* ---- Large screens (1600px+) ---- */
 @media (min-width: 1600px) {
-    .column { max-width: 480px; }
-    .board { gap: 20px; padding: 18px 24px; max-width: calc(3 * 480px + 2 * 20px + 48px); }
-    .stats-panel, .board-toolbar { max-width: calc(3 * 480px + 2 * 20px); }
-    .table-view-container { max-width: calc(3 * 480px + 2 * 20px); }
+    .column {
+        max-width: 480px;
+    }
+    .board {
+        gap: 20px;
+        padding: 18px 24px;
+        max-width: calc(3 * 480px + 2 * 20px + 48px);
+    }
+    .stats-panel,
+    .board-toolbar {
+        max-width: calc(3 * 480px + 2 * 20px);
+    }
+    .table-view-container {
+        max-width: calc(3 * 480px + 2 * 20px);
+    }
 }
 
 /* ---- Extra-large screens (1920px+) ---- */
 @media (min-width: 1920px) {
-    .column { max-width: 560px; min-width: 340px; }
-    .board { gap: 24px; padding: 20px 32px; max-width: calc(3 * 560px + 2 * 24px + 64px); }
-    .stats-panel, .board-toolbar { max-width: calc(3 * 560px + 2 * 24px); }
-    .table-view-container { max-width: calc(3 * 560px + 2 * 24px); }
-    .card-detail-modal { max-width: 720px; }
+    .column {
+        max-width: 560px;
+        min-width: 340px;
+    }
+    .board {
+        gap: 24px;
+        padding: 20px 32px;
+        max-width: calc(3 * 560px + 2 * 24px + 64px);
+    }
+    .stats-panel,
+    .board-toolbar {
+        max-width: calc(3 * 560px + 2 * 24px);
+    }
+    .table-view-container {
+        max-width: calc(3 * 560px + 2 * 24px);
+    }
+    .card-detail-modal {
+        max-width: 720px;
+    }
 }
 
 /* ---- Ultra-wide screens (2400px+) ---- */
 @media (min-width: 2400px) {
-    .column { max-width: 640px; min-width: 400px; }
-    .board { gap: 28px; padding: 24px 40px; max-width: calc(3 * 640px + 2 * 28px + 80px); }
-    .stats-panel, .board-toolbar { max-width: calc(3 * 640px + 2 * 28px); }
-    .table-view-container { max-width: calc(3 * 640px + 2 * 28px); }
+    .column {
+        max-width: 640px;
+        min-width: 400px;
+    }
+    .board {
+        gap: 28px;
+        padding: 24px 40px;
+        max-width: calc(3 * 640px + 2 * 28px + 80px);
+    }
+    .stats-panel,
+    .board-toolbar {
+        max-width: calc(3 * 640px + 2 * 28px);
+    }
+    .table-view-container {
+        max-width: calc(3 * 640px + 2 * 28px);
+    }
 }
 
 /* ---- Theme moments (optional ambient tint) ----

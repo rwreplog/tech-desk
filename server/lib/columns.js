@@ -18,7 +18,12 @@ const MAX_MIDDLE = 6;
 const MAX_LABEL = 24;
 
 function cleanLabel(v, fallback) {
-    return String(v ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_LABEL) || fallback;
+    return (
+        String(v ?? "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, MAX_LABEL) || fallback
+    );
 }
 
 function parseJson(raw) {
@@ -35,7 +40,11 @@ function parseColumns(rawColumns, rawLegacyLabels) {
     const legacy = parseJson(rawLegacyLabels) || {};
     let list = parseJson(rawColumns);
     if (!Array.isArray(list) || !list.length) {
-        list = [{ key: FIRST, label: legacy[FIRST] }, { key: "Doing", label: legacy.Doing }, { key: LAST, label: legacy[LAST] }];
+        list = [
+            { key: FIRST, label: legacy[FIRST] },
+            { key: "Doing", label: legacy.Doing },
+            { key: LAST, label: legacy[LAST] }
+        ];
     }
     const byKey = new Map();
     for (const c of list) {

@@ -1,4 +1,11 @@
-import { setLabelPalette, fillLabelPickers, getLabelPalette, refreshBoardCardLabels, refreshBoardCardLinks, setLinkRules } from "./labels.js";
+import {
+    setLabelPalette,
+    fillLabelPickers,
+    getLabelPalette,
+    refreshBoardCardLabels,
+    refreshBoardCardLinks,
+    setLinkRules
+} from "./labels.js";
 import { refreshColumnLabels } from "./utils.js";
 
 export let userProfile = {
@@ -128,7 +135,10 @@ function columnRowHtml(col) {
 }
 
 function escapeAttrLocal(v) {
-    return String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;");
 }
 
 function renderColumnsEditor() {
@@ -166,7 +176,9 @@ function collectColumnsFromEditor() {
 /** True when the saved column set/order differs from what the board was rendered with. */
 function columnsStructureChanged() {
     const rendered = (window.__columns || []).map((c) => c.key).join("\u241f");
-    const saved = columnsFromProfile().map((c) => c.key).join("\u241f");
+    const saved = columnsFromProfile()
+        .map((c) => c.key)
+        .join("\u241f");
     return Boolean(rendered) && rendered !== saved;
 }
 
@@ -260,10 +272,7 @@ function clampUIFontScalePctValue(pct) {
 function nearestUiFontScaleOption(pct) {
     const n = clampUIFontScalePctValue(pct);
     if (UI_FONT_SCALE_OPTIONS.includes(n)) return n;
-    return UI_FONT_SCALE_OPTIONS.filter(Boolean).reduce(
-        (best, x) => (Math.abs(x - n) < Math.abs(best - n) ? x : best),
-        100
-    );
+    return UI_FONT_SCALE_OPTIONS.filter(Boolean).reduce((best, x) => (Math.abs(x - n) < Math.abs(best - n) ? x : best), 100);
 }
 
 /** Applies desk-wide rem scale (Settings → Appearance); persists to localStorage for fast first paint next load. */
@@ -301,7 +310,7 @@ export function applyTheme(themeName) {
     const meta = document.getElementById("metaThemeColor");
     if (meta) meta.content = themeMetaColors[theme] || themeMetaColors.midnight;
 
-    document.querySelectorAll(".theme-select-option").forEach(btn => {
+    document.querySelectorAll(".theme-select-option").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.theme === theme);
     });
 }
@@ -505,9 +514,12 @@ function syncRecurringChecklistSettingsUi() {
     document.querySelectorAll(".recurring-schedule-segment-btn").forEach((btn) => {
         btn.disabled = !enabled;
     });
-    document.getElementById("recurringChecklistDays")?.querySelectorAll(".profile-day-chip").forEach((chip) => {
-        chip.disabled = !enabled || !weekly;
-    });
+    document
+        .getElementById("recurringChecklistDays")
+        ?.querySelectorAll(".profile-day-chip")
+        .forEach((chip) => {
+            chip.disabled = !enabled || !weekly;
+        });
     document.querySelectorAll(".profile-day-preset").forEach((btn) => {
         btn.disabled = !enabled || !weekly;
     });
@@ -551,11 +563,15 @@ function updateProfileForm() {
     const tzEl = document.getElementById("profileTimeZone");
     if (tzEl) {
         tzEl.value = userProfile.timeZone || "";
-        tzEl.placeholder = userProfile.effectiveTimeZone ? `Server time zone (${userProfile.effectiveTimeZone})` : "Server time zone";
+        tzEl.placeholder = userProfile.effectiveTimeZone
+            ? `Server time zone (${userProfile.effectiveTimeZone})`
+            : "Server time zone";
     }
     const tzList = document.getElementById("profileTimeZoneList");
     if (tzList && !tzList.childElementCount && typeof Intl.supportedValuesOf === "function") {
-        tzList.innerHTML = Intl.supportedValuesOf("timeZone").map((z) => `<option value="${z}"></option>`).join("");
+        tzList.innerHTML = Intl.supportedValuesOf("timeZone")
+            .map((z) => `<option value="${z}"></option>`)
+            .join("");
     }
     const regionEl = document.getElementById("profileHolidayRegion");
     if (regionEl) regionEl.value = userProfile.holidayRegion || "US";
@@ -577,7 +593,7 @@ function updateProfileForm() {
     }
 
     const savedTheme = localStorage.getItem("kanban-theme") || userProfile.theme || "midnight";
-    document.querySelectorAll(".theme-select-option").forEach(btn => {
+    document.querySelectorAll(".theme-select-option").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.theme === savedTheme);
     });
 
@@ -663,9 +679,7 @@ function updateProfileForm() {
     }
     const dayPicker = document.getElementById("recurringChecklistDays");
     if (dayPicker) {
-        const days = Array.isArray(userProfile.recurringChecklistDays)
-            ? userProfile.recurringChecklistDays
-            : [1, 2, 3, 4, 5];
+        const days = Array.isArray(userProfile.recurringChecklistDays) ? userProfile.recurringChecklistDays : [1, 2, 3, 4, 5];
         const today = new Date().getDay();
         dayPicker.querySelectorAll(".profile-day-chip[data-day]").forEach((chip) => {
             const dayNum = parseInt(chip.dataset.day, 10);
@@ -681,7 +695,6 @@ function updateProfileForm() {
 
 /** Reads the Settings form into the POST /profile payload. */
 function collectProfileFromForm() {
-
     const currentTheme = localStorage.getItem("kanban-theme") || "midnight";
     const daysEl = document.getElementById("autoArchiveDoneDays");
     let autoArchiveDoneDays = 14;
@@ -746,8 +759,7 @@ function collectProfileFromForm() {
         weeklyCsvExportMinute,
         uiFontScalePct,
         enableRecurringChecklist: document.getElementById("toggleRecurringChecklist")?.checked ?? false,
-        recurringChecklistTitle:
-            document.getElementById("recurringChecklistTitle")?.value.trim() || "Routine check-in",
+        recurringChecklistTitle: document.getElementById("recurringChecklistTitle")?.value.trim() || "Routine check-in",
         recurringChecklistSchedule:
             document.getElementById("recurringChecklistSchedule")?.value === "weekly" ? "weekly" : "daily",
         recurringChecklistDays: collectRecurringChecklistDaysFromForm(),
@@ -913,17 +925,20 @@ export function initProfile() {
         syncRecurringChecklistSettingsUi();
     });
 
-    document.getElementById("recurringChecklistDays")?.closest(".recurring-checklist-settings-panel")?.addEventListener("click", (e) => {
-        const preset = e.target.closest(".profile-day-preset");
-        if (preset && !preset.disabled) {
-            applyRecurringDayPreset(preset.dataset.days);
-            return;
-        }
-        const chip = e.target.closest(".profile-day-chip");
-        if (!chip || chip.disabled) return;
-        const pressed = chip.getAttribute("aria-pressed") === "true";
-        chip.setAttribute("aria-pressed", pressed ? "false" : "true");
-    });
+    document
+        .getElementById("recurringChecklistDays")
+        ?.closest(".recurring-checklist-settings-panel")
+        ?.addEventListener("click", (e) => {
+            const preset = e.target.closest(".profile-day-preset");
+            if (preset && !preset.disabled) {
+                applyRecurringDayPreset(preset.dataset.days);
+                return;
+            }
+            const chip = e.target.closest(".profile-day-chip");
+            if (!chip || chip.disabled) return;
+            const pressed = chip.getAttribute("aria-pressed") === "true";
+            chip.setAttribute("aria-pressed", pressed ? "false" : "true");
+        });
 
     document.getElementById("toggleRecurringChecklist")?.addEventListener("change", () => {
         syncRecurringChecklistSettingsUi();
@@ -989,7 +1004,7 @@ export function initProfile() {
     });
 
     const themeGrid = document.getElementById("themeSelectGrid");
-    themeGrid?.addEventListener("click", e => {
+    themeGrid?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-theme]");
         if (!btn) return;
         applyTheme(btn.dataset.theme);

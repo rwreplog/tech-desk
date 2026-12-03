@@ -16,9 +16,16 @@
    ========================================== */
 @media (max-width: 768px) {
     /* Hide side nav on mobile */
-    .side-nav { display: none; }
-    .app-shell { height: auto; overflow: visible; }
-    .main-content { overflow: visible; }
+    .side-nav {
+        display: none;
+    }
+    .app-shell {
+        height: auto;
+        overflow: visible;
+    }
+    .main-content {
+        overflow: visible;
+    }
 
     /* Mobile column tabs */
     .mobile-column-tabs {
@@ -31,8 +38,10 @@
         scrollbar-width: none;
         border-bottom: 1px solid var(--border-default);
     }
-    .mobile-column-tabs::-webkit-scrollbar { display: none; }
-    
+    .mobile-column-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
     .mobile-column-tab {
         flex: 1;
         min-width: 0;
@@ -70,7 +79,7 @@
         gap: 0 !important;
         overflow-x: hidden !important;
     }
-    
+
     /* When mobile-view is active, hide non-active columns */
     .board.mobile-view .column {
         display: none !important;
@@ -93,7 +102,7 @@
         min-width: 100% !important;
         max-width: 100% !important;
     }
-    
+
     /* Hide column header since tabs show the column name */
     .board.mobile-view .column-header {
         display: none;
@@ -121,7 +130,7 @@
     .card::before {
         display: none !important;
     }
-    
+
     /* Card actions hidden - use context menu (long press) instead */
     .card .card-actions {
         display: none !important;
@@ -168,7 +177,6 @@
     }
     .navbar-left .greeting,
     .navbar-left .nav-divider,
-    
     .navbar-center {
         order: 10;
         flex: 1 1 100%;
@@ -183,8 +191,10 @@
     .navbar-search.has-query input {
         padding-right: 42px;
     }
-    .search-shortcut { display: none; }
-    
+    .search-shortcut {
+        display: none;
+    }
+
     /* Secondary navbar: only the mini music player lives here now (filters moved into the board) */
     .navbar-secondary:not(:has(.music-mini-mobile-host > :not([hidden]))) {
         display: none;
@@ -199,7 +209,7 @@
     .navbar-secondary:has(.board-lens--planning) {
         overflow: visible;
     }
-        .board-lens-scroll {
+    .board-lens-scroll {
         flex-wrap: nowrap;
     }
     .board-lens--planning .board-lens-scroll {
@@ -248,7 +258,10 @@
         background: var(--bg-inset);
         color: var(--text-muted);
         cursor: pointer;
-        transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+        transition:
+            color var(--transition-fast),
+            background var(--transition-fast),
+            border-color var(--transition-fast);
     }
     .navbar-music-btn:hover {
         color: var(--accent-primary);
@@ -276,7 +289,10 @@
         background: var(--bg-inset);
         color: var(--text-muted);
         cursor: pointer;
-        transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+        transition:
+            color var(--transition-fast),
+            background var(--transition-fast),
+            border-color var(--transition-fast);
     }
     .navbar-desk-files-btn:hover {
         color: var(--accent-primary);
@@ -315,12 +331,12 @@
     .stats-content {
         padding: 10px;
     }
-        .stat-card {
+    .stat-card {
         padding: 8px 4px;
     }
-            
+
     /* Floating add button */
-            
+
     /* Hide inline add button on mobile (use FAB instead) */
     .inline-add-btn,
     .inline-secondary-btn {
@@ -358,8 +374,12 @@
         animation: slideUp 0.25s ease-out;
     }
     @keyframes slideUp {
-        from { transform: translateY(100%); }
-        to { transform: translateY(0); }
+        from {
+            transform: translateY(100%);
+        }
+        to {
+            transform: translateY(0);
+        }
     }
     .modal h3 {
         font-size: var(--fs-lg);
@@ -413,11 +433,9 @@
         order: 10;
     }
 
-    
     /* Floating buttons sit above page content but must never cover an open modal's actions. */
     /* "+" adds a board card, so it only belongs on the board view. */
-    
-    
+
     .mobile-board-tools-sheet[hidden] {
         display: none !important;
     }
@@ -504,7 +522,6 @@
         overflow: hidden;
     }
 
-    
     .workspace-toolbar-actions {
         display: none;
     }
@@ -545,7 +562,6 @@
         margin: 4px 0;
     }
 
-    
     /* Swipe feedback */
     .card.swiping-left {
         background: linear-gradient(90deg, var(--bg-elevated) 0%, var(--accent-primary-subtle) 100%) !important;
@@ -566,25 +582,23 @@
     .mobile-column-tab .tab-count {
         font-size: var(--fs-2xs);
     }
-    
+
     .navbar-brand h1 {
         font-size: var(--fs-base);
     }
     .navbar-brand .logo {
         font-size: var(--fs-md);
     }
-    
-        
+
     .filter-btn {
         padding: 5px 8px;
         font-size: var(--fs-2xs);
     }
-    
+
     .card .card-title-text {
         font-size: var(--fs-base);
     }
-    
-    }
+}
 
 /* ==========================================
    LANDSCAPE PHONES
@@ -622,7 +636,7 @@
             padding-right: max(10px, env(safe-area-inset-right)) !important;
         }
         /* Keep "+" stacked above board tools and quick capture (see the 148px rule above); only add safe-area room. */
-                .modal {
+        .modal {
             padding-bottom: max(16px, env(safe-area-inset-bottom));
         }
         .context-menu {
@@ -654,7 +668,7 @@
    ========================================== */
 @media (max-width: 768px) {
     /* Capture is hidden on the phone board (productivity.css), so "+" and board tools drop to the corner */
-        
+
     /* Filter chips scroll inside their own lane instead of running under the shortcut icons */
     .navbar-secondary-left {
         overflow-x: auto;

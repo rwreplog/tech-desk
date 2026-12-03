@@ -136,9 +136,7 @@ async function applySnooze(title, ymd) {
         return;
     }
     const data = await res.json();
-    const card =
-        snoozeTargetCard ||
-        [...document.querySelectorAll(".card")].find((c) => c.dataset.title === title);
+    const card = snoozeTargetCard || [...document.querySelectorAll(".card")].find((c) => c.dataset.title === title);
     if (card) {
         card.dataset.snoozeUntil = data.snoozeUntil || "";
         syncCardSnoozeClass(card);

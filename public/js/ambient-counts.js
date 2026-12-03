@@ -1,7 +1,5 @@
 const prefersReducedMotion = () =>
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** @type {Map<string, string>} */
 const lastCounts = new Map();

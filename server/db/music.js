@@ -1,11 +1,5 @@
 /** Music tracks and tag catalog. */
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet,
-    nextId
-} = require('./workbook');
+const { loadWorkbook, saveWorkbook, getSheet, setSheet, nextId } = require("./workbook");
 
 /** Parse YouTube watch / short / embed URLs to an 11-character video id, or null. */
 function extractYoutubeVideoId(input) {
@@ -112,9 +106,7 @@ const musicTagCatalogOps = {
         if (!want) return { error: "empty" };
         const wb = loadWorkbook();
         const rows = [...getSheet(wb, "MusicTagCatalog")];
-        const next = rows.filter(
-            (r) => normalizeMusicCatalogTagName(r.Name ?? r.name ?? r.Tag ?? r.tag).toLowerCase() !== want
-        );
+        const next = rows.filter((r) => normalizeMusicCatalogTagName(r.Name ?? r.name ?? r.Tag ?? r.tag).toLowerCase() !== want);
         if (next.length === rows.length) return { error: "not_found" };
         setSheet(wb, "MusicTagCatalog", next);
         saveWorkbook(wb);
@@ -196,11 +188,7 @@ const musicOps = {
         return { changes: 1 };
     },
     deleteMany(ids) {
-        const want = new Set(
-            (Array.isArray(ids) ? ids : [])
-                .map((x) => Number(x))
-                .filter((n) => Number.isFinite(n))
-        );
+        const want = new Set((Array.isArray(ids) ? ids : []).map((x) => Number(x)).filter((n) => Number.isFinite(n)));
         if (want.size === 0) return { changes: 0 };
         const wb = loadWorkbook();
         const rows = [...getSheet(wb, "MusicTracks")];

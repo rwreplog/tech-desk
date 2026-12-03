@@ -7,21 +7,23 @@
 .modal-overlay {
     display: none;
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0);
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0);
     z-index: 1000;
     justify-content: center;
     align-items: center;
     transition: background 0.2s ease-out;
     padding: 20px;
 }
-.modal-overlay.open { 
-    display: flex; 
+.modal-overlay.open {
+    display: flex;
     background: var(--overlay-bg);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 }
-
 
 /* Modal container (shell matches Settings: rounded, elevated) */
 .modal {
@@ -147,8 +149,14 @@
 }
 
 @keyframes modalSlideIn {
-    from { opacity: 0; transform: translateY(-12px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Modal header */
@@ -179,7 +187,9 @@
     font-size: var(--fs-lg);
     line-height: 1;
     border-radius: var(--radius-sm);
-    transition: color var(--transition-fast), background var(--transition-fast);
+    transition:
+        color var(--transition-fast),
+        background var(--transition-fast);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -344,7 +354,9 @@
     opacity: 0.5;
     font-family: inherit;
 }
-.label-chip:hover { opacity: 0.8; }
+.label-chip:hover {
+    opacity: 0.8;
+}
 /* Unselected: neutral and fully legible (no fading); selected: the label's tint */
 .label-chip:not(.selected) {
     opacity: 1;
@@ -360,14 +372,38 @@
     opacity: 1;
     box-shadow: 0 0 0 1px currentColor;
 }
-.label-chip[data-label="Frontend" i] { background: rgba(91,141,239,0.15); color: #5b8def; }
-.label-chip[data-label="Backend" i]  { background: rgba(52,199,126,0.15); color: #34c77e; }
-.label-chip[data-label="Design" i]   { background: rgba(168,85,247,0.15); color: #a855f7; }
-.label-chip[data-label="Infra" i]    { background: rgba(232,163,62,0.15); color: #e8a33e; }
-.label-chip[data-label="Testing" i]  { background: rgba(236,72,153,0.15); color: #ec4899; }
-.label-chip[data-label="Docs" i]     { background: rgba(20,184,166,0.15); color: #14b8a6; }
-.label-chip[data-label="Spike" i]    { background: rgba(249,115,22,0.15); color: #f97316; }
-.label-chip[data-label="Debt" i]     { background: rgba(224,80,80,0.15); color: #e05050; }
+.label-chip[data-label="Frontend" i] {
+    background: rgba(91, 141, 239, 0.15);
+    color: #5b8def;
+}
+.label-chip[data-label="Backend" i] {
+    background: rgba(52, 199, 126, 0.15);
+    color: #34c77e;
+}
+.label-chip[data-label="Design" i] {
+    background: rgba(168, 85, 247, 0.15);
+    color: #a855f7;
+}
+.label-chip[data-label="Infra" i] {
+    background: rgba(232, 163, 62, 0.15);
+    color: #e8a33e;
+}
+.label-chip[data-label="Testing" i] {
+    background: rgba(236, 72, 153, 0.15);
+    color: #ec4899;
+}
+.label-chip[data-label="Docs" i] {
+    background: rgba(20, 184, 166, 0.15);
+    color: #14b8a6;
+}
+.label-chip[data-label="Spike" i] {
+    background: rgba(249, 115, 22, 0.15);
+    color: #f97316;
+}
+.label-chip[data-label="Debt" i] {
+    background: rgba(224, 80, 80, 0.15);
+    color: #e05050;
+}
 
 /* Two-column form row */
 .modal-form .form-row {
@@ -495,7 +531,7 @@
     padding: 14px 20px;
     border-top: 1px solid var(--border-default);
 }
-.confirm-buttons button { 
+.confirm-buttons button {
     flex: 0 1 auto;
     min-width: 7rem;
     padding: 9px 16px;
@@ -592,7 +628,6 @@
     background: var(--bg-inset);
 }
 
-
 .eod-doing-list {
     list-style: none;
     margin: 0;
@@ -611,10 +646,6 @@
     gap: 8px;
     font-size: var(--fs-sm);
 }
-
-
-
-
 
 .review-summary {
     display: grid;
@@ -735,7 +766,9 @@
     font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease;
 }
 .weekly-exports-action-btn:hover {
     border-color: var(--accent-primary);
@@ -890,7 +923,6 @@
 
 /* Activity Sidebar */
 
-
 /* Theme Switcher */
 
 /* Break Reminder */
@@ -910,9 +942,14 @@
     border-radius: 0;
     box-shadow: var(--shadow-md);
     z-index: 1000;
-    transition: transform 0.3s ease-out, visibility 0.3s;
+    transition:
+        transform 0.3s ease-out,
+        visibility 0.3s;
 }
-.break-reminder.visible { transform: translate(-50%, 0); visibility: visible; }
+.break-reminder.visible {
+    transform: translate(-50%, 0);
+    visibility: visible;
+}
 .break-content {
     display: flex;
     align-items: center;
@@ -929,8 +966,17 @@
     flex-shrink: 0;
     color: var(--accent-primary);
 }
-.break-text strong { display: block; color: var(--text-primary); margin-bottom: 2px; font-size: var(--fs-base); }
-.break-text p { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.break-text strong {
+    display: block;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+    font-size: var(--fs-base);
+}
+.break-text p {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+}
 .break-dismiss {
     padding: 7px 14px;
     background: var(--accent-primary-fill, var(--accent-primary));
@@ -1244,7 +1290,9 @@ details.profile-card.profile-settings-section {
     cursor: pointer;
     transition: background var(--transition-fast);
 }
-.toggle-item:last-child { border-bottom: none; }
+.toggle-item:last-child {
+    border-bottom: none;
+}
 .profile-card .toggle-group .toggle-item:last-child {
     border-bottom: 1px solid var(--border-default);
 }
@@ -1267,7 +1315,7 @@ details.profile-card.profile-settings-section {
     margin: 0;
 }
 .toggle-item input[type="checkbox"]::after {
-    content: '';
+    content: "";
     position: absolute;
     top: 2px;
     left: 2px;
@@ -1371,7 +1419,9 @@ details.profile-card.profile-settings-section {
     border-radius: var(--radius-md);
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 .archive-card:last-child {
     margin-bottom: 0;
@@ -1421,7 +1471,9 @@ details.profile-card.profile-settings-section {
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: color 0.12s ease, background 0.12s ease;
+    transition:
+        color 0.12s ease,
+        background 0.12s ease;
     border-radius: var(--radius-sm);
 }
 #editModal details.edit-form-section > summary.edit-form-section-title::-webkit-details-marker {
@@ -1700,7 +1752,10 @@ details.profile-card.profile-settings-section {
     border-radius: var(--radius-sm);
     color: var(--text-primary);
     cursor: pointer;
-    transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+    transition:
+        border-color var(--transition-fast),
+        background var(--transition-fast),
+        color var(--transition-fast);
 }
 #addModal .template-btn:hover {
     border-color: var(--accent-primary);
@@ -1737,13 +1792,22 @@ details.profile-card.profile-settings-section {
 
 /* Modal scrollbar styling */
 .modal ::-webkit-scrollbar,
-.modal-form::-webkit-scrollbar { width: 4px; }
+.modal-form::-webkit-scrollbar {
+    width: 4px;
+}
 .modal ::-webkit-scrollbar-track,
-.modal-form::-webkit-scrollbar-track { background: transparent; }
+.modal-form::-webkit-scrollbar-track {
+    background: transparent;
+}
 .modal ::-webkit-scrollbar-thumb,
-.modal-form::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 2px; }
+.modal-form::-webkit-scrollbar-thumb {
+    background: var(--border-default);
+    border-radius: 2px;
+}
 .modal ::-webkit-scrollbar-thumb:hover,
-.modal-form::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+.modal-form::-webkit-scrollbar-thumb:hover {
+    background: var(--border-hover);
+}
 
 /* ==========================================
    Card Detail Modal
@@ -1764,7 +1828,6 @@ details.profile-card.profile-settings-section {
 .card-detail-modal .modal-body {
     padding: 16px 20px 20px;
 }
-
 
 /* Card label palette editor (Settings) */
 .label-palette-editor {
@@ -1890,7 +1953,9 @@ details.profile-card.profile-settings-section {
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: background 0.15s, color 0.15s;
+    transition:
+        background 0.15s,
+        color 0.15s;
 }
 .recurring-schedule-segment-btn:hover:not(:disabled) {
     color: var(--text-primary);
@@ -1931,7 +1996,9 @@ details.profile-card.profile-settings-section {
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s;
+    transition:
+        border-color 0.15s,
+        color 0.15s;
 }
 .profile-day-preset:hover:not(:disabled) {
     border-color: var(--accent-primary);
@@ -1969,7 +2036,10 @@ details.profile-card.profile-settings-section {
     background: var(--bg-surface);
     color: var(--text-secondary);
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        color 0.15s;
 }
 .profile-day-chip:hover:not(:disabled) {
     border-color: var(--border-hover);
@@ -2109,10 +2179,18 @@ details.profile-card.profile-settings-section {
 .recurring-checklist-item {
     animation: recurring-item-in 0.28s ease both;
 }
-.recurring-checklist-item:nth-child(2) { animation-delay: 0.03s; }
-.recurring-checklist-item:nth-child(3) { animation-delay: 0.06s; }
-.recurring-checklist-item:nth-child(4) { animation-delay: 0.09s; }
-.recurring-checklist-item:nth-child(5) { animation-delay: 0.12s; }
+.recurring-checklist-item:nth-child(2) {
+    animation-delay: 0.03s;
+}
+.recurring-checklist-item:nth-child(3) {
+    animation-delay: 0.06s;
+}
+.recurring-checklist-item:nth-child(4) {
+    animation-delay: 0.09s;
+}
+.recurring-checklist-item:nth-child(5) {
+    animation-delay: 0.12s;
+}
 @keyframes recurring-item-in {
     from {
         opacity: 0;
@@ -2140,7 +2218,10 @@ details.profile-card.profile-settings-section {
     border-radius: var(--radius-sm);
     background: var(--bg-surface);
     cursor: pointer;
-    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    transition:
+        border-color 0.15s,
+        background 0.15s,
+        box-shadow 0.15s;
 }
 .recurring-checklist-item-label:hover {
     border-color: var(--border-hover);
@@ -2165,7 +2246,11 @@ details.profile-card.profile-settings-section {
     border-radius: 6px;
     background: var(--bg-elevated);
     color: transparent;
-    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        color 0.15s,
+        transform 0.12s;
 }
 .recurring-checklist-check-box .icon-sm {
     width: 0.85rem;
@@ -2190,7 +2275,9 @@ details.profile-card.profile-settings-section {
     flex: 1;
     line-height: 1.45;
     font-size: var(--fs-md);
-    transition: color 0.15s, opacity 0.15s;
+    transition:
+        color 0.15s,
+        opacity 0.15s;
 }
 .recurring-checklist-item-label:has(input:checked) .recurring-checklist-item-text {
     color: var(--text-secondary);
@@ -2248,7 +2335,10 @@ details.profile-card.profile-settings-section {
     font-weight: 600;
     letter-spacing: 0;
     cursor: pointer;
-    transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    transition:
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        background var(--transition-fast);
 }
 .writing-room-trigger:hover {
     color: var(--accent-primary);
@@ -2275,7 +2365,8 @@ body.writing-room-active {
     z-index: 2000;
     align-items: center;
     justify-content: center;
-    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
     background: color-mix(in srgb, var(--bg-elevated) 97%, black);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -2452,8 +2543,12 @@ body.writing-room-active {
     color: var(--text-muted);
 }
 
-.recurring-cards-row [data-rule-action="pause"] { grid-area: pause; }
-.recurring-cards-row [data-rule-action="delete"] { grid-area: del; }
+.recurring-cards-row [data-rule-action="pause"] {
+    grid-area: pause;
+}
+.recurring-cards-row [data-rule-action="delete"] {
+    grid-area: del;
+}
 
 .recurring-cards-row.is-paused .recurring-cards-row__title {
     color: var(--text-muted);
@@ -2684,7 +2779,9 @@ body.writing-room-active {
     appearance: none;
     -webkit-appearance: none;
     padding: 9px 34px 9px 11px;
-    background: var(--bg-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b93a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;
+    background: var(--bg-surface)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b93a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        no-repeat right 11px center;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     color: var(--text-primary);
@@ -2738,8 +2835,14 @@ body.writing-room-active {
     }
 }
 @keyframes cardPanelIn {
-    from { transform: translateX(32px); opacity: 0; }
-    to { transform: none; opacity: 1; }
+    from {
+        transform: translateX(32px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
 }
 
 /* Edit card → History: a compact timeline, newest first */

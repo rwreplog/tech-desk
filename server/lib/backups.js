@@ -108,7 +108,11 @@ function restoreFromBuffer(buf) {
     const tmp = `${DATA_FILE}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, buf);
     fs.renameSync(tmp, DATA_FILE);
-    for (const [from, to] of [[NOTE_IMAGES_DIR, IMAGES_BACKUP_DIR], [IMAGES_BACKUP_DIR, NOTE_IMAGES_DIR]]) copyMissingImages(from, to);
+    for (const [from, to] of [
+        [NOTE_IMAGES_DIR, IMAGES_BACKUP_DIR],
+        [IMAGES_BACKUP_DIR, NOTE_IMAGES_DIR]
+    ])
+        copyMissingImages(from, to);
     return { savedAs };
 }
 

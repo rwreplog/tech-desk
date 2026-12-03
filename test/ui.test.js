@@ -73,7 +73,11 @@ test("cards: priority dot, short dates, hover move buttons move the card", async
     assert.ok(info.noLongDate, "cards use short dates");
     await page.hover(cardSel("Pairing session"));
     await page.click(`${cardSel("Pairing session")} .move-btn[data-direction="next"]`);
-    const kind = await waitFor(page, (s) => document.querySelector(s)?.closest(".cards")?.dataset.kind === "doing" && "doing", cardSel("Pairing session"));
+    const kind = await waitFor(
+        page,
+        (s) => document.querySelector(s)?.closest(".cards")?.dataset.kind === "doing" && "doing",
+        cardSel("Pairing session")
+    );
     assert.equal(kind, "doing");
     const { cards } = await http.get("/board-sync");
     assert.equal(cards.find((c) => c.title === "Pairing session").status, "Doing");
@@ -93,7 +97,9 @@ test("edit card opens as a right-hand panel and saves", async (t) => {
     assert.deepEqual(box, { right: 0, fullHeight: true });
     await page.$eval("#editCardTitle", (i) => (i.value = "Customer interviews (round 2)"));
     await page.click("#editForm .save-btn");
-    const title = await waitFor(page, () => [...document.querySelectorAll(".card-title-text")].map((e) => e.textContent).find((x) => x.includes("round 2")));
+    const title = await waitFor(page, () =>
+        [...document.querySelectorAll(".card-title-text")].map((e) => e.textContent).find((x) => x.includes("round 2"))
+    );
     assert.equal(title, "Customer interviews (round 2)");
     assert.deepEqual(errors, []);
     await page.close();
@@ -117,7 +123,9 @@ test("notebook: opening a note isn't an edit; typing saves; zoom defaults to 100
         await page.evaluate(() => document.querySelector('.desk-files-folder-toggle[aria-expanded="false"]')?.click());
         await sleep(100);
     }
-    await page.evaluate(() => [...document.querySelectorAll(".desk-files-list-item")].find((e) => e.textContent.includes("Meeting notes"))?.click());
+    await page.evaluate(() =>
+        [...document.querySelectorAll(".desk-files-list-item")].find((e) => e.textContent.includes("Meeting notes"))?.click()
+    );
     await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
     await sleep(600);
     assert.equal(await page.$eval("#deskFilesSaveState", (e) => e.textContent), "Saved");
@@ -126,7 +134,12 @@ test("notebook: opening a note isn't an edit; typing saves; zoom defaults to 100
     await page.keyboard.press("End");
     await page.keyboard.type(" three");
     assert.equal(await page.$eval("#deskFilesSaveState", (e) => e.textContent), "Unsaved");
-    assert.equal(await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved" && "Saved", undefined, { timeout: 6000 }), "Saved");
+    assert.equal(
+        await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved" && "Saved", undefined, {
+            timeout: 6000
+        }),
+        "Saved"
+    );
     assert.deepEqual(errors, []);
     await page.close();
 });
@@ -136,14 +149,18 @@ test("notebook: Scratchpad is a sticky above the folders; a placeholder creates 
     const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
     const first = await page.$eval("#deskFilesList", (l) => l.firstElementChild?.className || "");
     assert.match(first, /desk-files-scratchpad/);
-    const inFolders = await page.$$eval(".desk-files-folder-notes .desk-files-list-title", (ts) => ts.some((x) => x.textContent.trim() === "Scratchpad"));
+    const inFolders = await page.$$eval(".desk-files-folder-notes .desk-files-list-title", (ts) =>
+        ts.some((x) => x.textContent.trim() === "Scratchpad")
+    );
     assert.equal(inFolders, false);
     // Rename it away: the placeholder appears and creates a fresh one
     const id = await page.$eval(".desk-files-scratchpad", (e) => e.dataset.id);
     if (id) await http.post("/desk-files/update", { id: Number(id), title: "Old scratchpad", body: "" });
     await page.reload({ waitUntil: "networkidle0" });
     await page.click("[data-scratch-create]");
-    const created = await waitFor(page, () => document.querySelector(".desk-files-scratchpad[data-id]")?.textContent.includes("Scratchpad"));
+    const created = await waitFor(page, () =>
+        document.querySelector(".desk-files-scratchpad[data-id]")?.textContent.includes("Scratchpad")
+    );
     assert.ok(created);
     assert.deepEqual(errors, []);
     await page.close();
@@ -161,7 +178,10 @@ test("calendar: add form opens from Add event and from a day", async (t) => {
     await page.click(`.calendar-day[data-date="${day}"]`);
     await waitFor(page, () => document.getElementById("calendarDayDetailAddBtn")?.offsetParent);
     await page.click("#calendarDayDetailAddBtn");
-    const r = await page.evaluate(() => ({ open: !document.getElementById("calendarEventForm").hidden, start: document.getElementById("calendarStartInput").value }));
+    const r = await page.evaluate(() => ({
+        open: !document.getElementById("calendarEventForm").hidden,
+        start: document.getElementById("calendarStartInput").value
+    }));
     assert.deepEqual(r, { open: true, start: day });
     assert.deepEqual(errors, []);
     await page.close();
@@ -210,7 +230,12 @@ test("quick capture: shorthand fills in due date, priority, labels and column", 
     await page.keyboard.press("K");
     await page.keyboard.up("Shift");
     await page.keyboard.up("Control");
-    await waitFor(page, () => document.getElementById("quickCaptureDrawer")?.classList.contains("open") || document.activeElement?.id === "quickCaptureInput");
+    await waitFor(
+        page,
+        () =>
+            document.getElementById("quickCaptureDrawer")?.classList.contains("open") ||
+            document.activeElement?.id === "quickCaptureInput"
+    );
     await page.type("#quickCaptureInput", "Ship changelog tomorrow !high #backend @doing");
     const preview = await page.$$eval("#quickCapturePreview > span", (ps) => ps.map((p) => p.textContent.trim()));
     assert.equal(preview[0], "Ship changelog");
@@ -218,7 +243,10 @@ test("quick capture: shorthand fills in due date, priority, labels and column", 
     assert.deepEqual(preview.slice(2), ["High priority", "#Backend", "→ Doing"]);
     assert.equal(await page.$eval("#quickCaptureSubmitLabel", (e) => e.textContent), "Add to Doing");
     await page.click("#quickCaptureSubmit");
-    const placed = await waitFor(page, () => document.querySelector('.card[data-title="Ship changelog"]')?.closest(".cards")?.dataset.kind);
+    const placed = await waitFor(
+        page,
+        () => document.querySelector('.card[data-title="Ship changelog"]')?.closest(".cards")?.dataset.kind
+    );
     assert.equal(placed, "doing");
     const { cards } = await http.get("/board-sync?full=1");
     const row = cards.find((c) => c.title === "Ship changelog").row;
@@ -239,7 +267,10 @@ test("today: the sun plans a card, it moves up, the Today filter and Review list
     await page.click(`${cardSel("Plan me")} .today-btn`);
     const planned = await waitFor(page, (s) => document.querySelector(s)?.dataset.today === "1", cardSel("Plan me"));
     assert.ok(planned);
-    const firstUnpinned = await page.$eval('.cards[data-kind="todo"]', (c) => [...c.querySelectorAll(".card")].find((x) => x.dataset.pinned !== "1")?.dataset.title);
+    const firstUnpinned = await page.$eval(
+        '.cards[data-kind="todo"]',
+        (c) => [...c.querySelectorAll(".card")].find((x) => x.dataset.pinned !== "1")?.dataset.title
+    );
     assert.equal(firstUnpinned, "Plan me", "planned cards sort to the top (after pinned)");
     assert.ok(await page.$(`${cardSel("Plan me")} .card-today-mark`));
     await page.click('#boardToolbar .filter-btn[data-filter="planned"]');
@@ -247,9 +278,14 @@ test("today: the sun plans a card, it moves up, the Today filter and Review list
     assert.deepEqual(visible, ["Plan me"]);
     await page.click('#boardToolbar .filter-btn[data-filter="planned"]');
     const standup = await http.get("/standup");
-    assert.deepEqual(standup.planned.map((p) => p.title), ["Plan me"]);
+    assert.deepEqual(
+        standup.planned.map((p) => p.title),
+        ["Plan me"]
+    );
     await page.goto(base + "/#review/today", { waitUntil: "networkidle0" });
-    const listed = await waitFor(page, () => document.querySelector("#standupPlanned .productivity-item__text")?.textContent.trim());
+    const listed = await waitFor(page, () =>
+        document.querySelector("#standupPlanned .productivity-item__text")?.textContent.trim()
+    );
     assert.equal(listed, "Plan me");
     assert.deepEqual(errors, []);
     await page.close();
@@ -306,19 +342,32 @@ test("note links: [[ picks a card, the card lists the note, and the link opens t
     await page.click(".desk-files-tiptap");
     await page.keyboard.press("End");
     await page.keyboard.type(" see [[quarterly");
-    const option = await waitFor(page, () => !document.querySelector(".note-link-picker").hidden && document.querySelector(".note-link-option.is-active .note-link-option-title")?.textContent);
+    const option = await waitFor(
+        page,
+        () =>
+            !document.querySelector(".note-link-picker").hidden &&
+            document.querySelector(".note-link-option.is-active .note-link-option-title")?.textContent
+    );
     assert.equal(option, "Quarterly roadmap");
     await page.keyboard.press("Enter");
     const href = await page.$eval(".desk-files-tiptap a[href^='card:']", (a) => a.getAttribute("href"));
     assert.equal(href, `card:${card.card.ID}`);
-    await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved", undefined, { timeout: 6000 });
+    await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved", undefined, {
+        timeout: 6000
+    });
     const mentions = await http.get(`/card-mentions?id=${card.card.ID}`);
-    assert.deepEqual(mentions.notes.map((n) => n.title), ["Planning notes"]);
+    assert.deepEqual(
+        mentions.notes.map((n) => n.title),
+        ["Planning notes"]
+    );
     // Clicking the link opens the card's editor on the board, which lists the note
     await page.click(".desk-files-tiptap a[href^='card:']");
     await waitFor(page, () => document.getElementById("editModal").classList.contains("open"));
     assert.equal(await page.$eval("#editCardTitle", (i) => i.value), "Quarterly roadmap");
-    const linked = await waitFor(page, () => !document.getElementById("editLinkedNotes").hidden && document.querySelector(".edit-linked-note")?.textContent);
+    const linked = await waitFor(
+        page,
+        () => !document.getElementById("editLinkedNotes").hidden && document.querySelector(".edit-linked-note")?.textContent
+    );
     assert.equal(linked, "Planning notes");
     assert.deepEqual(errors, []);
     await page.close();
@@ -335,7 +384,9 @@ test("note images: the image button uploads into the note and the Markdown keeps
     await input.uploadFile(require("node:path").join(__dirname, "fixtures", "pixel.png"));
     const src = await waitFor(page, () => document.querySelector(".desk-files-tiptap img")?.getAttribute("src"));
     assert.match(src, /^\/note-images\/[a-f0-9]{64}\.png$/);
-    await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved", undefined, { timeout: 6000 });
+    await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved", undefined, {
+        timeout: 6000
+    });
     const saved = (await http.get("/desk-files")).find?.((n) => n.id === note.id) || (await http.get(`/desk-files/${note.id}`));
     assert.match(saved.body, /!\[[^\]]*\]\(\/note-images\/[a-f0-9]{64}\.png\)/);
     assert.deepEqual(errors, []);
@@ -346,10 +397,19 @@ test("calendar drag: across days opens the form; event edges and middle change i
     if (skipReason) return t.skip(skipReason);
     const now = new Date();
     const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const ev = await http.post("/calendar-events/create", { title: "Launch", eventType: "release", startDate: `${ym}-09`, endDate: `${ym}-10` });
+    const ev = await http.post("/calendar-events/create", {
+        title: "Launch",
+        eventType: "release",
+        startDate: `${ym}-09`,
+        endDate: `${ym}-10`
+    });
     const { page, errors } = await openDesk(browser, base, { hash: "calendar" });
     await waitFor(page, () => document.querySelector(`.calendar-span-bar[data-edit-id]`));
-    const center = (sel) => page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right }; });
+    const center = (sel) =>
+        page.$eval(sel, (el) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right };
+        });
     const drag = async (from, to) => {
         await page.mouse.move(from.x, from.y);
         await page.mouse.down();
@@ -360,9 +420,17 @@ test("calendar drag: across days opens the form; event edges and middle change i
     };
     // 1) Drag across the 14th–16th: the add form opens with that range
     await drag(await center(`.calendar-day[data-date="${ym}-14"]`), await center(`.calendar-day[data-date="${ym}-16"]`));
-    const form = await page.evaluate(() => ({ open: !document.getElementById("calendarEventForm").hidden, start: document.getElementById("calendarStartInput").value, end: document.getElementById("calendarEndInput").value }));
+    const form = await page.evaluate(() => ({
+        open: !document.getElementById("calendarEventForm").hidden,
+        start: document.getElementById("calendarStartInput").value,
+        end: document.getElementById("calendarEndInput").value
+    }));
     assert.deepEqual(form, { open: true, start: `${ym}-14`, end: `${ym}-16` });
-    assert.equal(await page.evaluate(() => document.getElementById("calendarDayDetailModal")?.classList.contains("open") || false), false, "a drag isn't a click");
+    assert.equal(
+        await page.evaluate(() => document.getElementById("calendarDayDetailModal")?.classList.contains("open") || false),
+        false,
+        "a drag isn't a click"
+    );
     // 2) Drag the event's end edge from the 10th to the 11th
     const bar = await center(`.calendar-span-bar[data-edit-id="${ev.id}"]`);
     const day11 = await center(`.calendar-day[data-date="${ym}-11"]`);
@@ -372,8 +440,14 @@ test("calendar drag: across days opens the form; event edges and middle change i
     // 3) Drag its middle two days later (same length)
     await waitFor(page, () => document.querySelector(".calendar-span-bar[data-edit-id]"));
     const bar2 = await center(`.calendar-span-bar[data-edit-id="${ev.id}"]`);
-    const anchor = await page.$eval(`.calendar-day[data-date="${ym}-10"]`, (el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2);
-    const target = await page.$eval(`.calendar-day[data-date="${ym}-12"]`, (el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2);
+    const anchor = await page.$eval(
+        `.calendar-day[data-date="${ym}-10"]`,
+        (el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2
+    );
+    const target = await page.$eval(
+        `.calendar-day[data-date="${ym}-12"]`,
+        (el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2
+    );
     await drag({ x: anchor, y: bar2.y }, { x: target, y: bar2.y });
     saved = (await http.get("/calendar-events")).find((e) => e.id === ev.id);
     assert.deepEqual([saved.startDate, saved.endDate], [`${ym}-11`, `${ym}-13`]);
@@ -431,7 +505,10 @@ test("no gamification: XP, achievements and confetti are gone; finishing a card 
     assert.equal((await fetch(base + "/user-stats")).status, 404);
     await http.post("/create", { title: "Finish me", status: "Doing" });
     const { page, errors } = await openDesk(browser, base);
-    const left = await page.$$eval("#achievementsBtn, #achievementsModal, #levelUpPopup, #confettiCanvas, #gamificationBarMobile, #toggleXP, #toggleBadges", (e) => e.length);
+    const left = await page.$$eval(
+        "#achievementsBtn, #achievementsModal, #levelUpPopup, #confettiCanvas, #gamificationBarMobile, #toggleXP, #toggleBadges",
+        (e) => e.length
+    );
     assert.equal(left, 0);
     await page.hover(cardSel("Finish me"));
     await page.click(`${cardSel("Finish me")} .move-btn[data-direction="next"]`);
@@ -448,7 +525,14 @@ test("Review rows open their card; the calendar ⋯ menu opens, closes on Escape
     const made = await http.post("/create", { title: "Late row", status: "To Do", priority: "Low", dueDate: "2020-01-02" });
     const { page, errors } = await openDesk(browser, base, { hash: "review/today" });
     const id = made.card.ID;
-    const meta = await waitFor(page, (i) => document.querySelector(`#standupBlockers [data-review-card="${i}"]`)?.parentElement.querySelector(".productivity-item__meta")?.textContent, id);
+    const meta = await waitFor(
+        page,
+        (i) =>
+            document
+                .querySelector(`#standupBlockers [data-review-card="${i}"]`)
+                ?.parentElement.querySelector(".productivity-item__meta")?.textContent,
+        id
+    );
     assert.equal(meta, "Due Jan 2", "a plain date is shown as that local day");
     await page.evaluate((i) => document.querySelector(`#standupBlockers [data-review-card="${i}"]`).click(), id);
     assert.ok(await waitFor(page, () => document.getElementById("editModal").classList.contains("open")));
@@ -483,7 +567,12 @@ test("notebook: folders start open and closed ones are remembered; no note open 
     const recent = await page.$$eval("#deskFilesRecent .desk-files-recent-item", (b) => b.length);
     assert.ok(recent >= 1 && recent <= 5);
     await page.click("#deskFilesRecent .desk-files-recent-item");
-    assert.ok(await waitFor(page, () => !document.getElementById("deskFilesTitleInput").disabled && document.getElementById("deskFilesTitleInput").value));
+    assert.ok(
+        await waitFor(
+            page,
+            () => !document.getElementById("deskFilesTitleInput").disabled && document.getElementById("deskFilesTitleInput").value
+        )
+    );
     assert.deepEqual(errors, []);
     await page.close();
 });
@@ -492,7 +581,8 @@ test("music: one Play/Pause button, and Up next lists the following tracks", asy
     if (skipReason) return t.skip(skipReason);
     const before = await http.get("/profile");
     await http.post("/profile", { ...before, enableMusic: true });
-    for (const n of [1, 2]) await http.post("/music/create", { url: `https://www.youtube.com/watch?v=abcdefghi0${n}`, title: `Track ${n}` });
+    for (const n of [1, 2])
+        await http.post("/music/create", { url: `https://www.youtube.com/watch?v=abcdefghi0${n}`, title: `Track ${n}` });
     const { page, errors } = await openDesk(browser, base, { hash: "music" });
     await waitFor(page, () => document.querySelector("#musicQueueNext button"));
     assert.equal(await page.$$eval("#musicPlayerHero .music-hero-btn--primary", (b) => b.length), 1);
@@ -514,7 +604,9 @@ test("card hover buttons stay inside the card and don't overlap, even on a title
         const top = [...c.querySelectorAll(".minimize-btn, .today-btn, .focus-timer-btn")].map(box);
         const move = box(c.querySelector(".card-move-btns"));
         return {
-            inside: [...top, move].every((b) => b.top >= card.top && b.bottom <= card.bottom && b.left >= card.left && b.right <= card.right),
+            inside: [...top, move].every(
+                (b) => b.top >= card.top && b.bottom <= card.bottom && b.left >= card.left && b.right <= card.right
+            ),
             apart: top.length === 3 && top.every((b) => b.bottom <= move.top)
         };
     });
@@ -530,12 +622,22 @@ test("day plan: drag a planned card onto the timeline, move it with the keyboard
     await http.post("/today", { id: card.ID, today: true });
     const slot = async () => (await http.get("/day-plan")).cards.find((c) => c.id === card.ID)?.slot;
     const { page, errors } = await openDesk(browser, base, { hash: "review/today" });
-    await waitFor(page, (id) => document.querySelector(`[data-plan-schedule="${id}"]`) && document.getElementById("dayPlanTrack"), card.ID);
+    await waitFor(
+        page,
+        (id) => document.querySelector(`[data-plan-schedule="${id}"]`) && document.getElementById("dayPlanTrack"),
+        card.ID
+    );
     const at = await page.evaluate((id) => {
         const row = document.querySelector(`[data-plan-schedule="${id}"]`).closest("li").getBoundingClientRect();
         const track = document.getElementById("dayPlanTrack").getBoundingClientRect();
         // The timeline is beside the lists; aim 2 hours below its start
-        return { x: row.left + 60, y: row.top + row.height / 2, tx: track.left + 80, ty: track.top + 122, beside: track.left > row.right };
+        return {
+            x: row.left + 60,
+            y: row.top + row.height / 2,
+            tx: track.left + 80,
+            ty: track.top + 122,
+            beside: track.left > row.right
+        };
     }, card.ID);
     assert.ok(at.beside, "the timeline should sit beside the lists");
     await page.mouse.move(at.x, at.y);
@@ -549,7 +651,11 @@ test("day plan: drag a planned card onto the timeline, move it with the keyboard
 
     await page.focus(`[data-plan-card="${card.ID}"]`);
     await page.keyboard.press("ArrowDown");
-    await waitFor(page, (id) => document.activeElement?.dataset.planCard === String(id) && /10:15/.test(document.activeElement.textContent), card.ID);
+    await waitFor(
+        page,
+        (id) => document.activeElement?.dataset.planCard === String(id) && /10:15/.test(document.activeElement.textContent),
+        card.ID
+    );
     assert.equal((await slot()).start, 615);
     await page.keyboard.press("Delete");
     await waitFor(page, (id) => !document.querySelector(`[data-plan-card="${id}"]`), card.ID);
@@ -561,7 +667,10 @@ test("day plan: drag a planned card onto the timeline, move it with the keyboard
 test("notes: Make cards turns lines into linked cards; links to finished cards are struck through without editing the note", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const http = api(base);
-    const note = await http.post("/desk-files/create", { title: "Make cards note", body: "## Actions\n\n- Send the deck\n- Check https://ci.example.com today\n- [x] Already done" });
+    const note = await http.post("/desk-files/create", {
+        title: "Make cards note",
+        body: "## Actions\n\n- Send the deck\n- Check https://ci.example.com today\n- [x] Already done"
+    });
     const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
     const open = (p) => p.evaluate(async (id) => (await import("/js/desk-files.js")).openDeskFileById(id), note.id);
     await open(page);
@@ -586,7 +695,13 @@ test("notes: Make cards turns lines into linked cards; links to finished cards a
 
     await http.post("/move", { id: deck, title: "Send the deck", newStatus: "Done" });
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-    const struck = await waitFor(page, (id) => getComputedStyle(document.querySelector(`.desk-files-tiptap a[href="card:${id}"]`)).textDecorationLine === "line-through", deck);
+    const struck = await waitFor(
+        page,
+        (id) =>
+            getComputedStyle(document.querySelector(`.desk-files-tiptap a[href="card:${id}"]`)).textDecorationLine ===
+            "line-through",
+        deck
+    );
     assert.ok(struck);
     assert.equal(await page.$eval("#deskFilesSaveState", (e) => e.textContent), "Saved");
     assert.equal((await http.get(`/desk-files/${note.id}`)).updatedAt, updatedAt);
