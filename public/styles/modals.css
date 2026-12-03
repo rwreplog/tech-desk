@@ -767,7 +767,7 @@
 }
 .weekly-exports-action-btn:hover {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 .weekly-exports-action-link {
     font-size: var(--fs-xs);
@@ -822,7 +822,7 @@
 }
 .weekly-exports-pager-btn:hover:not(:disabled) {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 .weekly-exports-pager-btn:disabled {
     opacity: 0.4;
@@ -862,7 +862,7 @@
     gap: 5px;
     font-size: var(--fs-sm);
     font-weight: 600;
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     text-decoration: none;
 }
 .weekly-exports-download-link:hover {

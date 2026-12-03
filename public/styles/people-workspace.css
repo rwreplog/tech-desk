@@ -124,7 +124,7 @@
 }
 
 .people-card-btn:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
 }
 

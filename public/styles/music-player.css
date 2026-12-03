@@ -409,7 +409,7 @@
 
 .music-hero-btn:hover:not(:disabled) {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-inset));
 }
 
@@ -756,7 +756,7 @@
 
 .music-lib-tag-chip:hover {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .music-lib-tag-chip.is-active {
@@ -799,11 +799,11 @@
 
 .music-library-edit-toggle:hover {
     border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .music-library-edit-toggle[aria-pressed="true"] {
     border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-default));
     background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-inset));
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }

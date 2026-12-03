@@ -79,5 +79,5 @@
 }
 .edit-linked-note:hover {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }

@@ -57,7 +57,7 @@ const VIEWS = [
     ["help", "", async (p) => p.keyboard.press("?")]
 ];
 
-for (const theme of ["midnight", "dawn"]) {
+for (const theme of ["midnight", "slate", "dawn", "evergreen", "ember"]) {
     test(`axe: no WCAG A/AA violations (${theme})`, async (t) => {
         if (skipReason) return t.skip(skipReason);
         const problems = [];

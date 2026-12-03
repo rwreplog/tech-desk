@@ -348,7 +348,7 @@
 }
 
 .music-mini-btn:hover:not(:disabled) {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-inset));
 }
 

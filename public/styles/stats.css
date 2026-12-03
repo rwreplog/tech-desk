@@ -276,11 +276,11 @@
 }
 
 .burndown-legend-item--open .burndown-legend-swatch {
-    background: var(--accent-primary-fill, var(--accent-primary));
+    background: var(--column-todo);
 }
 
 .burndown-legend-item--done .burndown-legend-swatch {
-    background: var(--accent-success);
+    background: var(--column-done);
 }
 
 .burndown-chart {
@@ -433,11 +433,11 @@
 }
 
 .burndown-bar--open {
-    background: color-mix(in srgb, var(--accent-primary) 82%, transparent);
+    background: color-mix(in srgb, var(--column-todo) 82%, transparent);
 }
 
 .burndown-bar--done {
-    background: color-mix(in srgb, var(--accent-success) 78%, transparent);
+    background: color-mix(in srgb, var(--column-done) 78%, transparent);
 }
 
 .burndown-day-label {

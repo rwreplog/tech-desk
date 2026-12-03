@@ -71,7 +71,7 @@
 }
 
 .backup-list a {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     word-break: break-all;
 }
 

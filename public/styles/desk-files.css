@@ -301,7 +301,7 @@
 
 .desk-files-folder-dd-lead {
     display: flex;
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     flex-shrink: 0;
     opacity: 0.9;
 }
@@ -1158,7 +1158,7 @@
 .desk-files-rich-tool.is-active {
     background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-inset));
     border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .desk-files-rich-tool:focus-visible {

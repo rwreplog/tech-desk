@@ -54,7 +54,7 @@
         background var(--transition-fast);
 }
 .writing-room-trigger:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     border-color: var(--accent-primary);
     background: var(--accent-primary-subtle);
 }

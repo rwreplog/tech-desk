@@ -102,7 +102,7 @@
     padding: 0.2rem 0;
     border: none;
     background: none;
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     font-size: var(--fs-xs);
     font-weight: 600;
     font-family: inherit;
@@ -158,7 +158,7 @@
     border-radius: var(--radius-sm);
     border: 1px solid color-mix(in srgb, var(--accent-primary) 45%, var(--border-default));
     background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-inset));
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     font-size: var(--fs-sm);
     font-weight: 600;
     font-family: inherit;
@@ -515,7 +515,7 @@ tr.music-library-track-row:last-child .music-lib-td {
 }
 
 .music-player-track-tags:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
 }
 
@@ -534,7 +534,7 @@ tr.music-library-track-row:last-child .music-lib-td {
 }
 
 .music-library-drag-handle:not(.music-library-drag-handle--off):hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
 }
 
@@ -605,7 +605,7 @@ tr.music-library-track-row:last-child .music-lib-td {
 }
 
 .music-library-table .music-player-track-btn--thumb:hover .music-player-queue-next-title {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .music-library-table .music-player-track-btn--thumb.is-active {
@@ -713,7 +713,7 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
     align-items: center;
     justify-content: center;
     visibility: hidden;
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     margin-top: 0.12em;
 }
 

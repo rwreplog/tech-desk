@@ -232,7 +232,7 @@ body.new-menu-open {
     }
 
     .mobile-tab-bar__item.is-active {
-        color: var(--accent-primary);
+        color: var(--accent-primary-text);
     }
 
     /* Content and anything pinned to the bottom clear the tab bar */

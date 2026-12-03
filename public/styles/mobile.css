@@ -59,7 +59,7 @@
         transition: all 0.15s;
     }
     .mobile-column-tab.active {
-        color: var(--accent-primary);
+        color: var(--accent-primary-text);
         border-bottom-color: var(--accent-primary);
         background: transparent;
     }
@@ -264,7 +264,7 @@
             border-color var(--transition-fast);
     }
     .navbar-music-btn:hover {
-        color: var(--accent-primary);
+        color: var(--accent-primary-text);
         border-color: var(--accent-primary);
         background: var(--accent-primary-subtle);
     }
@@ -295,7 +295,7 @@
             border-color var(--transition-fast);
     }
     .navbar-desk-files-btn:hover {
-        color: var(--accent-primary);
+        color: var(--accent-primary-text);
         border-color: var(--accent-primary);
         background: var(--accent-primary-subtle);
     }
@@ -511,7 +511,7 @@
     .mobile-board-tools-item:active {
         background: var(--accent-primary-subtle);
         border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
-        color: var(--accent-primary);
+        color: var(--accent-primary-text);
     }
 
     body.mobile-board-tools-open {
