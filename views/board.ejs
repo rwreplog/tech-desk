@@ -2,7 +2,8 @@
 <html lang="en">
 <script nonce="<%= locals.cspNonce %>">
 (function(){
-var t=localStorage.getItem('kanban-theme');if(t)document.documentElement.setAttribute('data-theme',t);
+var t=localStorage.getItem('kanban-theme'),a=localStorage.getItem('kanban-theme-auto');if(a)localStorage.setItem('kanban-theme',t=matchMedia('(prefers-color-scheme: dark)').matches?a:'dawn');if(t)document.documentElement.setAttribute('data-theme',t);
+if(localStorage.getItem('kanban-card-size')==='compact')document.documentElement.setAttribute('data-compact-cards','');
 var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if(!isNaN(p)&&p>=85&&p<=160)document.documentElement.style.setProperty('--ui-font-scale',String(p/100));else document.documentElement.setAttribute('data-ui-scale','auto');
 })();
 </script>

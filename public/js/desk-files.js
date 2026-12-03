@@ -1,6 +1,7 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
 import { showToast, showToastWithAction, workspaceEmptyStateHtml, listLoadingSkeletonHtml } from "./ui.js";
 import { askText } from "./ask-dialog.js";
+import { initDropMenu } from "./drop-menu.js";
 import { initNoteFolders, isFolderListBusy } from "./note-folders.js";
 import { attachNoteLinkPicker, parseInternalHref } from "./note-links.js";
 import { attachCardDoneMarks, makeCardsFromSelection } from "./note-cards.js";
@@ -761,7 +762,7 @@ function syncEditorEnabled() {
         if (b) b.disabled = !on;
     }
     if (deleteBtn) deleteBtn.disabled = !on;
-    document.querySelectorAll(".desk-files-insert-btn").forEach((b) => {
+    document.querySelectorAll(".desk-files-insert-btn, #deskFilesInsertMenuBtn").forEach((b) => {
         b.disabled = !on;
     });
     document.querySelectorAll("#deskFilesRichToolbar .desk-files-rich-tool").forEach((b) => {
@@ -1467,6 +1468,8 @@ export function initDeskFiles() {
     document.getElementById("deskFilesZoomValue")?.addEventListener("click", () => applyDeskEditorZoom(100));
     // Toolbar: Insert image (file picker); paste and drop are handled in note-images.js
     const imageInput = document.getElementById("deskFilesImageInput");
+    const insertMenuBtn = document.getElementById("deskFilesInsertMenuBtn");
+    if (insertMenuBtn) initDropMenu(insertMenuBtn, document.getElementById("deskFilesInsertMenu"));
     document.getElementById("deskFilesImageBtn")?.addEventListener("click", () => imageInput?.click());
     imageInput?.addEventListener("change", async () => {
         const editor = richEditorHandle?.getEditor?.();

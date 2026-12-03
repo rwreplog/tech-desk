@@ -62,7 +62,7 @@
                     <span class="desk-files-busy-label">Loading note…</span>
                 </div>
             </div>
-            <div class="desk-files-editor-frame" id="deskFilesEditorFrame">
+            <div class="desk-files-editor-frame" id="deskFilesEditorFrame" data-menu-bounds>
                 <div class="desk-files-editor-empty" id="deskFilesEditorEmpty" hidden>
                     <div class="desk-files-recent-wrap" id="deskFilesRecentWrap">
                         <h3 class="desk-files-editor-empty-title" aria-level="2">Recent notes</h3>
@@ -98,11 +98,14 @@
                             </select>
                         </label>
                     </div>
-                    <div class="desk-files-body-insert-bar" role="toolbar" aria-label="Insert into note">
-                        <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="✅" title="Insert ✅" aria-label="Insert check mark"><i data-lucide="circle-check" class="icon-sm" aria-hidden="true"></i></button>
-                        <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="⚠️" title="Insert ⚠️" aria-label="Insert warning sign"><i data-lucide="triangle-alert" class="icon-sm" aria-hidden="true"></i></button>
-                        <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" disabled data-desk-insert="📌" title="Insert 📌" aria-label="Insert pin"><i data-lucide="pin" class="icon-sm" aria-hidden="true"></i></button>
-                        <button type="button" class="desk-files-insert-btn desk-files-insert-btn--icon" id="deskFilesImageBtn" disabled title="Insert image (or paste / drop one into the note)" aria-label="Insert image"><i data-lucide="image-plus" class="icon-sm" aria-hidden="true"></i></button>
+                    <div class="drop-menu desk-files-insert-menu">
+                        <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" id="deskFilesInsertMenuBtn" disabled aria-expanded="false" aria-controls="deskFilesInsertMenu" title="Insert an image or symbol" aria-label="Insert"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i> <span>Insert</span></button>
+                        <div class="drop-menu-panel" id="deskFilesInsertMenu" role="group" aria-label="Insert into note">
+                            <button type="button" class="desk-files-insert-btn" id="deskFilesImageBtn" disabled title="Insert image (or paste / drop one into the note)" aria-label="Image"><i data-lucide="image-plus" class="icon-sm" aria-hidden="true"></i> <span>Image</span></button>
+                            <button type="button" class="desk-files-insert-btn" disabled data-desk-insert="✅" title="Insert ✅" aria-label="Check mark"><i data-lucide="circle-check" class="icon-sm" aria-hidden="true"></i> <span>Check mark</span></button>
+                            <button type="button" class="desk-files-insert-btn" disabled data-desk-insert="⚠️" title="Insert ⚠️" aria-label="Warning sign"><i data-lucide="triangle-alert" class="icon-sm" aria-hidden="true"></i> <span>Warning sign</span></button>
+                            <button type="button" class="desk-files-insert-btn" disabled data-desk-insert="📌" title="Insert 📌" aria-label="Pin"><i data-lucide="pin" class="icon-sm" aria-hidden="true"></i> <span>Pin</span></button>
+                        </div>
                         <input type="file" id="deskFilesImageInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
                     </div>
                     </div><!-- /.desk-files-body-toolbars -->

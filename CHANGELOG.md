@@ -2,6 +2,21 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.10.0 — 2026-12-03
+
+### Added
+
+- Match my computer (Settings → General → Appearance): Dawn when your computer is light, and the dark theme you choose when it's dark.
+- Compact cards, chosen per device in the same place, to fit more on a laptop.
+
+### Changed
+
+- Board filters that don't fit move into a More menu, the ones with no cards first. The counts have the color of what they count.
+- Board columns have a thin line in their color along the top.
+- Review → This week: the numbers and section icons are colored, and empty sections are one line each.
+- The board's "done this week" is now amber and its average days purple, so they match Review.
+- The notebook's image and symbol buttons are in an Insert menu, so the toolbar fits on one row.
+
 ## 3.9.1 — 2026-12-03
 
 ### Changed

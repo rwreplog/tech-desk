@@ -45,6 +45,16 @@
     }
 }
 /* The column's state colour lives on its header icon, not on borders */
+/* A thin line in the column's color along its top */
+.board .column[data-kind="todo"] {
+    border-top: 2px solid color-mix(in srgb, var(--column-todo) 65%, transparent);
+}
+.board .column[data-kind="doing"] {
+    border-top: 2px solid color-mix(in srgb, var(--column-doing) 65%, transparent);
+}
+.board .column[data-kind="done"] {
+    border-top: 2px solid color-mix(in srgb, var(--column-done) 65%, transparent);
+}
 .column[data-kind="todo"] .column-header h2 > .lucide {
     color: var(--column-todo);
 }
