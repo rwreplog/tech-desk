@@ -91,7 +91,7 @@ router.get("/", async (req, res) => {
 });
 
 router.post("/move", (req, res) => {
-    const { title, newStatus } = req.body;
+    const { newStatus } = req.body;
     if (!isValidStatus(newStatus)) {
         return res.status(400).json({ error: "Unknown column" });
     }
@@ -299,7 +299,7 @@ router.post("/update", (req, res) => {
 });
 
 router.post("/subtask", (req, res) => {
-    const { title, subtaskIndex, completed } = req.body;
+    const { subtaskIndex, completed } = req.body;
 
     const row = findCard(req.body);
     if (!row || !row.Subtasks) {
@@ -401,7 +401,7 @@ router.get("/archive-cards", (req, res) => {
 
 // Restore from archive
 router.post("/restore", (req, res) => {
-    const { title, targetStatus } = req.body;
+    const { targetStatus } = req.body;
     const row = findCard(req.body);
     if (!row) return res.status(404).json({ error: "Card not found" });
 
@@ -440,7 +440,7 @@ router.post("/today", (req, res) => {
 
 // Pin toggle
 router.post("/pin", (req, res) => {
-    const { title, pinned } = req.body;
+    const { pinned } = req.body;
 
     const row = findCard(req.body);
     if (!row) {
@@ -453,7 +453,7 @@ router.post("/pin", (req, res) => {
 
 // Blocker toggle
 router.post("/blocker", (req, res) => {
-    const { title, isBlocker } = req.body;
+    const { isBlocker } = req.body;
 
     const row = findCard(req.body);
     if (!row) {
@@ -467,7 +467,7 @@ router.post("/blocker", (req, res) => {
 
 // Parked toggle — pauses "days in column" aging while parked (accumulates excluded ms in ParkedMsAccum).
 router.post("/parked", (req, res) => {
-    const { title, isParked: wantParkedRaw } = req.body;
+    const { isParked: wantParkedRaw } = req.body;
 
     const row = findCard(req.body);
     if (!row) {

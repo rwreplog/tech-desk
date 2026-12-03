@@ -4,13 +4,12 @@ import { rerenderCardInPlace, animateCardMove } from './card-dom.js';
 import { renderCardHistory } from './card-history.js';
 import { loadStats, updateCardCounts } from './stats.js';
 import { recordCardDeleteUndo } from './destructive-undo.js';
-import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from './utils.js';
-import { buildCardLabelsHtml, buildCardSignalsBlockHtml, buildCardLinksHtml, cardLinksForForm, collectCardLinkUrls, cardHasNotes, syncCardStatusBadges } from './labels.js';
-import { openSnoozeModal, isSnoozeActiveOnClient, syncCardSnoozeClass, refreshSnoozedBanner, updateColumnHeaderCounts } from './snooze.js';
+import { setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from './utils.js';
+import { cardLinksForForm, collectCardLinkUrls, syncCardStatusBadges } from './labels.js';
+import { openSnoozeModal, syncCardSnoozeClass, refreshSnoozedBanner, updateColumnHeaderCounts } from './snooze.js';
 import { ensureBoardPrimaryView } from './desk-files.js';
-import { syncCardDomAfterStatusChange, CARD_DRAG_HANDLE_HTML, finalizeCardMove } from './board-card-sync.js';
-import { buildSubtaskRingHtml, syncSubtaskRingOnCard, parseSubtaskCounts, setSubtaskDoneInDataset } from './card-ui.js';
-import { buildSubtasksBlockHtml, parseSubtaskListFromStored } from './subtasks-inline.js';
+import { syncCardDomAfterStatusChange, finalizeCardMove } from './board-card-sync.js';
+import { syncSubtaskRingOnCard, setSubtaskDoneInDataset } from './card-ui.js';
 import { isDoingStatus } from './utils.js';
 
 function applyCardUpdate(card, updateData, result) {

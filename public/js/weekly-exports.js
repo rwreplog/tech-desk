@@ -4,9 +4,7 @@ import { tableLoadingSkeletonHtml } from './ui.js';
 const FILE_PAGE_SIZE = 8;
 const ROW_PAGE_SIZE = 25;
 
-let previewFilename = null;
 let filesPage = 1;
-let rowsPage = 1;
 
 function formatBytes(n) {
     const b = Number(n);
@@ -102,9 +100,6 @@ async function loadPreview(filename, page) {
     const rowsPager = document.getElementById('weeklyExportsRowsPager');
     const dl = document.getElementById('weeklyExportsDownloadLink');
     if (!wrap || !thead || !tbody) return;
-
-    previewFilename = filename;
-    rowsPage = page;
     wrap.hidden = false;
     nameEl.textContent = filename;
     dl.href = `/api/weekly-exports/download?file=${encodeURIComponent(filename)}`;
@@ -160,9 +155,7 @@ export async function loadWeeklyExportsList() {
 }
 
 export function clearWeeklyReviewPreview() {
-    previewFilename = null;
     filesPage = 1;
-    rowsPage = 1;
     const wrap = document.getElementById('weeklyExportsPreviewWrap');
     if (wrap) wrap.hidden = true;
 }

@@ -132,7 +132,7 @@ function compactMusicSortOrder(rows) {
 const musicOps = {
     getAll() {
         const wb = loadWorkbook();
-        let rows = [...getSheet(wb, "MusicTracks")];
+        const rows = [...getSheet(wb, "MusicTracks")];
         let changed = false;
         for (const r of rows) {
             if (r.Tags == null && r.tags == null) {

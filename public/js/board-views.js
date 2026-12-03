@@ -1,6 +1,6 @@
 import { ensureBoardPrimaryView } from "./desk-files.js";
 import { userProfile } from "./profile.js";
-import { setBoardFilter, getActiveFilter, FILTER_SYNC_EVENT } from "./stats.js";
+import { getActiveFilter, FILTER_SYNC_EVENT } from "./stats.js";
 import { syncSnoozedToggleLabel } from "./snooze.js";
 
 const LS_BOARD_MODE = "kanban-board-mode";

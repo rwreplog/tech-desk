@@ -477,12 +477,6 @@ function collectRecurringChecklistItemsForSave() {
     return Array.isArray(userProfile.recurringChecklistItems) ? userProfile.recurringChecklistItems : [];
 }
 
-function collectRecurringChecklistItemsLive() {
-    const fromEditor = collectRecurringChecklistFromEditor();
-    if (fromEditor.length > 0) return fromEditor;
-    return Array.isArray(userProfile.recurringChecklistItems) ? userProfile.recurringChecklistItems : [];
-}
-
 function collectRecurringChecklistDaysFromForm() {
     const picker = document.getElementById("recurringChecklistDays");
     if (!picker) return [1, 2, 3, 4, 5];

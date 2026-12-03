@@ -453,7 +453,7 @@ async function saveMusicTagsFromModal() {
 function toggleMusicTagFromCatalogPick(tag) {
     const inp = document.getElementById("musicTagsModalInput");
     if (!(inp instanceof HTMLInputElement) || !tag) return;
-    let list = tagsFromNormalizedString(normalizeMusicTagsString(inp.value));
+    const list = tagsFromNormalizedString(normalizeMusicTagsString(inp.value));
     const idx = list.findIndex((t) => t.toLowerCase() === tag.toLowerCase());
     if (idx >= 0) list.splice(idx, 1);
     else list.push(tag);

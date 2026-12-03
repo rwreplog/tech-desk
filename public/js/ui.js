@@ -1,7 +1,7 @@
 const MAX_TOASTS = 4;
 
 function getToastContainer() {
-    let container = document.getElementById("toastContainer");
+    const container = document.getElementById("toastContainer");
     if (!container) return null;
 
     if (!container.querySelector(".toast-dismiss-all")) {

@@ -6,7 +6,7 @@ import { bumpCountIfChanged } from "./ambient-counts.js";
 import { isDoingStatus, formatDisplayDate } from "./utils.js";
 
 let activeFilter = null;
-let cardCountCallbacks = [];
+const cardCountCallbacks = [];
 let activityHeatmapDetailData = {};
 let activityHeatmapCounts = {};
 
@@ -222,7 +222,6 @@ function showActivityHeatmapPopover(popover, cellEl, key) {
     const completions = detail.completions || [];
     const wins = detail.wins || [];
     const aggregateCount = activityHeatmapCounts[key] || 0;
-    const total = completions.length + wins.length || aggregateCount;
     const dateLabel = new Date(`${key}T12:00:00`).toLocaleDateString(undefined, {
         weekday: "short",
         month: "short",
@@ -471,7 +470,7 @@ export function applyFilters() {
         const labels = (card.dataset.labels || "").toLowerCase();
         const column = card.closest(".column").dataset.column;
 
-        let matchesSearch =
+        const matchesSearch =
             !query ||
             title.includes(query) ||
             description.includes(query) ||
@@ -757,7 +756,7 @@ export function initStats() {
         if (!tbody) return;
 
         const cards = Array.from(document.querySelectorAll(".card"));
-        let rows = cards.map(card => ({
+        const rows = cards.map(card => ({
             id: card.dataset.id || "",
             title: card.dataset.title || "",
             status: card.closest(".column")?.dataset.column || "",

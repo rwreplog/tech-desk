@@ -27,7 +27,6 @@ function shortDue(ymd) {
 
 /** Shows what the shorthand understood, and names the column on the button. */
 function syncQuickCaptureSubmitState() {
-    const input = document.getElementById("quickCaptureInput");
     const submit = document.getElementById("quickCaptureSubmit");
     const preview = document.getElementById("quickCapturePreview");
     const label = document.getElementById("quickCaptureSubmitLabel");
@@ -418,7 +417,6 @@ export function initDeskProductivity() {
 
     document.getElementById("quickCaptureForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const input = document.getElementById("quickCaptureInput");
         const submit = document.getElementById("quickCaptureSubmit");
         const parsed = parseQuickCaptureInput();
         if (!parsed.title) return;

@@ -7,7 +7,6 @@ let people = [];
 /** @type {Set<string>} */
 let outTodayNames = new Set();
 /** @type {number|null} */
-let editingId = null;
 
 function personColor(name) {
     const s = String(name || "");
@@ -95,7 +94,6 @@ function renderGrid() {
 }
 
 function openEditor(person) {
-    editingId = person?.id ?? null;
     const modal = document.getElementById("peopleEditModal");
     const title = document.getElementById("peopleEditModalTitle");
     if (title) title.textContent = person ? "Edit person" : "Add person";
@@ -113,7 +111,6 @@ function closeEditor() {
     const modal = document.getElementById("peopleEditModal");
     modal?.classList.remove("open");
     modal?.setAttribute("aria-hidden", "true");
-    editingId = null;
 }
 
 async function savePerson(e) {

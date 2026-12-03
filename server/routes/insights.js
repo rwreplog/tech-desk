@@ -12,7 +12,6 @@ const {
 const {
     normalizeCardStatus,
     isActiveKanbanRow,
-    isSnoozeActiveOnCard,
     activeDaysInColumnFromRow,
     deskToday
 } = require("../lib/cards");

@@ -5,7 +5,7 @@ import { loadStats, updateCardCounts } from './stats.js';
 import { recordMoveUndo } from './destructive-undo.js';
 import { applyInitialMinimizedForCard, syncCardMinimizedForStatus } from './cards.js';
 import { syncCardDomAfterStatusChange, finalizeCardMove } from './board-card-sync.js';
-import { parseMarkdown, setModalPriorityValue, formatDisplayDate } from './utils.js';
+import { setModalPriorityValue, formatDisplayDate } from './utils.js';
 import { collectCardLinkUrls } from './labels.js';
 import { emptyStateHtml } from './board-move-dom.js';
 import { createCardElement } from './card-dom.js';

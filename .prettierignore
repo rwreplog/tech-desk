@@ -1,0 +1,11 @@
+node_modules
+public/vendor
+public/js/*.bundle.js
+package-lock.json
+backups
+exports
+weekly_review
+.favicon-cache
+*.ejs
+*.md
+test/fixtures

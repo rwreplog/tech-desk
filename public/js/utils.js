@@ -9,7 +9,7 @@ export function parseInlineMarkdown(text) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>')
         .replace(/`(.*?)`/g, '<code>$1</code>');
@@ -292,7 +292,7 @@ function syncModalA11y(modal) {
     state.cleanup?.();
     state.cleanup = null;
     // Back to what opened it: the trigger, or an element the opener named (e.g. the card being edited)
-    let target = modal._returnFocusTo || state.previousFocus;
+    const target = modal._returnFocusTo || state.previousFocus;
     modal._returnFocusTo = null;
     if (target instanceof HTMLElement && document.contains(target)) {
         if (!target.matches(FOCUSABLE) && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");

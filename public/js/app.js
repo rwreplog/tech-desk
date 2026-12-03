@@ -5,7 +5,7 @@ import { initNavTooltips } from './nav-tooltips.js';
 import { initActivityLog } from './activity-log.js';
 import { loadTemplates, initTemplates } from './templates.js';
 import { loadStats, initStats, setStatsPanelLoading } from './stats.js';
-import { initCards, openEditModal, openDeleteModal } from './cards.js';
+import { initCards, openEditModal } from './cards.js';
 import { openForm, closeForm, initBoard } from './board.js';
 import { initLiveBoard, syncBoardNow } from './live-board.js';
 import { initProductivity } from './productivity.js';
