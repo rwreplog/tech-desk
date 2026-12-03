@@ -1,11 +1,11 @@
-import { showToast, flashSuccess } from './ui.js';
-import { userProfile } from './profile.js';
-import { ensureBoardPrimaryView, openCardById } from './desk-files.js';
-import { initDestructiveUndo } from './destructive-undo.js';
-import { setBoardFilter, getActiveFilter } from './stats.js';
-import { escapeHtml } from './labels.js';
-import { meetingNoteButtonHtml } from './meeting-notes.js';
-import { loadDayPlan, initDayPlan, scheduleButtonHtml, slotLabel } from './day-plan.js';
+import { showToast, flashSuccess } from "./ui.js";
+import { userProfile } from "./profile.js";
+import { ensureBoardPrimaryView, openCardById } from "./desk-files.js";
+import { initDestructiveUndo } from "./destructive-undo.js";
+import { setBoardFilter, getActiveFilter } from "./stats.js";
+import { escapeHtml } from "./labels.js";
+import { meetingNoteButtonHtml } from "./meeting-notes.js";
+import { loadDayPlan, initDayPlan, scheduleButtonHtml, slotLabel } from "./day-plan.js";
 
 function formatShortDate(value) {
     if (!value) return "";
@@ -16,9 +16,7 @@ function formatShortDate(value) {
 }
 
 function productivityEmptyHtml(message, { icon = "sparkles", cta = "" } = {}) {
-    const ctaHtml = cta
-        ? `<div class="productivity-empty__cta">${cta}</div>`
-        : "";
+    const ctaHtml = cta ? `<div class="productivity-empty__cta">${cta}</div>` : "";
     return `<li class="productivity-empty">
         <span class="productivity-empty__icon" aria-hidden="true"><i data-lucide="${icon}" class="icon-sm"></i></span>
         <span class="productivity-empty__text">${escapeHtml(message)}</span>
@@ -28,7 +26,11 @@ function productivityEmptyHtml(message, { icon = "sparkles", cta = "" } = {}) {
 
 /** First load only: shimmer rows in lists that have never been filled, so the panel doesn't open blank. */
 function showListSkeletons(ids, rows = 2) {
-    const html = Array.from({ length: rows }, () => `<li class="productivity-skeleton" aria-hidden="true"><span class="loading-skeleton loading-skeleton--block"></span></li>`).join("");
+    const html = Array.from(
+        { length: rows },
+        () =>
+            `<li class="productivity-skeleton" aria-hidden="true"><span class="loading-skeleton loading-skeleton--block"></span></li>`
+    ).join("");
     for (const id of ids) {
         const el = document.getElementById(id);
         if (el && !el.dataset.loaded) {
@@ -178,7 +180,13 @@ export function initProductivity() {
                         productivityItemHtml({
                             id: t.id,
                             text: t.title,
-                            meta: t.done ? "Done" : t.slot ? slotLabel(t.slot) : t.status === "To Do" ? "To Do" : `In ${t.status}`,
+                            meta: t.done
+                                ? "Done"
+                                : t.slot
+                                  ? slotLabel(t.slot)
+                                  : t.status === "To Do"
+                                    ? "To Do"
+                                    : `In ${t.status}`,
                             variant: t.done ? "done" : "planned",
                             icon: t.done ? "check-circle-2" : "sun",
                             trailing: t.done ? "" : scheduleButtonHtml(t)
@@ -223,24 +231,19 @@ export function initProductivity() {
                 }
             );
 
-            renderStandupList(
-                document.getElementById("standupBlockers"),
-                data.blockers,
-                "No blockers — you're clear!",
-                {
-                    variant: "danger",
-                    icon: "alert-circle",
-                    emptyIcon: "party-popper",
-                    formatItem: (t) =>
-                        productivityItemHtml({
-                            id: t.id,
-                            text: t.title,
-                            meta: t.isExplicitBlocker ? "Blocked" : `Due ${formatShortDate(t.dueDate)}`,
-                            variant: "danger",
-                            icon: "alert-circle"
-                        })
-                }
-            );
+            renderStandupList(document.getElementById("standupBlockers"), data.blockers, "No blockers — you're clear!", {
+                variant: "danger",
+                icon: "alert-circle",
+                emptyIcon: "party-popper",
+                formatItem: (t) =>
+                    productivityItemHtml({
+                        id: t.id,
+                        text: t.title,
+                        meta: t.isExplicitBlocker ? "Blocked" : `Due ${formatShortDate(t.dueDate)}`,
+                        variant: "danger",
+                        icon: "alert-circle"
+                    })
+            });
 
             await Promise.all([renderStandupMeetings(), loadDayPlan()]);
             refreshProductivityIcons(standupPanel);
@@ -274,20 +277,20 @@ export function initProductivity() {
         let text = "DAILY STANDUP\n\n";
         if (planned.length) text += "Planned for today:\n" + planned.map((t) => `  - ${t}`).join("\n") + "\n\n";
         text += "Yesterday:\n";
-        text += yesterday.length ? yesterday.map(t => `  - ${t}`).join('\n') : "  - (none)";
+        text += yesterday.length ? yesterday.map((t) => `  - ${t}`).join("\n") : "  - (none)";
         text += "\n\nToday:\n";
-        text += today.length ? today.map(t => `  - ${t}`).join('\n') : "  - (none)";
+        text += today.length ? today.map((t) => `  - ${t}`).join("\n") : "  - (none)";
         if (meetings.length) text += "\n\nMeetings:\n" + meetings.map((t) => `  - ${t}`).join("\n");
         text += "\n\nBlockers:\n";
-        text += blockers.length ? blockers.map(t => `  - ${t}`).join('\n') : "  - None";
+        text += blockers.length ? blockers.map((t) => `  - ${t}`).join("\n") : "  - None";
 
         navigator.clipboard.writeText(text).then(() => {
             showToast("Standup copied to clipboard", "success");
             standupCopy.innerHTML = '<i data-lucide="check" class="icon-sm"></i> Copied!';
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            if (typeof lucide !== "undefined") lucide.createIcons();
             setTimeout(() => {
                 standupCopy.innerHTML = '<i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard';
-                if (typeof lucide !== 'undefined') lucide.createIcons();
+                if (typeof lucide !== "undefined") lucide.createIcons();
             }, 2000);
         });
     });
@@ -298,7 +301,13 @@ export function initProductivity() {
     let currentReviewData = null;
 
     weeklyReviewLoader = async () => {
-        showListSkeletons(["reviewQuickWinsList", "reviewCompletedList", "reviewInProgressList", "reviewAgingList", "reviewOverdueList"]);
+        showListSkeletons([
+            "reviewQuickWinsList",
+            "reviewCompletedList",
+            "reviewInProgressList",
+            "reviewAgingList",
+            "reviewOverdueList"
+        ]);
         let data;
         try {
             const res = await fetch("/weekly-review", { cache: "no-store" });
@@ -390,7 +399,7 @@ export function initProductivity() {
                               return productivityItemHtml({
                                   id: item.id,
                                   text: item.title,
-                                                                    variant: item.stale ? "danger" : "aging",
+                                  variant: item.stale ? "danger" : "aging",
                                   icon: "timer",
                                   trailing: badge
                               });
@@ -434,7 +443,7 @@ export function initProductivity() {
 
         let text = `WEEKLY REVIEW\n`;
         text += `${weekStart.toLocaleDateString()} - ${now.toLocaleDateString()} (this work week)\n`;
-        text += `${'='.repeat(50)}\n\n`;
+        text += `${"=".repeat(50)}\n\n`;
 
         text += `SUMMARY\n`;
         text += `-`.repeat(30) + `\n`;
@@ -446,7 +455,7 @@ export function initProductivity() {
         if (currentReviewData.quickWinsThisWeek.length > 0) {
             text += `QUICK WINS\n`;
             text += `-`.repeat(30) + `\n`;
-            currentReviewData.quickWinsThisWeek.forEach(item => {
+            currentReviewData.quickWinsThisWeek.forEach((item) => {
                 text += `• ${item.text} (${new Date(item.createdAt).toLocaleDateString()})\n`;
             });
             text += `\n`;
@@ -455,7 +464,7 @@ export function initProductivity() {
         if (currentReviewData.completedThisWeek.length > 0) {
             text += `COMPLETED TASKS\n`;
             text += `-`.repeat(30) + `\n`;
-            currentReviewData.completedThisWeek.forEach(item => {
+            currentReviewData.completedThisWeek.forEach((item) => {
                 text += `• ${item.title} (${new Date(item.completedAt).toLocaleDateString()})\n`;
             });
             text += `\n`;
@@ -464,8 +473,8 @@ export function initProductivity() {
         if (currentReviewData.inProgress.length > 0) {
             text += `IN PROGRESS\n`;
             text += `-`.repeat(30) + `\n`;
-            currentReviewData.inProgress.forEach(item => {
-                text += `• ${item.title}${item.dueDate ? ` (Due: ${new Date(item.dueDate).toLocaleDateString()})` : ''}\n`;
+            currentReviewData.inProgress.forEach((item) => {
+                text += `• ${item.title}${item.dueDate ? ` (Due: ${new Date(item.dueDate).toLocaleDateString()})` : ""}\n`;
             });
             text += `\n`;
         }
@@ -473,7 +482,7 @@ export function initProductivity() {
         if (currentReviewData.overdue.length > 0) {
             text += `OVERDUE\n`;
             text += `-`.repeat(30) + `\n`;
-            currentReviewData.overdue.forEach(item => {
+            currentReviewData.overdue.forEach((item) => {
                 text += `• ${item.title} (Due: ${new Date(item.dueDate).toLocaleDateString()})\n`;
             });
             text += `\n`;
@@ -482,28 +491,28 @@ export function initProductivity() {
         if (Array.isArray(currentReviewData.agingInDoing) && currentReviewData.agingInDoing.length > 0) {
             text += `AGING IN DOING\n`;
             text += `-`.repeat(30) + `\n`;
-            currentReviewData.agingInDoing.forEach(item => {
+            currentReviewData.agingInDoing.forEach((item) => {
                 text += `• ${item.title} (${item.days}d${item.stale ? ", stale" : ", aging"})\n`;
             });
             text += `\n`;
         }
 
-        const filename = `weekly-review-${now.toISOString().split('T')[0]}.txt`;
+        const filename = `weekly-review-${now.toISOString().split("T")[0]}.txt`;
 
         fetch("/save-review", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ content: text, filename })
         })
-            .then(res => res.json())
-            .then(data => {
+            .then((res) => res.json())
+            .then((data) => {
                 if (data.success) {
-                    showToast(`Weekly review saved to weekly_review/${filename}`, 'success');
+                    showToast(`Weekly review saved to weekly_review/${filename}`, "success");
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 console.error("Error saving review:", err);
-                showToast("Error saving review", 'error');
+                showToast("Error saving review", "error");
             });
     });
 
@@ -561,7 +570,7 @@ export function initProductivity() {
         if (e.target === quickWinModal) closeQuickWinModal();
     });
 
-    quickWinForm?.addEventListener("submit", async e => {
+    quickWinForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const text = quickWinForm.querySelector("textarea").value.trim();

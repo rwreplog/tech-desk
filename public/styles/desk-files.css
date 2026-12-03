@@ -120,18 +120,16 @@
     font-family: inherit;
     cursor: pointer;
     white-space: nowrap;
-    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .workspace-toolbar-btn:hover {
     border-color: var(--border-hover);
     background: var(--bg-surface-hover);
 }
-
-
-
-
-
 
 .desk-files-sidebar-top {
     flex: 1;
@@ -236,7 +234,9 @@
 .desk-files-note-folder-dd .desk-files-folder-dd-chevron {
     margin-left: 0.1rem;
     opacity: 0.88;
-    transition: transform 0.2s ease, opacity 0.15s ease;
+    transition:
+        transform 0.2s ease,
+        opacity 0.15s ease;
 }
 
 .desk-files-note-folder-dd .desk-files-folder-dd-list {
@@ -329,7 +329,6 @@
     flex-shrink: 0;
     transition: transform 0.2s ease;
 }
-
 
 .desk-files-folder-dd-list {
     position: absolute;
@@ -468,7 +467,9 @@
     letter-spacing: 0;
     cursor: pointer;
     text-align: left;
-    transition: background 0.12s ease, color 0.12s ease;
+    transition:
+        background 0.12s ease,
+        color 0.12s ease;
 }
 
 .desk-files-folder-toggle:hover {
@@ -540,7 +541,10 @@
     border-left: 3px solid transparent;
     background: transparent;
     overflow: hidden;
-    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .desk-files-list-item-wrap:hover {
@@ -593,8 +597,6 @@
     font-size: var(--fs-2xs);
     color: var(--text-secondary);
 }
-
-
 
 .desk-files-list-delete {
     flex-shrink: 0;
@@ -654,7 +656,6 @@
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
 }
-
 
 /* Editor pane: flexes to fill `.desk-files-split-cell--editor-column` under the note header */
 .desk-files-editor-panel {
@@ -787,7 +788,6 @@
     font-weight: 500;
     color: var(--text-muted);
 }
-
 
 /* Header: a plain title with the note's actions beside it, then the folder. Lines up with the text below. */
 .desk-files-editor-header {
@@ -1115,10 +1115,15 @@
     line-height: 1.2;
     cursor: pointer;
     appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
         linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-    background-position: calc(100% - 0.65rem) 0.62rem, calc(100% - 0.45rem) 0.62rem;
-    background-size: 5px 5px, 5px 5px;
+    background-position:
+        calc(100% - 0.65rem) 0.62rem,
+        calc(100% - 0.45rem) 0.62rem;
+    background-size:
+        5px 5px,
+        5px 5px;
     background-repeat: no-repeat;
 }
 
@@ -1218,9 +1223,6 @@
     outline-offset: 2px;
 }
 
-
-
-
 .desk-files-editor-frame {
     position: relative;
     flex: 1;
@@ -1261,7 +1263,9 @@
     box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.05) inset,
         0 12px 40px rgba(0, 0, 0, 0.12);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 /* TipTap mount: same shell as the textarea; content serializes to Markdown */
@@ -1587,9 +1591,6 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
 }
 
 @media (max-width: 768px) {
-    
-    
-    
     .desk-files-studio-split {
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 38vh) 1fr;
@@ -1756,12 +1757,16 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
     border: 1px solid color-mix(in srgb, var(--scratch-tint) 30%, var(--border-default));
     border-radius: 8px;
     background: color-mix(in srgb, var(--scratch-tint) 10%, var(--bg-surface));
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--bg-primary) 60%, transparent), 0 6px 12px -8px rgba(0, 0, 0, 0.35);
+    box-shadow:
+        0 1px 0 color-mix(in srgb, var(--bg-primary) 60%, transparent),
+        0 6px 12px -8px rgba(0, 0, 0, 0.35);
     color: var(--text-primary);
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
+    transition:
+        border-color var(--transition-fast),
+        background var(--transition-fast);
 }
 .desk-files-scratchpad:hover,
 .desk-files-list-item.desk-files-scratchpad:hover {

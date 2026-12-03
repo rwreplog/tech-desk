@@ -1,5 +1,7 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
 import { showToast } from "./ui.js";
+import { initMusicTags, openMusicTagsModal, closeMusicTagsModal } from "./music-tags.js";
+import { formatMusicTime, splitTrackDisplayTitle, parseTagsFromTrack, fetchYoutubeTitleInBrowser } from "./music-text.js";
 import { closeDeskFiles, setPrimaryView } from "./desk-files.js";
 
 /** @type {{ id: number; url: string; videoId: string; title: string; createdAt: string; tags?: string; sortOrder?: number }[]} */
@@ -204,13 +206,6 @@ function syncHeroProgressTimer() {
     updateHeroProgressUi();
 }
 
-function formatMusicTime(sec) {
-    if (!Number.isFinite(sec) || sec < 0) return "0:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
 function updateHeroProgressUi() {
     const fill = document.getElementById("musicHeroProgressFill");
     const nowEl = document.getElementById("musicHeroTimeNow");
@@ -255,311 +250,12 @@ function seekHeroFromRatio(ratio) {
     }
 }
 
-function splitTrackDisplayTitle(raw) {
-    const t = (raw || "").trim() || "YouTube video";
-    const m = t.match(/^(.+?)\s*[–—|]\s*(.+)$/);
-    if (m) return { primary: m[1].trim(), secondary: m[2].trim() };
-    const m2 = t.match(/^(.+?)\s+-\s+(.+)$/);
-    if (m2) return { primary: m2[1].trim(), secondary: m2[2].trim() };
-    return { primary: t, secondary: "" };
-}
-
-function parseTagsFromTrack(t) {
-    const raw = t.tags != null ? String(t.tags) : "";
-    return raw
-        .split(/[,;]+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-}
-
-/** Matches server `db.js` normalizeMusicTagsString — use before save and for preview. */
-function normalizeMusicTagsString(raw) {
-    const parts = String(raw ?? "")
-        .split(/[,;]+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-    const out = [];
-    const seen = new Set();
-    for (const p of parts) {
-        const k = p.slice(0, 48);
-        const key = k.toLowerCase();
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push(k);
-        if (out.length >= 12) break;
-    }
-    return out.join(", ");
-}
-
-/** Tags from a normalized comma-separated string (matches `normalizeMusicTagsString` output). */
-function tagsFromNormalizedString(norm) {
-    const n = String(norm ?? "").trim();
-    if (!n) return [];
-    return n.split(", ").filter(Boolean);
-}
-
-/** Saved tag names for quick-pick (server `MusicTagCatalog` sheet). @type {string[]} */
-let musicTagCatalog = [];
-
-function syncMusicTagsModalDatalist() {
-    const dl = document.getElementById("musicTagsModalDatalist");
-    if (!dl) return;
-    dl.innerHTML = musicTagCatalog.map((t) => `<option value="${escapeAttr(t)}"></option>`).join("");
-}
-
-async function fetchMusicTagCatalog() {
-    try {
-        const res = await fetch("/music/tag-catalog", { cache: "no-store" });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        musicTagCatalog = Array.isArray(data.tags) ? data.tags.map((x) => String(x)) : [];
-    } catch {
-        musicTagCatalog = [];
-    }
-    syncMusicTagsModalDatalist();
-    return musicTagCatalog;
-}
-
-function renderMusicTagsModalCatalogChips() {
-    const host = document.getElementById("musicTagsModalCatalogChips");
-    const inp = document.getElementById("musicTagsModalInput");
-    if (!host || !(inp instanceof HTMLInputElement)) return;
-    const norm = normalizeMusicTagsString(inp.value);
-    const selected = tagsFromNormalizedString(norm);
-    const selectedLower = new Set(selected.map((t) => t.toLowerCase()));
-    if (musicTagCatalog.length === 0) {
-        host.innerHTML =
-            '<span class="music-tags-modal-catalog-empty" role="status">No saved names yet — use <strong>Edit saved list…</strong> or type tags above.</span>';
-        return;
-    }
-    host.innerHTML = musicTagCatalog
-        .map((tag) => {
-            const on = selectedLower.has(tag.toLowerCase());
-            return `<button type="button" class="music-lib-tag-chip music-tags-modal-pick-chip${on ? " is-active" : ""}" data-music-catalog-pick="${escapeAttr(tag)}">${escapeHtml(tag)}</button>`;
-        })
-        .join("");
-}
-
-/** @type {number | null} */
-let musicTagsModalTrackId = null;
-/** @type {HTMLElement | null} */
-let musicTagsModalReturnFocus = null;
-
-function updateMusicTagsModalPreview() {
-    const inp = document.getElementById("musicTagsModalInput");
-    const prevEl = document.getElementById("musicTagsModalPreview");
-    if (!inp || !prevEl) return;
-    const norm = normalizeMusicTagsString(inp.value);
-    const tagsList = tagsFromNormalizedString(norm);
-    if (tagsList.length === 0) {
-        prevEl.innerHTML =
-            '<span class="music-tags-modal-preview-empty">No tags on this track.</span>';
-        renderMusicTagsModalCatalogChips();
-        return;
-    }
-    prevEl.innerHTML = `<span class="music-tags-modal-chip-row">${tagsList
-        .map((tag) => `<span class="music-lib-tag-chip music-tags-modal-chip">${escapeHtml(tag)}</span>`)
-        .join("")}</span>`;
-    renderMusicTagsModalCatalogChips();
-}
-
-async function openMusicTagsModal(trackId, returnFocusEl) {
-    const id = Number(trackId);
-    if (!Number.isFinite(id)) return;
-    const t = tracks.find((x) => Number(x.id) === id);
-    if (!t) return;
-    musicTagsModalTrackId = id;
-    musicTagsModalReturnFocus = returnFocusEl instanceof HTMLElement ? returnFocusEl : null;
-    const overlay = document.getElementById("musicTagsModal");
-    const inp = document.getElementById("musicTagsModalInput");
-    if (!overlay || !(inp instanceof HTMLInputElement)) return;
-    await fetchMusicTagCatalog();
-    inp.value = parseTagsFromTrack(t).join(", ");
-    updateMusicTagsModalPreview();
-    overlay.classList.add("open");
-    overlay.setAttribute("aria-hidden", "false");
-    if (typeof lucide !== "undefined") lucide.createIcons({ node: overlay });
-    window.setTimeout(() => {
-        inp.focus();
-        inp.select();
-    }, 10);
-}
-
-function closeMusicTagsModal() {
-    const overlay = document.getElementById("musicTagsModal");
-    if (overlay) {
-        overlay.classList.remove("open");
-        overlay.setAttribute("aria-hidden", "true");
-    }
-    musicTagsModalTrackId = null;
-    const el = musicTagsModalReturnFocus;
-    musicTagsModalReturnFocus = null;
-    if (el && typeof el.focus === "function") {
-        try {
-            el.focus();
-        } catch {
-            /* ignore */
-        }
-    }
-}
-
-async function saveMusicTagsFromModal() {
-    const id = musicTagsModalTrackId;
-    const inp = document.getElementById("musicTagsModalInput");
-    if (id == null || !(inp instanceof HTMLInputElement)) return;
-    const payload = normalizeMusicTagsString(inp.value);
-    try {
-        const res = await fetch("/music/update-tags", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id, tags: payload })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            showToast(data.error || "Could not save tags", "error");
-            return;
-        }
-        if (payload) {
-            const onTrack = tagsFromNormalizedString(payload);
-            const catalogLower = new Set(musicTagCatalog.map((x) => x.toLowerCase()));
-            for (const tag of onTrack) {
-                if (catalogLower.has(tag.toLowerCase())) continue;
-                try {
-                    const r2 = await fetch("/music/tag-catalog", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ tag })
-                    });
-                    const d2 = await r2.json().catch(() => ({}));
-                    if (r2.ok && Array.isArray(d2.tags)) {
-                        musicTagCatalog = d2.tags;
-                        catalogLower.add(tag.toLowerCase());
-                    }
-                } catch {
-                    /* ignore individual catalog adds */
-                }
-            }
-            syncMusicTagsModalDatalist();
-        }
-        closeMusicTagsModal();
-        await loadTracks();
-        syncTrackListSelectionOnly();
-        showToast("Tags saved", "success");
-    } catch {
-        showToast("Could not save tags", "error");
-    }
-}
-
-function toggleMusicTagFromCatalogPick(tag) {
-    const inp = document.getElementById("musicTagsModalInput");
-    if (!(inp instanceof HTMLInputElement) || !tag) return;
-    let list = tagsFromNormalizedString(normalizeMusicTagsString(inp.value));
-    const idx = list.findIndex((t) => t.toLowerCase() === tag.toLowerCase());
-    if (idx >= 0) list.splice(idx, 1);
-    else list.push(tag);
-    inp.value = normalizeMusicTagsString(list.join(", "));
-    updateMusicTagsModalPreview();
-}
-
-function renderMusicTagCatalogList() {
-    const ul = document.getElementById("musicTagCatalogList");
-    if (!ul) return;
-    if (musicTagCatalog.length === 0) {
-        ul.innerHTML = '<li class="music-tag-catalog-empty">No tags yet. Add a name above.</li>';
-        return;
-    }
-    ul.innerHTML = musicTagCatalog
-        .map(
-            (tag) =>
-                `<li class="music-tag-catalog-item"><span class="music-tag-catalog-name">${escapeHtml(tag)}</span><button type="button" class="music-tag-catalog-remove" data-music-catalog-remove="${escapeAttr(tag)}" title="Remove from list" aria-label="Remove ${escapeAttr(tag)} from tag list"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button></li>`
-        )
-        .join("");
-    if (typeof lucide !== "undefined") lucide.createIcons({ node: ul });
-}
-
-function closeMusicTagCatalogModal() {
-    const overlay = document.getElementById("musicTagCatalogModal");
-    if (overlay) {
-        overlay.classList.remove("open");
-        overlay.setAttribute("aria-hidden", "true");
-    }
-    if (document.getElementById("musicTagsModal")?.classList.contains("open")) {
-        void fetchMusicTagCatalog().then(() => renderMusicTagsModalCatalogChips());
-    }
-}
-
-async function openMusicTagCatalogModal() {
-    const overlay = document.getElementById("musicTagCatalogModal");
-    const newInp = document.getElementById("musicTagCatalogNewInput");
-    if (!overlay) return;
-    await fetchMusicTagCatalog();
-    renderMusicTagCatalogList();
-    if (newInp instanceof HTMLInputElement) newInp.value = "";
-    overlay.classList.add("open");
-    overlay.setAttribute("aria-hidden", "false");
-    if (typeof lucide !== "undefined") lucide.createIcons({ node: overlay });
-    window.setTimeout(() => {
-        if (newInp instanceof HTMLElement) newInp.focus();
-    }, 10);
-}
-
-async function addMusicTagToCatalogFromForm() {
-    const newInp = document.getElementById("musicTagCatalogNewInput");
-    if (!(newInp instanceof HTMLInputElement)) return;
-    const raw = newInp.value;
-    try {
-        const res = await fetch("/music/tag-catalog", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ tag: raw })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            showToast(data.error || "Could not add tag", "error");
-            return;
-        }
-        if (Array.isArray(data.tags)) musicTagCatalog = data.tags;
-        syncMusicTagsModalDatalist();
-        newInp.value = "";
-        renderMusicTagCatalogList();
-        renderMusicTagsModalCatalogChips();
-        showToast("Tag added to list", "success");
-    } catch {
-        showToast("Could not add tag", "error");
-    }
-}
-
-async function removeMusicTagFromCatalog(tag) {
-    if (!tag) return;
-    try {
-        const res = await fetch("/music/tag-catalog/remove", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ tag })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            showToast(data.error || "Could not remove tag", "error");
-            return;
-        }
-        if (Array.isArray(data.tags)) musicTagCatalog = data.tags;
-        syncMusicTagsModalDatalist();
-        renderMusicTagCatalogList();
-        renderMusicTagsModalCatalogChips();
-        showToast("Removed from tag list", "success");
-    } catch {
-        showToast("Could not remove tag", "error");
-    }
-}
-
 function getDisplayTracks() {
     let list = [...tracks];
     const q = libraryFilterText.trim().toLowerCase();
     if (q) {
         list = list.filter(
-            (t) =>
-                (t.title || "").toLowerCase().includes(q) ||
-                parseTagsFromTrack(t).some((tag) => tag.toLowerCase().includes(q))
+            (t) => (t.title || "").toLowerCase().includes(q) || parseTagsFromTrack(t).some((tag) => tag.toLowerCase().includes(q))
         );
     }
     if (libraryTagFilter) {
@@ -819,11 +515,8 @@ let ytApiPromise = null;
 const IFRAME_INNER_HTML = `<iframe id="musicPlayerIframe" title="YouTube player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="music-player-empty-hint" id="musicPlayerEmptyHint">Choose a track from the list or add a YouTube link.</p>`;
 
 function embedUrl(videoId) {
-    const origin =
-        typeof location !== "undefined" && location.origin ? encodeURIComponent(location.origin) : "";
-    return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0&enablejsapi=1${
-        origin ? `&origin=${origin}` : ""
-    }`;
+    const origin = typeof location !== "undefined" && location.origin ? encodeURIComponent(location.origin) : "";
+    return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0&enablejsapi=1${origin ? `&origin=${origin}` : ""}`;
 }
 
 function ensureYoutubeIframeApi() {
@@ -888,14 +581,12 @@ function bindYoutubePlayerIfNeeded() {
                     },
                     onStateChange: (ev) => {
                         try {
-                            const st =
-                                typeof ev?.data === "number" ? ev.data : ytPlayer?.getPlayerState?.();
+                            const st = typeof ev?.data === "number" ? ev.data : ytPlayer?.getPlayerState?.();
                             if (typeof st === "number") {
                                 miniUserThinksPlaying = st === 1;
                                 if (st === 1 || st === 2 || st === 3 || st === 5) setEmbedLoading(false);
                                 const YTg = window.YT;
-                                const ended =
-                                    YTg?.PlayerState != null ? st === YTg.PlayerState.ENDED : st === 0;
+                                const ended = YTg?.PlayerState != null ? st === YTg.PlayerState.ENDED : st === 0;
                                 if (ended && currentIndex >= 0 && currentIndex < tracks.length - 1) {
                                     playAt(currentIndex + 1);
                                 }
@@ -1049,8 +740,7 @@ function applyMiniBarTitleCrossfade(t) {
         scheduleMiniTitleMarqueeSync();
         return;
     }
-    const reduceMotion =
-        typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
         if (miniTitleFadeTimeoutId !== null) {
             window.clearTimeout(miniTitleFadeTimeoutId);
@@ -1146,7 +836,7 @@ function syncMusicMediaSessionMetadata() {
         navigator.mediaSession.metadata = new MD({
             title,
             artist: "Music",
-            album: typeof document !== "undefined" && document.title ? document.title : "Kanban",
+            album: typeof document !== "undefined" && document.title ? document.title : "Tech Desk",
             artwork
         });
     } catch {
@@ -1575,8 +1265,7 @@ function renderList() {
 }
 
 async function loadTracks() {
-    const resumeId =
-        currentIndex >= 0 && tracks.length > 0 && tracks[currentIndex] ? tracks[currentIndex].id : null;
+    const resumeId = currentIndex >= 0 && tracks.length > 0 && tracks[currentIndex] ? tracks[currentIndex].id : null;
     try {
         const sortParam = encodeURIComponent(musicSortMode || "manual");
         const res = await fetch(`/music?sort=${sortParam}`, { cache: "no-store" });
@@ -1609,53 +1298,6 @@ async function loadTracks() {
     }
     updateNavButtons();
     updateMiniBar();
-}
-
-const MUSIC_TITLE_MAX = 240;
-
-/**
- * Resolve the video title via oEmbed in the browser. Server-side oEmbed often fails
- * behind TLS inspection / proxies; the browser can usually reach YouTube or noembed.
- */
-async function fetchYoutubeTitleInBrowser(urlRaw) {
-    const url = String(urlRaw || "").trim();
-    if (!url) return null;
-    const tryUrls = new Set([url]);
-    const m = url.match(
-        /(?:youtube\.com\/watch\?v=|youtube-nocookie\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|youtube\.com\/shorts\/|youtube-nocookie\.com\/shorts\/)([\w-]{11})/
-    );
-    if (m) {
-        const id = m[1];
-        tryUrls.add(`https://www.youtube.com/watch?v=${id}`);
-        tryUrls.add(`https://youtu.be/${id}`);
-        tryUrls.add(`https://www.youtube.com/embed/${id}`);
-        tryUrls.add(`https://www.youtube.com/shorts/${id}`);
-    }
-    for (const pageUrl of tryUrls) {
-        try {
-            const oep = `https://www.youtube.com/oembed?url=${encodeURIComponent(pageUrl)}&format=json`;
-            const r = await fetch(oep);
-            if (!r.ok) continue;
-            const j = await r.json();
-            const t = typeof j.title === "string" ? j.title.trim() : "";
-            if (t) return t.slice(0, MUSIC_TITLE_MAX);
-        } catch {
-            /* try next */
-        }
-    }
-    for (const pageUrl of tryUrls) {
-        try {
-            const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(pageUrl)}`);
-            if (!r.ok) continue;
-            const j = await r.json();
-            if (j.error) continue;
-            const t = typeof j.title === "string" ? j.title.trim() : "";
-            if (t && !/^unknown$/i.test(t)) return t.slice(0, MUSIC_TITLE_MAX);
-        } catch {
-            /* try next */
-        }
-    }
-    return null;
 }
 
 async function addTrack() {
@@ -2116,55 +1758,12 @@ export function initMusicPlayer() {
         });
     }
 
-    const musicTagsModal = document.getElementById("musicTagsModal");
-    musicTagsModal?.addEventListener("click", (e) => {
-        if (e.target === musicTagsModal) closeMusicTagsModal();
-    });
-    document.getElementById("musicTagsModalCloseX")?.addEventListener("click", () => closeMusicTagsModal());
-    document.getElementById("musicTagsModalCancel")?.addEventListener("click", () => closeMusicTagsModal());
-    document.getElementById("musicTagsModalSave")?.addEventListener("click", () => void saveMusicTagsFromModal());
-    document.getElementById("musicTagsModalInput")?.addEventListener("input", () => updateMusicTagsModalPreview());
-    document.getElementById("musicTagsModalInput")?.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            void saveMusicTagsFromModal();
+    initMusicTags({
+        findTrack: (id) => tracks.find((t) => Number(t.id) === id),
+        onSaved: async () => {
+            await loadTracks();
+            syncTrackListSelectionOnly();
         }
-    });
-    document.getElementById("musicTagsModalCatalogChips")?.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-music-catalog-pick]");
-        if (!(btn instanceof HTMLButtonElement)) return;
-        const tag = btn.getAttribute("data-music-catalog-pick");
-        if (tag) toggleMusicTagFromCatalogPick(tag);
-    });
-
-    document.getElementById("musicTagsModalManageCatalogBtn")?.addEventListener("click", () => void openMusicTagCatalogModal());
-    const musicTagCatalogModal = document.getElementById("musicTagCatalogModal");
-    musicTagCatalogModal?.addEventListener("click", (e) => {
-        if (e.target === musicTagCatalogModal) closeMusicTagCatalogModal();
-    });
-    document.getElementById("musicTagCatalogModalCloseX")?.addEventListener("click", () => closeMusicTagCatalogModal());
-    document.getElementById("musicTagCatalogModalDone")?.addEventListener("click", () => closeMusicTagCatalogModal());
-    document.getElementById("musicTagCatalogAddForm")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        void addMusicTagToCatalogFromForm();
-    });
-    document.getElementById("musicTagCatalogList")?.addEventListener("click", (e) => {
-        const rm = e.target.closest("[data-music-catalog-remove]");
-        if (!(rm instanceof HTMLButtonElement)) return;
-        const tag = rm.getAttribute("data-music-catalog-remove");
-        if (tag) void removeMusicTagFromCatalog(tag);
-    });
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key !== "Escape") return;
-        if (document.getElementById("musicTagCatalogModal")?.classList.contains("open")) {
-            e.preventDefault();
-            closeMusicTagCatalogModal();
-            return;
-        }
-        if (!document.getElementById("musicTagsModal")?.classList.contains("open")) return;
-        e.preventDefault();
-        closeMusicTagsModal();
     });
 
     const musicOfflineBanner = document.getElementById("musicOfflineBanner");

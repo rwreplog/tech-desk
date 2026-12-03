@@ -1,0 +1,39 @@
+<!-- First run: shown once, on an empty desk -->
+<div class="modal-overlay" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal modal--board setup-modal">
+        <div class="modal-header">
+            <h3 id="setupTitle" aria-level="2"><i data-lucide="sparkles" class="icon-md"></i> Welcome to Tech Desk</h3>
+        </div>
+        <form class="modal-form" id="setupForm">
+            <div class="setup-body">
+                <label for="setupName">Your name</label>
+                <input type="text" id="setupName" autocomplete="name" maxlength="80" placeholder="Shown in the title" />
+                <label for="setupTheme">Theme</label>
+                <select id="setupTheme">
+                    <option value="midnight">Midnight (dark)</option>
+                    <option value="slate">Slate (dark)</option>
+                    <option value="evergreen">Evergreen (dark)</option>
+                    <option value="ember">Ember (dark)</option>
+                    <option value="dawn">Dawn (light)</option>
+                </select>
+                <label class="setup-check"><input type="checkbox" id="setupSample" /> Add a few example cards and notes</label>
+                <p class="input-hint">Everything stays on this computer. You can change all of this later in Settings, and set a password there to use the desk from your phone.</p>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="setupSkip">Skip</button>
+                <button type="submit" class="save-btn">Start</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Help → What's new -->
+<div class="modal-overlay" id="whatsNewModal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="modal modal--board whats-new-modal">
+        <div class="modal-header">
+            <h3 id="whatsNewTitle" aria-level="2"><i data-lucide="sparkles" class="icon-md"></i> What's new</h3>
+            <button type="button" class="modal-close icon-btn" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <div class="whats-new-body" id="whatsNewBody" tabindex="0" role="region" aria-label="Release notes"></div>
+    </div>
+</div>

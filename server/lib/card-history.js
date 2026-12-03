@@ -4,6 +4,7 @@
  * before that also get matching entries from the activity log (by title, following renames) plus their
  * created / completed dates, so older cards still show something useful.
  */
+const log = require("./log");
 const { cardOps, activityOps } = require("../db");
 
 /** Records one event on a card. `type` is a short key the client turns into words; `detail` is free text. */
@@ -12,7 +13,7 @@ function recordCardEvent(id, type, detail = "") {
     try {
         cardOps.appendHistory(Number(id), { at: new Date().toISOString(), type, detail: String(detail ?? "") });
     } catch (err) {
-        console.error("[card-history] could not record", type, err.message);
+        log.error("[card-history] could not record", type, err.message);
     }
 }
 
@@ -57,15 +58,29 @@ function cardHistory(id) {
         .filter((l) => titles.has(String(l.CardTitle)) && new Date(l.Timestamp).getTime() < firstStored)
         .map((l) => ({ at: l.Timestamp, type: "log", detail: [l.Action, l.Details].filter(Boolean).join(" ") }));
 
-    const events = [...stored, ...legacy];
-    const has = (type) => events.some((e) => e.type === type || (e.type === "log" && /^Created card/.test(e.detail) && type === "created"));
+    // Stored events are already in the order they happened. Never let a clock correction, or two events
+    // in the same millisecond, reorder them: each sorts no earlier than the one before it.
+    let floor = -Infinity;
+    const order = new Map();
+    for (const e of stored) {
+        const t = new Date(e.at).getTime();
+        if (Number.isNaN(t)) continue;
+        floor = Math.max(floor, t);
+        order.set(e, floor);
+    }
+    const when = (e) => order.get(e) ?? new Date(e.at).getTime();
+
+    const events = [...legacy, ...stored];
+    const has = (type) =>
+        events.some((e) => e.type === type || (e.type === "log" && /^Created card/.test(e.detail) && type === "created"));
     if (row.CreatedAt && !has("created")) events.push({ at: row.CreatedAt, type: "created", detail: "" });
     if (row.CompletedAt && !events.some((e) => e.type === "completed" || (e.type === "log" && /^Completed/.test(e.detail)))) {
         events.push({ at: row.CompletedAt, type: "completed", detail: "" });
     }
     return events
         .filter((e) => !Number.isNaN(new Date(e.at).getTime()))
-        .sort((a, b) => new Date(b.at) - new Date(a.at));
+        .reverse() // ties: later entry first (the sort is stable)
+        .sort((a, b) => when(b) - when(a));
 }
 
 module.exports = { recordCardEvent, cardHistory };

@@ -21,10 +21,7 @@ export function buildSubtasksBlockHtml(subtaskList, { includeAddRow = true } = {
                 `<div class="subtask ${s.done ? "completed" : ""}"><input type="checkbox" ${s.done ? "checked" : ""} data-subtask-idx="${s.idx}" /><span>${s.text}</span></div>`
         )
         .join("");
-    const progress =
-        items.length > 0
-            ? `<div class="subtask-progress">✓ ${completedCount}/${items.length} complete</div>`
-            : "";
+    const progress = items.length > 0 ? `<div class="subtask-progress">✓ ${completedCount}/${items.length} complete</div>` : "";
     const isEmpty = items.length === 0;
     const emptyClass = isEmpty ? " subtasks--empty" : "";
     let addUi = "";

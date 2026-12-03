@@ -25,7 +25,13 @@ router.get("/week-plan", (req, res) => {
     const { thisWeek, nextWeek } = weekStarts();
     const candidates = rows
         .filter((r) => isActiveKanbanRow(r) && r.Status !== "Done")
-        .map((r) => ({ id: r.ID, title: r.Title, status: normalizeCardStatus(r.Status), priority: r.Priority || "Medium", dueDate: r.DueDate || "" }));
+        .map((r) => ({
+            id: r.ID,
+            title: r.Title,
+            status: normalizeCardStatus(r.Status),
+            priority: r.Priority || "Medium",
+            dueDate: r.DueDate || ""
+        }));
     res.json({
         max: MAX_FOCUS,
         thisWeek: { weekStart: thisWeek, cards: planCards(weekPlanOps.get(thisWeek), byId) },
@@ -41,7 +47,10 @@ router.post("/week-plan", (req, res) => {
     if (!weekStart) return res.status(400).json({ error: "week must be 'this' or 'next'" });
     if (!Array.isArray(cardIds)) return res.status(400).json({ error: "cardIds must be a list" });
     const known = new Set(cardOps.getAll().map((r) => r.ID));
-    const saved = savePlan(weekStart, cardIds.filter((id) => known.has(Number(id))));
+    const saved = savePlan(
+        weekStart,
+        cardIds.filter((id) => known.has(Number(id)))
+    );
     res.json({ success: true, weekStart, cardIds: saved });
 });
 

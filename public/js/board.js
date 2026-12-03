@@ -1,16 +1,16 @@
-import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from './ui.js';
-import { logActivity } from './activity-log.js';
-import { templates, updateTemplateSelect, renderTemplateList } from './templates.js';
-import { loadStats, updateCardCounts } from './stats.js';
-import { recordMoveUndo } from './destructive-undo.js';
-import { applyInitialMinimizedForCard, syncCardMinimizedForStatus } from './cards.js';
-import { syncCardDomAfterStatusChange, finalizeCardMove } from './board-card-sync.js';
-import { parseMarkdown, setModalPriorityValue, formatDisplayDate } from './utils.js';
-import { collectCardLinkUrls } from './labels.js';
-import { emptyStateHtml } from './board-move-dom.js';
-import { createCardElement } from './card-dom.js';
-import { syncSubtaskRingOnCard } from './card-ui.js';
-import { columnKeys } from './utils.js';
+import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from "./ui.js";
+import { logActivity } from "./activity-log.js";
+import { templates, updateTemplateSelect, renderTemplateList } from "./templates.js";
+import { loadStats, updateCardCounts } from "./stats.js";
+import { recordMoveUndo } from "./destructive-undo.js";
+import { applyInitialMinimizedForCard, syncCardMinimizedForStatus } from "./cards.js";
+import { syncCardDomAfterStatusChange, finalizeCardMove } from "./board-card-sync.js";
+import { setModalPriorityValue, formatDisplayDate } from "./utils.js";
+import { collectCardLinkUrls } from "./labels.js";
+import { emptyStateHtml } from "./board-move-dom.js";
+import { createCardElement } from "./card-dom.js";
+import { syncSubtaskRingOnCard } from "./card-ui.js";
+import { columnKeys } from "./utils.js";
 
 const addModal = document.getElementById("addModal");
 const addForm = document.getElementById("addForm");
@@ -55,7 +55,10 @@ export function openForm() {
     document.body.style.overflow = "hidden";
     updateTemplateSelect();
     if (typeof lucide !== "undefined") lucide.createIcons({ node: addModal });
-    setModalPriorityValue(document.getElementById("addCardPriority"), addForm.querySelector('input[name="priority"]')?.value || "Medium");
+    setModalPriorityValue(
+        document.getElementById("addCardPriority"),
+        addForm.querySelector('input[name="priority"]')?.value || "Medium"
+    );
     setTimeout(() => addForm.querySelector('input[name="title"]')?.focus(), 100);
 }
 
@@ -64,7 +67,7 @@ export function closeForm() {
     document.body.style.overflow = "";
     addForm.reset();
     setModalPriorityValue(document.getElementById("addCardPriority"), "Medium");
-    document.querySelectorAll('#addLabelPicker .label-chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll("#addLabelPicker .label-chip").forEach((c) => c.classList.remove("selected"));
 }
 
 function normalizeLinksField(links) {
@@ -139,8 +142,7 @@ function mountCardOnBoard(fields, apiData, options = {}) {
 function applyRenamedTodoCards(renamed = []) {
     for (const r of renamed) {
         const card =
-            document.querySelector(`.card[data-id="${r.id}"]`) ||
-            document.querySelector(`.card[data-title="${r.oldTitle}"]`);
+            document.querySelector(`.card[data-id="${r.id}"]`) || document.querySelector(`.card[data-title="${r.oldTitle}"]`);
         if (!card) continue;
         card.dataset.title = r.newTitle;
         card.querySelector(".card-title-text")?.replaceChildren(document.createTextNode(r.newTitle));
@@ -333,7 +335,7 @@ export function initBoard() {
 
     addCancel.addEventListener("click", closeForm);
     document.getElementById("addCloseX")?.addEventListener("click", closeForm);
-    addModal.addEventListener("click", e => {
+    addModal.addEventListener("click", (e) => {
         if (e.target === addModal) closeForm();
     });
 
@@ -342,14 +344,19 @@ export function initBoard() {
         const templateId = parseInt(addTemplateSelect.value);
         if (!templateId) return;
 
-        const template = templates.find(t => t.ID === templateId);
+        const template = templates.find((t) => t.ID === templateId);
         if (template) {
             addForm.querySelector('[name="description"]').value = template.Description || "";
             setModalPriorityValue(document.getElementById("addCardPriority"), template.Priority || "Medium");
             addForm.querySelector('[name="subtasks"]').value = template.Subtasks
-                ? template.Subtasks.split('|').map(s => s.split(':')[1]).join('\n')
+                ? template.Subtasks.split("|")
+                      .map((s) => s.split(":")[1])
+                      .join("\n")
                 : "";
-            const tmplLabels = (template.Labels || "").split(",").map((l) => l.trim()).filter(Boolean);
+            const tmplLabels = (template.Labels || "")
+                .split(",")
+                .map((l) => l.trim())
+                .filter(Boolean);
             const addPicker = document.getElementById("addLabelPicker");
             const addLabelsInput = document.getElementById("addLabelsInput");
             if (addLabelsInput) addLabelsInput.value = tmplLabels.join(",");
@@ -386,7 +393,13 @@ export function initBoard() {
         const subtasks = formData.get("subtasks") ? formData.get("subtasks").trim() : "";
         const labels = formData.get("labels") || "";
         const linksRaw = formData.get("links") ? formData.get("links").trim() : "";
-        const links = linksRaw ? linksRaw.split("\n").map((l) => l.trim()).filter(Boolean).join("|") : "";
+        const links = linksRaw
+            ? linksRaw
+                  .split("\n")
+                  .map((l) => l.trim())
+                  .filter(Boolean)
+                  .join("|")
+            : "";
         // Repeat anchors on the due date if set (weekday / day of month), otherwise today.
         const schedule = String(formData.get("repeat") || "");
         let repeat = null;
@@ -413,7 +426,7 @@ export function initBoard() {
     });
 
     // Sortable columns (drag-and-drop)
-    document.querySelectorAll(".cards").forEach(column => {
+    document.querySelectorAll(".cards").forEach((column) => {
         new Sortable(column, {
             group: "kanban",
             animation: 180,
@@ -438,7 +451,7 @@ export function initBoard() {
                 if (targetCol) targetCol.classList.add("column--drop-target");
                 if (targetList) targetList.classList.add("cards--drop-active");
             },
-            onEnd: async evt => {
+            onEnd: async (evt) => {
                 try {
                     const card = evt.item;
                     const title = card.dataset.title;
@@ -518,7 +531,7 @@ export function initBoard() {
     });
 
     // Quick move buttons
-    document.addEventListener("click", async e => {
+    document.addEventListener("click", async (e) => {
         if (!e.target.classList.contains("move-btn")) return;
 
         const card = e.target.closest(".card");
@@ -606,7 +619,6 @@ export function initBoard() {
         loadStats();
         showSaved();
     });
-
 
     document.querySelectorAll(".board .card").forEach((card) => {
         const col = card.closest(".column")?.dataset.column;

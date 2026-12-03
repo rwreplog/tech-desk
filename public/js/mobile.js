@@ -1,10 +1,10 @@
-import { showToast, flashSuccess } from './ui.js';
-import { logActivity } from './activity-log.js';
-import { loadStats, updateCardCounts, onCardCountsUpdated } from './stats.js';
-import { finalizeCardMove } from './board-card-sync.js';
-import { syncCardMinimizedForStatus } from './cards.js';
-import { columnLabel } from './utils.js';
-import { columnKeys } from './utils.js';
+import { showToast, flashSuccess } from "./ui.js";
+import { logActivity } from "./activity-log.js";
+import { loadStats, updateCardCounts, onCardCountsUpdated } from "./stats.js";
+import { finalizeCardMove } from "./board-card-sync.js";
+import { syncCardMinimizedForStatus } from "./cards.js";
+import { columnLabel } from "./utils.js";
+import { columnKeys } from "./utils.js";
 
 const isMobile = () => window.innerWidth <= 768;
 /** Column keys in board order (configurable; see utils.getBoardColumns). */
@@ -12,7 +12,7 @@ const columnOrderNow = () => columnKeys();
 
 function updateMobileTabCounts() {
     const tabs = document.querySelectorAll(".mobile-column-tab");
-    tabs.forEach(tab => {
+    tabs.forEach((tab) => {
         const columnName = tab.dataset.column;
         const column = document.querySelector(`.column[data-column="${columnName}"]`);
         const count = column?.querySelectorAll(".card:not(.filtered-out)").length || 0;
@@ -25,11 +25,11 @@ function setActiveColumn(columnName) {
     const columns = document.querySelectorAll(".column");
     const tabs = document.querySelectorAll(".mobile-column-tab");
 
-    columns.forEach(col => {
+    columns.forEach((col) => {
         col.classList.toggle("active", col.dataset.column === columnName);
     });
 
-    tabs.forEach(tab => {
+    tabs.forEach((tab) => {
         tab.classList.toggle("active", tab.dataset.column === columnName);
     });
 
@@ -162,35 +162,43 @@ function initSwipeGestures() {
     let currentX = 0;
     let isHorizontalSwipe = false;
 
-    board.addEventListener("touchstart", (e) => {
-        card = null;
-        if (!isMobile() || e.touches.length !== 1) return;
-        const target = e.target.closest(".card");
-        if (!target || e.target.closest("button, input, textarea, a, .subtasks")) return;
-        card = target;
-        startX = currentX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        isHorizontalSwipe = false;
-        card.style.transition = "none";
-    }, { passive: true });
+    board.addEventListener(
+        "touchstart",
+        (e) => {
+            card = null;
+            if (!isMobile() || e.touches.length !== 1) return;
+            const target = e.target.closest(".card");
+            if (!target || e.target.closest("button, input, textarea, a, .subtasks")) return;
+            card = target;
+            startX = currentX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            isHorizontalSwipe = false;
+            card.style.transition = "none";
+        },
+        { passive: true }
+    );
 
-    board.addEventListener("touchmove", (e) => {
-        if (!card) return;
-        currentX = e.touches[0].clientX;
-        const diffX = currentX - startX;
-        const diffY = e.touches[0].clientY - startY;
+    board.addEventListener(
+        "touchmove",
+        (e) => {
+            if (!card) return;
+            currentX = e.touches[0].clientX;
+            const diffX = currentX - startX;
+            const diffY = e.touches[0].clientY - startY;
 
-        if (!isHorizontalSwipe && Math.abs(diffX) > 10) {
-            isHorizontalSwipe = Math.abs(diffX) > Math.abs(diffY) * 1.5;
-        }
-        if (!isHorizontalSwipe) return;
+            if (!isHorizontalSwipe && Math.abs(diffX) > 10) {
+                isHorizontalSwipe = Math.abs(diffX) > Math.abs(diffY) * 1.5;
+            }
+            if (!isHorizontalSwipe) return;
 
-        e.preventDefault();
-        const clampedDiff = Math.max(-80, Math.min(80, diffX));
-        card.style.transform = `translateX(${clampedDiff}px)`;
-        card.classList.toggle("swiping-right", clampedDiff > 30);
-        card.classList.toggle("swiping-left", clampedDiff < -30);
-    }, { passive: false });
+            e.preventDefault();
+            const clampedDiff = Math.max(-80, Math.min(80, diffX));
+            card.style.transform = `translateX(${clampedDiff}px)`;
+            card.classList.toggle("swiping-right", clampedDiff > 30);
+            card.classList.toggle("swiping-left", clampedDiff < -30);
+        },
+        { passive: false }
+    );
 
     board.addEventListener("touchend", () => {
         if (!card) return;
@@ -217,11 +225,15 @@ function initColumnSwipe() {
     let startX = 0;
     let isColumnSwipe = false;
 
-    board.addEventListener("touchstart", (e) => {
-        if (!isMobile() || e.target.closest(".card")) return;
-        startX = e.touches[0].clientX;
-        isColumnSwipe = true;
-    }, { passive: true });
+    board.addEventListener(
+        "touchstart",
+        (e) => {
+            if (!isMobile() || e.target.closest(".card")) return;
+            startX = e.touches[0].clientX;
+            isColumnSwipe = true;
+        },
+        { passive: true }
+    );
 
     board.addEventListener("touchend", (e) => {
         if (!isColumnSwipe) return;
@@ -261,7 +273,7 @@ function handleResize() {
     } else if (!nowMobile && wasMobile) {
         document.querySelector(".mobile-column-tabs")?.remove();
         document.querySelector(".board")?.classList.remove("mobile-view");
-        document.querySelectorAll(".column").forEach(col => col.classList.remove("active"));
+        document.querySelectorAll(".column").forEach((col) => col.classList.remove("active"));
     }
 }
 

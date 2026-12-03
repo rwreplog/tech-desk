@@ -8,7 +8,10 @@ export function formatCalendarBriefingLine(summary) {
         parts.push(`Holiday: ${summary.holidayToday.title}`);
     }
     if (Array.isArray(summary.outToday) && summary.outToday.length > 0) {
-        const names = summary.outToday.map((o) => o.personName).filter(Boolean).join(", ");
+        const names = summary.outToday
+            .map((o) => o.personName)
+            .filter(Boolean)
+            .join(", ");
         if (names) parts.push(`Out today: ${names}`);
     }
     const tomorrowYmd = (() => {
@@ -28,7 +31,10 @@ export function formatCalendarBriefingLine(summary) {
         if (names.length) parts.push(`Out tomorrow: ${names.join(", ")}`);
     }
     if (Array.isArray(summary.returningTomorrow) && summary.returningTomorrow.length > 0) {
-        const names = summary.returningTomorrow.map((o) => o.personName).filter(Boolean).join(", ");
+        const names = summary.returningTomorrow
+            .map((o) => o.personName)
+            .filter(Boolean)
+            .join(", ");
         if (names) parts.push(`Back tomorrow: ${names}`);
     }
     return parts.join(" · ");
@@ -148,9 +154,7 @@ function mergeUpcomingItems(data, limit = 6) {
         });
     }
     items.sort(
-        (a, b) =>
-            a.startDate.localeCompare(b.startDate) ||
-            a.label.localeCompare(b.label, undefined, { sensitivity: "base" })
+        (a, b) => a.startDate.localeCompare(b.startDate) || a.label.localeCompare(b.label, undefined, { sensitivity: "base" })
     );
     return { shown: items.slice(0, limit), more: Math.max(0, items.length - limit) };
 }

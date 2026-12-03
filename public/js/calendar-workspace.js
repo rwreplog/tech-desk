@@ -423,13 +423,21 @@ function wireCalendarDd(dd) {
         else closeMenu();
     });
 
-    menu.addEventListener("wheel", (e) => {
-        e.stopPropagation();
-    }, { passive: true });
+    menu.addEventListener(
+        "wheel",
+        (e) => {
+            e.stopPropagation();
+        },
+        { passive: true }
+    );
 
-    menu.addEventListener("touchmove", (e) => {
-        e.stopPropagation();
-    }, { passive: true });
+    menu.addEventListener(
+        "touchmove",
+        (e) => {
+            e.stopPropagation();
+        },
+        { passive: true }
+    );
 
     menu.addEventListener("click", (e) => {
         const opt = e.target.closest(".calendar-dd-option");
@@ -543,7 +551,8 @@ function wireCalendarRangePicker(root) {
     const hintEl = root.querySelector("[data-range-hint]");
     const startInput = root.querySelector('input[id$="StartInput"], input[name="startDate"]');
     const endInput = root.querySelector('input[id$="EndInput"], input[name="endDate"]');
-    if (!trigger || !popover || !grid || !(startInput instanceof HTMLInputElement) || !(endInput instanceof HTMLInputElement)) return;
+    if (!trigger || !popover || !grid || !(startInput instanceof HTMLInputElement) || !(endInput instanceof HTMLInputElement))
+        return;
 
     /** @type {Date} */
     let viewMonth = startOfMonth(new Date());
@@ -718,8 +727,7 @@ function wireAllCalendarRangePickers(root = document) {
 
 function buildPersonMenuHtml(selected = "", { includeLegacy = false, emptyMessage = "" } = {}) {
     const names = rosterNames();
-    const legacy =
-        includeLegacy && selected && !names.some((n) => n.toLowerCase() === selected.toLowerCase()) ? [selected] : [];
+    const legacy = includeLegacy && selected && !names.some((n) => n.toLowerCase() === selected.toLowerCase()) ? [selected] : [];
     const all = [...legacy, ...names];
     if (!all.length) {
         const msg = emptyMessage || "No team members yet";
@@ -860,9 +868,7 @@ function weekLaneStats(week) {
     const laneCap = maxWeekLanes();
     const visibleEv = events.filter((ev) => eventVisibleOnGrid(ev));
     const overlapping = visibleEv.filter((ev) => eventOverlapsWeek(ev, week));
-    const segments = overlapping
-        .map((ev) => ({ ev, seg: weekSegmentForEvent(ev, week) }))
-        .filter((item) => item.seg);
+    const segments = overlapping.map((ev) => ({ ev, seg: weekSegmentForEvent(ev, week) })).filter((item) => item.seg);
     const assigned = assignWeekLanes(segments);
     const maxLane = assigned.length ? Math.max(...assigned.map((a) => a.lane)) + 1 : 0;
     return {
@@ -1171,12 +1177,13 @@ function openDayDetailModal(ymd) {
     if (!dayEvents.length && !meetings.length) {
         listEl.innerHTML = calendarEmptyHtml("Nothing scheduled for this day.");
     } else {
-        listEl.innerHTML = dayEvents
-            .map((ev) => {
-                const color = pillColor(ev);
-                const badgeCls = calendarTypeBadgeClass(ev.eventType);
-                const badge = calendarTypeBadgeLabel(ev.eventType);
-                return `<div class="calendar-day-detail-item">
+        listEl.innerHTML =
+            dayEvents
+                .map((ev) => {
+                    const color = pillColor(ev);
+                    const badgeCls = calendarTypeBadgeClass(ev.eventType);
+                    const badge = calendarTypeBadgeLabel(ev.eventType);
+                    return `<div class="calendar-day-detail-item">
                     <span class="calendar-list-swatch" style="background:${color}"></span>
                     <div class="calendar-day-detail-item-body">
                         <strong>${escapeHtml(eventLabel(ev))}</strong>
@@ -1186,8 +1193,8 @@ function openDayDetailModal(ymd) {
                     </div>
                     <button type="button" class="calendar-list-edit" data-edit-id="${ev.id}" title="Edit"><i data-lucide="pencil" class="icon-sm"></i></button>
                 </div>`;
-            })
-            .join("") + meetingsHtml;
+                })
+                .join("") + meetingsHtml;
     }
 
     modal.classList.add("open");

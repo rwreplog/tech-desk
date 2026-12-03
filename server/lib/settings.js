@@ -60,9 +60,7 @@ function parseRecurringChecklistDays(raw) {
         }
     }
     if (!Array.isArray(arr)) return [1, 2, 3, 4, 5];
-    const days = [...new Set(arr.map((d) => parseInt(String(d), 10)).filter((d) => d >= 0 && d <= 6))].sort(
-        (a, b) => a - b
-    );
+    const days = [...new Set(arr.map((d) => parseInt(String(d), 10)).filter((d) => d >= 0 && d <= 6))].sort((a, b) => a - b);
     return days.length ? days : [1, 2, 3, 4, 5];
 }
 
@@ -126,7 +124,9 @@ function parseColumnLabels(raw) {
     const out = { ...DEFAULT_COLUMN_LABELS };
     if (obj && typeof obj === "object") {
         for (const key of Object.keys(DEFAULT_COLUMN_LABELS)) {
-            const v = String(obj[key] ?? "").trim().slice(0, 24);
+            const v = String(obj[key] ?? "")
+                .trim()
+                .slice(0, 24);
             if (v) out[key] = v;
         }
     }

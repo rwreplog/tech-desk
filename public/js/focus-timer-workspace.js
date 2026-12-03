@@ -76,9 +76,7 @@ function focusableCards() {
 
 function findBoardCardByTitle(title) {
     if (!title) return null;
-    return (
-        [...document.querySelectorAll(".board .card")].find((c) => c.dataset.title === title) || null
-    );
+    return [...document.querySelectorAll(".board .card")].find((c) => c.dataset.title === title) || null;
 }
 
 function syncCardSelect() {

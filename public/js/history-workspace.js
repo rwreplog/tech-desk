@@ -138,14 +138,12 @@ function renderHistoryPagination(pagerEl, { page, total, onPage }) {
 
     const start = total === 0 ? 0 : (pageClamped - 1) * pageSize + 1;
     const end = Math.min(pageClamped * pageSize, total);
-    const rangeLabel =
-        total === 0 ? "No rows" : `Showing ${start}–${end} of ${total}`;
+    const rangeLabel = total === 0 ? "No rows" : `Showing ${start}–${end} of ${total}`;
     const prevDisabled = pageClamped <= 1 ? "disabled" : "";
     const nextDisabled = pageClamped >= totalPages ? "disabled" : "";
 
     const sizeOptions = PAGE_SIZE_OPTIONS.map(
-        (n) =>
-            `<option value="${n}"${n === pageSize ? " selected" : ""}>${n}</option>`
+        (n) => `<option value="${n}"${n === pageSize ? " selected" : ""}>${n}</option>`
     ).join("");
 
     pagerEl.innerHTML = `
@@ -207,14 +205,10 @@ function getFilteredSortedArchiveRows() {
             const sa = isAutoArchived(a) ? 1 : 0;
             const sb = isAutoArchived(b) ? 1 : 0;
             cmp = sa - sb;
-        } else if (archiveSortCol === "priority")
-            cmp = (priOrder[a.Priority] ?? 1) - (priOrder[b.Priority] ?? 1);
-        else if (archiveSortCol === "labels")
-            cmp = (a.Labels || "").localeCompare(b.Labels || "");
-        else if (archiveSortCol === "completed")
-            cmp = (Date.parse(a.CompletedAt) || 0) - (Date.parse(b.CompletedAt) || 0);
-        else if (archiveSortCol === "created")
-            cmp = (Date.parse(a.CreatedAt) || 0) - (Date.parse(b.CreatedAt) || 0);
+        } else if (archiveSortCol === "priority") cmp = (priOrder[a.Priority] ?? 1) - (priOrder[b.Priority] ?? 1);
+        else if (archiveSortCol === "labels") cmp = (a.Labels || "").localeCompare(b.Labels || "");
+        else if (archiveSortCol === "completed") cmp = (Date.parse(a.CompletedAt) || 0) - (Date.parse(b.CompletedAt) || 0);
+        else if (archiveSortCol === "created") cmp = (Date.parse(a.CreatedAt) || 0) - (Date.parse(b.CreatedAt) || 0);
         return archiveSortDir === "desc" ? -cmp : cmp;
     });
     return { rows, query };
@@ -255,7 +249,8 @@ function renderHistorySummary() {
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const week = activityData.filter((log) => log.Timestamp && new Date(log.Timestamp).getTime() >= weekAgo);
     const completed = week.filter((log) => activityCategory(log.Action) === "completed").length;
-    if (archiveData.length === 0 && activityData.length === 0) lead.textContent = "Archive and activity will appear here as you work on the board.";
+    if (archiveData.length === 0 && activityData.length === 0)
+        lead.textContent = "Archive and activity will appear here as you work on the board.";
     else if (week.length === 0) lead.textContent = "No activity in the last 7 days.";
     else lead.textContent = `Last 7 days: ${week.length} change${week.length === 1 ? "" : "s"}, ${completed} completed`;
 }
@@ -617,8 +612,7 @@ function wireTableSort(tableId, onSort) {
 function syncHistoryHash() {
     try {
         const base = `${location.pathname}${location.search}`;
-        const suffix =
-            activeTab === TAB_ACTIVITY ? "#history/activity" : "#history/archive";
+        const suffix = activeTab === TAB_ACTIVITY ? "#history/activity" : "#history/archive";
         if (isHistoryOpen()) {
             history.replaceState(null, "", `${base}${suffix}`);
         }
@@ -708,10 +702,6 @@ export function initHistoryWorkspace() {
     });
 
     // Default sort indicators
-    document
-        .querySelector('#historyArchiveTable .history-sort[data-sort="completed"]')
-        ?.classList.add("sorted-desc");
-    document
-        .querySelector('#historyActivityTable .history-sort[data-sort="time"]')
-        ?.classList.add("sorted-desc");
+    document.querySelector('#historyArchiveTable .history-sort[data-sort="completed"]')?.classList.add("sorted-desc");
+    document.querySelector('#historyActivityTable .history-sort[data-sort="time"]')?.classList.add("sorted-desc");
 }

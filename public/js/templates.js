@@ -1,5 +1,5 @@
-import { showToast } from './ui.js';
-import { escapeHtml } from './labels.js';
+import { showToast } from "./ui.js";
+import { escapeHtml } from "./labels.js";
 
 export let templates = [];
 
@@ -14,15 +14,12 @@ export async function loadTemplates() {
 }
 
 export function updateTemplateSelect() {
-    const selects = [
-        document.getElementById("templateSelect"),
-        document.getElementById("addTemplateSelect")
-    ];
+    const selects = [document.getElementById("templateSelect"), document.getElementById("addTemplateSelect")];
 
-    selects.forEach(select => {
+    selects.forEach((select) => {
         if (!select) return;
         select.innerHTML = '<option value="">Use template...</option>';
-        templates.forEach(t => {
+        templates.forEach((t) => {
             const option = document.createElement("option");
             option.value = t.ID;
             option.textContent = t.Name;
@@ -44,7 +41,9 @@ export function renderTemplateList() {
         return;
     }
 
-    templateList.innerHTML = templates.map(t => `
+    templateList.innerHTML = templates
+        .map(
+            (t) => `
         <li class="productivity-item productivity-item--template">
             <span class="productivity-item__icon" aria-hidden="true"><i data-lucide="file-stack" class="icon-sm"></i></span>
             <div class="productivity-item__body">
@@ -53,11 +52,13 @@ export function renderTemplateList() {
             </div>
             <button type="button" class="productivity-item__delete template-item-delete" data-id="${t.ID}" title="Delete template" aria-label="Delete template"><i data-lucide="trash-2" class="icon-sm"></i></button>
         </li>
-    `).join('');
+    `
+        )
+        .join("");
 
     if (typeof lucide !== "undefined") lucide.createIcons({ node: templateList });
 
-    templateList.querySelectorAll(".template-item-delete").forEach(btn => {
+    templateList.querySelectorAll(".template-item-delete").forEach((btn) => {
         btn.addEventListener("click", async () => {
             const id = parseInt(btn.dataset.id);
             try {
@@ -86,7 +87,7 @@ export function initTemplates() {
         saveTemplateModal?.classList.remove("open");
     });
 
-    saveTemplateForm?.addEventListener("submit", async e => {
+    saveTemplateForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const form = document.getElementById("addForm");
@@ -100,7 +101,13 @@ export function initTemplates() {
             description: form.querySelector('[name="description"]')?.value || "",
             priority: form.querySelector('[name="priority"]')?.value || "Medium",
             labels: addLabelsInput?.value || "",
-            subtasks: form.querySelector('[name="subtasks"]')?.value.split('\n').filter(s => s.trim()).map(s => `0:${s.trim()}`).join('|') || ""
+            subtasks:
+                form
+                    .querySelector('[name="subtasks"]')
+                    ?.value.split("\n")
+                    .filter((s) => s.trim())
+                    .map((s) => `0:${s.trim()}`)
+                    .join("|") || ""
         };
 
         try {

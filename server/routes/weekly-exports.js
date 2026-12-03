@@ -1,4 +1,5 @@
 /** Browse, preview and download weekly CSV exports. */
+const log = require("../lib/log");
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
@@ -39,7 +40,7 @@ router.get("/api/weekly-exports", (req, res) => {
         const items = withStat.slice(start, start + pageSize);
         res.json({ items, total, page, pageSize });
     } catch (e) {
-        console.error("[api/weekly-exports]", e);
+        log.error("[api/weekly-exports]", e);
         res.status(500).json({ error: "Failed to list exports" });
     }
 });
@@ -89,9 +90,7 @@ router.get("/api/weekly-exports/preview", (req, res) => {
         const totalDataRows = dataRows.length;
         const rowStart = (page - 1) * pageSize;
         const slice = dataRows.slice(rowStart, rowStart + pageSize);
-        const rows = slice.map((row) =>
-            indices.map((ci) => (row[ci] != null ? String(row[ci]) : ""))
-        );
+        const rows = slice.map((row) => indices.map((ci) => (row[ci] != null ? String(row[ci]) : "")));
         res.json({
             filename: file,
             columns: displayCols,
@@ -101,7 +100,7 @@ router.get("/api/weekly-exports/preview", (req, res) => {
             pageSize
         });
     } catch (e) {
-        console.error("[api/weekly-exports/preview]", e);
+        log.error("[api/weekly-exports/preview]", e);
         res.status(500).json({ error: "Failed to read export" });
     }
 });

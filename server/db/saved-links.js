@@ -1,19 +1,13 @@
 /** Saved links and link lists. */
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet,
-    nextId
-} = require('./workbook');
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
-// --- Saved links (bookmark library, same workbook pattern as notebook / DeskFiles sheet) ---
+// --- Saved links (bookmark library, same pattern as DeskFiles) ---
 const SAVED_LINK_LIST_NAME_MAX = 80;
 
 const savedLinkListOps = {
     getAll() {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "SavedLinkLists");
+        const store = loadStore();
+        const rows = getRows(store, "SavedLinkLists");
         return [...rows].sort((a, b) => {
             const sa = Number(a.SortOrder) || 0;
             const sb = Number(b.SortOrder) || 0;
@@ -31,21 +25,20 @@ const savedLinkListOps = {
             .trim()
             .slice(0, SAVED_LINK_LIST_NAME_MAX);
         if (!trimmed) return null;
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "SavedLinkLists");
+        const store = loadStore();
+        const rows = getRows(store, "SavedLinkLists");
         const newId = nextId(rows);
-        const sortOrder =
-            rows.length > 0 ? Math.max(...rows.map((r) => Number(r.SortOrder) || 0)) + 1 : 0;
+        const sortOrder = rows.length > 0 ? Math.max(...rows.map((r) => Number(r.SortOrder) || 0)) + 1 : 0;
         rows.push({ ID: newId, Name: trimmed, SortOrder: sortOrder });
-        setSheet(wb, "SavedLinkLists", rows);
-        saveWorkbook(wb);
+        setRows(store, "SavedLinkLists", rows);
+        saveStore(store);
         return { lastInsertRowid: newId };
     },
     update({ id, name }) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return null;
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "SavedLinkLists");
+        const store = loadStore();
+        const rows = getRows(store, "SavedLinkLists");
         const idx = rows.findIndex((r) => Number(r.ID) === n);
         if (idx === -1) return null;
         const trimmed = String(name != null ? name : "")
@@ -53,35 +46,35 @@ const savedLinkListOps = {
             .slice(0, SAVED_LINK_LIST_NAME_MAX);
         if (!trimmed) return null;
         rows[idx].Name = trimmed;
-        setSheet(wb, "SavedLinkLists", rows);
-        saveWorkbook(wb);
+        setRows(store, "SavedLinkLists", rows);
+        saveStore(store);
         return rows[idx];
     },
     delete(id) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n) || n === 1) return { error: "cannot_delete_default", changes: 0 };
-        const wb = loadWorkbook();
-        const links = getSheet(wb, "SavedLinks");
+        const store = loadStore();
+        const links = getRows(store, "SavedLinks");
         const nextLinks = links.map((r) => {
             if (Number(r.ListId) === n) {
                 return { ...r, ListId: 1 };
             }
             return r;
         });
-        setSheet(wb, "SavedLinks", nextLinks);
-        const lists = getSheet(wb, "SavedLinkLists");
+        setRows(store, "SavedLinks", nextLinks);
+        const lists = getRows(store, "SavedLinkLists");
         const nextLists = lists.filter((r) => Number(r.ID) !== n);
         if (nextLists.length === lists.length) return { changes: 0 };
-        setSheet(wb, "SavedLinkLists", nextLists);
-        saveWorkbook(wb);
+        setRows(store, "SavedLinkLists", nextLists);
+        saveStore(store);
         return { changes: 1 };
     }
 };
 
 const savedLinkOps = {
     getAll() {
-        const wb = loadWorkbook();
-        return getSheet(wb, "SavedLinks");
+        const store = loadStore();
+        return getRows(store, "SavedLinks");
     },
     getById(id) {
         const n = parseInt(String(id), 10);
@@ -89,12 +82,12 @@ const savedLinkOps = {
         return this.getAll().find((r) => Number(r.ID) === n) || null;
     },
     create({ title, url, notes, tags, listId }) {
-        const wb = loadWorkbook();
-        const listRows = getSheet(wb, "SavedLinkLists");
+        const store = loadStore();
+        const listRows = getRows(store, "SavedLinkLists");
         let lid = listId != null ? parseInt(String(listId), 10) : 1;
         if (!Number.isFinite(lid) || lid < 1) lid = 1;
         if (!listRows.some((l) => Number(l.ID) === lid)) lid = 1;
-        const rows = getSheet(wb, "SavedLinks");
+        const rows = getRows(store, "SavedLinks");
         const id = nextId(rows);
         const now = new Date().toISOString();
         const sameList = rows.filter((r) => (Number(r.ListId) || 1) === lid);
@@ -110,13 +103,13 @@ const savedLinkOps = {
             ListId: lid,
             SortOrder: maxSo + 1
         });
-        setSheet(wb, "SavedLinks", rows);
-        saveWorkbook(wb);
+        setRows(store, "SavedLinks", rows);
+        saveStore(store);
         return { lastInsertRowid: id };
     },
     update({ id, title, url, notes, tags, pinned, listId }) {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "SavedLinks");
+        const store = loadStore();
+        const rows = getRows(store, "SavedLinks");
         const idx = rows.findIndex((r) => Number(r.ID) === id);
         if (idx === -1) return null;
         const wasPinnedAtStart = rows[idx].Pinned === 1 || rows[idx].Pinned === "1";
@@ -133,7 +126,7 @@ const savedLinkOps = {
             rows[idx].Tags = tags != null ? String(tags).trim() : "";
         }
         if (listId !== undefined) {
-            const listRows = getSheet(wb, "SavedLinkLists");
+            const listRows = getRows(store, "SavedLinkLists");
             let lid = parseInt(String(listId), 10);
             if (!Number.isFinite(lid) || lid < 1) lid = 1;
             if (!listRows.some((l) => Number(l.ID) === lid)) lid = 1;
@@ -159,15 +152,15 @@ const savedLinkOps = {
                 rows[idx].SortOrder = allSorts.length ? Math.max(...allSorts) + 1 : 0;
             }
         }
-        setSheet(wb, "SavedLinks", rows);
-        saveWorkbook(wb);
+        setRows(store, "SavedLinks", rows);
+        saveStore(store);
         return rows[idx];
     },
     reorderList({ listId, orderedIds }) {
         const lid = parseInt(String(listId), 10);
         if (!Number.isFinite(lid) || lid < 1) return { error: "invalid_list" };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "SavedLinks");
+        const store = loadStore();
+        const rows = getRows(store, "SavedLinks");
         const inList = rows.filter((r) => (Number(r.ListId) || 1) === lid);
         const expected = new Set(inList.map((r) => Number(r.ID)));
         const ordered = (orderedIds || []).map((x) => parseInt(String(x), 10)).filter(Number.isFinite);
@@ -187,19 +180,19 @@ const savedLinkOps = {
             if (newSo === undefined) return r;
             return { ...r, SortOrder: newSo };
         });
-        setSheet(wb, "SavedLinks", next);
-        saveWorkbook(wb);
+        setRows(store, "SavedLinks", next);
+        saveStore(store);
         return { success: true };
     },
     delete(id) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return { changes: 0 };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "SavedLinks");
+        const store = loadStore();
+        const rows = getRows(store, "SavedLinks");
         const next = rows.filter((r) => Number(r.ID) !== n);
         if (next.length === rows.length) return { changes: 0 };
-        setSheet(wb, "SavedLinks", next);
-        saveWorkbook(wb);
+        setRows(store, "SavedLinks", next);
+        saveStore(store);
         return { changes: 1 };
     }
 };

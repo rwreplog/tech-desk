@@ -160,3 +160,11 @@ push.json
 
 # Images pasted into Notebook notes (stored next to the workbook)
 note-images/
+
+# The desk database (and SQLite side files)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.db.*.tmp
+auth.json

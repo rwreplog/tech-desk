@@ -76,13 +76,27 @@ export function getLabelPalette() {
 
 /** Match palette entry case-insensitively (Excel/cards may use "debt" vs "Debt"). */
 export function findPaletteEntry(palette, name) {
-    const n = String(name || "").trim().toLowerCase();
+    const n = String(name || "")
+        .trim()
+        .toLowerCase();
     if (!n) return null;
-    return palette.find((x) => String(x.name || "").trim().toLowerCase() === n) || null;
+    return (
+        palette.find(
+            (x) =>
+                String(x.name || "")
+                    .trim()
+                    .toLowerCase() === n
+        ) || null
+    );
 }
 
 export function resolveColorForLabelName(palette, name) {
-    if (String(name || "").trim().toLowerCase() === "unlabeled") return "#5c6075";
+    if (
+        String(name || "")
+            .trim()
+            .toLowerCase() === "unlabeled"
+    )
+        return "#5c6075";
     const def = findPaletteEntry(palette, name);
     if (def) {
         const m = /^#?([0-9a-fA-F]{6})$/.exec(String(def.color || "").trim());
@@ -108,11 +122,7 @@ export function labelChipButtonStyle(def) {
 }
 
 export function escapeHtml(s) {
-    return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 export function escapeAttr(s) {
@@ -131,7 +141,10 @@ export {
 } from "./card-links.js";
 
 export function buildCardLabelsHtml(labelsCsv) {
-    const list = (labelsCsv || "").split(",").map((l) => l.trim()).filter(Boolean);
+    const list = (labelsCsv || "")
+        .split(",")
+        .map((l) => l.trim())
+        .filter(Boolean);
     if (!list.length) return "";
     const pal = getLabelPalette();
     const chips = list

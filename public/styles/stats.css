@@ -163,18 +163,26 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
     border-top: 2px solid var(--border-default);
-    transition: border-color var(--transition-fast), background var(--transition-fast);
+    transition:
+        border-color var(--transition-fast),
+        background var(--transition-fast);
 }
 .stat-card:hover {
     border-color: var(--border-hover);
     background: color-mix(in srgb, var(--bg-surface-hover) 40%, var(--bg-inset));
 }
 @keyframes statFlash {
-    0% { transform: scale(1); }
-    40% { transform: scale(1.12); color: var(--accent-success); }
-    100% { transform: scale(1); }
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.12);
+        color: var(--accent-success);
+    }
+    100% {
+        transform: scale(1);
+    }
 }
-
 
 .stats-dash-layout {
     display: grid;
@@ -217,7 +225,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
 
 .stats-dash-layout--compact .burndown-chart {
     min-height: 72px;
@@ -271,9 +278,15 @@
     background: color-mix(in srgb, var(--bg-inset) 42%, var(--bg-surface));
 }
 
-.stats-dash-card--burndown { grid-area: burndown; }
-.stats-dash-card--labels { grid-area: labels; }
-.stats-dash-card--activity { grid-area: activity; }
+.stats-dash-card--burndown {
+    grid-area: burndown;
+}
+.stats-dash-card--labels {
+    grid-area: labels;
+}
+.stats-dash-card--activity {
+    grid-area: activity;
+}
 
 .stats-dash-card__head {
     display: flex;
@@ -325,14 +338,12 @@
 
 /* Progress hero */
 
-
 .progress-bar {
     height: 4px;
     background: var(--bg-inset);
     border-radius: 2px;
     overflow: hidden;
 }
-
 
 .progress-bar-fill {
     height: 100%;
@@ -345,21 +356,11 @@
     transition: width 0.5s ease-out;
 }
 
-
-
-
-
 .activity-heatmap-chart-wrap {
     position: relative;
     overflow: visible;
     z-index: 1;
 }
-
-
-
-
-
-
 
 /* Burndown chart */
 .stats-dash-card.burndown-container,
@@ -659,7 +660,9 @@
     border: 1px solid color-mix(in srgb, var(--border-default) 35%, transparent);
     padding: 0;
     cursor: pointer;
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 
 .activity-heatmap-cell:hover,
@@ -700,7 +703,6 @@
         transition: none;
     }
 }
-
 
 /* Who's-out strip inside the dashboard (was a full-width band above every workspace) */
 /* On the board it's one plain line, like the stats under it: names and dates as text, no chips or tint */

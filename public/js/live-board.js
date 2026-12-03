@@ -13,7 +13,6 @@ import { updateCardCounts, loadStats, applyFilters } from "./stats.js";
 import { appendEmptyState } from "./board.js";
 
 const POLL_MS = 20000;
-let timer = null;
 let running = false;
 
 function busy() {
@@ -102,7 +101,7 @@ export async function syncBoardNow({ force = false } = {}) {
 
 export function initLiveBoard() {
     const tick = () => void syncBoardNow();
-    timer = setInterval(tick, POLL_MS);
+    setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden) tick();
     });

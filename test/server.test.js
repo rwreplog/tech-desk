@@ -31,11 +31,27 @@ after(() => stopServer?.());
 
 test("every GET data route responds without a server error", async () => {
     const routes = [
-        "/", "/activity-heatmap", "/board-sync", "/archive-cards", "/desk-files", "/saved-links",
-        "/saved-link-lists", "/calendar-events", "/calendar-summary", "/calendar-team",
-        "/music", "/music/tag-catalog", "/stats", "/burndown", "/quick-wins",
-        "/weekly-review", "/api/weekly-exports", "/templates", "/standup",
-        "/activity-log", "/profile"
+        "/",
+        "/activity-heatmap",
+        "/board-sync",
+        "/archive-cards",
+        "/desk-files",
+        "/saved-links",
+        "/saved-link-lists",
+        "/calendar-events",
+        "/calendar-summary",
+        "/calendar-team",
+        "/music",
+        "/music/tag-catalog",
+        "/stats",
+        "/burndown",
+        "/quick-wins",
+        "/weekly-review",
+        "/api/weekly-exports",
+        "/templates",
+        "/standup",
+        "/activity-log",
+        "/profile"
     ];
     for (const r of routes) {
         const { status } = await api("GET", r);
@@ -57,7 +73,11 @@ test("cards with duplicate titles are moved independently by id", async () => {
     assert.equal(archive.status, 200);
     const sync = await api("GET", "/board-sync");
     const dups = sync.json.cards.filter((c) => c.title === "Dup");
-    assert.deepEqual(dups.map((c) => c.id), [a.json.id], "only the first Dup stays on the board");
+    assert.deepEqual(
+        dups.map((c) => c.id),
+        [a.json.id],
+        "only the first Dup stays on the board"
+    );
 });
 
 test("board HTML carries card ids", async () => {
@@ -145,14 +165,28 @@ test("search covers cards (including archived), notes and links", async () => {
     await api("POST", "/move", { id: created.json.id, newStatus: "Archive" });
     await api("POST", "/desk-files/create", { title: "Zebra notes", body: "stripes" });
     const { json } = await api("GET", "/search?q=zebra");
-    assert.deepEqual(json.cards.map((c) => [c.title, c.status]), [["Quarterly zebra audit", "Archive"]]);
-    assert.deepEqual(json.notes.map((n) => n.title), ["Zebra notes"]);
+    assert.deepEqual(
+        json.cards.map((c) => [c.title, c.status]),
+        [["Quarterly zebra audit", "Archive"]]
+    );
+    assert.deepEqual(
+        json.notes.map((n) => n.title),
+        ["Zebra notes"]
+    );
     assert.deepEqual((await api("GET", "/search?q=z")).json, { cards: [], notes: [], links: [], events: [], people: [] });
-    assert.deepEqual((await api("GET", "/search?q=zebar")).json.notes.map((n) => n.title), ["Zebra notes"], "one-typo match");
+    assert.deepEqual(
+        (await api("GET", "/search?q=zebar")).json.notes.map((n) => n.title),
+        ["Zebra notes"],
+        "one-typo match"
+    );
 });
 
 test("recurring cards: repeat on create, scheduled creation, no duplicates while open", async () => {
-    const first = await api("POST", "/create", { title: "Weekly report", status: "To Do", repeat: { schedule: "weekly", weekday: 1 } });
+    const first = await api("POST", "/create", {
+        title: "Weekly report",
+        status: "To Do",
+        repeat: { schedule: "weekly", weekday: 1 }
+    });
     assert.equal(first.json.recurringRule.summary, "Every Mon");
 
     const daily = await api("POST", "/recurring-cards", { title: "Inbox zero", schedule: "daily" });
@@ -174,17 +208,40 @@ test("backup download and restore", async () => {
     assert.equal(dl.status, 200);
     const snapshot = Buffer.from(await dl.arrayBuffer());
 
-    const rejected = await fetch(base + "/backups/restore", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: "nope" });
+    const rejected = await fetch(base + "/backups/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: "nope"
+    });
     assert.equal(rejected.status, 400);
 
     await api("POST", "/create", { title: "Made after the backup", status: "To Do" });
-    const restored = await fetch(base + "/backups/restore", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: snapshot });
+    const restored = await fetch(base + "/backups/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: snapshot
+    });
     assert.equal(restored.status, 200);
-    assert.match((await restored.json()).savedAs, /^kanban-before-restore-/);
+    assert.match((await restored.json()).savedAs, /^desk-before-restore-/);
     const titles = (await api("GET", "/board-sync")).json.cards.map((c) => c.title);
     assert.ok(!titles.includes("Made after the backup"));
     const { json } = await api("GET", "/backups");
-    assert.ok(json.backups.some((b) => b.name.startsWith("kanban-before-restore-")));
+    assert.ok(json.backups.some((b) => b.name.startsWith("desk-before-restore-")));
+});
+
+test("Excel export restores as a backup; damaged and foreign files are refused without touching the desk", async () => {
+    const xlsx = Buffer.from(await (await fetch(base + "/export.xlsx")).arrayBuffer());
+    const send = (body) =>
+        fetch(base + "/backups/restore", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body });
+    const titles = async () => (await api("GET", "/board-sync")).json.cards.map((c) => c.title).sort();
+    const before = await titles();
+    await api("POST", "/create", { title: "Made after the export", status: "To Do" });
+    for (const bad of [Buffer.from("PK nonsense"), Buffer.from("SQLite format 3\0 nonsense"), xlsx.subarray(0, 400)]) {
+        assert.equal((await send(bad)).status, 400);
+    }
+    assert.ok((await titles()).includes("Made after the export"));
+    assert.equal((await send(xlsx)).status, 200);
+    assert.deepEqual(await titles(), before);
 });
 
 test("calendar feed events: empty without feeds, validates the range", async () => {
@@ -200,7 +257,8 @@ test("export everything as JSON; import cards from CSV and Trello", async () => 
     assert.equal(exp.status, 200);
     assert.ok(Array.isArray(exp.json.sheets.Cards));
 
-    const csv = 'title,status,priority,due,labels\n"Write, with comma",In progress,high,2027-01-05,"Docs, Infra"\nShip it,done,,,\n,To Do,,,\n';
+    const csv =
+        'title,status,priority,due,labels\n"Write, with comma",In progress,high,2027-01-05,"Docs, Infra"\nShip it,done,,,\n,To Do,,,\n';
     const dry = await api("POST", "/import?dryRun=1", { filename: "cards.csv", text: csv });
     assert.deepEqual([dry.json.count, dry.json.skipped, dry.json.byStatus], [2, 1, { Doing: 1, Done: 1 }]);
     const before = (await api("GET", "/board-sync")).json.cards.length;
@@ -212,8 +270,20 @@ test("export everything as JSON; import cards from CSV and Trello", async () => 
     assert.deepEqual([csvCard.status, csvCard.dueDate], ["Doing", "2027-01-05"]);
 
     const trello = {
-        lists: [{ id: "l1", name: "Backlog" }, { id: "l2", name: "Done", closed: false }, { id: "l3", name: "Old", closed: true }],
-        checklists: [{ id: "c1", checkItems: [{ name: "first", state: "complete", pos: 1 }, { name: "second", state: "incomplete", pos: 2 }] }],
+        lists: [
+            { id: "l1", name: "Backlog" },
+            { id: "l2", name: "Done", closed: false },
+            { id: "l3", name: "Old", closed: true }
+        ],
+        checklists: [
+            {
+                id: "c1",
+                checkItems: [
+                    { name: "first", state: "complete", pos: 1 },
+                    { name: "second", state: "incomplete", pos: 2 }
+                ]
+            }
+        ],
         cards: [
             { name: "Trello task", idList: "l1", desc: "from trello", idChecklists: ["c1"], labels: [{ name: "Design" }] },
             { name: "Finished", idList: "l2" },
@@ -244,7 +314,13 @@ test("web push: key, subscription validation, unreachable endpoints don't break 
     const key = await api("GET", "/push/key");
     assert.match(key.json.publicKey, /^[A-Za-z0-9_-]{80,}$/);
     assert.equal((await api("POST", "/push/subscribe", { subscription: { endpoint: "http://insecure" } })).status, 400);
-    const sub = { endpoint: "https://push.example.invalid/abc", keys: { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" } };
+    const sub = {
+        endpoint: "https://push.example.invalid/abc",
+        keys: {
+            p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+            auth: "tBHItJI5svbpez7KI4CCXg"
+        }
+    };
     const ok = await api("POST", "/push/subscribe", { subscription: sub });
     assert.equal(ok.status, 200);
     assert.equal((await api("POST", "/push/status", { endpoint: sub.endpoint })).json.subscribed, true);
@@ -259,7 +335,15 @@ test("columns: add an in-progress column, use it, rename it, remove it (cards mo
     const withReview = [...cols.slice(0, -1), { label: "Review" }, cols[cols.length - 1]];
     await api("POST", "/profile", { ...base, columns: withReview });
     const after = (await api("GET", "/profile")).json.columns;
-    assert.deepEqual(after.map((c) => [c.key, c.kind]), [["To Do", "todo"], ["Doing", "doing"], ["Review", "doing"], ["Done", "done"]]);
+    assert.deepEqual(
+        after.map((c) => [c.key, c.kind]),
+        [
+            ["To Do", "todo"],
+            ["Doing", "doing"],
+            ["Review", "doing"],
+            ["Done", "done"]
+        ]
+    );
 
     const card = await api("POST", "/create", { title: "Needs review", status: "To Do" });
     assert.equal((await api("POST", "/move", { id: card.json.id, newStatus: "Review" })).status, 200);
@@ -278,7 +362,10 @@ test("columns: add an in-progress column, use it, rename it, remove it (cards mo
 
     // remove → its cards move to the column before it
     await api("POST", "/profile", { ...base, columns: renamed.filter((c) => c.key !== "Review") });
-    assert.deepEqual((await api("GET", "/profile")).json.columns.map((c) => c.key), ["To Do", "Doing", "Done"]);
+    assert.deepEqual(
+        (await api("GET", "/profile")).json.columns.map((c) => c.key),
+        ["To Do", "Doing", "Done"]
+    );
     assert.equal((await api("GET", "/board-sync")).json.cards.find((c) => c.id === card.json.id).status, "Doing");
 });
 
@@ -320,8 +407,14 @@ test("week plan: save this/next week's focus (max 5); this week's cards carry th
     assert.equal(saved.json.cardIds.length, 5, "capped at 5");
     await api("POST", "/week-plan", { week: "next", cardIds: [ids[5]] });
     const { json: plan } = await api("GET", "/week-plan");
-    assert.deepEqual(plan.thisWeek.cards.map((c) => c.title), ["Focus 1", "Focus 2", "Focus 3", "Focus 4", "Focus 5"]);
-    assert.deepEqual(plan.nextWeek.cards.map((c) => c.title), ["Focus 6"]);
+    assert.deepEqual(
+        plan.thisWeek.cards.map((c) => c.title),
+        ["Focus 1", "Focus 2", "Focus 3", "Focus 4", "Focus 5"]
+    );
+    assert.deepEqual(
+        plan.nextWeek.cards.map((c) => c.title),
+        ["Focus 6"]
+    );
     assert.ok(plan.candidates.some((c) => c.title === "Focus 6"));
     const { json: sync } = await api("GET", "/board-sync?full=1");
     const flag = (title) => sync.cards.find((c) => c.title === title).row.Focus;
@@ -337,7 +430,10 @@ test("card mentions: notes that link to a card are listed", async () => {
     await api("POST", "/desk-files/create", { title: "Mentions it", body: `See [Linked card](card:${id}) soon`, folder: "" });
     await api("POST", "/desk-files/create", { title: "Different card", body: `[Other](card:${id}0)`, folder: "" });
     const { json: m } = await api("GET", `/card-mentions?id=${id}`);
-    assert.deepEqual(m.notes.map((n) => n.title), ["Mentions it"]);
+    assert.deepEqual(
+        m.notes.map((n) => n.title),
+        ["Mentions it"]
+    );
     assert.equal((await api("GET", "/card-mentions")).status, 400);
 });
 
@@ -349,15 +445,25 @@ test("note images: PNG uploads are stored by hash and served safely; SVG and jun
     assert.equal(up.status, 200);
     const { url } = await up.json();
     assert.match(url, /^\/note-images\/[a-f0-9]{64}\.png$/);
-    const again = await (await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png })).json();
+    const again = await (
+        await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png })
+    ).json();
     assert.equal(again.url, url, "same bytes, same file");
     const got = await fetch(base + url);
     assert.equal(got.status, 200);
     assert.equal(got.headers.get("content-type"), "image/png");
     assert.equal(got.headers.get("x-content-type-options"), "nosniff");
-    const svg = await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/svg+xml" }, body: "<svg onload=alert(1)></svg>" });
+    const svg = await fetch(base + "/note-images", {
+        method: "POST",
+        headers: { "Content-Type": "image/svg+xml" },
+        body: "<svg onload=alert(1)></svg>"
+    });
     assert.equal(svg.status, 415);
-    const fake = await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: "not really a png file" });
+    const fake = await fetch(base + "/note-images", {
+        method: "POST",
+        headers: { "Content-Type": "image/png" },
+        body: "not really a png file"
+    });
     assert.equal(fake.status, 415);
     assert.equal((await fetch(base + "/note-images/../kanban.xlsx")).status, 404);
     assert.equal((await fetch(base + "/note-images/abc.png")).status, 404);
@@ -367,13 +473,20 @@ test("note images are backed up, and a restore puts back missing or cut-off ones
     const fs = require("node:fs");
     const path = require("node:path");
     const png = fs.readFileSync(path.join(__dirname, "fixtures", "pixel.png"));
-    const { url } = await (await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png })).json();
+    const { url } = await (
+        await fetch(base + "/note-images", { method: "POST", headers: { "Content-Type": "image/png" }, body: png })
+    ).json();
     const live = path.join(dataDir, url);
     const copy = path.join(dataDir, "backups", url);
     await api("POST", "/backups/run", {});
     assert.deepEqual(fs.readFileSync(copy), png);
-    const workbook = Buffer.from(await (await fetch(base + "/backup")).arrayBuffer());
-    const restore = () => fetch(base + "/backups/restore", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: workbook });
+    const backup = Buffer.from(await (await fetch(base + "/backup")).arrayBuffer());
+    const restore = () =>
+        fetch(base + "/backups/restore", {
+            method: "POST",
+            headers: { "Content-Type": "application/octet-stream" },
+            body: backup
+        });
     fs.rmSync(live);
     assert.equal((await restore()).status, 200);
     assert.deepEqual(fs.readFileSync(live), png);
@@ -389,7 +502,12 @@ test("day plan: placing a card plans it for today; bad times are refused; leavin
     const slotOf = async () => (await api("GET", "/day-plan")).json.cards.find((c) => c.id === id)?.slot;
     assert.equal((await api("POST", "/day-plan", { id, start: 600, minutes: 45 })).status, 200);
     assert.deepEqual(await slotOf(), { start: 600, minutes: 45 });
-    for (const bad of [{ start: -15, minutes: 30 }, { start: 1430, minutes: 30 }, { start: 600, minutes: 5 }, { start: "600", minutes: 30 }]) {
+    for (const bad of [
+        { start: -15, minutes: 30 },
+        { start: 1430, minutes: 30 },
+        { start: 600, minutes: 5 },
+        { start: "600", minutes: 30 }
+    ]) {
         assert.equal((await api("POST", "/day-plan", { id, ...bad })).status, 400);
     }
     await api("POST", "/day-plan", { id, start: null });
@@ -405,4 +523,17 @@ test("card-done lists finished cards, archived ones included", async () => {
     const open = await make("To Do");
     const done = await make("Done");
     assert.deepEqual((await api("GET", `/card-done?ids=${open},${done},junk`)).json.done, [done]);
+});
+
+test("a card due today isn't overdue; one due earlier is", async () => {
+    const { zonedDateString } = require("../server/lib/time-zone");
+    const count = async () => (await api("GET", "/stats")).json.overdue;
+    const day = (n) => zonedDateString(new Date(Date.now() + n * 86400000), "America/New_York");
+    const zone = (await api("GET", "/profile")).json;
+    await api("POST", "/profile", { ...zone, timeZone: "America/New_York" });
+    const before = await count();
+    await api("POST", "/create", { title: "Due now", status: "To Do", dueDate: day(0) });
+    assert.equal(await count(), before);
+    await api("POST", "/create", { title: "Due before", status: "To Do", dueDate: day(-1) });
+    assert.equal(await count(), before + 1);
 });

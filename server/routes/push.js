@@ -28,7 +28,11 @@ router.post("/push/status", (req, res) => {
 });
 
 router.post("/push/test", async (req, res) => {
-    const delivered = await push.sendToAll({ title: "Desk reminders are on", body: "You'll get due-date reminders here, even with the desk closed.", tag: "desk-test" });
+    const delivered = await push.sendToAll({
+        title: "Desk reminders are on",
+        body: "You'll get due-date reminders here, even with the desk closed.",
+        tag: "desk-test"
+    });
     res.json({ delivered });
 });
 

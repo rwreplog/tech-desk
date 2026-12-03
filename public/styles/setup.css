@@ -1,0 +1,47 @@
+/* First-run setup and What's new */
+.setup-body {
+    display: grid;
+    gap: 8px;
+    padding: 20px 24px;
+}
+.modal-form .setup-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+.whats-new-body {
+    padding: 4px 24px 24px;
+    overflow-y: auto;
+    line-height: 1.55;
+}
+.whats-new-body h4 {
+    margin: 20px 0 4px;
+    font-size: 1.0625rem;
+}
+.whats-new-body h5 {
+    margin: 14px 0 4px;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+.whats-new-body ul {
+    margin: 0;
+    padding-left: 20px;
+}
+.whats-new-body li {
+    margin: 4px 0;
+}
+.help-version {
+    margin: 20px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+.link-btn {
+    padding: 0;
+    font: inherit;
+    color: var(--accent-primary-text, var(--accent-primary));
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}

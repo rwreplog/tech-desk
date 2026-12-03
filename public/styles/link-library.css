@@ -8,7 +8,6 @@
     background: var(--bg-primary);
 }
 
-
 /* Narrow column for list + controls; header above stays full-bleed in .workspace-link-library */
 .link-library-main {
     --link-library-content-max: min(56rem, calc(100% - 2rem));

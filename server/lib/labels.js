@@ -85,8 +85,15 @@ function labelChipStyle(color) {
 
 function findPaletteColorForLabelName(palette, name) {
     if (name === "Unlabeled") return "#5c6075";
-    const n = String(name || "").trim().toLowerCase();
-    const def = palette.find((x) => String(x.name || "").trim().toLowerCase() === n);
+    const n = String(name || "")
+        .trim()
+        .toLowerCase();
+    const def = palette.find(
+        (x) =>
+            String(x.name || "")
+                .trim()
+                .toLowerCase() === n
+    );
     if (def && def.color) {
         const oh = normalizeLabelHex(def.color);
         if (oh) return oh;

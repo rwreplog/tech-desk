@@ -43,7 +43,10 @@ async function syncPushSubscription(enabled) {
         }
         if (!sub) {
             const { publicKey } = await (await fetch("/push/key")).json();
-            sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
+            sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(publicKey)
+            });
         }
         const res = await fetch("/push/subscribe", {
             method: "POST",
@@ -152,7 +155,15 @@ export async function checkDueReminders() {
         const parts = [];
         if (due.length - overdue) parts.push(`${due.length - overdue} due today`);
         if (overdue) parts.push(`${overdue} overdue`);
-        await notify("Cards need attention", `${parts.join(", ")}: ${due.slice(0, 3).map((c) => c.title).join(", ")}…`, `due-summary-${today}`, due[0].id);
+        await notify(
+            "Cards need attention",
+            `${parts.join(", ")}: ${due
+                .slice(0, 3)
+                .map((c) => c.title)
+                .join(", ")}…`,
+            `due-summary-${today}`,
+            due[0].id
+        );
     } else {
         for (const c of due) {
             const when = c.dueDate.slice(0, 10) < today ? `Overdue since ${c.dueDate.slice(0, 10)}` : "Due today";

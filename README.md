@@ -1,57 +1,65 @@
-# Kanban
+# Tech Desk
 
-Personal Kanban board backed by a local Excel workbook (`kanban.xlsx`). Built with Node.js, Express, EJS, and vanilla JavaScript.
+A personal desk in your browser: a board, notes, calendar and day plan, all stored on your own computer. No account and no cloud service.
 
-## Requirements
+![The board](docs/images/board.png)
 
-- [Node.js](https://nodejs.org/) 18 or newer recommended
+| Plan your day | Take notes |
+| --- | --- |
+| ![Review → Today with the day plan](docs/images/today.png) | ![The notebook](docs/images/notebook.png) |
 
-## Setup
+## Quick start
+
+You need [Node.js](https://nodejs.org/) 22.13 or newer.
 
 ```bash
 npm install
 npm start
 ```
 
-The app listens on **port 3000** by default (override with `PORT`). Open [http://localhost:3000](http://localhost:3000).
+Open <http://localhost:3000>. In Chrome or Edge, use **Install app** in the address bar to give it its own window.
 
-On first run, if `kanban.xlsx` is missing, it is created in the project root with empty sheets for cards, templates, profile settings, and related data.
+To look around with example content first, run `npm run demo` and open <http://localhost:3100>. It uses a temporary folder that is deleted when you stop it.
 
-## Data file
+### Start it automatically
 
-Card and profile data live in **`kanban.xlsx`** in the project root. Set `KANBAN_DATA_FILE` to keep it somewhere else (e.g. a synced folder). Back up that file to preserve your board.
+- **Linux, including WSL with systemd:** `npm run service:install` starts the desk when you log in; `npm run service:remove` undoes it.
+- **Windows:** press `Win+R`, enter `shell:startup`, and put a shortcut to `start.bat` in that folder.
+- **Docker:** `DESK_PASSWORD="something long" docker compose up -d`. Data is kept in the `desk-data` volume.
+
+## Use it from your phone
+
+1. On the computer running the desk, set a password in **Settings → Data → Password**.
+2. Start it with `HOST=0.0.0.0 npm start`.
+3. Open `http://<computer's IP>:3000` on the phone and sign in.
+
+Without a password, only the computer running the desk can open it. Plain `http` isn't encrypted, so use this on a network you trust, or put an HTTPS proxy in front (keep the original `Host` header, set `X-Forwarded-For` and `X-Forwarded-Proto`, and list the name in `ALLOWED_HOSTS`).
+
+Forgot the password? Run `npm run reset-password` on the computer running the desk.
+
+## Your data
+
+Everything is in **`tech-desk.db`** (SQLite) in the project folder, with `note-images/`, `backups/` and `logs/` beside it. `auth.json` (password hash and sessions) and `push.json` (notification keys) are kept out of the database, so backups and exports never contain them.
+
+**Coming from `kanban.xlsx`?** The first start imports it, compares every value with the original, and only then switches over. The workbook is never changed, and it isn't used afterwards. If `KANBAN_DATA_FILE` points to a `.xlsx`, the database is created next to it under the same name.
 
 ## Environment variables
 
 | Variable | Default | Effect |
-| -------- | ------- | ------ |
+| --- | --- | --- |
 | `PORT` | `3000` | HTTP port |
-| `HOST` | `127.0.0.1` | Bind address. There is no login, so only set `0.0.0.0` (e.g. to use it from your phone) on a network you trust |
-| `KANBAN_DATA_FILE` | `./kanban.xlsx` | Workbook path (created if missing) |
-| `AUTO_ARCHIVE_DONE_DAYS` | Settings value | Overrides days-in-Done before auto-archive (`0` = off) |
-| `DISABLE_WEEKLY_EXPORT` | unset | `1` forces the weekly CSV export off |
-| `KANBAN_BACKUP_DIR` | `backups/` next to the workbook | Where the daily workbook backups are written |
+| `HOST` | `127.0.0.1` | `0.0.0.0` opens the desk to other devices (password required) |
+| `DESK_PASSWORD` | unset | Sets the password at startup; it can't be changed in Settings then |
+| `DESK_ALLOW_NO_PASSWORD` | unset | `1` lets other devices in without a password. Anyone on the network can then read and change everything |
+| `ALLOWED_HOSTS` | unset | Extra host names the desk may be opened under, separated by commas |
+| `KANBAN_DATA_FILE` | `./tech-desk.db` | Database path (created if missing) |
+| `KANBAN_BACKUP_DIR` | `backups/` next to the database | Where daily backups go |
+| `KANBAN_EXPORTS_DIR` | `./exports` | Where weekly CSV exports go |
+| `AUTO_ARCHIVE_DONE_DAYS` | Settings value | Overrides days in Done before auto-archive (`0` = off) |
+| `DISABLE_WEEKLY_EXPORT` | unset | `1` turns the weekly CSV export off |
+| `DESK_LOG_FILE` | on | `0` logs to the console only |
 
-## Project layout
-
-```
-app.js                 Express entry: middleware, route mounting, startup jobs
-server/
-  paths.js             Shared filesystem locations (root, public, views, data file)
-  db/                  Data layer — one module per workbook sheet (cards, music, calendar, …)
-    workbook.js        Load/save kanban.xlsx, sheet helpers, missing-sheet creation
-    migrations.js      Startup data migrations (initializeDatabase)
-    index.js           Re-exports every *Ops object
-  lib/                 Server-side domain helpers (card status, labels, settings, weekly export, …)
-  routes/              Express routers grouped by feature (board, desk-files, music, insights, …)
-views/board.ejs        The single server-rendered page
-public/js/             Browser ES modules (entry: app.js); card-links.js is also used server-side
-public/styles/         CSS per feature
-public/vendor/         Pinned third-party browser scripts (Sortable, Lucide)
-test/                  node:test end-to-end tests
-```
-
-## Features (overview)
+## Features
 
 - Drag-and-drop columns, card details, labels (with customizable palette on the profile sheet), tags, subtasks, due dates, and notes
 - **New** button (sidebar, or the floating button on phones) for everything you create: card, Today's TODO, quick win, note, link, calendar event. Press `N` for a new card; `Ctrl/⌘+Shift+K` for quick capture
@@ -64,26 +72,31 @@ test/                  node:test end-to-end tests
 - **Meeting notes**: *Take notes* on a feed meeting opens a note with its time, place and attendees filled in (if the feed includes them) and a link to the previous note of a repeating meeting; they live in the *Meetings* folder
 - **Calendar** with PTO, holidays, team roster (People) and read-only **calendar feeds** — subscribe to Outlook/Google `.ics` links in **Settings → Calendar feeds**; meetings appear on each day and in the morning briefing
 - **Recurring cards**: choose *Repeat* when adding a card (daily, weekdays, weekly, monthly); manage them in **Settings → Recurring cards**. A new card isn't added while the previous one is still open
-- **Due-date reminders**: notifications for cards due today or overdue, even with the desk closed (Web Push; needs `localhost` or HTTPS — elsewhere they work while the desk is open). Keys and subscriptions live in `push.json` next to the workbook
+- **Due-date reminders**: notifications for cards due today or overdue, even with the desk closed (Web Push; needs `localhost` or HTTPS — elsewhere they work while the desk is open). Keys and subscriptions live in `push.json` next to the database
 - **Search everything** from the command palette (`Ctrl/⌘+K`): cards including archived ones, notes, links, calendar events and people; tolerant of small typos
 - **Live board**: changes made elsewhere (another tab, your phone, recurring cards) appear within about 20 seconds without reloading
-- **Import & export** (Settings → Data): import cards from a Trello board export or a CSV; export everything as JSON
+- **Import & export** (Settings → Data): import cards from a Trello board export or a CSV; export everything as JSON or Excel
 - No third-party requests on page load: fonts are self-hosted and link icons are fetched from each site by the server (cached in `.favicon-cache/`)
-- **Backup & restore**: the workbook is copied to `backups/` once a day (last 14 kept) and images in notes to `backups/note-images/` (checked hourly, all kept); restoring puts missing images back. Downloads contain the workbook only; download or restore from **Settings → Backup & restore** (the current workbook is kept before a restore)
+- **Backup & restore**: the database is copied to `backups/` once a day (last 14 kept) and images in notes to `backups/note-images/` (checked hourly, all kept); restoring puts missing images back. Downloads contain the database only; download or restore from **Settings → Data** (the current desk is kept before a restore; old `.xlsx` backups work too)
 - Quick wins, templates, a morning briefing (with an optional daily checklist), and opt-in break reminders; the Music player can be switched off in **Settings → Sidebar & tools**
 - Optional **weekly CSV export** (Fridays, in your Settings time zone): configurable in **Settings**; set `DISABLE_WEEKLY_EXPORT=1` in the environment to force it off
 - **Columns** (Settings → Board): rename them, or add in-progress columns between To Do and Done (e.g. Review, Blocked) — they behave like Doing; removing one moves its cards to the column before it
 - **Settings → Calendar & links**: set the time zone, choose a public-holiday set (US, Canada, UK, or none) for the Calendar, and define link shortcuts that turn tracker URLs into short card labels (ClickUp, Jira and GitHub included by default)
 
-## Scripts
+## Development
 
-| Command    | Description        |
-| ---------- | ------------------ |
-| `npm start` | Run the web server |
-| `npm run dev` | Run with auto-restart on server file changes |
-| `npm test` | Boot the server against a temp copy of `kanban.sample.xlsx` and run the API tests, plus phone-sized browser checks (skipped unless Puppeteer has a browser: `npx puppeteer browsers install chrome-headless-shell`) |
-| `npm run build:desk-editor` | Rebuild the bundled WYSIWYG editor |
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Run with auto-restart on server changes |
+| `npm test` | API and browser tests against temporary desks; never your own data |
+| `npm run lint` / `npm run format` | ESLint / Prettier |
+| `npm run build:desk-editor` | Rebuild the note editor bundle (committed) after changing `desk-wysiwyg-editor.js` or TipTap |
+| `npm run build:icons` | Rebuild the PNG icons from `public/icon.svg` |
+
+Browser tests are skipped if Puppeteer has no browser: `npx puppeteer browsers install chrome-headless-shell`. Set `REQUIRE_BROWSER=1` to fail instead, as CI does.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code fits together, [CHANGELOG.md](CHANGELOG.md) lists releases, and [FEATURE_REQUESTS.md](FEATURE_REQUESTS.md) holds ideas for later. To keep `git blame` useful, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ## License
 
-ISC (see `package.json`).
+[MIT](LICENSE)

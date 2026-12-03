@@ -1,57 +1,69 @@
 {
-    "id": "/",
-    "name": "My Desk",
-    "short_name": "Desk",
-    "description": "Personal Kanban board for productivity",
-    "start_url": "/",
-    "scope": "/",
-    "display": "standalone",
-    "background_color": "#0a0e17",
-    "theme_color": "#0a0e17",
-    "orientation": "any",
-    "categories": ["productivity", "utilities"],
-    "icons": [
-        {
-            "src": "/icon.svg",
-            "sizes": "any",
-            "type": "image/svg+xml",
-            "purpose": "any"
-        },
-        {
-            "src": "/icon.svg",
-            "sizes": "512x512",
-            "type": "image/svg+xml",
-            "purpose": "maskable"
-        }
-    ],
-    "shortcuts": [
-        {
-            "name": "Board",
-            "short_name": "Board",
-            "description": "Open the Kanban board",
-            "url": "/#board",
-            "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
-        },
-        {
-            "name": "Notebook",
-            "short_name": "Notes",
-            "description": "Saved notes",
-            "url": "/#desk-files",
-            "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
-        },
-        {
-            "name": "Music",
-            "short_name": "Music",
-            "description": "Saved YouTube playlist",
-            "url": "/#music",
-            "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
-        },
-        {
-            "name": "Compare notes",
-            "short_name": "Compare",
-            "description": "Line diff two texts",
-            "url": "/#note-compare",
-            "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
-        }
-    ]
+  "id": "/",
+  "name": "Tech Desk",
+  "short_name": "Desk",
+  "description": "Your board, notes, calendar and day plan in one place",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0e17",
+  "theme_color": "#0a0e17",
+  "orientation": "any",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Board",
+      "short_name": "Board",
+      "description": "Open the board",
+      "url": "/#board",
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Notebook",
+      "short_name": "Notes",
+      "description": "Saved notes",
+      "url": "/#desk-files",
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Music",
+      "short_name": "Music",
+      "description": "Saved YouTube playlist",
+      "url": "/#music",
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Compare notes",
+      "short_name": "Compare",
+      "description": "Line diff two texts",
+      "url": "/#note-compare",
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
 }

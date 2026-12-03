@@ -7,7 +7,7 @@ const router = express.Router();
 // Quick wins
 router.get("/quick-wins", (req, res) => {
     const wins = quickWinOps.getThisWeek();
-    res.json(wins.map(w => ({ ID: w.ID, Text: w.Text, CreatedAt: w.CreatedAt })));
+    res.json(wins.map((w) => ({ ID: w.ID, Text: w.Text, CreatedAt: w.CreatedAt })));
 });
 
 router.post("/quick-wins", (req, res) => {
@@ -37,15 +37,17 @@ router.delete("/quick-wins/:id", (req, res) => {
 // Templates
 router.get("/templates", (req, res) => {
     const templates = templateOps.getAll();
-    res.json(templates.map(t => ({
-        ID: t.ID,
-        Name: t.Name,
-        Description: t.Description || "",
-        Priority: t.Priority || "Medium",
-        Tags: t.Tags || "",
-        Labels: t.Labels || "",
-        Subtasks: t.Subtasks || ""
-    })));
+    res.json(
+        templates.map((t) => ({
+            ID: t.ID,
+            Name: t.Name,
+            Description: t.Description || "",
+            Priority: t.Priority || "Medium",
+            Tags: t.Tags || "",
+            Labels: t.Labels || "",
+            Subtasks: t.Subtasks || ""
+        }))
+    );
 });
 
 router.post("/templates", (req, res) => {

@@ -117,7 +117,9 @@
     color: var(--text-primary);
     font-family: inherit;
     font-size: var(--fs-sm);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 .navbar-search input:focus {
     outline: none;
@@ -128,7 +130,6 @@
     color: var(--text-secondary);
     opacity: 0.85;
 }
-
 
 .navbar-search.has-query input {
     padding-right: 36px;
@@ -153,7 +154,9 @@
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
-    transition: color var(--transition-fast), background var(--transition-fast);
+    transition:
+        color var(--transition-fast),
+        background var(--transition-fast);
 }
 .search-clear-btn:hover {
     color: var(--text-primary);
@@ -200,7 +203,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 .navbar-search--palette input {
     cursor: pointer;
 }
-
 
 /* Icon buttons */
 .icon-btn {
@@ -418,7 +420,9 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 }
 .side-nav-label {
     overflow: hidden;
-    transition: opacity 0.15s ease, width 0.2s ease;
+    transition:
+        opacity 0.15s ease,
+        width 0.2s ease;
 }
 
 .side-nav-item.side-nav-item--has-badge {
@@ -508,7 +512,9 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     word-break: break-word;
     opacity: 0;
     transform: translateY(-50%) translateX(-6px);
-    transition: opacity 0.12s ease, transform 0.12s ease;
+    transition:
+        opacity 0.12s ease,
+        transform 0.12s ease;
 }
 
 .nav-tooltip.is-visible {
@@ -614,7 +620,10 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     background: var(--bg-inset);
     color: var(--text-muted);
     cursor: pointer;
-    transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+    transition:
+        color var(--transition-fast),
+        background var(--transition-fast),
+        border-color var(--transition-fast);
 }
 .navbar-refresh-btn:hover {
     color: var(--accent-primary);
@@ -700,8 +709,15 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     box-shadow: 0 0 4px var(--accent-warning);
 }
 @keyframes filterPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.8); }
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(0.8);
+    }
 }
 .filter-count {
     background: var(--accent-primary-subtle);
@@ -723,9 +739,17 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     animation: todayFilterPulse 0.55s ease-out;
 }
 @keyframes todayFilterPulse {
-    0% { box-shadow: none; }
-    40% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 35%, transparent), 0 0 12px color-mix(in srgb, var(--accent-primary) 25%, transparent); }
-    100% { box-shadow: none; }
+    0% {
+        box-shadow: none;
+    }
+    40% {
+        box-shadow:
+            0 0 0 2px color-mix(in srgb, var(--accent-primary) 35%, transparent),
+            0 0 12px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+    }
+    100% {
+        box-shadow: none;
+    }
 }
 .filter-btn.active .filter-count {
     background: color-mix(in srgb, var(--accent-primary) 22%, var(--bg-surface));

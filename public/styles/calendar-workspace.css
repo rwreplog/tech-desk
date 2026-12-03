@@ -8,7 +8,6 @@
     background: var(--bg-primary);
 }
 
-
 .calendar-main {
     flex: 1;
     min-height: 0;
@@ -319,11 +318,7 @@
     grid-template-columns: repeat(7, 1fr);
     grid-auto-rows: var(--cal-bar-h);
     gap: var(--cal-bar-gap) 0;
-    min-height: calc(
-        var(--month-lanes, 1) * var(--cal-bar-h) +
-        max(0, var(--month-lanes, 1) - 1) * var(--cal-bar-gap) +
-        12px
-    );
+    min-height: calc(var(--month-lanes, 1) * var(--cal-bar-h) + max(0, var(--month-lanes, 1) - 1) * var(--cal-bar-gap) + 12px);
     padding: 2px 0 8px;
     /* Day dividers continue down from the date row; no line between a day's number and its events */
     background: repeating-linear-gradient(
@@ -537,11 +532,6 @@
     color: var(--text-secondary);
     font-weight: 600;
 }
-
-
-
-
-
 
 .calendar-sidebar {
     min-height: 0;
@@ -840,7 +830,10 @@
     font-weight: 600;
     cursor: pointer;
     text-align: left;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        background 0.15s ease;
 }
 
 .calendar-range-trigger:hover {
@@ -1141,12 +1134,11 @@
     flex-shrink: 0;
     width: 100%;
     border-bottom: 1px solid color-mix(in srgb, var(--accent-info) 22%, var(--border-default));
-    background:
-        linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--accent-info) 11%, var(--bg-surface)) 0%,
-            color-mix(in srgb, var(--accent-info) 6%, var(--bg-surface)) 100%
-        );
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--accent-info) 11%, var(--bg-surface)) 0%,
+        color-mix(in srgb, var(--accent-info) 6%, var(--bg-surface)) 100%
+    );
 }
 
 .workspace-pto-strip[hidden] {
@@ -1399,9 +1391,6 @@
     height: 14px;
 }
 
-
-
-
 .calendar-list-item {
     display: flex;
     align-items: flex-start;
@@ -1563,13 +1552,6 @@
 .calendar-day-detail-add {
     margin-top: 8px;
 }
-
-
-
-
-
-
-
 
 .calendar-event-edit-modal .calendar-form-grid,
 .calendar-day-detail-modal .modal,

@@ -1,4 +1,5 @@
 /** Calendar events, holidays and team presence. */
+const log = require("../lib/log");
 const express = require("express");
 const { calendarEventOps, calendarTeamOps, profileOps } = require("../db");
 const { normalizeHolidayRegion } = require("../lib/holidays");
@@ -27,7 +28,7 @@ router.get("/calendar-events", (req, res) => {
     try {
         res.json(calendarEventOps.getAll().map(calendarEventToJson));
     } catch (e) {
-        console.error("[calendar-events]", e);
+        log.error("[calendar-events]", e);
         res.status(500).json({ error: "Failed to load calendar events" });
     }
 });
@@ -48,7 +49,7 @@ router.post("/calendar-events/create", (req, res) => {
         const row = calendarEventOps.getById(result.lastInsertRowid);
         res.json(calendarEventToJson(row));
     } catch (e) {
-        console.error("[calendar-events/create]", e);
+        log.error("[calendar-events/create]", e);
         res.status(500).json({ error: "Failed to create event" });
     }
 });
@@ -77,7 +78,7 @@ router.post("/calendar-events/update", (req, res) => {
         }
         res.json(calendarEventToJson(updated));
     } catch (e) {
-        console.error("[calendar-events/update]", e);
+        log.error("[calendar-events/update]", e);
         res.status(500).json({ error: "Failed to update event" });
     }
 });
@@ -94,7 +95,7 @@ router.post("/calendar-events/delete", (req, res) => {
         }
         res.json({ ok: true });
     } catch (e) {
-        console.error("[calendar-events/delete]", e);
+        log.error("[calendar-events/delete]", e);
         res.status(500).json({ error: "Failed to delete event" });
     }
 });
@@ -130,7 +131,7 @@ router.get("/calendar-summary", async (req, res) => {
         summary.feedErrors = feeds.errors;
         res.json(summary);
     } catch (e) {
-        console.error("[calendar-summary]", e);
+        log.error("[calendar-summary]", e);
         res.status(500).json({ error: "Failed to load calendar summary" });
     }
 });
@@ -146,7 +147,7 @@ router.post("/calendar-events/seed-holidays", (req, res) => {
         }
         res.json(result);
     } catch (e) {
-        console.error("[calendar-events/seed-holidays]", e);
+        log.error("[calendar-events/seed-holidays]", e);
         res.status(500).json({ error: "Failed to seed holidays" });
     }
 });
@@ -167,7 +168,7 @@ router.get("/calendar-team", (req, res) => {
     try {
         res.json(calendarTeamOps.getAll().map(calendarTeamToJson));
     } catch (e) {
-        console.error("[calendar-team]", e);
+        log.error("[calendar-team]", e);
         res.status(500).json({ error: "Failed to load team roster" });
     }
 });
@@ -185,7 +186,7 @@ router.post("/calendar-team/create", (req, res) => {
         const row = calendarTeamOps.getById(result.lastInsertRowid);
         res.json(calendarTeamToJson(row));
     } catch (e) {
-        console.error("[calendar-team/create]", e);
+        log.error("[calendar-team/create]", e);
         res.status(500).json({ error: "Failed to add team member" });
     }
 });
@@ -208,7 +209,7 @@ router.post("/calendar-team/update", (req, res) => {
         }
         res.json(calendarTeamToJson(updated));
     } catch (e) {
-        console.error("[calendar-team/update]", e);
+        log.error("[calendar-team/update]", e);
         res.status(500).json({ error: "Failed to update team member" });
     }
 });
@@ -225,7 +226,7 @@ router.post("/calendar-team/delete", (req, res) => {
         }
         res.json({ ok: true });
     } catch (e) {
-        console.error("[calendar-team/delete]", e);
+        log.error("[calendar-team/delete]", e);
         res.status(500).json({ error: "Failed to remove team member" });
     }
 });

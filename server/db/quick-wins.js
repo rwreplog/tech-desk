@@ -1,11 +1,5 @@
-/** Quick wins sheet. */
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet,
-    nextId
-} = require('./workbook');
+/** Quick wins table. */
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
 // --- Quick Wins Operations ---
 /** Local Monday 00:00:00 for the work week containing `d` (Sun counts with prior Mon–Sat week). */
@@ -19,32 +13,32 @@ function startOfWorkWeekLocal(d = new Date()) {
 
 const quickWinOps = {
     getAll() {
-        const wb = loadWorkbook();
-        return getSheet(wb, 'QuickWins');
+        const store = loadStore();
+        return getRows(store, "QuickWins");
     },
     getThisWeek() {
         const weekStart = startOfWorkWeekLocal();
-        return this.getAll().filter(w => {
+        return this.getAll().filter((w) => {
             if (!w.CreatedAt) return false;
             return new Date(w.CreatedAt) >= weekStart;
         });
     },
     create(text, createdAt) {
-        const wb = loadWorkbook();
-        const wins = getSheet(wb, 'QuickWins');
+        const store = loadStore();
+        const wins = getRows(store, "QuickWins");
         const id = nextId(wins);
         wins.push({ ID: id, Text: text, CreatedAt: createdAt });
-        setSheet(wb, 'QuickWins', wins);
-        saveWorkbook(wb);
+        setRows(store, "QuickWins", wins);
+        saveStore(store);
         return { lastInsertRowid: id };
     },
     delete(id) {
-        const wb = loadWorkbook();
-        const wins = getSheet(wb, 'QuickWins');
-        const filtered = wins.filter(w => w.ID !== id);
+        const store = loadStore();
+        const wins = getRows(store, "QuickWins");
+        const filtered = wins.filter((w) => w.ID !== id);
         const changed = wins.length !== filtered.length;
-        setSheet(wb, 'QuickWins', filtered);
-        saveWorkbook(wb);
+        setRows(store, "QuickWins", filtered);
+        saveStore(store);
         return { changes: changed ? 1 : 0 };
     }
 };

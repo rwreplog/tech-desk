@@ -1,17 +1,16 @@
-import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from './ui.js';
-import { logActivity } from './activity-log.js';
-import { rerenderCardInPlace, animateCardMove } from './card-dom.js';
-import { renderCardHistory } from './card-history.js';
-import { loadStats, updateCardCounts } from './stats.js';
-import { recordCardDeleteUndo } from './destructive-undo.js';
-import { parseMarkdown, priorityBadgeHtml, setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from './utils.js';
-import { buildCardLabelsHtml, buildCardSignalsBlockHtml, buildCardLinksHtml, cardLinksForForm, collectCardLinkUrls, cardHasNotes, syncCardStatusBadges } from './labels.js';
-import { openSnoozeModal, isSnoozeActiveOnClient, syncCardSnoozeClass, refreshSnoozedBanner, updateColumnHeaderCounts } from './snooze.js';
-import { ensureBoardPrimaryView } from './desk-files.js';
-import { syncCardDomAfterStatusChange, CARD_DRAG_HANDLE_HTML, finalizeCardMove } from './board-card-sync.js';
-import { buildSubtaskRingHtml, syncSubtaskRingOnCard, parseSubtaskCounts, setSubtaskDoneInDataset } from './card-ui.js';
-import { buildSubtasksBlockHtml, parseSubtaskListFromStored } from './subtasks-inline.js';
-import { isDoingStatus } from './utils.js';
+import { showToast, showSaving, showSaved, dismissSaveIndicator, flashSuccess } from "./ui.js";
+import { logActivity } from "./activity-log.js";
+import { rerenderCardInPlace, animateCardMove } from "./card-dom.js";
+import { renderCardHistory } from "./card-history.js";
+import { loadStats, updateCardCounts } from "./stats.js";
+import { recordCardDeleteUndo } from "./destructive-undo.js";
+import { setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from "./utils.js";
+import { cardLinksForForm, collectCardLinkUrls, syncCardStatusBadges } from "./labels.js";
+import { openSnoozeModal, syncCardSnoozeClass, refreshSnoozedBanner, updateColumnHeaderCounts } from "./snooze.js";
+import { ensureBoardPrimaryView } from "./desk-files.js";
+import { syncCardDomAfterStatusChange, finalizeCardMove } from "./board-card-sync.js";
+import { syncSubtaskRingOnCard, setSubtaskDoneInDataset } from "./card-ui.js";
+import { isDoingStatus } from "./utils.js";
 
 function applyCardUpdate(card, updateData, result) {
     const column = card.closest(".column")?.dataset.column || "";
@@ -28,115 +27,129 @@ function applyCardUpdate(card, updateData, result) {
 }
 
 // --- Context Menu ---
-const contextMenu = document.getElementById('contextMenu');
+const contextMenu = document.getElementById("contextMenu");
 let contextMenuCard = null;
 
 // --- Move Card (used by context menu) ---
 async function moveCardTo(card, newStatus) {
     const title = card.dataset.title;
-    const sourceContainer = card.closest('.cards');
-    const oldStatus = sourceContainer?.dataset.status || '';
-    const sourceColumn = card.closest('.column')?.dataset.column;
+    const sourceContainer = card.closest(".cards");
+    const oldStatus = sourceContainer?.dataset.status || "";
+    const sourceColumn = card.closest(".column")?.dataset.column;
     const statusChanged = oldStatus !== newStatus;
     showSaving();
 
     try {
-        const res = await fetch('/move', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        const res = await fetch("/move", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ id: card.dataset.id, title, newStatus })
         });
 
         if (!res.ok) {
-            showToast('Failed to move card', 'error');
+            showToast("Failed to move card", "error");
             dismissSaveIndicator();
             return;
         }
         const data = await res.json();
 
         // Archive is not a visible board column; server persists it but there is no .cards[data-status="Archive"].
-        if (newStatus === 'Archive') {
+        if (newStatus === "Archive") {
             if (cardToEdit === card) {
                 editModal?.classList.remove("open");
                 cardToEdit = null;
             }
             card.remove();
-            if (sourceContainer && sourceContainer.querySelectorAll('.card').length === 0) {
-                const icons = { 'To Do': 'sparkles', 'Doing': 'rocket', 'Done': 'party-popper' };
-                const msgs = { 'To Do': 'Add your first task!', 'Doing': 'Drag a task here to start', 'Done': 'Finished cards land here' };
-                const emptyState = document.createElement('div');
-                emptyState.className = 'empty-state';
-                const cta = sourceColumn === 'To Do' ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>` : '';
-                emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? 'Doing' : sourceColumn] || 'clipboard'}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? 'Doing' : sourceColumn] || 'No items'}</span>${cta}`;
+            if (sourceContainer && sourceContainer.querySelectorAll(".card").length === 0) {
+                const icons = { "To Do": "sparkles", Doing: "rocket", Done: "party-popper" };
+                const msgs = {
+                    "To Do": "Add your first task!",
+                    Doing: "Drag a task here to start",
+                    Done: "Finished cards land here"
+                };
+                const emptyState = document.createElement("div");
+                emptyState.className = "empty-state";
+                const cta =
+                    sourceColumn === "To Do"
+                        ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
+                        : "";
+                emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "clipboard"}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "No items"}</span>${cta}`;
                 sourceContainer.appendChild(emptyState);
             }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-            if (statusChanged) logActivity('Moved card', title, `to ${newStatus}`);
-            showToast(`Moved "${title}" to ${newStatus}`, 'success');
+            if (typeof lucide !== "undefined") lucide.createIcons();
+            if (statusChanged) logActivity("Moved card", title, `to ${newStatus}`);
+            showToast(`Moved "${title}" to ${newStatus}`, "success");
             updateCardCounts();
             loadStats();
-            import('./history-workspace.js').then((m) => m.loadArchive()).catch(() => {});
+            import("./history-workspace.js").then((m) => m.loadArchive()).catch(() => {});
             showSaved();
             return;
         }
 
         const targetContainer = document.querySelector(`.cards[data-status="${newStatus}"]`);
         if (!targetContainer) {
-            showToast('Failed to move card', 'error');
+            showToast("Failed to move card", "error");
             dismissSaveIndicator();
             return;
         }
 
-        const destEmpty = targetContainer.querySelector('.empty-state');
+        const destEmpty = targetContainer.querySelector(".empty-state");
         if (destEmpty) destEmpty.remove();
 
         animateCardMove(card, () => targetContainer.appendChild(card));
         finalizeCardMove(card, newStatus, data);
         syncCardMinimizedForStatus(card, newStatus);
 
-        if (sourceContainer.querySelectorAll('.card').length === 0) {
-            const icons = { 'To Do': 'sparkles', 'Doing': 'rocket', 'Done': 'party-popper' };
-            const msgs = { 'To Do': 'Add your first task!', 'Doing': 'Drag a task here to start', 'Done': 'Finished cards land here' };
-            const emptyState = document.createElement('div');
-            emptyState.className = 'empty-state';
-            const cta = sourceColumn === 'To Do' ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>` : '';
-            emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? 'Doing' : sourceColumn] || 'clipboard'}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? 'Doing' : sourceColumn] || 'No items'}</span>${cta}`;
+        if (sourceContainer.querySelectorAll(".card").length === 0) {
+            const icons = { "To Do": "sparkles", Doing: "rocket", Done: "party-popper" };
+            const msgs = {
+                "To Do": "Add your first task!",
+                Doing: "Drag a task here to start",
+                Done: "Finished cards land here"
+            };
+            const emptyState = document.createElement("div");
+            emptyState.className = "empty-state";
+            const cta =
+                sourceColumn === "To Do"
+                    ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
+                    : "";
+            emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "clipboard"}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "No items"}</span>${cta}`;
             sourceContainer.appendChild(emptyState);
         }
 
-        let completedEl = card.querySelector('.completed-date');
+        let completedEl = card.querySelector(".completed-date");
         if (data.completedAt) {
             if (!completedEl) {
-                completedEl = document.createElement('div');
-                completedEl.className = 'card-date completed-date';
+                completedEl = document.createElement("div");
+                completedEl.className = "card-date completed-date";
             }
             completedEl.innerHTML = `<i data-lucide="check-circle" class="icon-sm"></i> ${formatDisplayDate(data.completedAt)}`;
-            const content = card.querySelector('.card-content');
-            let strip = card.querySelector('.card-meta-strip');
+            const content = card.querySelector(".card-content");
+            let strip = card.querySelector(".card-meta-strip");
             if (!strip && content) {
-                strip = document.createElement('div');
-                strip.className = 'card-meta-strip';
+                strip = document.createElement("div");
+                strip.className = "card-meta-strip";
                 content.appendChild(strip);
             }
             if (strip && !strip.contains(completedEl)) strip.appendChild(completedEl);
-            if (oldStatus !== 'Done' && newStatus === 'Done') {
+            if (oldStatus !== "Done" && newStatus === "Done") {
                 flashSuccess(card);
-                logActivity('Completed task', title);
+                logActivity("Completed task", title);
             }
         } else if (completedEl) {
             completedEl.remove();
         }
 
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        if (typeof lucide !== "undefined") lucide.createIcons();
         if (statusChanged) {
-            logActivity('Moved card', title, `to ${newStatus}`);
-            showToast(`Moved "${title}" to ${newStatus}`, 'success');
+            logActivity("Moved card", title, `to ${newStatus}`);
+            showToast(`Moved "${title}" to ${newStatus}`, "success");
         }
         updateCardCounts();
         loadStats();
         showSaved();
     } catch (error) {
-        showToast('Failed to move card', 'error');
+        showToast("Failed to move card", "error");
         dismissSaveIndicator();
     }
 }
@@ -215,7 +228,7 @@ async function togglePin(card) {
             if (!aPinned && bPinned) return 1;
             return 0;
         });
-        cards.forEach(c => cardsContainer.appendChild(c));
+        cards.forEach((c) => cardsContainer.appendChild(c));
 
         syncCardStatusBadges(card);
         if (typeof lucide !== "undefined") lucide.createIcons();
@@ -395,10 +408,7 @@ async function toggleParked(card) {
         syncCardStatusBadges(card);
         logActivity(newParked ? "Marked as parked" : "Removed parked", title);
         showSaved();
-        showToast(
-            newParked ? "Marked as parked — days in column paused" : "Parked removed — aging resumes",
-            "success"
-        );
+        showToast(newParked ? "Marked as parked — days in column paused" : "Parked removed — aging resumes", "success");
     } catch (error) {
         console.error("Failed to toggle parked:", error);
         dismissSaveIndicator();
@@ -423,13 +433,11 @@ function syncEditModalAccordionState(card) {
 
     dTask.setAttribute("open", "");
 
-    const subtasksHasLines = (card.dataset.subtasks || "")
-        .split("|")
-        .some((s) => {
-            const parts = s.split(":");
-            const text = parts.length > 1 ? parts.slice(1).join(":") : "";
-            return text.trim().length > 0;
-        });
+    const subtasksHasLines = (card.dataset.subtasks || "").split("|").some((s) => {
+        const parts = s.split(":");
+        const text = parts.length > 1 ? parts.slice(1).join(":") : "";
+        return text.trim().length > 0;
+    });
     const hasLabels = (card.dataset.labels || "").trim().length > 0;
     if (subtasksHasLines || hasLabels) dChecklist.setAttribute("open", "");
     else dChecklist.removeAttribute("open");
@@ -485,7 +493,11 @@ async function saveEditRepeat(cardId, fields) {
         monthDay: anchor.getDate()
     };
     const post = (url, data) =>
-        fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: data ? JSON.stringify(data) : undefined });
+        fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: data ? JSON.stringify(data) : undefined
+        });
     if (!schedule && ruleId) await post(`/recurring-cards/${ruleId}/delete`);
     else if (schedule && ruleId) await post(`/recurring-cards/${ruleId}/update`, body);
     else if (schedule) await post("/recurring-cards", { ...body, fromCardId: Number(cardId) });
@@ -499,10 +511,15 @@ async function renderLinkedNotes(cardId) {
     wrap.hidden = true;
     list.innerHTML = "";
     try {
-        const { notes = [] } = await (await fetch(`/card-mentions?id=${encodeURIComponent(cardId)}`, { cache: "no-store" })).json();
+        const { notes = [] } = await (
+            await fetch(`/card-mentions?id=${encodeURIComponent(cardId)}`, { cache: "no-store" })
+        ).json();
         if (!notes.length || cardToEdit?.dataset.id !== String(cardId)) return;
         list.innerHTML = notes
-            .map((n) => `<button type="button" class="edit-linked-note" data-note-id="${n.id}">${escapeLinkedNoteHtml(n.title)}</button>`)
+            .map(
+                (n) =>
+                    `<button type="button" class="edit-linked-note" data-note-id="${n.id}">${escapeLinkedNoteHtml(n.title)}</button>`
+            )
             .join("");
         wrap.hidden = false;
     } catch {
@@ -528,19 +545,23 @@ export function openEditModal(card) {
     editForm.querySelector('[name="notes"]').value = cardToEdit.dataset.notes || "";
     editForm.querySelector('[name="links"]').value = cardLinksForForm(cardToEdit.dataset.links);
 
-    const currentLabels = (cardToEdit.dataset.labels || "").split(',').filter(l => l.trim());
-    const editPicker = document.getElementById('editLabelPicker');
-    editPicker?.querySelectorAll('.label-chip').forEach(chip => {
-        chip.classList.toggle('selected', currentLabels.includes(chip.dataset.label));
+    const currentLabels = (cardToEdit.dataset.labels || "").split(",").filter((l) => l.trim());
+    const editPicker = document.getElementById("editLabelPicker");
+    editPicker?.querySelectorAll(".label-chip").forEach((chip) => {
+        chip.classList.toggle("selected", currentLabels.includes(chip.dataset.label));
     });
-    const editLabelsInput = document.getElementById('editLabelsInput');
-    if (editLabelsInput) editLabelsInput.value = currentLabels.join(',');
+    const editLabelsInput = document.getElementById("editLabelsInput");
+    if (editLabelsInput) editLabelsInput.value = currentLabels.join(",");
 
     const subtasksStored = cardToEdit.dataset.subtasks || "";
-    const subtasksText = subtasksStored.split('|').map(s => {
-        const parts = s.split(':');
-        return parts.length > 1 ? parts.slice(1).join(':') : '';
-    }).filter(s => s).join('\n');
+    const subtasksText = subtasksStored
+        .split("|")
+        .map((s) => {
+            const parts = s.split(":");
+            return parts.length > 1 ? parts.slice(1).join(":") : "";
+        })
+        .filter((s) => s)
+        .join("\n");
     editForm.querySelector('[name="subtasks"]').value = subtasksText;
 
     const snoozeEl = document.getElementById("editSnoozeUntil");
@@ -583,15 +604,15 @@ export function openDeleteModal(card) {
 }
 
 function initLabelPickers() {
-    document.querySelectorAll('.label-picker').forEach(picker => {
-        picker.addEventListener('click', e => {
-            const chip = e.target.closest('.label-chip');
+    document.querySelectorAll(".label-picker").forEach((picker) => {
+        picker.addEventListener("click", (e) => {
+            const chip = e.target.closest(".label-chip");
             if (!chip) return;
-            chip.classList.toggle('selected');
+            chip.classList.toggle("selected");
             const input = picker.parentElement.querySelector('input[name="labels"]');
             if (input) {
-                const selected = Array.from(picker.querySelectorAll('.label-chip.selected')).map(c => c.dataset.label);
-                input.value = selected.join(',');
+                const selected = Array.from(picker.querySelectorAll(".label-chip.selected")).map((c) => c.dataset.label);
+                input.value = selected.join(",");
             }
         });
     });
@@ -602,15 +623,17 @@ export function initCards() {
 
     // Track drag state so clicks after drag don't open the edit modal
     let justDragged = false;
-    document.addEventListener('mousedown', () => { justDragged = false; });
-    document.addEventListener('mousemove', e => {
+    document.addEventListener("mousedown", () => {
+        justDragged = false;
+    });
+    document.addEventListener("mousemove", (e) => {
         if (e.buttons === 1) justDragged = true;
     });
 
     // Card click → edit modal (no read-only preview step)
-    document.addEventListener('click', e => {
+    document.addEventListener("click", (e) => {
         if (justDragged) return;
-        const card = e.target.closest('.card');
+        const card = e.target.closest(".card");
         if (!card) return;
         if (
             e.target.closest("button") ||
@@ -625,10 +648,10 @@ export function initCards() {
     });
 
     // Context menu
-    document.addEventListener('contextmenu', e => {
-        const card = e.target.closest('.card');
+    document.addEventListener("contextmenu", (e) => {
+        const card = e.target.closest(".card");
         if (!card) {
-            contextMenu?.classList.remove('visible');
+            contextMenu?.classList.remove("visible");
             return;
         }
 
@@ -636,38 +659,42 @@ export function initCards() {
         contextMenuCard = card;
 
         if (contextMenu) {
-            const isPinned = card.dataset.pinned === '1';
+            const isPinned = card.dataset.pinned === "1";
             const pinItem = contextMenu.querySelector('[data-action="pin"]');
-            if (pinItem) pinItem.innerHTML = isPinned
-                ? '<i data-lucide="pin-off" class="icon-sm"></i> Unpin'
-                : '<i data-lucide="pin" class="icon-sm"></i> Pin to Top';
+            if (pinItem)
+                pinItem.innerHTML = isPinned
+                    ? '<i data-lucide="pin-off" class="icon-sm"></i> Unpin'
+                    : '<i data-lucide="pin" class="icon-sm"></i> Pin to Top';
 
             const todayItem = contextMenu.querySelector('[data-action="today"]');
             if (todayItem) {
-                const planned = card.dataset.today === '1';
+                const planned = card.dataset.today === "1";
                 todayItem.hidden = !!card.closest('.cards[data-kind="done"]');
                 todayItem.innerHTML = planned
                     ? '<i data-lucide="sun-dim" class="icon-sm"></i> Remove from today'
                     : '<i data-lucide="sun" class="icon-sm"></i> Plan for today';
             }
 
-            const isBlocker = card.dataset.blocker === '1';
+            const isBlocker = card.dataset.blocker === "1";
             const blockerItem = contextMenu.querySelector('[data-action="blocker"]');
-            if (blockerItem) blockerItem.innerHTML = isBlocker
-                ? '<i data-lucide="check" class="icon-sm"></i> Remove Blocker'
-                : '<i data-lucide="construction" class="icon-sm"></i> Mark as Blocker';
+            if (blockerItem)
+                blockerItem.innerHTML = isBlocker
+                    ? '<i data-lucide="check" class="icon-sm"></i> Remove Blocker'
+                    : '<i data-lucide="construction" class="icon-sm"></i> Mark as Blocker';
 
-            const isParked = card.dataset.parked === '1';
+            const isParked = card.dataset.parked === "1";
             const parkedItem = contextMenu.querySelector('[data-action="parked"]');
-            if (parkedItem) parkedItem.innerHTML = isParked
-                ? '<i data-lucide="check" class="icon-sm"></i> Remove Parked'
-                : '<i data-lucide="pause-circle" class="icon-sm"></i> Mark as Parked';
+            if (parkedItem)
+                parkedItem.innerHTML = isParked
+                    ? '<i data-lucide="check" class="icon-sm"></i> Remove Parked'
+                    : '<i data-lucide="pause-circle" class="icon-sm"></i> Mark as Parked';
 
-            const isMinimized = card.classList.contains('minimized');
+            const isMinimized = card.classList.contains("minimized");
             const minimizeItem = contextMenu.querySelector('[data-action="minimize"]');
-            if (minimizeItem) minimizeItem.innerHTML = isMinimized
-                ? '<i data-lucide="maximize-2" class="icon-sm"></i> Maximize'
-                : '<i data-lucide="minus" class="icon-sm"></i> Minimize';
+            if (minimizeItem)
+                minimizeItem.innerHTML = isMinimized
+                    ? '<i data-lucide="maximize-2" class="icon-sm"></i> Maximize'
+                    : '<i data-lucide="minus" class="icon-sm"></i> Minimize';
 
             const focusItem = contextMenu.querySelector('[data-action="focus-timer"]');
             if (focusItem) {
@@ -675,71 +702,71 @@ export function initCards() {
                 focusItem.hidden = !inDoing;
             }
 
-            contextMenu.classList.add('visible');
-            if (typeof lucide !== 'undefined') lucide.createIcons({ node: contextMenu });
+            contextMenu.classList.add("visible");
+            if (typeof lucide !== "undefined") lucide.createIcons({ node: contextMenu });
             positionFloatingMenu(contextMenu, e.clientX, e.clientY);
         }
     });
 
-    document.addEventListener('click', e => {
+    document.addEventListener("click", (e) => {
         if (!contextMenu?.contains(e.target)) {
-            contextMenu?.classList.remove('visible');
+            contextMenu?.classList.remove("visible");
         }
     });
 
-    contextMenu?.addEventListener('click', async e => {
+    contextMenu?.addEventListener("click", async (e) => {
         const item = e.target.closest("[data-action]");
         const action = item?.dataset?.action;
         if (!action || !contextMenuCard) return;
 
         const card = contextMenuCard;
-        contextMenu.classList.remove('visible');
+        contextMenu.classList.remove("visible");
         contextMenuCard = null;
 
         switch (action) {
-            case 'edit':
+            case "edit":
                 openEditModal(card);
                 break;
-            case 'focus-timer':
+            case "focus-timer":
                 if (card.closest('.cards[data-kind="doing"]')) {
                     void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerForCard(card));
                 }
                 break;
-            case 'minimize':
+            case "minimize":
                 toggleMinimize(card);
                 break;
-            case 'pin':
+            case "pin":
                 togglePin(card);
                 break;
-            case 'today':
+            case "today":
                 void toggleToday(card);
                 break;
-            case 'blocker':
+            case "blocker":
                 toggleBlocker(card);
                 break;
-            case 'parked':
+            case "parked":
                 toggleParked(card);
                 break;
-            case 'snooze':
+            case "snooze":
                 openSnoozeModal(card);
                 break;
-            case 'delete':
+            case "delete":
                 openDeleteModal(card);
                 break;
-            case 'move': {
-                const target = e.target.closest('[data-move-to]')?.dataset.moveTo;
-                if (target && target !== card.closest('.cards')?.dataset.status) await moveCardTo(card, target);
+            case "move": {
+                const target = e.target.closest("[data-move-to]")?.dataset.moveTo;
+                if (target && target !== card.closest(".cards")?.dataset.status) await moveCardTo(card, target);
                 break;
             }
-            case 'archive':
-                await moveCardTo(card, 'Archive');
+            case "archive":
+                await moveCardTo(card, "Archive");
                 break;
         }
     });
 
     // Double-click to inline-edit title; Alt+double-click opens full edit modal
-    document.addEventListener('dblclick', e => {
-        const card = e.target.closest('.card');
+    document.addEventListener("dblclick", (e) => {
+        const card = e.target.closest(".card");
         if (
             !card ||
             e.target.closest("button") ||
@@ -755,16 +782,16 @@ export function initCards() {
             return;
         }
 
-        const titleEl = card.querySelector('.card-title-text') || card.querySelector('.card-header strong');
-        if (!titleEl || titleEl.querySelector('.inline-title-input')) return;
+        const titleEl = card.querySelector(".card-title-text") || card.querySelector(".card-header strong");
+        if (!titleEl || titleEl.querySelector(".inline-title-input")) return;
 
         const original = card.dataset.title;
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'inline-title-input';
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "inline-title-input";
         input.value = original;
 
-        titleEl.textContent = '';
+        titleEl.textContent = "";
         titleEl.appendChild(input);
         input.focus();
         input.select();
@@ -777,33 +804,39 @@ export function initCards() {
             }
             showSaving();
             try {
-                const res = await fetch('/update', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                const res = await fetch("/update", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ id: card.dataset.id, originalTitle: original, title: newTitle })
                 });
                 if (res.ok) {
                     card.dataset.title = newTitle;
                     titleEl.textContent = newTitle;
                     showSaved();
-                    showToast(`Renamed to "${newTitle}"`, 'success');
-                    logActivity('Renamed card', original, `→ ${newTitle}`);
+                    showToast(`Renamed to "${newTitle}"`, "success");
+                    logActivity("Renamed card", original, `→ ${newTitle}`);
                 } else {
                     titleEl.textContent = original;
                     dismissSaveIndicator();
-                    showToast('Failed to rename', 'error');
+                    showToast("Failed to rename", "error");
                 }
             } catch {
                 titleEl.textContent = original;
                 dismissSaveIndicator();
-                showToast('Failed to rename', 'error');
+                showToast("Failed to rename", "error");
             }
         };
 
-        input.addEventListener('blur', commit, { once: true });
-        input.addEventListener('keydown', ev => {
-            if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
-            if (ev.key === 'Escape') { input.value = original; input.blur(); }
+        input.addEventListener("blur", commit, { once: true });
+        input.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") {
+                ev.preventDefault();
+                input.blur();
+            }
+            if (ev.key === "Escape") {
+                input.value = original;
+                input.blur();
+            }
         });
     });
 
@@ -826,19 +859,19 @@ export function initCards() {
     });
 
     // Pin button clicks
-    document.addEventListener("click", async e => {
+    document.addEventListener("click", async (e) => {
         if (!e.target.classList.contains("pin-btn")) return;
         togglePin(e.target.closest(".card"));
     });
 
     // Blocker button clicks
-    document.addEventListener("click", async e => {
+    document.addEventListener("click", async (e) => {
         if (!e.target.classList.contains("blocker-btn")) return;
         toggleBlocker(e.target.closest(".card"));
     });
 
     // Minimize button clicks
-    document.addEventListener("click", e => {
+    document.addEventListener("click", (e) => {
         if (!e.target.classList.contains("minimize-btn")) return;
         toggleMinimize(e.target.closest(".card"));
     });
@@ -869,13 +902,13 @@ export function initCards() {
     initBoardCollapseMode();
 
     // Edit button clicks
-    document.addEventListener("click", e => {
+    document.addEventListener("click", (e) => {
         if (!e.target.classList.contains("edit-btn")) return;
         openEditModal(e.target.closest(".card"));
     });
 
     // Delete button clicks
-    document.addEventListener("click", e => {
+    document.addEventListener("click", (e) => {
         if (!e.target.classList.contains("delete-btn")) return;
         openDeleteModal(e.target.closest(".card"));
     });
@@ -886,14 +919,18 @@ export function initCards() {
         cardToEdit = null;
     });
 
-    editForm.addEventListener("submit", async e => {
+    editForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!cardToEdit) return;
 
         const formData = new FormData(editForm);
         const linksRaw = formData.get("links") ? formData.get("links").trim() : "";
         const linksNorm = linksRaw
-            ? linksRaw.split("\n").map((l) => l.trim()).filter(Boolean).join("|")
+            ? linksRaw
+                  .split("\n")
+                  .map((l) => l.trim())
+                  .filter(Boolean)
+                  .join("|")
             : "";
         const updateData = {
             id: formData.get("cardId") || undefined,
@@ -946,7 +983,7 @@ export function initCards() {
         cardToDelete = null;
     });
 
-    deleteModal.addEventListener("click", e => {
+    deleteModal.addEventListener("click", (e) => {
         if (e.target === deleteModal) {
             deleteModal.classList.remove("open");
             cardToDelete = null;
@@ -983,22 +1020,25 @@ export function initCards() {
 
             const remainingCards = cardsContainer.querySelectorAll(".card");
             if (remainingCards.length === 0) {
-                const icons = { "To Do": "sparkles", "Doing": "rocket", "Done": "party-popper" };
+                const icons = { "To Do": "sparkles", Doing: "rocket", Done: "party-popper" };
                 const messages = {
                     "To Do": "Add your first task!",
-                    "Doing": "Drag a task here to start",
-                    "Done": "Finished cards land here"
+                    Doing: "Drag a task here to start",
+                    Done: "Finished cards land here"
                 };
                 const emptyState = document.createElement("div");
                 emptyState.className = "empty-state";
-                const cta = columnStatus === "To Do" ? `<button class="empty-cta-btn" onclick="document.getElementById('inlineAddBtn')?.click()"><i data-lucide="plus" class="icon-sm"></i> Add task</button>` : '';
+                const cta =
+                    columnStatus === "To Do"
+                        ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
+                        : "";
                 emptyState.innerHTML = `
-                    <span class="empty-icon"><i data-lucide="${icons[isDoingStatus(columnStatus) ? 'Doing' : columnStatus] || "clipboard"}" class="icon-xl"></i></span>
+                    <span class="empty-icon"><i data-lucide="${icons[isDoingStatus(columnStatus) ? "Doing" : columnStatus] || "clipboard"}" class="icon-xl"></i></span>
                     <span class="empty-text">${messages[columnStatus] || "No items"}</span>
                     ${cta}
                 `;
                 cardsContainer.appendChild(emptyState);
-                if (typeof lucide !== 'undefined') lucide.createIcons();
+                if (typeof lucide !== "undefined") lucide.createIcons();
             }
 
             updateCardCounts();
@@ -1014,7 +1054,7 @@ export function initCards() {
     });
 
     // Subtask checkboxes
-    document.addEventListener("change", async e => {
+    document.addEventListener("change", async (e) => {
         if (!e.target.matches('.subtask input[type="checkbox"]')) return;
 
         const card = e.target.closest(".card");

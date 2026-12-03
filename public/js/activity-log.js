@@ -13,9 +13,7 @@ export async function logActivity(action, cardTitle, details) {
 }
 
 export function refreshSidebar() {
-    void import("./history-workspace.js")
-        .then((m) => m.refreshActivityIfOpen())
-        .catch(() => {});
+    void import("./history-workspace.js").then((m) => m.refreshActivityIfOpen()).catch(() => {});
 }
 
 /** Activity log UI lives in the History workspace (no slide-out drawer). */

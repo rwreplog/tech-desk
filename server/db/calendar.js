@@ -1,12 +1,6 @@
 /** Calendar events (incl. seeded public holidays) and team presence. */
-const { buildHolidayDefs } = require('../lib/holidays');
-const {
-    loadWorkbook,
-    saveWorkbook,
-    getSheet,
-    setSheet,
-    nextId
-} = require('./workbook');
+const { buildHolidayDefs } = require("../lib/holidays");
+const { loadStore, saveStore, getRows, setRows, nextId } = require("./store");
 
 function parseCalendarYmd(raw) {
     const s = String(raw || "").trim();
@@ -22,15 +16,17 @@ function parseCalendarYmd(raw) {
 }
 
 function normalizeCalendarEventType(raw) {
-    const t = String(raw || "event").trim().toLowerCase();
+    const t = String(raw || "event")
+        .trim()
+        .toLowerCase();
     if (t === "pto" || t === "event" || t === "release" || t === "holiday" || t === "other") return t;
     return "event";
 }
 
 const calendarEventOps = {
     getAll() {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarEvents");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarEvents");
         return [...rows].sort((a, b) => {
             const sa = String(a.StartDate || "");
             const sb = String(b.StartDate || "");
@@ -52,13 +48,17 @@ const calendarEventOps = {
         if (!endYmd) endYmd = startYmd;
         if (endYmd < startYmd) return { error: "invalid_range" };
         const type = normalizeCalendarEventType(eventType);
-        const person = String(personName != null ? personName : "").trim().slice(0, 120);
-        let titleStr = String(title != null ? title : "").trim().slice(0, 200);
+        const person = String(personName != null ? personName : "")
+            .trim()
+            .slice(0, 120);
+        let titleStr = String(title != null ? title : "")
+            .trim()
+            .slice(0, 200);
         if (type === "pto" && !person) return { error: "person_required" };
         if (type === "pto" && !titleStr) titleStr = `${person} — PTO`;
         if (!titleStr && type !== "pto") titleStr = "Event";
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarEvents");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarEvents");
         const id = nextId(rows);
         const now = new Date().toISOString();
         const row = {
@@ -73,15 +73,15 @@ const calendarEventOps = {
             UpdatedAt: now
         };
         rows.push(row);
-        setSheet(wb, "CalendarEvents", rows);
-        saveWorkbook(wb);
+        setRows(store, "CalendarEvents", rows);
+        saveStore(store);
         return { lastInsertRowid: id, row };
     },
     update({ id, title, personName, eventType, startDate, endDate, notes }) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return null;
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarEvents");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarEvents");
         const idx = rows.findIndex((r) => Number(r.ID) === n);
         if (idx === -1) return null;
         const cur = { ...rows[idx] };
@@ -103,19 +103,19 @@ const calendarEventOps = {
         if (notes !== undefined) cur.Notes = String(notes).slice(0, 2000);
         cur.UpdatedAt = new Date().toISOString();
         rows[idx] = cur;
-        setSheet(wb, "CalendarEvents", rows);
-        saveWorkbook(wb);
+        setRows(store, "CalendarEvents", rows);
+        saveStore(store);
         return cur;
     },
     delete(id) {
         const n = parseInt(String(id), 10);
         if (!Number.isFinite(n)) return { changes: 0 };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarEvents");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarEvents");
         const next = rows.filter((r) => Number(r.ID) !== n);
         if (next.length === rows.length) return { changes: 0 };
-        setSheet(wb, "CalendarEvents", next);
-        saveWorkbook(wb);
+        setRows(store, "CalendarEvents", next);
+        saveStore(store);
         return { changes: 1 };
     },
     /** Active PTO + holidays for morning briefing and /calendar-summary */
@@ -137,9 +137,7 @@ const calendarEventOps = {
             .map((e) => {
                 const startDate = parseCalendarYmd(e.StartDate) || String(e.StartDate || "").trim();
                 const endDate =
-                    parseCalendarYmd(e.EndDate) ||
-                    parseCalendarYmd(e.StartDate) ||
-                    String(e.EndDate || e.StartDate || "").trim();
+                    parseCalendarYmd(e.EndDate) || parseCalendarYmd(e.StartDate) || String(e.EndDate || e.StartDate || "").trim();
                 return { ...e, StartDate: startDate, EndDate: endDate };
             })
             .filter((e) => e.StartDate && e.EndDate);
@@ -248,8 +246,7 @@ const calendarEventOps = {
             .map(mapEventRow)
             .sort(
                 (a, b) =>
-                    a.startDate.localeCompare(b.startDate) ||
-                    a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
+                    a.startDate.localeCompare(b.startDate) || a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
             );
 
         return { outToday, returningTomorrow, holidayToday, eventsToday, upcomingPto, upcomingEvents };
@@ -262,7 +259,12 @@ const calendarEventOps = {
         const seen = new Set(
             existing
                 .filter((e) => String(e.EventType || "").toLowerCase() === "holiday")
-                .map((e) => `${String(e.Title || "").trim().toLowerCase()}|${e.StartDate}`)
+                .map(
+                    (e) =>
+                        `${String(e.Title || "")
+                            .trim()
+                            .toLowerCase()}|${e.StartDate}`
+                )
         );
         let added = 0;
         let skipped = 0;
@@ -303,8 +305,8 @@ function addCalendarDaysYmd(ymd, days) {
 
 const calendarTeamOps = {
     getAll() {
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarTeam");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarTeam");
         return [...rows].sort((a, b) => {
             const sa = Number(a.SortOrder);
             const sb = Number(b.SortOrder);
@@ -318,11 +320,20 @@ const calendarTeamOps = {
         return this.getAll().find((r) => Number(r.ID) === n) || null;
     },
     create({ name, role, notes, birthday }) {
-        const n = String(name || "").trim().slice(0, 120);
+        const n = String(name || "")
+            .trim()
+            .slice(0, 120);
         if (!n) return { error: "name_required" };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarTeam");
-        if (rows.some((r) => String(r.Name || "").trim().toLowerCase() === n.toLowerCase())) {
+        const store = loadStore();
+        const rows = getRows(store, "CalendarTeam");
+        if (
+            rows.some(
+                (r) =>
+                    String(r.Name || "")
+                        .trim()
+                        .toLowerCase() === n.toLowerCase()
+            )
+        ) {
             return { error: "duplicate" };
         }
         const id = nextId(rows);
@@ -332,50 +343,65 @@ const calendarTeamOps = {
         rows.push({
             ID: id,
             Name: n,
-            Role: String(role || "").trim().slice(0, 120),
+            Role: String(role || "")
+                .trim()
+                .slice(0, 120),
             Notes: notes != null ? String(notes).slice(0, 2000) : "",
             Birthday: bday,
             SortOrder: sortOrder,
             CreatedAt: now
         });
-        setSheet(wb, "CalendarTeam", rows);
-        saveWorkbook(wb);
+        setRows(store, "CalendarTeam", rows);
+        saveStore(store);
         return { lastInsertRowid: id };
     },
     update({ id, name, role, notes, birthday }) {
         const nid = parseInt(String(id), 10);
         if (!Number.isFinite(nid)) return null;
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarTeam");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarTeam");
         const idx = rows.findIndex((r) => Number(r.ID) === nid);
         if (idx === -1) return null;
         if (name !== undefined) {
-            const n = String(name || "").trim().slice(0, 120);
+            const n = String(name || "")
+                .trim()
+                .slice(0, 120);
             if (!n) return { error: "name_required" };
-            if (rows.some((r, i) => i !== idx && String(r.Name || "").trim().toLowerCase() === n.toLowerCase())) {
+            if (
+                rows.some(
+                    (r, i) =>
+                        i !== idx &&
+                        String(r.Name || "")
+                            .trim()
+                            .toLowerCase() === n.toLowerCase()
+                )
+            ) {
                 return { error: "duplicate" };
             }
             rows[idx].Name = n;
         }
-        if (role !== undefined) rows[idx].Role = String(role || "").trim().slice(0, 120);
+        if (role !== undefined)
+            rows[idx].Role = String(role || "")
+                .trim()
+                .slice(0, 120);
         if (notes !== undefined) rows[idx].Notes = notes != null ? String(notes).slice(0, 2000) : "";
         if (birthday !== undefined) rows[idx].Birthday = normalizeOptionalYmd(birthday);
-        setSheet(wb, "CalendarTeam", rows);
-        saveWorkbook(wb);
+        setRows(store, "CalendarTeam", rows);
+        saveStore(store);
         return rows[idx];
     },
     delete(id) {
         const nid = parseInt(String(id), 10);
         if (!Number.isFinite(nid)) return { changes: 0 };
-        const wb = loadWorkbook();
-        const rows = getSheet(wb, "CalendarTeam");
+        const store = loadStore();
+        const rows = getRows(store, "CalendarTeam");
         const next = rows.filter((r) => Number(r.ID) !== nid);
         if (next.length === rows.length) return { changes: 0 };
         next.forEach((r, i) => {
             r.SortOrder = i;
         });
-        setSheet(wb, "CalendarTeam", next);
-        saveWorkbook(wb);
+        setRows(store, "CalendarTeam", next);
+        saveStore(store);
         return { changes: 1 };
     }
 };

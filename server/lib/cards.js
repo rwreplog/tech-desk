@@ -120,8 +120,9 @@ function isSnoozeActiveOnCard(card) {
 let todayCache = { at: 0, value: "" };
 /** Today's date (YYYY-MM-DD) in the desk's time zone; cached briefly since it reads Settings. */
 function deskToday() {
-    if (Date.now() - todayCache.at > 30000) {
-        todayCache = { at: Date.now(), value: require("./time-zone").zonedDateString() };
+    const { storeVersion } = require("../db/store"); // a save may have changed the time zone
+    if (Date.now() - todayCache.at > 30000 || todayCache.version !== storeVersion()) {
+        todayCache = { at: Date.now(), version: storeVersion(), value: require("./time-zone").zonedDateString() };
     }
     return todayCache.value;
 }

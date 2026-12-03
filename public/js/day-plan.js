@@ -88,14 +88,20 @@ function render() {
         start: Math.floor(Math.min(WORK_START, ...items.map((i) => i.start)) / 60) * 60,
         end: Math.ceil(Math.max(WORK_END, ...items.map((i) => i.boxEnd)) / 60) * 60
     };
-    const lanes = layoutLanes(items.map((i) => ({ start: i.start, end: i.boxEnd, i }))).map((l) => ({ ...l.i, lane: l.lane, lanes: l.lanes }));
+    const lanes = layoutLanes(items.map((i) => ({ start: i.start, end: i.boxEnd, i }))).map((l) => ({
+        ...l.i,
+        lane: l.lane,
+        lanes: l.lanes
+    }));
 
     const hours = [];
     for (let m = range.start; m < range.end; m += 60) {
         hours.push(`<div class="day-plan-hour" style="${place(m, m + 60)}"><span>${clock(m).replace(":00", "")}</span></div>`);
     }
     const gaps = items.length
-        ? freeGaps(items, range.start, range.end, 30).map((g) => `<div class="day-plan-gap" style="${place(g.start, g.end)}">${duration(g.end - g.start)} free</div>`)
+        ? freeGaps(items, range.start, range.end, 30).map(
+              (g) => `<div class="day-plan-gap" style="${place(g.start, g.end)}">${duration(g.end - g.start)} free</div>`
+          )
         : [];
     timeline.style.setProperty("--hours", (range.end - range.start) / 60);
     timeline.innerHTML = `<div class="day-plan-hours" aria-hidden="true">${hours.join("")}</div>
@@ -106,7 +112,12 @@ function render() {
 
     const planned = scheduled.reduce((sum, c) => sum + c.slot.minutes, 0);
     const count = plan.meetings.length;
-    $("dayPlanSummary").textContent = [count ? `${count} meeting${count === 1 ? "" : "s"}` : "", planned ? `${duration(planned)} planned` : ""].filter(Boolean).join(" · ");
+    $("dayPlanSummary").textContent = [
+        count ? `${count} meeting${count === 1 ? "" : "s"}` : "",
+        planned ? `${duration(planned)} planned` : ""
+    ]
+        .filter(Boolean)
+        .join(" · ");
     const waiting = plan.cards.some((c) => !c.slot && !c.done);
     $("dayPlanHint").textContent = waiting
         ? "Drag a planned card here, or use the button beside it"
@@ -272,7 +283,9 @@ function onDragMove(e) {
     }
     drag.ghost.style.transform = `translate(${e.clientX + 12}px, ${e.clientY + 8}px)`;
     const r = $("dayPlanTrack").getBoundingClientRect();
-    const over = drag.mode === "resize" || (e.clientX >= r.left - 50 && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
+    const over =
+        drag.mode === "resize" ||
+        (e.clientX >= r.left - 50 && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
     const at = minuteAt(e.clientY);
     if (!over) drag.result = null;
     else if (drag.mode === "resize") {
@@ -319,7 +332,8 @@ function endDrag() {
     const d = stopDrag();
     if (!d?.active) return;
     suppressClickUntil = Date.now() + 300;
-    if (d.result && (d.mode === "add" || d.result.start !== d.start || d.result.minutes !== d.minutes)) void saveSlot(d.id, d.result);
+    if (d.result && (d.mode === "add" || d.result.start !== d.start || d.result.minutes !== d.minutes))
+        void saveSlot(d.id, d.result);
 }
 
 // ---- Wiring ----
@@ -400,7 +414,8 @@ export function initDayPlan({ onChanged: changed }) {
 
     setInterval(() => {
         if (!plan || $("reviewViewToday").hidden || document.hidden || document.body.dataset.primaryView !== "review") return;
-        if (nowMinutes() >= DAY) void onChanged(); // a new day: start fresh
+        if (nowMinutes() >= DAY)
+            void onChanged(); // a new day: start fresh
         else placeNow();
     }, 60000);
 }

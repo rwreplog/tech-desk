@@ -1,27 +1,36 @@
 /* ==========================================
-   KANBAN BOARD - MAIN STYLESHEET
-   Imports all component stylesheets
+   TECH DESK - MAIN STYLESHEET
+   One file per area. The order matters: later files win ties, and wide.css must stay last.
    ========================================== */
 
-@import url('base.css');
-@import url('navbar.css');
-@import url('navigation.css');
-@import url('stats.css');
-@import url('board.css');
-@import url('cards.css');
-@import url('forms.css');
-@import url('modals.css');
-@import url('productivity.css');
-@import url('desk-files.css');
-@import url('note-compare.css');
-@import url('link-library.css');
-@import url('calendar-workspace.css');
-@import url('history-workspace.css');
-@import url('people-workspace.css');
-@import url('focus-timer-workspace.css');
-@import url('command-palette.css');
-@import url('music-player.css');
-@import url('utilities.css');
-@import url('mobile.css');
-@import url('slate-surfaces.css');
-@import url('wide.css');
+@import url("base.css");
+@import url("navbar.css");
+@import url("navigation.css");
+@import url("stats.css");
+@import url("board.css");
+@import url("cards.css");
+@import url("forms.css");
+@import url("modals.css");
+@import url("settings.css");
+@import url("card-dialogs.css");
+@import url("settings-routines.css");
+@import url("writing-room.css");
+@import url("settings-tabs.css");
+@import url("card-panel.css");
+@import url("productivity.css");
+@import url("desk-files.css");
+@import url("note-compare.css");
+@import url("link-library.css");
+@import url("calendar-workspace.css");
+@import url("history-workspace.css");
+@import url("people-workspace.css");
+@import url("focus-timer-workspace.css");
+@import url("command-palette.css");
+@import url("music-player.css");
+@import url("music-library.css");
+@import url("music-mini-player.css");
+@import url("setup.css");
+@import url("utilities.css");
+@import url("mobile.css");
+@import url("slate-surfaces.css");
+@import url("wide.css");

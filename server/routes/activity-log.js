@@ -6,13 +6,15 @@ const router = express.Router();
 
 router.get("/activity-log", (req, res) => {
     const logs = activityOps.getRecent();
-    res.json(logs.map(l => ({
-        ID: l.ID,
-        Action: l.Action,
-        CardTitle: l.CardTitle,
-        Details: l.Details,
-        Timestamp: l.Timestamp
-    })));
+    res.json(
+        logs.map((l) => ({
+            ID: l.ID,
+            Action: l.Action,
+            CardTitle: l.CardTitle,
+            Details: l.Details,
+            Timestamp: l.Timestamp
+        }))
+    );
 });
 
 router.post("/activity-log", (req, res) => {

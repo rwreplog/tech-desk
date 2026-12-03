@@ -6,7 +6,12 @@ const FOLDER = "Meetings";
 
 /** Adds `noteId` (null when there is no note yet) to feed events. */
 function withNoteIds(events) {
-    const byKey = new Map(deskFileOps.getAll().filter((r) => r.MeetingKey).map((r) => [String(r.MeetingKey), r.ID]));
+    const byKey = new Map(
+        deskFileOps
+            .getAll()
+            .filter((r) => r.MeetingKey)
+            .map((r) => [String(r.MeetingKey), r.ID])
+    );
     return events.map((e) => ({ ...e, noteId: byKey.get(e.noteKey) ?? null }));
 }
 

@@ -33,9 +33,15 @@
 }
 
 @keyframes focusTimerDone {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-success) 40%, transparent); }
-    40% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-success) 18%, transparent); }
-    100% { box-shadow: none; }
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-success) 40%, transparent);
+    }
+    40% {
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-success) 18%, transparent);
+    }
+    100% {
+        box-shadow: none;
+    }
 }
 
 .focus-timer-ring-wrap {

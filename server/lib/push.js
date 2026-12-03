@@ -1,9 +1,10 @@
 /**
  * Web Push for due-date reminders, so they arrive while the desk is closed.
- * Keys (VAPID) and browser subscriptions live in push.json next to the workbook (created on first use).
+ * Keys (VAPID) and browser subscriptions live in push.json next to the database (created on first use).
  * Every CHECK_MS the server notifies about open cards due today or overdue — once per card per day.
  * Browsers only allow push on secure origins: localhost or HTTPS (not http://<LAN IP>).
  */
+const log = require("./log");
 const fs = require("fs");
 const { isOpenStatus } = require("./columns");
 const path = require("path");
@@ -60,7 +61,11 @@ function addSubscription(sub) {
     if (!isValidSubscription(sub)) throw new Error("Invalid push subscription");
     const store = ensureKeys();
     const subs = (store.subscriptions || []).filter((s) => s.endpoint !== sub.endpoint);
-    subs.push({ endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth }, addedAt: new Date().toISOString() });
+    subs.push({
+        endpoint: sub.endpoint,
+        keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+        addedAt: new Date().toISOString()
+    });
     store.subscriptions = subs.slice(-MAX_SUBSCRIPTIONS);
     writeStore(store);
     return store.subscriptions.length;
@@ -152,11 +157,19 @@ async function runDueReminders() {
 
 let timer = null;
 function scheduleDueReminders() {
-    const tick = () => runDueReminders().catch((e) => console.error("[kanban] Push reminders failed:", e.message));
+    const tick = () => runDueReminders().catch((e) => log.error("Push reminders failed:", e.message));
     tick();
     if (timer) clearInterval(timer);
     timer = setInterval(tick, CHECK_MS);
     timer.unref?.();
 }
 
-module.exports = { publicKey, addSubscription, removeSubscription, hasSubscription, sendToAll, runDueReminders, scheduleDueReminders };
+module.exports = {
+    publicKey,
+    addSubscription,
+    removeSubscription,
+    hasSubscription,
+    sendToAll,
+    runDueReminders,
+    scheduleDueReminders
+};

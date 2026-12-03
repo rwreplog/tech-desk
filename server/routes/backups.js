@@ -1,6 +1,9 @@
 /** Backup download, list and restore. */
 const express = require("express");
-const { DATA_FILE } = require("../paths");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { snapshotTo } = require("../db/store");
 const { initializeDatabase } = require("../db");
 const { listBackups, restoreFromBuffer, backupPath, runDailyBackup } = require("../lib/backups");
 const { zonedDateString } = require("../lib/time-zone");
@@ -8,7 +11,16 @@ const { zonedDateString } = require("../lib/time-zone");
 const router = express.Router();
 
 router.get("/backup", (req, res) => {
-    res.download(DATA_FILE, `desk-backup-${zonedDateString()}.xlsx`);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "desk-backup-"));
+    const file = path.join(dir, "desk.db");
+    const cleanUp = () => fs.rmSync(dir, { recursive: true, force: true });
+    try {
+        snapshotTo(file);
+    } catch (e) {
+        cleanUp();
+        throw e;
+    }
+    res.download(file, `desk-backup-${zonedDateString()}.db`, cleanUp);
 });
 
 router.get("/backups", (req, res) => {
@@ -26,10 +38,10 @@ router.post("/backups/run", (req, res) => {
     res.json({ success: Boolean(name), name, backups: listBackups() });
 });
 
-// Raw .xlsx upload (Content-Type: application/octet-stream).
+// Raw .db or .xlsx upload (Content-Type: application/octet-stream).
 router.post("/backups/restore", express.raw({ type: () => true, limit: "50mb" }), (req, res) => {
     const buf = Buffer.isBuffer(req.body) ? req.body : null;
-    if (!buf || buf.length === 0) return res.status(400).json({ error: "Choose a .xlsx backup file to restore." });
+    if (!buf || buf.length === 0) return res.status(400).json({ error: "Choose a .db or .xlsx backup file to restore." });
     try {
         const { savedAs } = restoreFromBuffer(buf);
         initializeDatabase();

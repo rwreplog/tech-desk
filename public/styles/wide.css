@@ -6,10 +6,14 @@
 
 /* ---- Interface size: "Auto" (Settings → Appearance) grows slightly on big monitors ---- */
 @media (min-width: 1900px) {
-    html[data-ui-scale="auto"] { --ui-font-scale: 1.06; }
+    html[data-ui-scale="auto"] {
+        --ui-font-scale: 1.06;
+    }
 }
 @media (min-width: 2300px) {
-    html[data-ui-scale="auto"] { --ui-font-scale: 1.12; }
+    html[data-ui-scale="auto"] {
+        --ui-font-scale: 1.12;
+    }
 }
 
 /* ---- Calendar: one month fills the panel's height, like a wall calendar ---- */

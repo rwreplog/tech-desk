@@ -25,7 +25,9 @@ function normalizeClientUrl(raw) {
 }
 
 function truncateNotes(text, max = 160) {
-    const s = String(text || "").trim().replace(/\s+/g, " ");
+    const s = String(text || "")
+        .trim()
+        .replace(/\s+/g, " ");
     if (!s) return "";
     if (s.length <= max) return s;
     return `${s.slice(0, max - 1)}…`;
@@ -69,9 +71,7 @@ async function loadLinkLists() {
 function populateEditListSelect() {
     const sel = document.getElementById("linkLibraryEditListId");
     if (!sel || !(sel instanceof HTMLSelectElement)) return;
-    sel.innerHTML = linkLists
-        .map((l) => `<option value="${l.id}">${escapeHtml(l.name)}</option>`)
-        .join("");
+    sel.innerHTML = linkLists.map((l) => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join("");
 }
 
 function renderTabs() {
@@ -239,7 +239,8 @@ function renderLinkLibrary() {
             icon: "bookmark",
             messageHtml: "No links in this list yet.",
             hintHtml: "Save URLs you use often — they'll open in your browser.",
-            ctaHtml: '<button type="button" class="workspace-empty-cta" data-link-empty-add><i data-lucide="plus" class="icon-sm"></i> Add link</button>'
+            ctaHtml:
+                '<button type="button" class="workspace-empty-cta" data-link-empty-add><i data-lucide="plus" class="icon-sm"></i> Add link</button>'
         });
         tbody.querySelector("[data-link-empty-add]")?.addEventListener("click", () => {
             document.getElementById("linkLibraryAddBtn")?.click();
@@ -277,10 +278,9 @@ function renderLinkLibrary() {
             const openAria = `Open in browser (${r.title || "Untitled"})`;
             const editAria = `Edit (${r.title || "Untitled"})`;
             const delAria = `Delete (${r.title || "Untitled"})`;
-            const dragCell =
-                canReorder
-                    ? `<span class="link-library-drag-handle" draggable="true" data-drag-handle aria-hidden="true" title="Drag to reorder"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>`
-                    : `<span class="link-library-drag-placeholder" aria-hidden="true"></span>`;
+            const dragCell = canReorder
+                ? `<span class="link-library-drag-handle" draggable="true" data-drag-handle aria-hidden="true" title="Drag to reorder"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>`
+                : `<span class="link-library-drag-placeholder" aria-hidden="true"></span>`;
             return `<tr data-link-id="${r.id}" class="link-library-link-row">
                 <td class="link-library-td-drag">${dragCell}</td>
                 <td class="link-library-td-pin">
@@ -696,8 +696,7 @@ export function initLinkLibrary() {
         }
         if (!isLinkLibraryOpen()) return;
         const t = e.target;
-        if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement)
-            return;
+        if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
         e.preventDefault();
         setPrimaryView("board");
     });

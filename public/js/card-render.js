@@ -41,7 +41,9 @@ export function shortDate(raw, now = new Date()) {
 /** Full date for tooltips: "Wednesday, December 2, 2026". */
 function longDate(raw) {
     const d = raw instanceof Date ? raw : new Date(raw);
-    return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    return Number.isNaN(d.getTime())
+        ? ""
+        : d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
 export function labelChipStyle(color) {
@@ -55,8 +57,15 @@ export function labelChipStyle(color) {
 }
 
 function paletteColor(palette, name) {
-    const n = String(name || "").trim().toLowerCase();
-    const hit = (palette || []).find((x) => String(x.name || "").trim().toLowerCase() === n);
+    const n = String(name || "")
+        .trim()
+        .toLowerCase();
+    const hit = (palette || []).find(
+        (x) =>
+            String(x.name || "")
+                .trim()
+                .toLowerCase() === n
+    );
     return hit?.color || "#6b7280";
 }
 
@@ -202,33 +211,56 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         .join(" ");
 
     const signals = [
-        isBlocker && `<span class="card-signal card-signal--blocker" title="Blocker" aria-label="Blocker"><i data-lucide="construction" class="icon-sm" aria-hidden="true"></i></span>`,
-        isParked && `<span class="card-signal card-signal--parked" title="Parked — aging paused" aria-label="Parked"><i data-lucide="pause-circle" class="icon-sm" aria-hidden="true"></i></span>`,
-        isPinned && `<span class="card-signal card-signal--pinned" title="Pinned to top of column" aria-label="Pinned"><i data-lucide="pin" class="icon-sm" aria-hidden="true"></i></span>`,
-        snoozeActive && `<span class="card-signal card-signal--snooze" title="Snoozed until wake date" aria-label="Snoozed"><i data-lucide="moon" class="icon-sm" aria-hidden="true"></i></span>`,
-        hasNotes && `<span class="card-signal card-signal--notes" title="Has private notes — open card to read" aria-label="Has notes"><i data-lucide="sticky-note" class="icon-sm" aria-hidden="true"></i></span>`
+        isBlocker &&
+            `<span class="card-signal card-signal--blocker" title="Blocker" aria-label="Blocker"><i data-lucide="construction" class="icon-sm" aria-hidden="true"></i></span>`,
+        isParked &&
+            `<span class="card-signal card-signal--parked" title="Parked — aging paused" aria-label="Parked"><i data-lucide="pause-circle" class="icon-sm" aria-hidden="true"></i></span>`,
+        isPinned &&
+            `<span class="card-signal card-signal--pinned" title="Pinned to top of column" aria-label="Pinned"><i data-lucide="pin" class="icon-sm" aria-hidden="true"></i></span>`,
+        snoozeActive &&
+            `<span class="card-signal card-signal--snooze" title="Snoozed until wake date" aria-label="Snoozed"><i data-lucide="moon" class="icon-sm" aria-hidden="true"></i></span>`,
+        hasNotes &&
+            `<span class="card-signal card-signal--notes" title="Has private notes — open card to read" aria-label="Has notes"><i data-lucide="sticky-note" class="icon-sm" aria-hidden="true"></i></span>`
     ].filter(Boolean);
 
     const meta = [];
     if (signals.length) meta.push(`<div class="card-signals" aria-label="Card status">${signals.join("")}</div>`);
     if (due && !done) {
-        const cls = isOverdue ? "overdue" : isDueToday ? "due-today" : isDueTomorrow ? "due-tomorrow" : isDueSoon ? "due-soon" : "on-track";
+        const cls = isOverdue
+            ? "overdue"
+            : isDueToday
+              ? "due-today"
+              : isDueTomorrow
+                ? "due-tomorrow"
+                : isDueSoon
+                  ? "due-soon"
+                  : "on-track";
         const text = isDueToday ? "Due today" : isDueTomorrow ? "Due tomorrow" : `Due ${shortDate(due, now)}`;
         meta.push(`<div class="due-date ${cls}" title="Due ${esc(longDate(due))}">${esc(text)}</div>`);
     }
     if (daysInColumn > 0 && !done) {
-        meta.push(`<div class="time-in-column"><i data-lucide="clock" class="icon-sm"></i> ${daysInColumn}d in ${esc(columnName)}</div>`);
+        meta.push(
+            `<div class="time-in-column"><i data-lucide="clock" class="icon-sm"></i> ${daysInColumn}d in ${esc(columnName)}</div>`
+        );
     }
     if (card.CompletedAt) {
-        meta.push(`<div class="card-date completed-date" title="Completed ${esc(longDate(card.CompletedAt))}"><i data-lucide="check-circle" class="icon-sm"></i> ${esc(shortDate(card.CompletedAt, now))}</div>`);
+        meta.push(
+            `<div class="card-date completed-date" title="Completed ${esc(longDate(card.CompletedAt))}"><i data-lucide="check-circle" class="icon-sm"></i> ${esc(shortDate(card.CompletedAt, now))}</div>`
+        );
     }
 
     const labelsHtml = labels.length
         ? `<div class="card-labels">${labels
-              .map((l) => `<span class="card-label" data-label="${esc(l)}" style="${labelChipStyle(paletteColor(palette, l))}">${esc(l)}</span>`)
+              .map(
+                  (l) =>
+                      `<span class="card-label" data-label="${esc(l)}" style="${labelChipStyle(paletteColor(palette, l))}">${esc(l)}</span>`
+              )
               .join("")}</div>`
         : "";
-    const attachments = labels.length || hasLinks ? `<div class="card-attachments">${labelsHtml}${hasLinks ? buildCardLinksHtml(card.Links) : ""}</div>` : "";
+    const attachments =
+        labels.length || hasLinks
+            ? `<div class="card-attachments">${labelsHtml}${hasLinks ? buildCardLinksHtml(card.Links) : ""}</div>`
+            : "";
 
     const subtasksHtml = done
         ? ""

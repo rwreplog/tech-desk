@@ -1,5 +1,5 @@
 /**
- * Data layer: every sheet in kanban.xlsx has an *Ops object in its own module.
+ * Data layer: every table in the desk database has an *Ops object in its own module.
  * Callers import from here so module boundaries inside db/ can move freely.
  */
 module.exports = {

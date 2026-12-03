@@ -73,9 +73,7 @@ const YOUTUBE_OEMBED_HEADERS = {
 
 function oEmbedFetchOpts() {
     const signal =
-        typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
-            ? AbortSignal.timeout(12000)
-            : undefined;
+        typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(12000) : undefined;
     return { headers: YOUTUBE_OEMBED_HEADERS, signal };
 }
 
@@ -144,6 +142,7 @@ router.get("/music", (req, res) => {
 function sanitizeMusicTrackTitleFromClient(raw) {
     if (raw == null) return "";
     const s = String(raw)
+        // eslint-disable-next-line no-control-regex -- stripping control characters is the point
         .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
         .replace(/\s+/g, " ")
         .trim();

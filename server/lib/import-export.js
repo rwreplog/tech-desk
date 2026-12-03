@@ -1,20 +1,24 @@
 /** Whole-desk JSON export, and card import from a Trello board export (.json) or a CSV. */
 const { cardOps, activityOps } = require("../db");
-const { loadWorkbook, getSheet } = require("../db/workbook");
+const { loadStore, getRows } = require("../db/store");
 const { getColumns, doingKeys } = require("./columns");
 
 const MAX_IMPORT = 2000;
 
+function allTables() {
+    const store = loadStore();
+    return Object.fromEntries(store.tableNames.map((name) => [name, getRows(store, name)]));
+}
+
 function exportAll() {
-    const wb = loadWorkbook();
-    const sheets = {};
-    for (const name of wb.SheetNames) sheets[name] = getSheet(wb, name);
-    return { app: "desk", version: 1, exportedAt: new Date().toISOString(), sheets };
+    return { app: "desk", version: 1, exportedAt: new Date().toISOString(), sheets: allTables() };
 }
 
 /** List/column names → board status. Anything unrecognised lands in the first column. */
 function statusFromName(raw) {
-    const n = String(raw || "").trim().toLowerCase();
+    const n = String(raw || "")
+        .trim()
+        .toLowerCase();
     const exact = getColumns().find((c) => c.key.toLowerCase() === n || c.label.toLowerCase() === n);
     if (exact) return exact.key;
     if (/\b(done|complete[d]?|finished|shipped|closed)\b/.test(n)) return "Done";
@@ -24,7 +28,9 @@ function statusFromName(raw) {
 }
 
 function priorityFrom(raw) {
-    const p = String(raw || "").trim().toLowerCase();
+    const p = String(raw || "")
+        .trim()
+        .toLowerCase();
     if (/^(high|urgent|p0|p1|critical)$/.test(p)) return "High";
     if (/^(low|p3|p4|minor)$/.test(p)) return "Low";
     return "Medium";
@@ -39,7 +45,17 @@ function ymd(raw) {
 }
 
 function cleanLabels(list) {
-    return [...new Set(list.map((l) => String(l || "").trim().replace(/,/g, " ")).filter(Boolean))].join(",");
+    return [
+        ...new Set(
+            list
+                .map((l) =>
+                    String(l || "")
+                        .trim()
+                        .replace(/,/g, " ")
+                )
+                .filter(Boolean)
+        )
+    ].join(",");
 }
 
 /** Trello "Export as JSON" → card drafts. Closed cards/lists are skipped. */
@@ -59,7 +75,12 @@ function fromTrello(board) {
             .filter(Boolean)
             .flatMap((cl) => cl.checkItems || [])
             .sort((a, b) => (a.pos || 0) - (b.pos || 0))
-            .map((it) => `${it.state === "complete" ? 1 : 0}:${String(it.name || "").replace(/[|\n]/g, " ").trim()}`);
+            .map(
+                (it) =>
+                    `${it.state === "complete" ? 1 : 0}:${String(it.name || "")
+                        .replace(/[|\n]/g, " ")
+                        .trim()}`
+            );
         const status = c.dueComplete ? "Done" : statusFromName(list?.name);
         drafts.push({
             title: String(c.name || "").trim() || "Untitled",
@@ -83,7 +104,7 @@ function parseCsv(text) {
     let row = [];
     let field = "";
     let quoted = false;
-    const s = String(text).replace(/^﻿/, "");
+    const s = String(text).replace(/^\uFEFF/, "");
     for (let i = 0; i < s.length; i++) {
         const ch = s[i];
         if (quoted) {
@@ -146,7 +167,10 @@ function fromCsv(text) {
             priority: priorityFrom(get(r, "priority")),
             due_date: ymd(get(r, "due")),
             labels: cleanLabels(get(r, "labels").split(/[,;]/)),
-            links: get(r, "links").split(/\s+/).filter((u) => /^https?:\/\//i.test(u)).join("|"),
+            links: get(r, "links")
+                .split(/\s+/)
+                .filter((u) => /^https?:\/\//i.test(u))
+                .join("|"),
             subtasks: "",
             created_at: new Date().toISOString(),
             completed_at: status === "Done" ? new Date().toISOString() : ""
@@ -182,13 +206,17 @@ function summarize({ drafts, skipped, source }) {
 }
 
 function importCards(parsed) {
-    if (parsed.drafts.length > MAX_IMPORT) throw new Error(`That's ${parsed.drafts.length} cards; the limit per import is ${MAX_IMPORT}.`);
+    if (parsed.drafts.length > MAX_IMPORT)
+        throw new Error(`That's ${parsed.drafts.length} cards; the limit per import is ${MAX_IMPORT}.`);
     const now = new Date().toISOString();
-    const ids = cardOps.createMany(
-        parsed.drafts.map((d) => ({ ...d, notes: "", tags: "", status_entered_at: now }))
-    );
-    activityOps.create({ action: "Imported cards", card_title: `${ids.length} card(s)`, details: `From ${parsed.source}`, timestamp: now });
+    const ids = cardOps.createMany(parsed.drafts.map((d) => ({ ...d, notes: "", tags: "", status_entered_at: now })));
+    activityOps.create({
+        action: "Imported cards",
+        card_title: `${ids.length} card(s)`,
+        details: `From ${parsed.source}`,
+        timestamp: now
+    });
     return ids.length;
 }
 
-module.exports = { exportAll, parseImport, summarize, importCards, parseCsv, statusFromName };
+module.exports = { allTables, exportAll, parseImport, summarize, importCards, parseCsv, statusFromName };

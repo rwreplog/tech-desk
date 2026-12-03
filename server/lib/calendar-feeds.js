@@ -45,7 +45,10 @@ function normalizeFeeds(raw) {
     for (const f of list) {
         const url = normalizeFeedUrl(f && f.url);
         if (!url || out.some((o) => o.url === url)) continue;
-        const name = String((f && f.name) || "").trim().slice(0, 60) || new URL(url).hostname;
+        const name =
+            String((f && f.name) || "")
+                .trim()
+                .slice(0, 60) || new URL(url).hostname;
         out.push({ name, url });
         if (out.length >= MAX_FEEDS) break;
     }
@@ -87,8 +90,15 @@ const MAX_ATTENDEES = 40;
 
 /** Display name of an ATTENDEE / ORGANIZER property: its CN, else the address without "mailto:". */
 function personName(prop) {
-    const cn = String(prop.getParameter("cn") || "").trim().replace(/^["']+|["']+$/g, "");
-    return cn || String(prop.getFirstValue() || "").replace(/^mailto:/i, "").trim();
+    const cn = String(prop.getParameter("cn") || "")
+        .trim()
+        .replace(/^["']+|["']+$/g, "");
+    return (
+        cn ||
+        String(prop.getFirstValue() || "")
+            .replace(/^mailto:/i, "")
+            .trim()
+    );
 }
 
 /** Everyone invited, organizer first; rooms, equipment and people who declined are left out. */

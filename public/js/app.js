@@ -1,33 +1,42 @@
-import { initFocusTrapping, initMarkdown, initModalPriorityDropdowns } from './utils.js';
-import { initLabelsFromPage, setLinkRules } from './labels.js';
-import { loadProfile, initProfile } from './profile.js';
-import { initNavTooltips } from './nav-tooltips.js';
-import { initActivityLog } from './activity-log.js';
-import { loadTemplates, initTemplates } from './templates.js';
-import { loadStats, initStats, setStatsPanelLoading } from './stats.js';
-import { initCards, openEditModal, openDeleteModal } from './cards.js';
-import { openForm, closeForm, initBoard } from './board.js';
-import { initLiveBoard, syncBoardNow } from './live-board.js';
-import { initProductivity } from './productivity.js';
-import { initMobile } from './mobile.js';
-import { initHistoryWorkspace } from './history-workspace.js';
-import { initWritingRoom, isWritingRoomOpen, closeWritingRoom } from './writing-room.js';
-import { initDeskProductivity, toggleQuickCaptureDrawer, closeQuickCaptureDrawer, isQuickCaptureDrawerOpen } from './desk-productivity.js';
-import { userProfile } from './profile.js';
-import { initSnooze } from './snooze.js';
-import { initDeskFiles, ensureBoardPrimaryView } from './desk-files.js';
-import { initMusicPlayer } from './music-player.js';
-import { initNoteCompare } from './note-compare.js';
-import { initWeeklyExports } from './weekly-exports.js';
-import { initLinkLibrary } from './link-library.js';
-import { initCalendarWorkspace } from './calendar-workspace.js';
-import { initPeopleWorkspace } from './people-workspace.js';
-import { initFocusTimerWorkspace } from './focus-timer-workspace.js';
-import { syncCalendarPresenceUi, initWorkspaceOutTodayBar } from './calendar-briefing.js';
-import { initReviewWorkspace } from './review-workspace.js';
-import { initNewMenu, isNewMenuOpen, closeNewMenu } from './new-menu.js';
-import { initSettingsData } from './settings-data.js';
-import { initDueReminders } from './due-reminders.js';
+import { maybeRunSetup } from "./setup.js";
+import { initWhatsNew } from "./whats-new.js";
+import { initSession } from "./session.js";
+import { initCardLinkFavicons } from "./card-link-favicons.js";
+import { initFocusTrapping, initMarkdown, initModalPriorityDropdowns } from "./utils.js";
+import { initLabelsFromPage, setLinkRules } from "./labels.js";
+import { loadProfile, initProfile } from "./profile.js";
+import { initNavTooltips } from "./nav-tooltips.js";
+import { initActivityLog } from "./activity-log.js";
+import { loadTemplates, initTemplates } from "./templates.js";
+import { loadStats, initStats, setStatsPanelLoading } from "./stats.js";
+import { initCards, openEditModal } from "./cards.js";
+import { openForm, closeForm, initBoard } from "./board.js";
+import { initLiveBoard, syncBoardNow } from "./live-board.js";
+import { initProductivity } from "./productivity.js";
+import { initMobile } from "./mobile.js";
+import { initHistoryWorkspace } from "./history-workspace.js";
+import { initWritingRoom, isWritingRoomOpen, closeWritingRoom } from "./writing-room.js";
+import {
+    initDeskProductivity,
+    toggleQuickCaptureDrawer,
+    closeQuickCaptureDrawer,
+    isQuickCaptureDrawerOpen
+} from "./desk-productivity.js";
+import { userProfile } from "./profile.js";
+import { initSnooze } from "./snooze.js";
+import { initDeskFiles, ensureBoardPrimaryView } from "./desk-files.js";
+import { initMusicPlayer } from "./music-player.js";
+import { initNoteCompare } from "./note-compare.js";
+import { initWeeklyExports } from "./weekly-exports.js";
+import { initLinkLibrary } from "./link-library.js";
+import { initCalendarWorkspace } from "./calendar-workspace.js";
+import { initPeopleWorkspace } from "./people-workspace.js";
+import { initFocusTimerWorkspace } from "./focus-timer-workspace.js";
+import { syncCalendarPresenceUi, initWorkspaceOutTodayBar } from "./calendar-briefing.js";
+import { initReviewWorkspace } from "./review-workspace.js";
+import { initNewMenu, isNewMenuOpen, closeNewMenu } from "./new-menu.js";
+import { initSettingsData } from "./settings-data.js";
+import { initDueReminders } from "./due-reminders.js";
 import { initPwaUpdateAndRegister } from "./pwa-update.js";
 import { initBoardViews } from "./board-views.js";
 import { initCardUi } from "./card-ui.js";
@@ -90,6 +99,9 @@ initCalendarWorkspace();
 initReviewWorkspace();
 initNewMenu();
 initSettingsData();
+initSession();
+initWhatsNew();
+initCardLinkFavicons();
 initDueReminders();
 initPeopleWorkspace();
 initFocusTimerWorkspace();
@@ -105,7 +117,7 @@ void (async () => {
     } finally {
         setStatsPanelLoading(false);
     }
-    void runMorningRoutine();
+    if (!(await maybeRunSetup())) void runMorningRoutine();
 })();
 loadTemplates();
 
@@ -150,7 +162,7 @@ function navigateCards(direction) {
 }
 
 // Modal X-button close handlers
-document.querySelectorAll(".modal-close").forEach(btn => {
+document.querySelectorAll(".modal-close").forEach((btn) => {
     btn.addEventListener("click", () => {
         const overlay = btn.closest(".modal-overlay");
         if (overlay) overlay.classList.remove("open");
@@ -161,9 +173,9 @@ document.querySelectorAll(".modal-close").forEach(btn => {
 
 // Click-on-overlay to close. Some modals only dismiss via Cancel / Save / × (no backdrop close).
 const MODAL_NO_BACKDROP_CLOSE = new Set(["editModal", "linkLibraryEditModal", "linkLibraryListModal"]);
-document.querySelectorAll(".modal-overlay").forEach(overlay => {
+document.querySelectorAll(".modal-overlay").forEach((overlay) => {
     if (MODAL_NO_BACKDROP_CLOSE.has(overlay.id)) return;
-    overlay.addEventListener("click", e => {
+    overlay.addEventListener("click", (e) => {
         if (e.target === overlay) overlay.classList.remove("open");
     });
 });
@@ -182,13 +194,13 @@ const kbdHintBtn = document.getElementById("kbdHintBtn");
 const kbdModalOverlay = document.getElementById("kbdModalOverlay");
 if (kbdHintBtn && kbdModalOverlay) {
     kbdHintBtn.addEventListener("click", () => toggleHelpModal());
-    kbdModalOverlay.addEventListener("click", e => {
+    kbdModalOverlay.addEventListener("click", (e) => {
         if (e.target === kbdModalOverlay) kbdModalOverlay.classList.remove("open");
     });
 }
 
 // Global keyboard shortcuts
-document.addEventListener("keydown", e => {
+document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && isNewMenuOpen()) {
         e.preventDefault();
         closeNewMenu();
@@ -238,8 +250,7 @@ document.addEventListener("keydown", e => {
 
     const kbTarget = e.target instanceof Element ? e.target : e.target?.parentElement;
     const inNativeField =
-        kbTarget &&
-        (kbTarget.tagName === "INPUT" || kbTarget.tagName === "TEXTAREA" || kbTarget.tagName === "SELECT");
+        kbTarget && (kbTarget.tagName === "INPUT" || kbTarget.tagName === "TEXTAREA" || kbTarget.tagName === "SELECT");
     /** TipTap / ProseMirror uses contenteditable, not textarea — skip board shortcuts so j k l h type normally */
     const inRichText = kbTarget && kbTarget.isContentEditable;
 
@@ -289,22 +300,43 @@ document.addEventListener("keydown", e => {
 
     if (e.key === "Escape") {
         const kbdOvl = document.getElementById("kbdModalOverlay");
-        if (kbdOvl?.classList.contains("open")) { kbdOvl.classList.remove("open"); return; }
+        if (kbdOvl?.classList.contains("open")) {
+            kbdOvl.classList.remove("open");
+            return;
+        }
         if (document.body?.dataset?.primaryView && document.body.dataset.primaryView !== "board") {
             e.preventDefault();
             void ensureBoardPrimaryView();
             return;
         }
-        if (selectedCard) { selectCard(null); return; }
+        if (selectedCard) {
+            selectCard(null);
+            return;
+        }
         closeForm();
-        document.querySelectorAll(".modal-overlay.open").forEach(m => m.classList.remove("open"));
+        document.querySelectorAll(".modal-overlay.open").forEach((m) => m.classList.remove("open"));
     }
 
     // Arrow key card navigation
-    if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); navigateCards("down"); }
-    if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); navigateCards("up"); }
-    if (e.key === "ArrowLeft" || e.key === "h") { e.preventDefault(); navigateCards("left"); }
-    if (e.key === "ArrowRight" || e.key === "l") { e.preventDefault(); navigateCards("right"); }
+    if (e.key === "ArrowDown" || e.key === "j") {
+        e.preventDefault();
+        navigateCards("down");
+    }
+    if (e.key === "ArrowUp" || e.key === "k") {
+        e.preventDefault();
+        navigateCards("up");
+    }
+    if (e.key === "ArrowLeft" || e.key === "h") {
+        e.preventDefault();
+        navigateCards("left");
+    }
+    if (e.key === "ArrowRight" || e.key === "l") {
+        e.preventDefault();
+        navigateCards("right");
+    }
 
-    if (e.key === "Enter" && selectedCard) { e.preventDefault(); openEditModal(selectedCard); }
+    if (e.key === "Enter" && selectedCard) {
+        e.preventDefault();
+        openEditModal(selectedCard);
+    }
 });

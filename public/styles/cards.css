@@ -16,7 +16,12 @@
     position: relative;
     border: 1px solid var(--border-default);
     box-shadow: var(--card-elevation-shadow, none);
-    transition: border-color var(--transition-fast), background var(--transition-fast), opacity 0.2s, transform 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        border-color var(--transition-fast),
+        background var(--transition-fast),
+        opacity 0.2s,
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
     animation: cardFadeIn 0.25s ease-out;
 }
 .card:hover {
@@ -28,7 +33,9 @@
 /* Keyboard selection */
 .card.kb-selected {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 1px var(--accent-primary), var(--shadow-sm);
+    box-shadow:
+        0 0 0 1px var(--accent-primary),
+        var(--shadow-sm);
 }
 
 /* Drag grip — same Lucide `grip-vertical` + affordances as link library handles */
@@ -47,7 +54,10 @@
     cursor: grab;
     user-select: none;
     touch-action: none;
-    transition: color 0.15s ease, background-color 0.15s ease, opacity 0.2s;
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease,
+        opacity 0.2s;
     opacity: 0.55;
 }
 .card:hover .card-drag-handle {
@@ -87,11 +97,19 @@
 }
 
 @keyframes cardFadeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.card.filtered-out { display: none; }
+.card.filtered-out {
+    display: none;
+}
 
 /* Search highlighting */
 .search-highlight {
@@ -107,8 +125,12 @@
 .card.blocker {
     border-left-width: 3px;
 }
-.column[data-kind="done"] .card { opacity: 0.85; } /* still faded, text stays legible */
-.column[data-kind="done"] .card:hover { opacity: 1; }
+.column[data-kind="done"] .card {
+    opacity: 0.85;
+} /* still faded, text stays legible */
+.column[data-kind="done"] .card:hover {
+    opacity: 1;
+}
 
 /* Pinned cards */
 .card.pinned {
@@ -164,8 +186,13 @@
 }
 
 @keyframes stalePulse {
-    0%, 100% { border-color: var(--accent-danger); }
-    50% { border-color: var(--accent-danger-subtle); }
+    0%,
+    100% {
+        border-color: var(--accent-danger);
+    }
+    50% {
+        border-color: var(--accent-danger-subtle);
+    }
 }
 
 /* Blocker cards — dashed edge + icon/badge as non-color cues */
@@ -260,9 +287,15 @@
     animation: successFlash 0.5s ease-out;
 }
 @keyframes successFlash {
-    0% { box-shadow: 0 0 0 0 var(--accent-success-subtle); }
-    50% { box-shadow: 0 0 12px 2px var(--accent-success-subtle); }
-    100% { box-shadow: none; }
+    0% {
+        box-shadow: 0 0 0 0 var(--accent-success-subtle);
+    }
+    50% {
+        box-shadow: 0 0 12px 2px var(--accent-success-subtle);
+    }
+    100% {
+        box-shadow: none;
+    }
 }
 
 /* Title row (expanded cards: header visible; minimized uses same structure) */
@@ -449,7 +482,9 @@
     background: var(--bg-inset);
     border: 1px solid var(--border-default);
     text-decoration: none;
-    transition: border-color var(--transition-fast), color var(--transition-fast);
+    transition:
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 .card-meta-link:hover {
     border-color: var(--accent-info);
@@ -544,7 +579,9 @@
     padding: 3px;
     border-radius: var(--radius-sm);
     opacity: 0;
-    transition: opacity 0.15s, background var(--transition-fast);
+    transition:
+        opacity 0.15s,
+        background var(--transition-fast);
     z-index: 10;
     width: 22px;
     height: 22px;
@@ -580,7 +617,10 @@
     padding: 3px;
     border-radius: var(--radius-sm);
     opacity: 0;
-    transition: opacity 0.15s, background var(--transition-fast), color var(--transition-fast);
+    transition:
+        opacity 0.15s,
+        background var(--transition-fast),
+        color var(--transition-fast);
     z-index: 10;
     width: 22px;
     height: 22px;
@@ -628,12 +668,27 @@
     border-radius: 50%;
     flex-shrink: 0;
 }
-.priority-high { color: var(--priority-high); }
-.priority-high::before { background: var(--accent-danger); box-shadow: 0 0 6px var(--accent-danger-subtle); }
-.priority-medium { color: var(--priority-medium); }
-.priority-medium::before { background: var(--accent-warning); box-shadow: 0 0 6px var(--accent-warning-subtle); }
-.priority-low { color: var(--priority-low); }
-.priority-low::before { background: var(--accent-success); box-shadow: 0 0 6px var(--accent-success-subtle); }
+.priority-high {
+    color: var(--priority-high);
+}
+.priority-high::before {
+    background: var(--accent-danger);
+    box-shadow: 0 0 6px var(--accent-danger-subtle);
+}
+.priority-medium {
+    color: var(--priority-medium);
+}
+.priority-medium::before {
+    background: var(--accent-warning);
+    box-shadow: 0 0 6px var(--accent-warning-subtle);
+}
+.priority-low {
+    color: var(--priority-low);
+}
+.priority-low::before {
+    background: var(--accent-success);
+    box-shadow: 0 0 6px var(--accent-success-subtle);
+}
 
 /* On board cards priority is just a dot (name on hover); Medium, the usual case, shows nothing.
    Table view and History keep the labelled badge. */
@@ -673,8 +728,16 @@
     margin-top: var(--space-2, 8px);
     font-weight: 500;
 }
-.due-date.overdue { background: var(--accent-danger-subtle); color: var(--priority-high); border: 1px solid var(--accent-danger-subtle); }
-.due-date.due-soon { background: var(--accent-warning-subtle); color: var(--priority-medium); border: 1px solid var(--accent-warning-subtle); }
+.due-date.overdue {
+    background: var(--accent-danger-subtle);
+    color: var(--priority-high);
+    border: 1px solid var(--accent-danger-subtle);
+}
+.due-date.due-soon {
+    background: var(--accent-warning-subtle);
+    color: var(--priority-medium);
+    border: 1px solid var(--accent-warning-subtle);
+}
 .due-date.on-track {
     padding: 0;
     background: none;
@@ -729,9 +792,16 @@
     justify-content: center;
     transition: background var(--transition-fast);
 }
-.card-action-btn.edit-btn:hover { background: var(--accent-info); }
-.card-action-btn.delete-btn { background: var(--accent-danger); color: var(--text-on-accent); }
-.card-action-btn.delete-btn:hover { background: var(--accent-danger-hover); }
+.card-action-btn.edit-btn:hover {
+    background: var(--accent-info);
+}
+.card-action-btn.delete-btn {
+    background: var(--accent-danger);
+    color: var(--text-on-accent);
+}
+.card-action-btn.delete-btn:hover {
+    background: var(--accent-danger-hover);
+}
 
 /* Quick move buttons */
 .card-move-btns {
@@ -741,7 +811,9 @@
     opacity: 0;
     transition: opacity 0.15s;
 }
-.card:hover .card-move-btns { opacity: 1; }
+.card:hover .card-move-btns {
+    opacity: 1;
+}
 .move-btn {
     flex: 1;
     padding: 3px 6px;
@@ -753,7 +825,10 @@
     cursor: pointer;
     transition: all var(--transition-fast);
 }
-.move-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+.move-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
 .move-btn:focus {
     outline: none;
 }
@@ -761,7 +836,10 @@
     outline: 2px solid var(--border-focus, var(--accent-primary));
     outline-offset: 2px;
 }
-.move-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.move-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
 
 /* With a mouse the move buttons float in the card's corner on hover instead of reserving a row */
 @media (min-width: 769px) and (not (pointer: coarse)) {
@@ -800,15 +878,39 @@
     font-weight: 500;
     line-height: 1.5;
 }
-.card-label[data-label="Frontend" i] { background: rgba(91,141,239,0.15); color: #5b8def; }
-.card-label[data-label="Backend" i]  { background: rgba(52,199,126,0.15); color: #34c77e; }
-.card-label[data-label="Design" i]   { background: rgba(168,85,247,0.15); color: #a855f7; }
-.card-label[data-label="Infra" i]    { background: rgba(232,163,62,0.15); color: #e8a33e; }
-.card-label[data-label="Testing" i]  { background: rgba(236,72,153,0.15); color: #ec4899; }
-.card-label[data-label="Docs" i]     { background: rgba(20,184,166,0.15); color: #14b8a6; }
-.card-label[data-label="Spike" i]    { background: rgba(249,115,22,0.15); color: #f97316; }
+.card-label[data-label="Frontend" i] {
+    background: rgba(91, 141, 239, 0.15);
+    color: #5b8def;
+}
+.card-label[data-label="Backend" i] {
+    background: rgba(52, 199, 126, 0.15);
+    color: #34c77e;
+}
+.card-label[data-label="Design" i] {
+    background: rgba(168, 85, 247, 0.15);
+    color: #a855f7;
+}
+.card-label[data-label="Infra" i] {
+    background: rgba(232, 163, 62, 0.15);
+    color: #e8a33e;
+}
+.card-label[data-label="Testing" i] {
+    background: rgba(236, 72, 153, 0.15);
+    color: #ec4899;
+}
+.card-label[data-label="Docs" i] {
+    background: rgba(20, 184, 166, 0.15);
+    color: #14b8a6;
+}
+.card-label[data-label="Spike" i] {
+    background: rgba(249, 115, 22, 0.15);
+    color: #f97316;
+}
 .card-label[data-label="Debt" i],
-.card-label[data-label="debt" i]     { background: rgba(224,80,80,0.15); color: #e05050; }
+.card-label[data-label="debt" i] {
+    background: rgba(224, 80, 80, 0.15);
+    color: #e05050;
+}
 
 /* Card attachment links */
 .card-links-list {
@@ -939,8 +1041,8 @@
     line-height: 1.35;
     padding-top: 1px;
 }
-.subtask.completed span { 
-    text-decoration: line-through; 
+.subtask.completed span {
+    text-decoration: line-through;
     opacity: 0.5;
 }
 .subtask-progress {
@@ -1171,7 +1273,10 @@
     color: var(--text-muted);
     cursor: pointer;
     opacity: 0;
-    transition: opacity 0.15s, background var(--transition-fast), color var(--transition-fast);
+    transition:
+        opacity 0.15s,
+        background var(--transition-fast),
+        color var(--transition-fast);
 }
 .card--doing .today-btn {
     right: 54px;

@@ -56,18 +56,39 @@ test("ics feeds expand recurrences, exceptions, all-day and cancelled events", (
 
 const MEETING_ICS = (day, prevDay) =>
     [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Test//EN",
-        "BEGIN:VEVENT", "UID:sync-1", "SUMMARY:Platform [sync]", `DTSTART:${prevDay}T150000Z`, `DTEND:${prevDay}T153000Z`, "RRULE:FREQ=WEEKLY",
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Test//EN",
+        "BEGIN:VEVENT",
+        "UID:sync-1",
+        "SUMMARY:Platform [sync]",
+        `DTSTART:${prevDay}T150000Z`,
+        `DTEND:${prevDay}T153000Z`,
+        "RRULE:FREQ=WEEKLY",
         "LOCATION:https://meet.example.com/a_b_c",
-        "ORGANIZER;CN=Sam Lee:mailto:sam@example.com", "ATTENDEE;CN=Sam Lee:mailto:sam@example.com",
-        "ATTENDEE:mailto:jo_r@example.com", "ATTENDEE;PARTSTAT=DECLINED;CN=Pat:mailto:pat@example.com",
-        "ATTENDEE;CUTYPE=ROOM;CN=Room 4:mailto:room4@example.com", "END:VEVENT",
-        "BEGIN:VEVENT", "UID:review-1", "SUMMARY:Review", `DTSTART:${day}T160000Z`, `DTEND:${day}T170000Z`, "END:VEVENT",
-        "END:VCALENDAR", ""
+        "ORGANIZER;CN=Sam Lee:mailto:sam@example.com",
+        "ATTENDEE;CN=Sam Lee:mailto:sam@example.com",
+        "ATTENDEE:mailto:jo_r@example.com",
+        "ATTENDEE;PARTSTAT=DECLINED;CN=Pat:mailto:pat@example.com",
+        "ATTENDEE;CUTYPE=ROOM;CN=Room 4:mailto:room4@example.com",
+        "END:VEVENT",
+        "BEGIN:VEVENT",
+        "UID:review-1",
+        "SUMMARY:Review",
+        `DTSTART:${day}T160000Z`,
+        `DTEND:${day}T170000Z`,
+        "END:VEVENT",
+        "END:VCALENDAR",
+        ""
     ].join("\r\n");
 
 test("feed events list attendees without rooms or people who declined", () => {
-    const [ev] = expandIcs(MEETING_ICS("20261209", "20261202"), new Date("2026-12-02T00:00:00Z"), new Date("2026-12-03T00:00:00Z"), { timeZone: "UTC" });
+    const [ev] = expandIcs(
+        MEETING_ICS("20261209", "20261202"),
+        new Date("2026-12-02T00:00:00Z"),
+        new Date("2026-12-03T00:00:00Z"),
+        { timeZone: "UTC" }
+    );
     assert.deepEqual(ev.attendees, ["Sam Lee", "jo_r@example.com"]);
 });
 
@@ -75,21 +96,27 @@ test("meeting notes: one per occurrence, filled in, linked to the previous one; 
     const { startServer } = require("./support/start-server");
     const { api } = require("./support/browser");
     const ymd = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
-    const feed = require("node:http").createServer((req, res) => res.end(MEETING_ICS(ymd(0).replace(/-/g, ""), ymd(-7).replace(/-/g, ""))));
+    const feed = require("node:http").createServer((req, res) =>
+        res.end(MEETING_ICS(ymd(0).replace(/-/g, ""), ymd(-7).replace(/-/g, "")))
+    );
     await new Promise((r) => feed.listen(0, "127.0.0.1", r));
     const { base, stop } = await startServer();
     try {
         const http = api(base);
         const url = `http://127.0.0.1:${feed.address().port}/a.ics`;
         await http.post("/profile", { ...(await http.get("/profile")), timeZone: "UTC", calendarFeeds: [{ name: "Work", url }] });
-        const on = async (d) => (await http.get(`/calendar-feed-events?start=${d}&end=${d}`)).events.find((e) => e.uid === "sync-1");
+        const on = async (d) =>
+            (await http.get(`/calendar-feed-events?start=${d}&end=${d}`)).events.find((e) => e.uid === "sync-1");
         const [last, now] = [await on(ymd(-7)), await on(ymd(0))];
         assert.equal(now.noteId, null);
 
         const first = await http.post("/meeting-notes", { noteKey: last.noteKey, date: last.date });
         const second = await http.post("/meeting-notes", { noteKey: now.noteKey, date: now.date });
         assert.ok(first.created && second.created && first.id !== second.id);
-        assert.deepEqual(await http.post("/meeting-notes", { noteKey: now.noteKey, date: now.date }), { id: second.id, created: false });
+        assert.deepEqual(await http.post("/meeting-notes", { noteKey: now.noteKey, date: now.date }), {
+            id: second.id,
+            created: false
+        });
         assert.equal((await on(ymd(0))).noteId, second.id);
 
         const note = await http.get(`/desk-files/${second.id}`);
@@ -100,7 +127,13 @@ test("meeting notes: one per occurrence, filled in, linked to the previous one; 
         assert.match((await http.post("/meeting-notes", { noteKey: "nope", date: ymd(0) })).error, /no longer/);
 
         const plan = await http.get("/day-plan");
-        assert.deepEqual(plan.meetings.map((m) => [m.start, m.end, m.noteId]), [[900, 930, second.id], [960, 1020, null]]);
+        assert.deepEqual(
+            plan.meetings.map((m) => [m.start, m.end, m.noteId]),
+            [
+                [900, 930, second.id],
+                [960, 1020, null]
+            ]
+        );
     } finally {
         stop();
         feed.close();
@@ -109,13 +142,32 @@ test("meeting notes: one per occurrence, filled in, linked to the previous one; 
 
 test("day plan slots: gaps, fitting a dropped card, side-by-side overlaps", async () => {
     const m = await import("../public/js/day-plan-slots.js");
-    const busy = [{ start: 600, end: 660 }, { start: 630, end: 690 }, { start: 720, end: 780 }];
-    assert.deepEqual(m.freeGaps(busy, 540, 840), [{ start: 540, end: 600 }, { start: 690, end: 720 }, { start: 780, end: 840 }]);
+    const busy = [
+        { start: 600, end: 660 },
+        { start: 630, end: 690 },
+        { start: 720, end: 780 }
+    ];
+    assert.deepEqual(m.freeGaps(busy, 540, 840), [
+        { start: 540, end: 600 },
+        { start: 690, end: 720 },
+        { start: 780, end: 840 }
+    ]);
     assert.deepEqual(m.fitSlot(560, 30, busy), { start: 560, minutes: 30 });
     assert.deepEqual(m.fitSlot(615, 60, busy), { start: 690, minutes: 30 }); // past the meetings, cut to the gap
     assert.equal(m.fitSlot(1430, 30, []), null);
-    const lanes = m.layoutLanes([{ start: 600, end: 660 }, { start: 630, end: 690 }, { start: 700, end: 720 }]);
-    assert.deepEqual(lanes.map((l) => [l.lane, l.lanes]), [[0, 2], [1, 2], [0, 1]]);
+    const lanes = m.layoutLanes([
+        { start: 600, end: 660 },
+        { start: 630, end: 690 },
+        { start: 700, end: 720 }
+    ]);
+    assert.deepEqual(
+        lanes.map((l) => [l.lane, l.lanes]),
+        [
+            [0, 2],
+            [1, 2],
+            [0, 1]
+        ]
+    );
 });
 
 test("feed settings keep valid http(s)/webcal URLs only", () => {
@@ -136,4 +188,18 @@ test("a card planned on an earlier day is no longer 'today'", () => {
     assert.equal(cardToFrontend({ ID: 1, Title: "x", Status: "To Do", TodayDate: deskToday() }).Today, "1");
     assert.equal(cardToFrontend({ ID: 1, Title: "x", Status: "To Do", TodayDate: "2000-01-01" }).Today, "");
     assert.equal(cardToFrontend({ ID: 1, Title: "x", Status: "To Do" }).Today, "");
+});
+
+test("card history keeps the order things happened when the clock steps back or events share a millisecond", () => {
+    const { cardOps } = require("../server/db");
+    const { cardHistory } = require("../server/lib/card-history");
+    const id = cardOps.create({ title: "Clock card", status: "To Do", created_at: "2026-12-01T10:00:00.000Z" }).lastInsertRowid;
+    const at = ["10:00:00.000", "10:00:01.000", "10:00:01.000", "09:59:58.000"].map((t) => `2026-12-01T${t}Z`);
+    ["created", "renamed", "priority", "completed"].forEach((type, i) =>
+        cardOps.appendHistory(id, { at: at[i], type, detail: "" })
+    );
+    assert.deepEqual(
+        cardHistory(id).map((e) => e.type),
+        ["completed", "priority", "renamed", "created"]
+    );
 });

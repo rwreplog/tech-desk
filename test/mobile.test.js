@@ -127,10 +127,11 @@ test("Done cards stay on the board and tab counts match the columns", async (t) 
 test("New button and bottom tab bar", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const { page } = await openPhonePage();
-    const shown = (sel) => page.evaluate((s) => {
-        const el = document.querySelector(s);
-        return !!el && !el.hidden && getComputedStyle(el).display !== "none";
-    }, sel);
+    const shown = (sel) =>
+        page.evaluate((s) => {
+            const el = document.querySelector(s);
+            return !!el && !el.hidden && getComputedStyle(el).display !== "none";
+        }, sel);
 
     // One New button on every workspace, never over an open dialog or sheet.
     assert.equal(await shown("#newFab"), true);
@@ -189,7 +190,11 @@ test("a failed swipe-move leaves the card visible in place", async (t) => {
     await swipe(page, "Pairing session");
     const state = await page.evaluate(() => {
         const c = document.querySelector('.card[data-title="Pairing session"]');
-        return { column: c.closest(".column").dataset.column, opacity: getComputedStyle(c).opacity, transform: c.style.transform };
+        return {
+            column: c.closest(".column").dataset.column,
+            opacity: getComputedStyle(c).opacity,
+            transform: c.style.transform
+        };
     });
     assert.deepEqual(state, { column: "To Do", opacity: "1", transform: "" });
     assert.equal(await cardStatus("Pairing session"), "To Do");

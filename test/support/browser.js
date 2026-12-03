@@ -10,7 +10,8 @@ async function launchBrowser() {
     }
     try {
         return await puppeteer.launch({ headless: "shell", args: ["--no-sandbox"] });
-    } catch {
+    } catch (e) {
+        if (process.env.REQUIRE_BROWSER === "1") throw e;
         return null;
     }
 }
@@ -24,13 +25,22 @@ async function openDesk(browser, base, { hash = "", width = 1440, height = 900, 
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewport({ width, height });
-    await page.evaluateOnNewDocument((v) => {
-        localStorage.setItem("kanbanMorningBriefingDate", new Date().toDateString());
-        localStorage.removeItem("kanban-board-filter"); localStorage.removeItem("viewMode"); // pages share storage; start each one unfiltered
-        if (v) localStorage.setItem("kanban-primary-view", v);
-    }, hash ? "" : view);
+    await page.evaluateOnNewDocument(
+        (v, version) => {
+            localStorage.setItem("kanbanMorningBriefingDate", new Date().toDateString());
+            localStorage.setItem("desk-setup-done", "1");
+            localStorage.setItem("desk-seen-version", version);
+            localStorage.removeItem("kanban-board-filter");
+            localStorage.removeItem("viewMode"); // pages share storage; start each one unfiltered
+            if (v) localStorage.setItem("kanban-primary-view", v);
+        },
+        hash ? "" : view,
+        require("../../package.json").version
+    );
     await page.goto(base + "/" + (hash ? "#" + hash : ""), { waitUntil: "networkidle0" });
-    await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important} html{scroll-behavior:auto!important}" });
+    await page.addStyleTag({
+        content: "*,*::before,*::after{transition:none!important;animation:none!important} html{scroll-behavior:auto!important}"
+    });
     await sleep(400);
     return { page, errors };
 }

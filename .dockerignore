@@ -1,0 +1,9 @@
+*
+!app.js
+!package.json
+!package-lock.json
+!CHANGELOG.md
+!server
+!views
+!public
+!scripts

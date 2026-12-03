@@ -27,7 +27,6 @@ function shortDue(ymd) {
 
 /** Shows what the shorthand understood, and names the column on the button. */
 function syncQuickCaptureSubmitState() {
-    const input = document.getElementById("quickCaptureInput");
     const submit = document.getElementById("quickCaptureSubmit");
     const preview = document.getElementById("quickCapturePreview");
     const label = document.getElementById("quickCaptureSubmitLabel");
@@ -38,14 +37,19 @@ function syncQuickCaptureSubmitState() {
     if (label) label.textContent = `Add to ${target?.label || "To Do"}`;
     if (!preview) return;
     const order = { due: 0, priority: 1, label: 2, status: 3 };
-    const chips = [...parsed.tokens].sort((a, b) => order[a.type] - order[b.type]).map((t) => {
-        if (t.type === "due") return `<span class="qc-chip qc-chip--due"><i data-lucide="calendar" class="icon-sm" aria-hidden="true"></i>Due ${escapeHtml(shortDue(t.value))}</span>`;
-        if (t.type === "priority") return `<span class="qc-chip qc-chip--priority priority-${t.value.toLowerCase()}">${escapeHtml(t.value)} priority</span>`;
-        if (t.type === "label") return `<span class="qc-chip qc-chip--label">#${escapeHtml(t.value)}</span>`;
-        if (t.type === "status") return `<span class="qc-chip qc-chip--status">→ ${escapeHtml(t.display || t.value)}</span>`;
-        return "";
-    });
-    preview.innerHTML = chips.length && parsed.title ? `<span class="qc-title">${escapeHtml(parsed.title)}</span>${chips.join("")}` : "";
+    const chips = [...parsed.tokens]
+        .sort((a, b) => order[a.type] - order[b.type])
+        .map((t) => {
+            if (t.type === "due")
+                return `<span class="qc-chip qc-chip--due"><i data-lucide="calendar" class="icon-sm" aria-hidden="true"></i>Due ${escapeHtml(shortDue(t.value))}</span>`;
+            if (t.type === "priority")
+                return `<span class="qc-chip qc-chip--priority priority-${t.value.toLowerCase()}">${escapeHtml(t.value)} priority</span>`;
+            if (t.type === "label") return `<span class="qc-chip qc-chip--label">#${escapeHtml(t.value)}</span>`;
+            if (t.type === "status") return `<span class="qc-chip qc-chip--status">→ ${escapeHtml(t.display || t.value)}</span>`;
+            return "";
+        });
+    preview.innerHTML =
+        chips.length && parsed.title ? `<span class="qc-title">${escapeHtml(parsed.title)}</span>${chips.join("")}` : "";
     if (chips.length && typeof lucide !== "undefined") lucide.createIcons({ node: preview });
 }
 
@@ -133,8 +137,7 @@ function refreshDoingColumnHint(aging, stale, count, limit) {
     else if (aging > 0) parts.push(`${aging} aging`);
 
     const text = parts.join(" · ");
-    const variant =
-        stale > 0 ? "column-meta-hint--stale" : aging > 0 ? "column-meta-hint--aging" : "column-meta-hint--wip";
+    const variant = stale > 0 ? "column-meta-hint--stale" : aging > 0 ? "column-meta-hint--aging" : "column-meta-hint--wip";
     const title =
         stale > 0
             ? `${stale} card${stale === 1 ? "" : "s"} in Doing 14+ days`
@@ -252,9 +255,7 @@ function populateEndOfDayModal() {
     const listWrap = document.getElementById("eodDoingListWrap");
     const listEl = document.getElementById("eodDoingList");
     if (listWrap && listEl) {
-        const doingCards = Array.from(
-            document.querySelectorAll('.cards[data-kind="doing"] .card:not(.card--snoozed)')
-        );
+        const doingCards = Array.from(document.querySelectorAll('.cards[data-kind="doing"] .card:not(.card--snoozed)'));
         if (doingCards.length === 0) {
             listWrap.hidden = true;
             listEl.replaceChildren();
@@ -418,7 +419,6 @@ export function initDeskProductivity() {
 
     document.getElementById("quickCaptureForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const input = document.getElementById("quickCaptureInput");
         const submit = document.getElementById("quickCaptureSubmit");
         const parsed = parseQuickCaptureInput();
         if (!parsed.title) return;

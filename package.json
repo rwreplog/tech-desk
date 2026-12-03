@@ -1,39 +1,52 @@
 {
-  "name": "kanban",
-  "version": "2.1.0",
-  "description": "Personal Kanban board with Excel backend",
+  "name": "tech-desk",
+  "version": "3.0.0",
+  "description": "A personal desk: board, notes, calendar and day plan, stored on your own computer",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "dev": "node --watch-path=app.js --watch-path=server app.js",
     "test": "node --test \"test/*.test.js\"",
     "build:desk-editor": "esbuild public/js/desk-wysiwyg-editor.js --bundle --format=esm --outfile=public/js/desk-wysiwyg-editor.bundle.js --platform=browser --legal-comments=none",
-    "postinstall": "npm run build:desk-editor"
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "demo": "node scripts/demo.js",
+    "build:icons": "node scripts/build-icons.js",
+    "reset-password": "node scripts/reset-password.js",
+    "service:install": "node scripts/install-service.js",
+    "service:remove": "node scripts/install-service.js remove"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
-    "@tiptap/core": "^3.22.3",
-    "@tiptap/extension-image": "3.22.3",
-    "@tiptap/extension-link": "^3.22.3",
-    "@tiptap/extension-placeholder": "^3.22.3",
-    "@tiptap/extension-task-item": "^3.22.3",
-    "@tiptap/extension-task-list": "^3.22.3",
-    "@tiptap/markdown": "^3.22.3",
-    "@tiptap/pm": "^3.22.3",
-    "@tiptap/starter-kit": "^3.22.3",
-    "body-parser": "^2.2.2",
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/extension-link": "^3.35.1",
+    "@tiptap/extension-placeholder": "^3.35.1",
+    "@tiptap/extension-task-item": "^3.35.1",
+    "@tiptap/extension-task-list": "^3.35.1",
+    "@tiptap/markdown": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
     "ejs": "^4.0.1",
-    "express": "^5.2.1",
-    "ical.js": "^2.1.0",
-    "node-cron": "^3.0.3",
+    "express": "^5.3.0",
+    "ical.js": "^2.2.1",
+    "node-cron": "^4.6.0",
     "web-push": "^3.6.7",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "axe-core": "4.10.3",
     "esbuild": "^0.25.0",
-    "puppeteer": "^24.37.5"
-  }
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "puppeteer": "^26.0.0",
+    "yauzl": "^3.4.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "private": true
 }

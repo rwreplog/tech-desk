@@ -1,4 +1,5 @@
 /** Today's timeline: meetings and the time slots of cards planned for today. */
+const log = require("../lib/log");
 const express = require("express");
 const { cardOps } = require("../db");
 const { deskToday, normalizeCardStatus } = require("../lib/cards");
@@ -18,14 +19,27 @@ router.get("/day-plan", async (req, res) => {
         const meetings = withNoteIds(events.filter((e) => !e.allDay))
             .map((e) => ({ span: meetingSpan(e, date, timeZone), e }))
             .filter((m) => m.span)
-            .map(({ span, e }) => ({ ...span, title: e.title, location: e.location, date: e.date, noteKey: e.noteKey, noteId: e.noteId }));
+            .map(({ span, e }) => ({
+                ...span,
+                title: e.title,
+                location: e.location,
+                date: e.date,
+                noteKey: e.noteKey,
+                noteId: e.noteId
+            }));
         const cards = cardOps
             .getAll()
             .filter((r) => r.TodayDate === date && r.Status !== "Archive")
-            .map((r) => ({ id: r.ID, title: r.Title, status: normalizeCardStatus(r.Status), done: r.Status === "Done", slot: parseSlot(r.TodaySlot) }));
+            .map((r) => ({
+                id: r.ID,
+                title: r.Title,
+                status: normalizeCardStatus(r.Status),
+                done: r.Status === "Done",
+                slot: parseSlot(r.TodaySlot)
+            }));
         res.json({ date, now: zonedMinutes(new Date(), timeZone), meetings, cards });
     } catch (e) {
-        console.error("[day-plan]", e);
+        log.error("[day-plan]", e);
         res.status(500).json({ error: "Could not load the day plan" });
     }
 });

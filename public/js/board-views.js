@@ -1,6 +1,6 @@
 import { ensureBoardPrimaryView } from "./desk-files.js";
 import { userProfile } from "./profile.js";
-import { setBoardFilter, getActiveFilter, FILTER_SYNC_EVENT } from "./stats.js";
+import { getActiveFilter, FILTER_SYNC_EVENT } from "./stats.js";
 import { syncSnoozedToggleLabel } from "./snooze.js";
 
 const LS_BOARD_MODE = "kanban-board-mode";
@@ -120,10 +120,7 @@ export function initBoardViews() {
     const saved = localStorage.getItem(LS_BOARD_MODE);
     if (saved === "focus") {
         localStorage.setItem(LS_BOARD_MODE, "standard");
-    } else if (
-        userProfile.enableFocus !== false &&
-        (saved === "deep-work" || saved === "planning")
-    ) {
+    } else if (userProfile.enableFocus !== false && (saved === "deep-work" || saved === "planning")) {
         boardMode = saved;
         applyBoardModeClasses();
     }

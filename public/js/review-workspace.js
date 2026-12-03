@@ -10,7 +10,12 @@ import { showHistoryPanel } from "./history-workspace.js";
 
 const TABS = ["today", "week", "history", "exports"];
 const LS_TAB = "kanban-review-view";
-const PANEL_IDS = { today: "reviewViewToday", week: "reviewViewWeek", history: "reviewViewHistory", exports: "reviewViewExports" };
+const PANEL_IDS = {
+    today: "reviewViewToday",
+    week: "reviewViewWeek",
+    history: "reviewViewHistory",
+    exports: "reviewViewExports"
+};
 
 let activeTab = "today";
 

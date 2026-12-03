@@ -351,12 +351,31 @@
                     </div>
                     </div>
                 </details>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionPassword" id="deskPasswordSection" open>
+                    <summary class="profile-card-summary" id="profileSectionPassword"><i data-lucide="lock" class="icon-sm" aria-hidden="true"></i> Password</summary>
+                    <div class="profile-card-inner">
+                    <p class="profile-card-desc" id="deskPasswordStatus" role="status"></p>
+                    <div id="deskPasswordFields" class="desk-password-fields">
+                        <div id="deskPasswordCurrentRow" hidden>
+                            <label class="profile-field-name-label" for="deskPasswordCurrent">Current password</label>
+                            <input type="password" id="deskPasswordCurrent" autocomplete="current-password" maxlength="200" />
+                        </div>
+                        <div>
+                            <label class="profile-field-name-label" for="deskPasswordNext">New password</label>
+                            <input type="password" id="deskPasswordNext" autocomplete="new-password" maxlength="200" />
+                        </div>
+                        <button type="button" class="desk-files-action-btn" id="deskPasswordSave">Set password</button>
+                    </div>
+                    <button type="button" class="desk-files-action-btn" id="deskSignOut" hidden><i data-lucide="log-out" class="icon-sm"></i> Sign out</button>
+                    </div>
+                </details>
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionImportExport" open>
                     <summary class="profile-card-summary" id="profileSectionImportExport"><i data-lucide="arrow-down-up" class="icon-sm" aria-hidden="true"></i> Import &amp; export</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">Bring cards in from Trello or a spreadsheet, or take everything out as JSON.</p>
+                    <p class="profile-card-desc">Bring cards in from Trello or a spreadsheet, or take everything out as JSON or Excel.</p>
                     <div class="backup-actions">
                         <a class="desk-files-action-btn" href="/export.json" download><i data-lucide="file-json" class="icon-sm"></i> Export everything (JSON)</a>
+                        <a class="desk-files-action-btn" href="/export.xlsx" download><i data-lucide="file-spreadsheet" class="icon-sm"></i> Export everything (Excel)</a>
                         <button type="button" class="desk-files-action-btn" id="importCardsBtn"><i data-lucide="file-up" class="icon-sm"></i> Import cards…</button>
                         <input type="file" id="importCardsInput" accept=".json,.csv,application/json,text/csv" hidden />
                     </div>
@@ -366,13 +385,13 @@
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionBackups" open>
                     <summary class="profile-card-summary" id="profileSectionBackups"><i data-lucide="hard-drive-download" class="icon-sm" aria-hidden="true"></i> Backup &amp; restore</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">Your desk is one workbook. A copy is saved to <code>backups/</code> once a day (last 14 kept), along with the images in your notes. <strong>Download backup</strong> is the workbook only, without images.</p>
+                    <p class="profile-card-desc">Your desk is one database file. A copy is saved to <code>backups/</code> once a day (last 14 kept), along with the images in your notes. <strong>Download backup</strong> is the database only, without images.</p>
                     <div class="backup-actions">
                         <a class="desk-files-action-btn" id="backupDownloadBtn" href="/backup" download><i data-lucide="download" class="icon-sm"></i> Download backup</a>
                         <button type="button" class="desk-files-action-btn" id="backupRestoreBtn"><i data-lucide="upload" class="icon-sm"></i> Restore from file…</button>
-                        <input type="file" id="backupRestoreInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+                        <input type="file" id="backupRestoreInput" accept=".db,.xlsx" hidden />
                     </div>
-                    <p class="input-hint">Restoring replaces everything on the desk; the current workbook is kept in <code>backups/</code> first.</p>
+                    <p class="input-hint">Restoring replaces everything on the desk; the current desk is kept in <code>backups/</code> first. Older <code>.xlsx</code> backups work too.</p>
                     <ul class="backup-list" id="backupList"></ul>
                     </div>
                 </details>

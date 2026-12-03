@@ -41,8 +41,14 @@
 /* Inline form container */
 
 @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Add card form */
@@ -51,7 +57,9 @@
     flex-direction: column;
     gap: 8px;
 }
-.add-card input, .add-card select, .add-card textarea {
+.add-card input,
+.add-card select,
+.add-card textarea {
     padding: 8px 10px;
     background: var(--bg-inset);
     border: 1px solid var(--border-default);
@@ -61,7 +69,9 @@
     color: var(--text-primary);
     transition: border-color var(--transition-fast);
 }
-.add-card input:focus, .add-card select:focus, .add-card textarea:focus {
+.add-card input:focus,
+.add-card select:focus,
+.add-card textarea:focus {
     outline: none;
     border-color: var(--accent-primary);
 }
@@ -76,7 +86,9 @@
     display: flex;
     gap: 6px;
 }
-.form-row > * { flex: 1; }
+.form-row > * {
+    flex: 1;
+}
 
 .add-card button {
     flex: 1;
@@ -91,9 +103,18 @@
     font-size: var(--fs-base);
     transition: background var(--transition-fast);
 }
-.add-card button:hover { background: var(--accent-primary-hover); }
-.add-card .cancel-btn { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-default); }
-.add-card .cancel-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+.add-card button:hover {
+    background: var(--accent-primary-hover);
+}
+.add-card .cancel-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-default);
+}
+.add-card .cancel-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+}
 
 /* Template row in form */
 .template-row {
