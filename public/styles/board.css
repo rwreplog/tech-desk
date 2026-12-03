@@ -298,8 +298,6 @@ body.kanban-dragging .empty-state {
 .empty-state .empty-icon {
     font-size: 2rem;
     margin-bottom: 10px;
-    opacity: 0.35;
-    color: var(--text-muted);
 }
 .empty-state .empty-text {
     color: var(--text-muted);
@@ -321,7 +319,7 @@ body.kanban-dragging .empty-state {
     padding: 5px 14px;
     background: var(--accent-primary-subtle);
     border: 1px solid var(--accent-primary);
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     color: var(--accent-primary-text);
     font-size: var(--fs-xs);
     font-weight: 600;

@@ -313,8 +313,11 @@
     }
 
     /* Board header on a phone: one line of numbers, then the filters, so cards come first */
-    .board-toolbar h2 {
+    .page-head h2 {
         display: none;
+    }
+    .page-head-views + .page-head-actions {
+        margin-left: auto;
     }
     .board-stats {
         flex: 1 0 100%;

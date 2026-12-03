@@ -397,6 +397,10 @@ export function initBoard() {
             emptyInsertThreshold: 120,
             swapThreshold: 0.68,
             handle: ".card-drag-handle",
+            // A real element follows the pointer (not the browser's flat picture), so the card can tilt
+            forceFallback: true,
+            fallbackOnBody: true,
+            fallbackTolerance: 4,
             onStart() {
                 document.body.classList.add("kanban-dragging");
                 document.dispatchEvent(new CustomEvent("kanban-drag-start"));

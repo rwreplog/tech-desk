@@ -304,7 +304,7 @@ function updateMusicQueuePanel() {
 
     const n = tracks.length;
     if (n === 0) {
-        summaryEl.textContent = "Add a YouTube link in Library to build a playlist.";
+        summaryEl.textContent = "Paste a YouTube link above to build a playlist.";
         nextList.innerHTML = "";
         nextList.hidden = true;
         return;
@@ -1164,7 +1164,7 @@ function renderList() {
         musicWs?.setAttribute("data-music-reorder-on", "0");
         listEl.innerHTML = `<tr><td colspan="5" class="music-player-track-empty"><div class="page-empty">${workspaceEmptyStateHtml(
             {
-                icon: "headphones",
+                art: "music",
                 messageHtml: "No music yet",
                 hintHtml: "Paste a YouTube link above to start your library.",
                 ctaHtml:

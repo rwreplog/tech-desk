@@ -19,6 +19,23 @@
     text-align: center;
 }
 
+.empty-art-defs {
+    position: absolute;
+}
+.empty-art {
+    display: block;
+    width: 96px;
+    height: 72px;
+    fill: none;
+    stroke: var(--accent-primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.workspace-empty-state-icon:has(.empty-art) {
+    opacity: 1;
+}
+
 .workspace-empty-state-text {
     margin: 0;
     font-size: var(--fs-sm);
@@ -54,7 +71,7 @@
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     border: 1px solid color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
     background: var(--accent-primary-subtle);
     color: var(--accent-primary-text, var(--accent-primary));
@@ -630,7 +647,7 @@ html[data-theme-moment="dawn"] body {
     }
 }
 
-/* ---- Page header shared by Review, Links and People: title, a quiet count, actions on the right ---- */
+/* ---- Page header, the same on every page: title and a quiet count, views in the middle, actions on the right ---- */
 .page-head {
     flex-shrink: 0;
     display: flex;
@@ -642,9 +659,9 @@ html[data-theme-moment="dawn"] body {
 .page-head h2,
 .calendar-range-label {
     margin: 0;
-    font-size: var(--fs-xl);
-    font-weight: 650;
-    letter-spacing: -0.01em;
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--text-primary);
 }
 .page-head-meta {
@@ -652,6 +669,16 @@ html[data-theme-moment="dawn"] body {
     font-size: var(--fs-sm);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
+}
+.page-head-views {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-inline: auto;
+}
+.page-head-views + .page-head-actions {
+    margin-left: 0;
 }
 .page-head-actions {
     display: flex;

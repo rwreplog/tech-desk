@@ -38,7 +38,7 @@
     gap: 0.35rem;
     padding: 0.25rem 0.55rem 0.25rem 0.35rem;
     border: 1px solid var(--border-default);
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     background: var(--bg-inset);
     color: var(--text-secondary);
     font-size: var(--fs-xs);
@@ -230,6 +230,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     overflow: hidden;
 }
 .main-content {
+    background-image: var(--page-glow);
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -776,7 +777,7 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     padding: 3px 8px;
     background: transparent;
     border: none;
-    border-radius: 3px;
+    border-radius: calc(var(--radius-sm) - 2px);
     color: var(--text-muted);
     font-size: var(--fs-xs);
     cursor: pointer;

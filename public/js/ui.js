@@ -214,9 +214,14 @@ export function flashSuccess(element) {
  * Rich empty state for workspace lists and panels.
  * @param {{ icon?: string, messageHtml: string, hintHtml?: string, ctaHtml?: string }} opts
  */
-export function workspaceEmptyStateHtml({ icon = "inbox", messageHtml, hintHtml = "", ctaHtml = "" }) {
+/** A drawing from views/partials/overlays/empty-art.ejs: todo, doing, done, notebook, links, people or music. */
+export function emptyArtHtml(name) {
+    return `<svg class="empty-art" aria-hidden="true"><use href="#art-${name}"></use></svg>`;
+}
+
+export function workspaceEmptyStateHtml({ icon = "inbox", art = "", messageHtml, hintHtml = "", ctaHtml = "" }) {
     return `<div class="workspace-empty-state workspace-empty-state--rich" role="status">
-        <span class="workspace-empty-state-icon" aria-hidden="true"><i data-lucide="${icon}" class="icon-xl"></i></span>
+        <span class="workspace-empty-state-icon" aria-hidden="true">${art ? emptyArtHtml(art) : `<i data-lucide="${icon}" class="icon-xl"></i>`}</span>
         <p class="workspace-empty-state-text">${messageHtml}</p>
         ${hintHtml ? `<p class="workspace-empty-state-hint">${hintHtml}</p>` : ""}
         ${ctaHtml}

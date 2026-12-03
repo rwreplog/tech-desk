@@ -349,16 +349,12 @@ SLATE_ORIGINAL — near-black slate:
     border-bottom-color: color-mix(in srgb, var(--border-default) 80%, transparent);
 }
 [data-theme="midnight"] .navbar-search input {
-    border-radius: 999px;
     background: var(--bg-surface);
     border-color: color-mix(in srgb, var(--border-default) 85%, transparent);
 }
 [data-theme="midnight"] .column {
     border-color: color-mix(in srgb, var(--border-default) 70%, transparent);
     box-shadow: var(--shadow-sm);
-}
-[data-theme="midnight"] .card {
-    border-color: color-mix(in srgb, var(--border-default) 65%, transparent);
 }
 [data-theme="midnight"] .modal,
 [data-theme="midnight"] .toast {
@@ -367,7 +363,6 @@ SLATE_ORIGINAL — near-black slate:
 }
 [data-theme="midnight"] .save-btn,
 [data-theme="midnight"] .inline-add-btn {
-    border-radius: 999px;
     box-shadow: var(--shadow-accent-glow);
 }
 
@@ -376,18 +371,16 @@ SLATE_ORIGINAL — near-black slate:
 [data-lucide] {
     width: 1em;
     height: 1em;
-    stroke-width: 2;
+    stroke-width: 1.75;
     vertical-align: -0.125em;
     display: inline-block;
     flex-shrink: 0;
 }
-.icon-sm {
-    width: 14px;
-    height: 14px;
-}
+/* One size for icons in buttons, headings and lines of text */
+.icon-sm,
 .icon-md {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
 }
 .icon-lg {
     width: 20px;
@@ -473,6 +466,15 @@ html {
     --fs-md: 0.9rem;
     --fs-lg: 1rem;
     --fs-xl: 1.1rem;
+    --fs-2xl: 1.35rem; /* page titles */
+    /* Shapes: buttons and fields --radius-sm, cards and panels --radius-md, columns and dialogs --radius-lg.
+       999px is for counts, badges and tags only. */
+    /* A faint glow of the theme's color behind the top of every page */
+    --page-glow: radial-gradient(
+        ellipse 75% 340px at 50% 0,
+        color-mix(in srgb, var(--accent-primary) 9%, transparent),
+        transparent
+    );
     /* Scales rem-based typography across the desk (Settings → Appearance). */
     font-size: calc(1rem * var(--ui-font-scale, 1));
 }

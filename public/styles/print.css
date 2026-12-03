@@ -32,6 +32,7 @@
     body > *:not(.app-shell),
     .app-shell > *:not(.main-content),
     .page-head-actions,
+    .desk-files-page-head,
     .review-head-actions,
     .review-workspace-tabs,
     .review-focus-actions,

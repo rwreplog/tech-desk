@@ -52,7 +52,7 @@
     height: 26px;
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--border-default) 88%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
     color: var(--text-muted);
     cursor: pointer;
@@ -230,7 +230,7 @@
 .quick-capture-input {
     width: 100%;
     padding: 0.65rem 0.85rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-default);
     background: var(--bg-surface);
     color: var(--text-primary);
@@ -295,7 +295,7 @@
 .snoozed-banner-toggle {
     flex-shrink: 0;
     padding: 0.35rem 0.75rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-default);
     background: var(--bg-surface);
     color: var(--text-primary);
@@ -513,7 +513,7 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.2rem 0.55rem;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     border: 1px solid color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
     background: var(--bg-elevated);
     color: var(--text-primary);
@@ -836,7 +836,7 @@ body:not([data-primary-view="board"]) .board-lens {
     gap: 4px;
     padding: 3px 8px;
     border: 1px solid var(--border-default);
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     background: var(--bg-elevated);
     color: var(--text-secondary);
     font-family: inherit;

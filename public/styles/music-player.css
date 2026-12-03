@@ -25,15 +25,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--bg-primary);
-    /* One readable column width for hero + body on laptop; grows modestly on very wide screens */
-    --music-content-max: min(100% - 1.5rem, 76rem);
-}
-
-@media (min-width: 1440px) {
-    .workspace-music-player:not([hidden]) {
-        --music-content-max: min(100% - 2.5rem, 92rem);
-    }
+    --music-content-max: 100%;
 }
 
 .music-player-studio {
@@ -556,7 +548,7 @@
     margin: 0 auto;
     box-sizing: border-box;
     border-top: none;
-    padding: 0 0.25rem;
+    padding: 0 1rem;
 }
 
 .music-player-sidebar {
@@ -573,14 +565,13 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem 0.6rem;
-    padding: 0.42rem 0.75rem;
+    padding: 0.5rem 0;
     flex-shrink: 0;
 }
 
 .music-player-add {
     display: flex;
-    flex: 1;
-    min-width: 140px;
+    width: min(420px, 100%);
     gap: 0.4rem;
     align-items: center;
     margin: 0;

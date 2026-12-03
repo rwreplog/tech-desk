@@ -8,8 +8,6 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    /* Same canvas as the board area (body uses --bg-primary) */
-    background: var(--bg-primary);
 }
 
 .desk-files-studio {
@@ -22,7 +20,6 @@
     border: none;
     border-radius: 0;
     box-shadow: none;
-    background: var(--bg-primary);
 }
 
 /* 2×2 grid: chrome row shares one height so the horizontal rule lines up across panes */
@@ -111,7 +108,7 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.38rem 0.72rem;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-default);
     background: var(--bg-surface);
     color: var(--text-primary);
@@ -144,36 +141,9 @@
     );
 }
 
-.desk-files-sidebar-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    min-height: 1.1rem;
-}
-
-.desk-files-sidebar-title-left {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.5rem;
-    min-width: 0;
-}
-
-.desk-files-sidebar-title {
-    margin: 0;
-    font-size: var(--fs-xl);
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-}
-
-.desk-files-sidebar-count {
-    font-size: var(--fs-2xs);
-    font-weight: 600;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+.desk-files-page-head {
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border-default);
 }
 
 /* Sidebar: note search */
@@ -181,13 +151,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-}
-
-.desk-files-sidebar-title-row .desk-files-new {
-    flex: none;
-    width: auto;
-    padding: 6px 12px;
-    font-size: var(--fs-sm);
 }
 
 .desk-files-sidebar-controls .desk-files-search {
@@ -245,7 +208,7 @@
     width: 100%;
     box-sizing: border-box;
     padding: 0.42rem 0.55rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     border: 1px solid color-mix(in srgb, var(--border-default) 85%, transparent);
     background: var(--bg-inset);
     color: var(--text-primary);
@@ -273,7 +236,7 @@
     gap: 0.45rem;
     width: 100%;
     padding: 0.48rem 0.55rem 0.48rem 0.5rem;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-default);
     background: var(--bg-elevated);
     color: var(--text-primary);
@@ -331,7 +294,7 @@
     list-style: none;
     max-height: min(240px, 42vh);
     overflow-y: auto;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-default);
     background: var(--bg-elevated);
     box-shadow:
@@ -344,7 +307,7 @@
 .desk-files-folder-dd-option {
     margin: 0;
     padding: 0.42rem 0.55rem;
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     font-size: var(--fs-base);
     color: var(--text-primary);
     cursor: pointer;
@@ -378,7 +341,7 @@
 .desk-files-search {
     width: 100%;
     padding: 0.5rem 0.65rem 0.5rem 2rem;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-default);
     background: var(--bg-elevated);
     color: var(--text-primary);
@@ -979,7 +942,7 @@
     height: 28px;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
@@ -1021,7 +984,7 @@
     padding: 0.3rem 0.82rem;
     min-height: 1.68rem;
     font-size: var(--fs-xs);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
 }
 
 /* Rich format + emoji insert — one row above the editor, left-aligned */
@@ -1074,7 +1037,7 @@
     padding: 0 0.35rem;
     margin: 0;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -1114,7 +1077,7 @@
     padding: 0 1.65rem 0 0.45rem;
     margin: 0;
     border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
     color: var(--text-primary);
     font-size: var(--fs-xs);
@@ -1168,7 +1131,7 @@
     padding: 0.44rem 1rem;
     min-height: 2.05rem;
     margin: 0;
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: var(--fs-sm);
     font-weight: 600;
@@ -1483,7 +1446,7 @@
 .desk-files-rich-root .desk-files-tiptap pre {
     margin: 0 0 0.65rem;
     padding: 0.65rem 0.85rem;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: calc(0.82rem * var(--desk-tiptap-scale, 1));
@@ -1701,6 +1664,7 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
     }
 
     .workspace-desk-files:not(.desk-files--note-open) .desk-files-split-cell--editor-column,
+    .workspace-desk-files.desk-files--note-open .desk-files-page-head,
     .workspace-desk-files.desk-files--note-open .desk-files-split-cell--sidebar-top,
     .workspace-desk-files.desk-files--note-open .desk-files-split-cell--sidebar-main {
         display: none;
@@ -1762,7 +1726,7 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
     margin: 0.35rem 0 0.55rem;
     padding: 10px 12px;
     border: 1px solid color-mix(in srgb, var(--scratch-tint) 30%, var(--border-default));
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: color-mix(in srgb, var(--scratch-tint) 10%, var(--bg-surface));
     box-shadow:
         0 1px 0 color-mix(in srgb, var(--bg-primary) 60%, transparent),

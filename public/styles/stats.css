@@ -205,7 +205,7 @@
     gap: 10px;
     min-width: 0;
     padding: 12px 14px;
-    border: 1px solid var(--border-default);
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
     background: color-mix(in srgb, var(--bg-inset) 42%, var(--bg-surface));
 }
@@ -344,7 +344,7 @@
     min-height: 96px;
     flex: 1;
     padding: 10px 8px 0 34px;
-    border: 1px solid var(--border-default);
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background: var(--bg-inset);
 }

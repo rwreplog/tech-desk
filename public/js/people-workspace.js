@@ -70,7 +70,7 @@ function renderGrid() {
     if (!el) return;
     if (!people.length) {
         el.innerHTML = `<div class="page-empty">${workspaceEmptyStateHtml({
-            icon: "users",
+            art: "people",
             messageHtml: "No one on the roster yet",
             hintHtml: "Add teammates to track their PTO and birthdays on the calendar.",
             ctaHtml:

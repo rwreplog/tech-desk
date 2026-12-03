@@ -5,7 +5,6 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--bg-primary);
 }
 
 .history-dash-lead {
@@ -44,7 +43,7 @@
     gap: 6px;
     padding: 6px 12px;
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--bg-inset);
     color: var(--text-secondary);
     font-size: var(--fs-sm);
@@ -729,14 +728,13 @@
 
 .review-workspace-tabs {
     flex: 0 1 500px;
-    margin: 0;
+    margin: 0 auto;
 }
 
-/* The tab's main action sits beside the tabs, which stay put */
+/* Wide enough for the longest set, so the tabs stay put between views */
 .review-head-actions {
-    display: flex;
-    gap: 8px;
-    margin-left: auto;
+    justify-content: flex-end;
+    min-width: 250px;
 }
 .review-head-actions [hidden] {
     display: none !important;
@@ -825,7 +823,7 @@
         flex: 1 1 100%;
     }
     .review-head-actions {
-        order: 1;
+        min-width: 0;
     }
 
     .workspace-review .review-view:not([hidden]):not(#reviewViewHistory) {

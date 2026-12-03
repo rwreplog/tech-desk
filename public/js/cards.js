@@ -11,7 +11,7 @@ import { openSnoozeModal, syncCardSnoozeClass, refreshSnoozedBanner, updateColum
 import { ensureBoardPrimaryView } from "./desk-files.js";
 import { syncCardDomAfterStatusChange, finalizeCardMove } from "./board-card-sync.js";
 import { syncSubtaskRingOnCard, setSubtaskDoneInDataset } from "./card-ui.js";
-import { isDoingStatus } from "./utils.js";
+import { ensureColumnEmptyState } from "./board-move-dom.js";
 
 function applyCardUpdate(card, updateData, result) {
     const column = card.closest(".column")?.dataset.column || "";
@@ -62,20 +62,7 @@ async function moveCardTo(card, newStatus) {
             }
             card.remove();
             if (sourceContainer && sourceContainer.querySelectorAll(".card").length === 0) {
-                const icons = { "To Do": "sparkles", Doing: "rocket", Done: "party-popper" };
-                const msgs = {
-                    "To Do": "Add your first task!",
-                    Doing: "Drag a task here to start",
-                    Done: "Finished cards land here"
-                };
-                const emptyState = document.createElement("div");
-                emptyState.className = "empty-state";
-                const cta =
-                    sourceColumn === "To Do"
-                        ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
-                        : "";
-                emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "clipboard"}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "No items"}</span>${cta}`;
-                sourceContainer.appendChild(emptyState);
+                ensureColumnEmptyState(sourceContainer, sourceColumn);
             }
             if (typeof lucide !== "undefined") lucide.createIcons();
             if (statusChanged) logActivity("Moved card", title, `to ${newStatus}`);
@@ -102,20 +89,7 @@ async function moveCardTo(card, newStatus) {
         syncCardMinimizedForStatus(card, newStatus);
 
         if (sourceContainer.querySelectorAll(".card").length === 0) {
-            const icons = { "To Do": "sparkles", Doing: "rocket", Done: "party-popper" };
-            const msgs = {
-                "To Do": "Add your first task!",
-                Doing: "Drag a task here to start",
-                Done: "Finished cards land here"
-            };
-            const emptyState = document.createElement("div");
-            emptyState.className = "empty-state";
-            const cta =
-                sourceColumn === "To Do"
-                    ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
-                    : "";
-            emptyState.innerHTML = `<span class="empty-icon"><i data-lucide="${icons[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "clipboard"}" class="icon-xl"></i></span><span class="empty-text">${msgs[isDoingStatus(sourceColumn) ? "Doing" : sourceColumn] || "No items"}</span>${cta}`;
-            sourceContainer.appendChild(emptyState);
+            ensureColumnEmptyState(sourceContainer, sourceColumn);
         }
 
         let completedEl = card.querySelector(".completed-date");
@@ -939,24 +913,7 @@ export function initCards() {
 
             const remainingCards = cardsContainer.querySelectorAll(".card");
             if (remainingCards.length === 0) {
-                const icons = { "To Do": "sparkles", Doing: "rocket", Done: "party-popper" };
-                const messages = {
-                    "To Do": "Add your first task!",
-                    Doing: "Drag a task here to start",
-                    Done: "Finished cards land here"
-                };
-                const emptyState = document.createElement("div");
-                emptyState.className = "empty-state";
-                const cta =
-                    columnStatus === "To Do"
-                        ? `<button class="empty-cta-btn" type="button" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`
-                        : "";
-                emptyState.innerHTML = `
-                    <span class="empty-icon"><i data-lucide="${icons[isDoingStatus(columnStatus) ? "Doing" : columnStatus] || "clipboard"}" class="icon-xl"></i></span>
-                    <span class="empty-text">${messages[columnStatus] || "No items"}</span>
-                    ${cta}
-                `;
-                cardsContainer.appendChild(emptyState);
+                ensureColumnEmptyState(cardsContainer, columnStatus);
                 if (typeof lucide !== "undefined") lucide.createIcons();
             }
 

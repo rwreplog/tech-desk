@@ -7,13 +7,16 @@
     overflow: auto;
 }
 
+.focus-timer-head,
+.music-page-head {
+    padding: 12px 16px 0;
+}
+
 .focus-timer-main {
     display: grid;
     gap: 16px;
-    max-width: 1400px;
     width: 100%;
-    margin: 0 auto;
-    padding: 16px 16px 36px;
+    padding: 12px 16px 36px;
     box-sizing: border-box;
 }
 @media (min-width: 1000px) {
@@ -112,7 +115,7 @@
 
 .focus-timer-preset {
     padding: 5px 12px;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-default);
     background: var(--bg-inset);
     color: var(--text-secondary);

@@ -251,8 +251,8 @@ async function persistLinkRowOrder(tbody) {
     }
 }
 
-function linkLibraryEmptyRow({ icon, messageHtml, hintHtml = "", ctaHtml = "" }) {
-    const inner = workspaceEmptyStateHtml({ icon, messageHtml, hintHtml, ctaHtml });
+function linkLibraryEmptyRow({ icon, art, messageHtml, hintHtml = "", ctaHtml = "" }) {
+    const inner = workspaceEmptyStateHtml({ icon, art, messageHtml, hintHtml, ctaHtml });
     return `<tr class="link-library-empty-row"><td colspan="6">${inner}</td></tr>`;
 }
 
@@ -267,7 +267,7 @@ function renderLinkLibrary() {
     if (linkRows.length === 0) {
         wrap?.classList.remove("link-library-table-wrap--reorder");
         tbody.innerHTML = linkLibraryEmptyRow({
-            icon: "bookmark",
+            art: "links",
             messageHtml: "No links in this list yet.",
             hintHtml: "Save URLs you use often — they'll open in your browser.",
             ctaHtml:

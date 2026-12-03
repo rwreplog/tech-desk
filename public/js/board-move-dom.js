@@ -4,23 +4,24 @@ import { syncCardMinimizedForStatus } from "./cards.js";
 import { updateCardCounts } from "./stats.js";
 import { ensureBoardPrimaryView } from "./desk-files.js";
 import { isDoingStatus } from "./utils.js";
+import { emptyArtHtml } from "./ui.js";
 import { animateCardMove } from "./card-dom.js";
 
 export const EMPTY_CONFIG = {
     "To Do": {
-        icon: "sparkles",
+        art: "todo",
         text: "Your board is clear — add something to get started.",
         hint: "Capture ideas, tasks, or links as cards.",
         addBtn: true
     },
     Doing: {
-        icon: "rocket",
+        art: "doing",
         text: "Nothing in progress yet.",
         hint: "Drag a card here when you start working.",
         scrollTodo: true
     },
     Done: {
-        icon: "party-popper",
+        art: "done",
         text: "No wins yet — finish a card to see it here.",
         hint: "Small tasks count. Try a quick win.",
         quickWin: true
@@ -31,7 +32,7 @@ export const EMPTY_CONFIG = {
 export function emptyStateHtml(status) {
     // Any in-progress column (Settings → Board → Columns) uses Doing's empty state.
     const cfg = EMPTY_CONFIG[status] ||
-        (isDoingStatus(status) ? EMPTY_CONFIG.Doing : null) || { icon: "clipboard", text: "No items", hint: "" };
+        (isDoingStatus(status) ? EMPTY_CONFIG.Doing : null) || { art: "todo", text: "No items", hint: "" };
     let cta = "";
     if (cfg.addBtn) {
         cta = `<button type="button" class="empty-cta-btn" data-empty-add-task><i data-lucide="plus" class="icon-sm"></i> Add task</button>`;
@@ -41,7 +42,7 @@ export function emptyStateHtml(status) {
         cta = `<button type="button" class="empty-cta-btn empty-cta-btn--subtle" data-empty-quick-win><i data-lucide="trophy" class="icon-sm"></i> Find a quick win</button>`;
     }
     const hint = cfg.hint ? `<span class="empty-hint">${cfg.hint}</span>` : "";
-    return `<span class="empty-icon"><i data-lucide="${cfg.icon}" class="icon-xl"></i></span><span class="empty-text">${cfg.text}</span>${hint}${cta}`;
+    return `<span class="empty-icon">${emptyArtHtml(cfg.art)}</span><span class="empty-text">${cfg.text}</span>${hint}${cta}`;
 }
 
 function wireEmptyStateActions(emptyState) {
