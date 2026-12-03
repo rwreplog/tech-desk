@@ -23,12 +23,46 @@
     display: inline-block;
     animation: statFlash 0.4s ease-out;
 }
+/* Each number has its own color; wide screens have room for an icon and a tinted pill too */
+.board-stat {
+    --stat-color: var(--text-secondary);
+    color: var(--stat-color);
+}
+.board-stat b {
+    color: inherit;
+}
+.board-stat .lucide {
+    display: none;
+}
+.board-stat--active {
+    --stat-color: var(--column-todo-text);
+}
+.board-stat--done {
+    --stat-color: var(--priority-low);
+}
+.board-stat--week {
+    --stat-color: #b9a2fb;
+}
+.board-stat--avg {
+    --stat-color: var(--priority-medium);
+}
+[data-theme="dawn"] .board-stat--week {
+    --stat-color: #6b46c1;
+}
 .board-stats-extra {
     display: none;
 }
 @media (min-width: 1700px) {
-    .board-stats-extra {
-        display: inline;
+    .board-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--stat-color) 12%, transparent);
+    }
+    .board-stat .lucide {
+        display: inline-block;
     }
 }
 .board-toolbar .navbar-board-view-tools {

@@ -1,4 +1,4 @@
-// The desk's own version of confirm() and prompt(), in the current theme.
+// Questions to answer with a button or some text, in the current theme, instead of the browser's own pop-ups.
 const $ = (id) => document.getElementById(id);
 let finish = null;
 

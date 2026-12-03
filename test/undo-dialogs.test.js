@@ -60,7 +60,7 @@ test("a deleted link, event, person, track or card comes back exactly as it was"
 
 test("nothing uses the browser's own confirm, prompt or alert", () => {
     const out = execSync(
-        "git grep -nE '(^|[^.a-zA-Z])(window\\.)?(confirm|prompt|alert)\\(' -- public/js ':!*.bundle.js' || true",
+        "git grep --untracked -nE '(^|[^.a-zA-Z])(window\\.)?(confirm|prompt|alert)\\(' -- public/js ':!*.bundle.js' || true",
         {
             cwd: path.join(__dirname, "..")
         }
