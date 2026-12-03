@@ -1,7 +1,7 @@
 /** Calendar events, holidays and team presence. */
 const log = require("../lib/log");
 const express = require("express");
-const { calendarEventOps, calendarTeamOps, profileOps } = require("../db");
+const { calendarEventOps, calendarTeamOps, profileOps, withUndo } = require("../db");
 const { normalizeHolidayRegion } = require("../lib/holidays");
 const { getFeedEvents } = require("../lib/calendar-feeds");
 const { zonedDateString } = require("../lib/time-zone");
@@ -89,11 +89,11 @@ router.post("/calendar-events/delete", (req, res) => {
         return res.status(400).json({ error: "Missing id" });
     }
     try {
-        const result = calendarEventOps.delete(id);
+        const { result, undo } = withUndo("CalendarEvents", () => calendarEventOps.delete(id));
         if (!result.changes) {
             return res.status(404).json({ error: "Not found" });
         }
-        res.json({ ok: true });
+        res.json({ ok: true, undo });
     } catch (e) {
         log.error("[calendar-events/delete]", e);
         res.status(500).json({ error: "Failed to delete event" });
@@ -220,11 +220,11 @@ router.post("/calendar-team/delete", (req, res) => {
         return res.status(400).json({ error: "Missing id" });
     }
     try {
-        const result = calendarTeamOps.delete(id);
+        const { result, undo } = withUndo("CalendarTeam", () => calendarTeamOps.delete(id));
         if (!result.changes) {
             return res.status(404).json({ error: "Not found" });
         }
-        res.json({ ok: true });
+        res.json({ ok: true, undo });
     } catch (e) {
         log.error("[calendar-team/delete]", e);
         res.status(500).json({ error: "Failed to remove team member" });

@@ -2,6 +2,22 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.9.0 — 2026-12-03
+
+### Added
+
+- Print a note or the weekly review, or save it as a PDF: use the Print button, or Ctrl+P. It prints in light colors without the menus.
+- Undo for deleted links, calendar entries, people, music tracks and archived cards, for up to 10 minutes while the page is open. They come back exactly as they were.
+
+### Changed
+
+- Those deletes no longer ask first. Bigger steps, such as restoring a backup or removing a column, ask in a dialog that matches your theme, and so does the notebook's link button.
+- Pages and tabs fade in more smoothly, unless your system asks for reduced motion.
+
+### Fixed
+
+- The offline page uses your theme's current colors.
+
 ## 3.8.0 — 2026-12-03
 
 ### Changed

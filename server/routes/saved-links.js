@@ -1,7 +1,7 @@
 /** Link library: saved links and lists. */
 const log = require("../lib/log");
 const express = require("express");
-const { savedLinkOps, savedLinkListOps } = require("../db");
+const { savedLinkOps, savedLinkListOps, withUndo } = require("../db");
 
 const router = express.Router();
 
@@ -199,11 +199,11 @@ router.post("/saved-links/delete", (req, res) => {
         return res.status(400).json({ error: "Missing id" });
     }
     try {
-        const r = savedLinkOps.delete(id);
-        if (!r.changes) {
+        const { result, undo } = withUndo("SavedLinks", () => savedLinkOps.delete(id));
+        if (!result.changes) {
             return res.status(404).json({ error: "Not found" });
         }
-        res.json({ success: true });
+        res.json({ success: true, undo });
     } catch (e) {
         log.error("[saved-links/delete]", e);
         res.status(500).json({ error: "Failed to delete link" });

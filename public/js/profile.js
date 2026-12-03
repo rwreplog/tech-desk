@@ -6,6 +6,7 @@ import {
     refreshBoardCardLinks,
     setLinkRules
 } from "./labels.js";
+import { askConfirm } from "./ask-dialog.js";
 import { refreshColumnLabels } from "./utils.js";
 import { initSettingsRows, readSettingsRows, renderSettingsRows } from "./settings-rows.js";
 import { endSettingsSearch, initSettingsSearch } from "./settings-search.js";
@@ -163,14 +164,22 @@ function wireColumnsEditor() {
         if (typeof lucide !== "undefined") lucide.createIcons({ node: row });
         row.querySelector("input")?.focus();
     });
-    list.addEventListener("click", (e) => {
+    list.addEventListener("click", async (e) => {
         const row = e.target.closest(".columns-editor-row");
         if (!row) return;
         if (e.target.closest(".columns-editor-remove")) {
             const key = row.dataset.key;
             const count = key ? document.querySelectorAll(`.board .cards[data-status="${CSS.escape(key)}"] .card`).length : 0;
             const label = row.querySelector("input")?.value || key || "this column";
-            if (count && !window.confirm(`Remove "${label}"? Its ${count} card(s) move to the column before it.`)) return;
+            const ok =
+                !count ||
+                (await askConfirm({
+                    title: `Remove “${label}”?`,
+                    message: `${count === 1 ? "Its card moves" : `Its ${count} cards move`} to the column before it.`,
+                    confirmLabel: "Remove column",
+                    danger: true
+                }));
+            if (!ok) return;
             row.remove();
         } else if (e.target.closest(".columns-editor-up")) {
             const prev = row.previousElementSibling;

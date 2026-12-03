@@ -2,6 +2,7 @@ import { meetingNoteButtonHtml } from "./meeting-notes.js";
 import { openCardById, setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
 import { showToast } from "./ui.js";
+import { recordServerDeleteUndo } from "./destructive-undo.js";
 import { initCalendarDrag } from "./calendar-drag.js";
 import { syncCalendarPresenceUi } from "./calendar-briefing.js";
 
@@ -1558,7 +1559,6 @@ export function initCalendarWorkspace() {
         e.preventDefault();
         const id = Number(del.getAttribute("data-delete-id"));
         if (!Number.isFinite(id)) return;
-        if (!window.confirm("Remove this calendar entry?")) return;
         try {
             const res = await fetch("/calendar-events/delete", {
                 method: "POST",
@@ -1569,7 +1569,12 @@ export function initCalendarWorkspace() {
                 showToast("Could not delete", "error");
                 return;
             }
-            showToast("Removed", "success");
+            const { undo } = await res.json();
+            recordServerDeleteUndo({
+                message: `Removed: ${findEvent(id)?.title || "calendar entry"}`,
+                token: undo,
+                onRestored: loadCalendarContent
+            });
             await loadCalendarContent();
         } catch {
             showToast("Could not delete", "error");

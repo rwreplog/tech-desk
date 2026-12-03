@@ -1,5 +1,6 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
 import { showToast, showToastWithAction, workspaceEmptyStateHtml, listLoadingSkeletonHtml } from "./ui.js";
+import { askText } from "./ask-dialog.js";
 import { initNoteFolders, isFolderListBusy } from "./note-folders.js";
 import { attachNoteLinkPicker, parseInternalHref } from "./note-links.js";
 import { attachCardDoneMarks, makeCardsFromSelection } from "./note-cards.js";
@@ -347,6 +348,22 @@ function updateDeskRichToolbarState(editor, toolbar) {
     }
 }
 
+async function editNoteLink(editor) {
+    const prev = editor.getAttributes("link").href;
+    const url = await askText({
+        title: prev ? "Edit link" : "Add link",
+        message: prev ? "Leave it empty to remove the link." : "",
+        label: "Address",
+        value: prev || "https://",
+        confirmLabel: "Save"
+    });
+    if (url === null || editor.isDestroyed) return;
+    const href = url.trim();
+    const chain = editor.chain().focus().extendMarkRange("link");
+    if (href) chain.setLink({ href }).run();
+    else chain.unsetLink().run();
+}
+
 function runDeskRichCmd(editor, cmd) {
     if (!editor || !editor.view) return;
     const chain = editor.chain().focus();
@@ -378,15 +395,9 @@ function runDeskRichCmd(editor, cmd) {
         case "taskList":
             chain.toggleTaskList().run();
             break;
-        case "link": {
-            const prev = editor.getAttributes("link").href;
-            const url = window.prompt("Link URL", prev || "https://");
-            if (url === null) break;
-            const t = String(url).trim();
-            if (t === "") chain.extendMarkRange("link").unsetLink().run();
-            else chain.extendMarkRange("link").setLink({ href: t }).run();
+        case "link":
+            void editNoteLink(editor);
             break;
-        }
         case "makeCards":
             void makeCardsFromSelection(editor);
             break;
@@ -745,7 +756,7 @@ function syncEditorEnabled() {
     if (!on) setNoteFolderDdOpen(false);
     if (pinBtn) pinBtn.disabled = !on;
     if (closeNoteBtn) closeNoteBtn.disabled = !on;
-    for (const id of ["deskFilesCopyBtn", "deskFilesCompareBtn"]) {
+    for (const id of ["deskFilesCopyBtn", "deskFilesCompareBtn", "deskFilesPrintBtn"]) {
         const b = document.getElementById(id);
         if (b) b.disabled = !on;
     }

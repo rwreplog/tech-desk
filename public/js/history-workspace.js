@@ -1,5 +1,6 @@
 import { showToast, tableLoadingSkeletonHtml } from "./ui.js";
 import { formatDisplayDate } from "./utils.js";
+import { recordServerDeleteUndo } from "./destructive-undo.js";
 import { logActivity } from "./activity-log.js";
 import { loadStats } from "./stats.js";
 import { escapeHtml, escapeAttr, buildCardLabelsHtml, buildCardLinksHtml } from "./labels.js";
@@ -560,7 +561,7 @@ async function restoreCard(title, id) {
 }
 
 async function deleteArchivedCard(title, id) {
-    if (!title || !confirm(`Permanently delete "${title}"?`)) return;
+    if (!title) return;
     try {
         const res = await fetch("/delete", {
             method: "POST",
@@ -568,8 +569,20 @@ async function deleteArchivedCard(title, id) {
             body: JSON.stringify({ id, title })
         });
         if (!res.ok) throw new Error();
-        showToast(`Deleted "${title}"`, "success");
-        logActivity("Permanently deleted archived card", title);
+        const { undo } = await res.json().catch(() => ({}));
+        const deleted = archiveData.filter((c) => (id ? String(c.ID) === String(id) : c.Title === title));
+        recordServerDeleteUndo({
+            message: `Deleted: ${title}`,
+            token: undo,
+            onRestored: () => {
+                logActivity("Undid delete of archived card", title);
+                archiveData = [...archiveData, ...deleted];
+                renderArchiveTable();
+                renderHistorySummary();
+                loadStats();
+            }
+        });
+        logActivity("Deleted archived card", title);
         archiveData = archiveData.filter((c) => (id ? String(c.ID) !== String(id) : c.Title !== title));
         renderArchiveTable();
         renderHistorySummary();

@@ -54,7 +54,16 @@ const VIEWS = [
     ["music", "music", null],
     ["settings", "", async (p) => p.click("#profileBtn")],
     ["edit card", "", async (p) => p.evaluate(() => document.querySelector(".board .card .card-title-text").click())],
-    ["help", "", async (p) => p.keyboard.press("?")]
+    ["help", "", async (p) => p.keyboard.press("?")],
+    [
+        "question",
+        "",
+        async (p) =>
+            p.evaluate(async () => {
+                const { askConfirm } = await import("/js/ask-dialog.js");
+                void askConfirm({ title: "Delete list?", message: "The links move.", confirmLabel: "Delete", danger: true });
+            })
+    ]
 ];
 
 for (const theme of ["midnight", "slate", "dawn", "evergreen", "ember"]) {

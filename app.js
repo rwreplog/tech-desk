@@ -52,7 +52,8 @@ for (const name of [
     "day-plan",
     "meeting-notes",
     "note-images",
-    "setup"
+    "setup",
+    "undo-delete"
 ]) {
     app.use(require(`./server/routes/${name}`));
 }

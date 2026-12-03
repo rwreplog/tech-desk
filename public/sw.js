@@ -1,5 +1,5 @@
 // Service Worker for the Desk PWA
-const CACHE_NAME = "desk-v10";
+const CACHE_NAME = "desk-v11";
 
 /**
  * Only same-origin static files are ever cached. Data routes (cards, notes, music, …) have no file
@@ -8,7 +8,7 @@ const CACHE_NAME = "desk-v10";
 const STATIC_ASSET_RE = /\.(?:js|mjs|css|svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|json|webmanifest|html)$/i;
 
 /** Static shell only — do not precache `/` (board SSR includes live card data). */
-const urlsToCache = ["/styles/main.css", "/js/app.js", "/manifest.json", "/offline.html"];
+const urlsToCache = ["/styles/main.css", "/styles/base.css", "/js/app.js", "/manifest.json", "/offline.html"];
 
 self.addEventListener("message", (event) => {
     if (event.data && event.data.type === "SKIP_WAITING") {

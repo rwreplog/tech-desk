@@ -1,4 +1,5 @@
 /** Signing in and out: sends the page to /login when the session has ended, and runs Settings → Data → Password. */
+import { askConfirm } from "./ask-dialog.js";
 import { showToast } from "./ui.js";
 
 /** Every request in the app goes through fetch, so one wrapper covers them all. */
@@ -28,7 +29,15 @@ async function savePassword() {
     const next = $("deskPasswordNext").value;
     const removing = !next && !$("deskPasswordCurrentRow").hidden;
     if (!next && !removing) return showToast("Enter a password of at least 8 characters", "warning");
-    if (removing && !window.confirm("Remove the password? Other devices won't be able to open the desk.")) return;
+    if (removing) {
+        const ok = await askConfirm({
+            title: "Remove the password?",
+            message: "Other devices won't be able to open the desk.",
+            confirmLabel: "Remove password",
+            danger: true
+        });
+        if (!ok) return;
+    }
     const res = await fetch("/auth/password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

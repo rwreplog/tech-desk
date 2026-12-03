@@ -1181,7 +1181,7 @@ test("review: the header button matches the tab; phones list the archive without
         page.$$eval("[data-review-action]", (els) => els.filter((e) => e.getClientRects().length).map((e) => e.id));
     for (const [hash, expected] of [
         ["review/today", ["standupCopy"]],
-        ["review/week", ["reviewExport"]],
+        ["review/week", ["reviewPrint", "reviewExport"]],
         ["history/archive", []]
     ]) {
         const { page, errors } = await openDesk(browser, base, { hash, width: 390, height: 844 });

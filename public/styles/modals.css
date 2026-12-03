@@ -471,7 +471,7 @@
 }
 .confirm-dialog-body {
     padding: 22px 18px 18px !important;
-    margin: 16px 20px 0;
+    margin: 16px 20px;
     background: var(--bg-inset);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
@@ -984,5 +984,50 @@
     transition: all var(--transition-fast);
 }
 .break-dismiss:hover {
+    background: var(--accent-primary-hover);
+}
+
+/* Questions from js/ask-dialog.js */
+.ask-dialog {
+    z-index: 10050;
+}
+.ask-dialog [hidden] {
+    display: none !important;
+}
+.ask-dialog .ask-dialog-message {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.ask-dialog-field {
+    margin-top: 10px;
+    text-align: left;
+}
+.ask-dialog-field label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+}
+.ask-dialog-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    font: inherit;
+    font-size: var(--fs-md);
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+}
+.ask-dialog-field input:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 1px;
+}
+.ask-dialog .confirm-buttons .save-btn {
+    background: var(--accent-primary-fill);
+    color: var(--text-on-accent);
+    border: 1px solid transparent;
+}
+.ask-dialog .confirm-buttons .save-btn:hover {
     background: var(--accent-primary-hover);
 }
