@@ -1,5 +1,6 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
-import { showToast, workspaceEmptyStateHtml, listLoadingSkeletonHtml } from "./ui.js";
+import { showToast, showToastWithAction, workspaceEmptyStateHtml, listLoadingSkeletonHtml } from "./ui.js";
+import { initNoteFolders, isFolderListBusy } from "./note-folders.js";
 import { attachNoteLinkPicker, parseInternalHref } from "./note-links.js";
 import { attachCardDoneMarks, makeCardsFromSelection } from "./note-cards.js";
 import { attachImagePaste, insertImages } from "./note-images.js";
@@ -561,12 +562,75 @@ function isFolderGroupExpanded(key) {
 function toggleFolderGroup(key) {
     if (collapsedFolderKeys.has(key)) collapsedFolderKeys.delete(key);
     else collapsedFolderKeys.add(key);
+    saveCollapsedFolders();
+    renderList();
+}
+
+function saveCollapsedFolders() {
     try {
         localStorage.setItem(COLLAPSED_FOLDERS_LS_KEY, JSON.stringify([...collapsedFolderKeys]));
     } catch {
         /* ignore */
     }
+}
+
+/** The open note's text and folder are saved together, so unsaved typing goes first. */
+async function saveBeforeFiling() {
+    return !dirty || currentId == null || (await saveCurrent());
+}
+
+async function moveNoteToFolder(id, folder, { undo = true } = {}) {
+    const note = fileSummaries.find((f) => Number(f.id) === id);
+    if (!note || note.folder === folder || !(await saveBeforeFiling())) return;
+    const from = note.folder;
+    try {
+        const res = await fetch("/desk-files/update", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, folder })
+        });
+        if (!res.ok) throw new Error();
+        applyFolder((f) => Number(f.id) === id, folder);
+        if (collapsedFolderKeys.delete(folder || "__unfiled__")) saveCollapsedFolders(); // show where it went
+        renderList();
+        if (!undo) return;
+        showToastWithAction(`Moved to ${folder || "Unfiled"}`, "success", {
+            onAction: () => moveNoteToFolder(id, from, { undo: false })
+        });
+    } catch {
+        showToast("Could not move the note", "error");
+    }
+}
+
+async function renameFolder(from, to) {
+    if (!(await saveBeforeFiling())) return renderList();
+    try {
+        const res = await fetch("/desk-files/rename-folder", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ from, to })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error);
+        applyFolder((f) => f.folder === from, data.folder);
+        if (collapsedFolderKeys.delete(from)) {
+            collapsedFolderKeys.add(data.folder);
+            saveCollapsedFolders();
+        }
+    } catch (e) {
+        showToast(e instanceof TypeError || !e.message ? "Could not rename the folder" : e.message, "error");
+    }
     renderList();
+}
+
+/** Updates the list's copy of the matching notes, and the open note's folder field if it's one of them. */
+function applyFolder(matches, folder) {
+    for (const f of fileSummaries.filter(matches)) {
+        f.folder = folder;
+        if (Number(f.id) === Number(currentId) && folderInput) folderInput.value = folder;
+    }
+    syncNoteFolderTriggerLabel();
+    refreshDeskFolderMenus();
 }
 
 function newFileFolderFromFilter() {
@@ -972,7 +1036,7 @@ function deskNoteRowHtml(f) {
         : "";
     const dateStr = formatRelative(f.updatedAt);
     return `
-        <li class="desk-files-list-row">
+        <li class="desk-files-list-row" draggable="true">
             <div class="desk-files-list-item-wrap${active ? " is-active" : ""}">
                 <button type="button" class="desk-files-list-item" data-id="${f.id}" title="${escapeAttr(title)}"${active ? ' aria-current="true"' : ""}>
                     ${pinIcon ? `<span class="desk-files-list-pin-slot">${pinIcon}</span>` : ""}
@@ -1062,7 +1126,7 @@ function groupSummariesByFolder(filtered) {
 }
 
 function renderList() {
-    if (!listEl) return;
+    if (!listEl || isFolderListBusy()) return; // drawn again when the drag or rename ends
     const q = (searchEl?.value || "").toLowerCase().trim();
 
     const filtered = fileSummaries.filter((f) => {
@@ -1117,29 +1181,35 @@ function renderList() {
     let panelIdx = 0;
 
     function pushGroup(key, label, files) {
-        if (files.length === 0) return;
+        // An empty Unfiled appears only while dragging, as a place to drop
+        const empty = files.length === 0;
+        if (empty && key !== "__unfiled__") return;
         const expanded = Boolean(q) || isFolderGroupExpanded(key); // a search shows every match
         const panelId = `deskFilesFolderPanel-${panelIdx++}`;
         const chevronIcon = expanded ? "chevron-down" : "chevron-right";
         const folderIcon = key === "__unfiled__" ? "inbox" : expanded ? "folder-open" : "folder";
         blocks.push(`
-      <section class="desk-files-folder-block${expanded ? "" : " is-collapsed"}">
+      <section class="desk-files-folder-block${empty ? " desk-files-folder-block--empty" : ""}${expanded ? "" : " is-collapsed"}">
+        <div class="desk-files-folder-head">
         <button type="button" class="desk-files-folder-toggle" aria-expanded="${expanded ? "true" : "false"}" aria-controls="${panelId}" data-folder-key="${escapeAttr(key)}">
           <span class="desk-files-folder-toggle-chevron" aria-hidden="true"><i data-lucide="${chevronIcon}" class="icon-sm"></i></span>
           <i data-lucide="${folderIcon}" class="icon-sm desk-files-folder-toggle-icon" aria-hidden="true"></i>
           <span class="desk-files-folder-toggle-label">${escapeHtml(label)}</span>
           <span class="desk-files-folder-toggle-count">${files.length}</span>
         </button>
+        ${key === "__unfiled__" ? "" : `<button type="button" class="desk-files-folder-rename-btn" title="Rename folder (F2)" aria-label="Rename folder ${escapeAttr(label)}"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i></button>`}
+        </div>
         <ul id="${panelId}" class="desk-files-folder-notes" role="list" ${expanded ? "" : "hidden"}>
           ${files.map((f) => deskNoteRowHtml(f)).join("")}
         </ul>
       </section>`);
     }
 
-    pushGroup("__unfiled__", "Unfiled", unfiled);
+    if (unfiled.length) pushGroup("__unfiled__", "Unfiled", unfiled);
     for (const name of names) {
         pushGroup(name, name, named.get(name) || []);
     }
+    if (!unfiled.length) pushGroup("__unfiled__", "Unfiled", []); // last, so the list doesn't shift under the pointer
 
     listEl.innerHTML = blocks.join("");
     if (typeof lucide !== "undefined") lucide.createIcons({ node: listEl });
@@ -1512,6 +1582,7 @@ export function initDeskFiles() {
         if (btn) void selectFile(btn.dataset.id);
     });
 
+    if (listEl) initNoteFolders(listEl, { move: moveNoteToFolder, rename: renameFolder, redraw: renderList });
     listEl?.addEventListener("click", (e) => {
         const foldBtn = e.target.closest(".desk-files-folder-toggle");
         if (foldBtn && listEl.contains(foldBtn)) {

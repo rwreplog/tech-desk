@@ -547,3 +547,21 @@ test("the activity log returns more than the latest 50 changes; the heatmap cove
     assert.equal((await api("GET", "/activity-heatmap")).json.weeks, 26);
     assert.equal((await api("GET", "/activity-heatmap?weeks=52")).json.weeks, 52);
 });
+
+test("note folders: rename moves every note and keeps dates; taken, reserved and blank names are refused", async () => {
+    const make = async (title, folder) => (await api("POST", "/desk-files/create", { title, body: "x", folder })).json;
+    const a = await make("Folder a", "Old name");
+    const b = await make("Folder b", "Old name");
+    const c = await make("Folder c", "Taken");
+    const rename = (from, to) => api("POST", "/desk-files/rename-folder", { from, to });
+    assert.equal((await rename("Old name", "taken")).status, 409);
+    assert.equal((await rename("Old name", "Unfiled")).status, 400);
+    assert.equal((await rename("Old name", " ")).status, 400);
+    assert.equal((await rename("No such folder", "X")).status, 404);
+    assert.equal((await rename("Old name", "OLD NAME")).json.renamed, 2, "changing only the case works");
+    const get = async (n) => (await api("GET", `/desk-files/${n.id}`)).json;
+    assert.deepEqual([(await get(a)).folder, (await get(b)).folder, (await get(c)).folder], ["OLD NAME", "OLD NAME", "Taken"]);
+    assert.equal((await get(a)).updatedAt, a.updatedAt);
+    await api("POST", "/desk-files/update", { id: a.id, folder: "Taken" });
+    assert.deepEqual([(await get(a)).folder, (await get(a)).updatedAt], ["Taken", a.updatedAt]);
+});

@@ -117,6 +117,27 @@ router.post("/desk-files/update", (req, res) => {
     res.json(deskFileToJson(updated));
 });
 
+router.post("/desk-files/rename-folder", (req, res) => {
+    const from = String(req.body.from ?? "").trim();
+    const to = String(req.body.to ?? "")
+        .trim()
+        .slice(0, 120);
+    if (!from || !to) return res.status(400).json({ error: "Type a folder name" });
+    const lower = to.toLowerCase();
+    if (lower === "unfiled" || lower === "__unfiled__") {
+        return res.status(400).json({ error: "Unfiled is for notes without a folder. Choose another name." });
+    }
+    // Merging two folders can't be undone by renaming back, so a taken name is refused
+    const taken = deskFileOps.getAll().some((r) => {
+        const name = String(r.Folder || "").trim();
+        return name !== from && name.toLowerCase() === lower;
+    });
+    if (taken) return res.status(409).json({ error: `There's already a folder called ${to}` });
+    const renamed = deskFileOps.renameFolder(from, to);
+    if (!renamed) return res.status(404).json({ error: "That folder no longer exists" });
+    res.json({ renamed, folder: to });
+});
+
 router.post("/desk-files/delete", (req, res) => {
     const { id } = req.body;
     if (id === undefined || id === null || id === "") {

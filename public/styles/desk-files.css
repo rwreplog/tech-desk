@@ -479,6 +479,79 @@
     outline-offset: -2px;
 }
 
+/* Rename takes the count's place while you point at or tab to the folder */
+.desk-files-folder-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.desk-files-folder-rename-btn {
+    position: absolute;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+}
+.desk-files-folder-rename-btn .lucide {
+    width: 14px;
+    height: 14px;
+}
+.desk-files-folder-rename-btn:hover {
+    color: var(--text-primary);
+}
+.desk-files-folder-rename-btn:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+}
+.desk-files-folder-head:is(:hover, :focus-within) .desk-files-folder-rename-btn {
+    opacity: 1;
+}
+.desk-files-folder-head:has(.desk-files-folder-rename-btn):is(:hover, :focus-within) .desk-files-folder-toggle-count,
+.desk-files-folder-head.is-renaming :is(.desk-files-folder-rename-btn, .desk-files-folder-toggle-label) {
+    visibility: hidden;
+}
+.desk-files-folder-head .desk-files-folder-rename {
+    position: absolute;
+    left: 46px;
+    right: 4px;
+    min-width: 0;
+    padding: 4px 7px;
+    border: 1px solid var(--accent-primary);
+    border-radius: var(--radius-sm);
+    outline: none !important;
+    box-shadow: none !important; /* the accent border is its focus ring */
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-base);
+    font-weight: 600;
+}
+
+/* Dragging a note onto a folder */
+.desk-files-folder-block--empty {
+    display: none;
+}
+.is-dragging-note .desk-files-folder-block--empty {
+    display: block;
+}
+.desk-files-folder-block.is-drop-target {
+    border-radius: var(--radius-sm);
+    background: var(--accent-primary-subtle);
+    outline: 1px dashed var(--accent-primary);
+    outline-offset: -1px;
+}
+.desk-files-list-row.is-dragged {
+    opacity: 0.45;
+}
+
 .desk-files-folder-toggle-chevron {
     display: inline-flex;
     flex-shrink: 0;
@@ -639,6 +712,16 @@
     }
     .desk-files-list-item-wrap:is(:hover, :focus-within) .desk-files-list-date {
         visibility: visible;
+    }
+    /* Rename stays reachable: beside the count instead of on hover */
+    .desk-files-folder-rename-btn {
+        position: static;
+        width: 40px;
+        height: 40px;
+        opacity: 1;
+    }
+    .desk-files-folder-head:has(.desk-files-folder-rename-btn) .desk-files-folder-toggle-count {
+        visibility: visible !important;
     }
     .desk-files-folder-toggle,
     .desk-files-folder-notes .desk-files-list-item {
