@@ -324,3 +324,128 @@
 #deskSignOut[hidden] {
     display: none;
 }
+
+/* Settings → Find a setting (after the ✕ in the markup so opening Settings doesn't focus it) */
+#profileModal .settings-search {
+    order: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(260px, 50%);
+    margin: 0 10px 0 auto;
+    padding: 0 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    color: var(--text-muted);
+}
+#profileModal .settings-search:focus-within {
+    border-color: var(--accent-primary);
+}
+#profileModal .settings-search input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 7px 0;
+    border: none;
+    outline: none;
+    background: none;
+    box-shadow: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+}
+#profileModal .modal-header .modal-close {
+    order: 2;
+}
+.settings-search-none {
+    margin: 0;
+    padding: 40px 0;
+    text-align: center;
+    color: var(--text-muted);
+}
+#profileModal .settings-no-match,
+.settings-search-none[hidden] {
+    display: none;
+}
+.settings-searching .settings-panel:not([hidden]) ~ .settings-panel:not([hidden]) {
+    margin-top: 12px;
+}
+.settings-searching .settings-tab.is-active {
+    border-left-color: transparent;
+    background: none;
+}
+#profileModal .settings-hit:not(summary) {
+    outline: 2px solid color-mix(in srgb, var(--accent-primary) 60%, transparent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+.settings-after-themes {
+    margin-top: 14px;
+}
+
+/* Settings → Link shortcuts and Calendar feeds */
+.settings-rows {
+    margin-bottom: 10px;
+}
+.settings-rows ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.settings-rows-head,
+.settings-row {
+    display: grid;
+    gap: 6px;
+    align-items: center;
+}
+.settings-rows--rules :is(.settings-rows-head, .settings-row) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 2.4fr) minmax(0, 0.8fr) 30px;
+}
+.settings-rows--feeds :is(.settings-rows-head, .settings-row) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) 30px;
+}
+.settings-rows-head {
+    margin-bottom: 4px;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+.settings-rows:has(ul:empty) .settings-rows-head {
+    display: none;
+}
+#profileModal .settings-row .profile-text-input {
+    max-width: none;
+    margin: 0;
+}
+#profileModal .settings-row [aria-invalid="true"] {
+    border-color: var(--accent-danger);
+}
+.settings-row-problem {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--accent-danger);
+}
+.settings-row-problem[hidden] {
+    display: none;
+}
+@media (max-width: 600px) {
+    .settings-rows-head {
+        display: none;
+    }
+    .settings-rows .settings-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
+        padding: 8px;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+    }
+    .settings-row .settings-row-remove {
+        grid-column: 3;
+        grid-row: 1;
+    }
+    .settings-row :is([data-field="url"], [data-field="pattern"], [data-field="label"]) {
+        grid-column: 1 / -1;
+    }
+}

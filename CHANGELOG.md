@@ -2,6 +2,17 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.6.0 — 2026-12-03
+
+### Added
+
+- Find a setting: a search box at the top of Settings looks through every tab.
+
+### Changed
+
+- Link shortcuts and calendar feeds are rows with their own fields. A row that can't be saved says why, and removed default shortcuts come back with Restore defaults.
+- The Doing limit and auto-archive are under Settings → Board, Theme moments is with the themes, and the weekly CSV has its own section.
+
 ## 3.5.0 — 2026-12-03
 
 ### Added

@@ -4,6 +4,10 @@
         <div class="modal-header">
             <h3 id="profileModalTitle" aria-level="2"><i data-lucide="user" class="icon-md"></i> Settings</h3>
             <button class="modal-close" id="profileCloseX" type="button" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
+            <label class="settings-search">
+                <i data-lucide="search" class="icon-sm" aria-hidden="true"></i>
+                <input type="search" id="settingsSearch" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off" />
+            </label>
         </div>
         <form class="modal-form profile-modal-form" id="profileForm">
             <div class="profile-settings-body profile-settings-body--tabbed">
@@ -22,6 +26,7 @@
                 <option value="data">Data</option>
             </select>
             <div class="settings-panels">
+            <p class="settings-search-none" id="settingsSearchNone" role="status" hidden>No setting matches.</p>
             <div class="settings-panel" role="tabpanel" id="settingsPanel-general" aria-labelledby="settingsTab-general" data-settings-panel="general">
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionProfile" open>
                     <summary class="profile-card-summary" id="profileSectionProfile"><i data-lucide="user" class="icon-sm" aria-hidden="true"></i> Profile</summary>
@@ -31,10 +36,10 @@
                     <input type="text" id="profileName" name="name" placeholder="Your name" autocomplete="name" />
                     </div>
                 </details>
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionTheme" open>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionTheme" data-search="dark light mode font text zoom" open>
                     <summary class="profile-card-summary" id="profileSectionTheme"><i data-lucide="palette" class="icon-sm" aria-hidden="true"></i> Appearance</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">Color theme and default text size for the whole desk.</p>
+                    <p class="profile-card-desc">Color theme and text size for the whole desk.</p>
                     <div class="profile-font-scale-row">
                         <label for="uiFontScaleSelect" class="profile-font-scale-label">Interface size</label>
                         <select id="uiFontScaleSelect" name="uiFontScale" class="profile-font-scale-select" aria-label="Interface font size">
@@ -108,6 +113,12 @@
                         <span class="theme-select-label">Ember</span>
                     </button>
                 </div>
+                    <div class="toggle-group profile-toggle-grid settings-after-themes">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="toggleThemeMoments" checked />
+                            <span><i data-lucide="sparkles" class="icon-sm"></i> Theme moments (warm mornings)</span>
+                        </label>
+                    </div>
                     </div>
                 </details>
                 <details class="profile-card profile-settings-section" aria-labelledby="profileSectionSidebar" open>
@@ -149,6 +160,22 @@
                         <button type="button" class="label-palette-add-btn" id="addColumnBtn"><i data-lucide="plus" class="icon-sm"></i> Add column</button>
                         <p class="input-hint" id="columnsEditorHint">Adding, removing or reordering columns applies when you close Settings (the board reloads).</p>
                     </div>
+                    <div class="profile-subsection profile-subsection-divider">
+                    <label class="profile-field-label" for="wipLimitDoing"><i data-lucide="gauge" class="icon-sm"></i> Doing limit</label>
+                    <div class="profile-number-row">
+                        <input type="number" id="wipLimitDoing" name="wipLimitDoing" min="0" max="50" step="1" class="profile-number-input" value="0" />
+                        <span class="profile-field-suffix">Shows a notice when Doing has more cards than this. Use <strong>0</strong> to turn off.</span>
+                    </div>
+                    <p class="input-hint">Aging is per column: the timer resets when a card moves. Orange border after <strong>7 days</strong> in the current column (paused while parked), red pulse after <strong>14 days</strong>. Click the notice to jump to Doing.</p>
+                    </div>
+                    <div class="profile-subsection profile-subsection-divider">
+                        <label class="profile-field-label" for="autoArchiveDoneDays"><i data-lucide="archive" class="icon-sm"></i> Auto-archive Done cards after</label>
+                        <div class="profile-number-row">
+                            <input type="number" id="autoArchiveDoneDays" name="autoArchiveDoneDays" min="0" max="365" step="1" class="profile-number-input" />
+                            <span class="profile-field-suffix">days in <strong>Done</strong>, then move to Archive with an <strong>Auto</strong> badge in History. Use <strong>0</strong> to disable.</span>
+                        </div>
+                        <p class="input-hint">Runs when you load the board or restart the server. Manual archive from a card keeps the <strong>Manual</strong> source in History. Environment <code>AUTO_ARCHIVE_DONE_DAYS</code> overrides this setting.</p>
+                    </div>
                     </div>
                 </details>
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionLabels" open>
@@ -172,7 +199,7 @@
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionProductivity" open>
                     <summary class="profile-card-summary" id="profileSectionProductivity"><i data-lucide="gauge" class="icon-sm" aria-hidden="true"></i> Productivity</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">Quick capture, Doing-column hints, and an optional end-of-day check-in (your local time).</p>
+                    <p class="profile-card-desc">Quick capture, the morning briefing, and an optional end-of-day check-in (your local time).</p>
                     <div class="toggle-group profile-toggle-grid">
                         <label class="toggle-item">
                             <input type="checkbox" id="toggleQuickCapture" checked />
@@ -186,22 +213,12 @@
                             <input type="checkbox" id="toggleMorningBriefing" checked />
                             <span><i data-lucide="sunrise" class="icon-sm"></i> Morning briefing (once per day)</span>
                         </label>
-                        <label class="toggle-item">
-                            <input type="checkbox" id="toggleThemeMoments" checked />
-                            <span><i data-lucide="sparkles" class="icon-sm"></i> Theme moments (warm mornings)</span>
-                        </label>
                     </div>
                     <label class="profile-field-label" for="endOfDayPromptTime"><i data-lucide="clock" class="icon-sm"></i> Show end-of-day prompt after (local)</label>
                     <div class="profile-number-row profile-time-field-row">
                         <input type="time" id="endOfDayPromptTime" step="3600" class="profile-time-input" value="17:00" />
                         <span class="profile-field-suffix">Hour only; once per day. Dismiss with <strong>Got it</strong> until tomorrow.</span>
                     </div>
-                    <label class="profile-field-label" for="wipLimitDoing"><i data-lucide="gauge" class="icon-sm"></i> Doing column WIP hint</label>
-                    <div class="profile-number-row">
-                        <input type="number" id="wipLimitDoing" name="wipLimitDoing" min="0" max="50" step="1" class="profile-number-input" value="0" />
-                        <span class="profile-field-suffix">Soft limit — shows a banner when Doing exceeds this count. Use <strong>0</strong> to turn off.</span>
-                    </div>
-                    <p class="input-hint">Aging is per column: the timer resets when a card moves. Orange border after <strong>7 days</strong> in the current column (paused while parked), red pulse after <strong>14 days</strong>. Click the banner to jump to Doing.</p>
                     <div class="profile-subsection profile-subsection-divider">
                         <h5 class="profile-subsection-title"><i data-lucide="list-checks" class="icon-sm"></i> Recurring checklist</h5>
                         <p class="profile-subsection-lead">Items to tick off, shown in the morning briefing on the days you choose (needs the morning briefing turned on).</p>
@@ -268,7 +285,7 @@
                     </div>
                     </div>
                 </details>
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionReminders" open>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionReminders" data-search="notifications alerts push" open>
                     <summary class="profile-card-summary" id="profileSectionReminders"><i data-lucide="bell" class="icon-sm" aria-hidden="true"></i> Due-date reminders</summary>
                     <div class="profile-card-inner">
                     <p class="profile-card-desc">A notification when a card is due today or overdue, once per card per day — even with the desk closed, on each browser where you turn this on (needs <code>localhost</code> or HTTPS; elsewhere it works while the desk is open).</p>
@@ -305,8 +322,13 @@
                     </div>
                     <div class="profile-subsection profile-subsection-divider">
                         <h5 class="profile-subsection-title"><i data-lucide="link" class="icon-sm"></i> Link shortcuts</h5>
-                        <p class="profile-subsection-lead">Short labels for tracker links on cards, one per line: <code>Name | host | regex | label</code>. In the label, <code>{1}</code>, <code>{2}</code> are regex groups. Clear the box to restore the defaults (ClickUp, Jira, GitHub).</p>
-                        <textarea id="profileLinkRules" class="profile-text-input profile-text-input--wide" rows="4" spellcheck="false" placeholder="Jira | atlassian.net | /browse/([A-Z]+-\d+) | {1}"></textarea>
+                        <p class="profile-subsection-lead">Short labels for tracker links on cards. The pattern is a regular expression run on the address; in the label, <code>{1}</code> and <code>{2}</code> are the parts it captures in brackets.</p>
+                        <div class="settings-rows settings-rows--rules">
+                            <div class="settings-rows-head" aria-hidden="true"><span>Name</span><span>Site</span><span>Pattern</span><span>Label</span></div>
+                            <ul id="linkRulesEditor" aria-label="Link shortcuts"></ul>
+                        </div>
+                        <button type="button" class="label-palette-add-btn" id="addLinkRuleBtn"><i data-lucide="plus" class="icon-sm"></i> Add shortcut</button>
+                        <button type="button" class="label-palette-add-btn" id="restoreLinkRulesBtn" title="Add back ClickUp, Jira and GitHub if they're missing"><i data-lucide="rotate-ccw" class="icon-sm"></i> Restore defaults</button>
                     </div>
                     
                     </div>
@@ -315,29 +337,20 @@
                     <summary class="profile-card-summary" id="profileSectionCalendarFeeds"><i data-lucide="calendar-sync" class="icon-sm" aria-hidden="true"></i> Calendar feeds</summary>
                     <div class="profile-card-inner">
                     <p class="profile-card-desc">Subscribe to read-only calendars (Outlook, Google, iCloud) by their <strong>.ics</strong> link. Meetings show in the Calendar and the morning briefing. Up to 5 feeds.</p>
-                    <label class="profile-field-label" for="profileCalendarFeeds">One feed per line: <code>Name | https://…/calendar.ics</code></label>
-                    <textarea id="profileCalendarFeeds" class="profile-text-input profile-text-input--wide" rows="3" spellcheck="false" placeholder="Work | https://outlook.office365.com/owa/calendar/…/calendar.ics"></textarea>
+                    <div class="settings-rows settings-rows--feeds">
+                        <div class="settings-rows-head" aria-hidden="true"><span>Name</span><span>Link</span></div>
+                        <ul id="calendarFeedsEditor" aria-label="Calendar feeds"></ul>
+                    </div>
+                    <button type="button" class="label-palette-add-btn" id="addCalendarFeedBtn"><i data-lucide="plus" class="icon-sm"></i> Add feed</button>
                     <p class="input-hint">Outlook: Settings → Calendar → Shared calendars → Publish a calendar → ICS link. Google: Calendar settings → Secret address in iCal format. Anyone with the link can read the calendar, so treat it like a password.</p>
                     </div>
                 </details>
             </div>
             <div class="settings-panel" role="tabpanel" id="settingsPanel-data" aria-labelledby="settingsTab-data" data-settings-panel="data" hidden>
-                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionArchiveExport" open>
-                    <summary class="profile-card-summary" id="profileSectionArchiveExport"><i data-lucide="server" class="icon-sm" aria-hidden="true"></i> Archive &amp; server export</summary>
+                <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionWeeklyCsv" open>
+                    <summary class="profile-card-summary" id="profileSectionWeeklyCsv"><i data-lucide="download" class="icon-sm" aria-hidden="true"></i> Weekly CSV</summary>
                     <div class="profile-card-inner">
-                    <p class="profile-card-desc">Housekeeping on the Done column and a scheduled full snapshot to disk.</p>
-                    <div class="profile-subsection">
-                        <h5 class="profile-subsection-title"><i data-lucide="archive" class="icon-sm"></i> Done column</h5>
-                        <label class="profile-field-label" for="autoArchiveDoneDays">Auto-archive after</label>
-                        <div class="profile-number-row">
-                            <input type="number" id="autoArchiveDoneDays" name="autoArchiveDoneDays" min="0" max="365" step="1" class="profile-number-input" />
-                            <span class="profile-field-suffix">days in <strong>Done</strong>, then move to Archive with an <strong>Auto</strong> badge in History. Use <strong>0</strong> to disable.</span>
-                        </div>
-                        <p class="input-hint">Runs when you load the board or restart the server. Manual archive from a card keeps the <strong>Manual</strong> source in History. Environment <code>AUTO_ARCHIVE_DONE_DAYS</code> overrides this setting.</p>
-                    </div>
-                    <div class="profile-subsection profile-subsection-divider">
-                        <h5 class="profile-subsection-title"><i data-lucide="download" class="icon-sm"></i> Weekly CSV</h5>
-                        <p class="profile-subsection-lead">Every <strong>Friday</strong>, a CSV is saved to <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> with cards <strong>created or completed</strong> in the prior 7 days and quick wins from the same window (not the full board). Time follows your <strong>Board &amp; region</strong> time zone.</p>
+                        <p class="profile-card-desc">Every <strong>Friday</strong>, a CSV is saved to <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> with cards <strong>created or completed</strong> in the prior 7 days and quick wins from the same window (not the full board). The time follows the time zone under <strong>Calendar &amp; links</strong>.</p>
                         <label class="toggle-item profile-weekly-csv-toggle">
                             <input type="checkbox" id="toggleWeeklyCsvExport" checked />
                             <span><i data-lucide="download" class="icon-sm"></i> Enable scheduled export</span>
@@ -345,10 +358,9 @@
                         <label class="profile-field-label" for="weeklyCsvExportTime"><i data-lucide="clock" class="icon-sm"></i> Run at</label>
                         <div class="profile-number-row profile-time-field-row">
                             <input type="time" id="weeklyCsvExportTime" step="60" class="profile-time-input" value="17:00" />
-                            <span class="profile-field-suffix">Fridays only. Saving Settings reapplies the schedule without restarting the server.</span>
+                            <span class="profile-field-suffix">Fridays only. Changes apply right away.</span>
                         </div>
                         <p class="input-hint">If <code>DISABLE_WEEKLY_EXPORT</code> is set in the environment, the job stays off regardless of this toggle.</p>
-                    </div>
                     </div>
                 </details>
                 <details class="profile-card profile-card-full profile-settings-section" aria-labelledby="profileSectionPassword" id="deskPasswordSection" open>
