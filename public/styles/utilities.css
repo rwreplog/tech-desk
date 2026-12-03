@@ -647,6 +647,28 @@ html[data-theme-moment="dawn"] body {
     }
 }
 
+/* Counts, times and dates use figures of one width, so lists line up */
+:is(
+    .card-count,
+    .filter-count,
+    .side-nav-badge,
+    .history-tab-count,
+    .card-meta-strip,
+    .due-date,
+    .calendar-day-num,
+    .desk-files-list-item,
+    .productivity-item,
+    .link-library-tab,
+    .day-plan-hour,
+    .page-head-meta,
+    table
+) {
+    font-variant-numeric: tabular-nums;
+}
+:is(.card-count, .filter-count, .side-nav-badge, .history-tab-count) {
+    font-weight: 650;
+}
+
 /* ---- Page header, the same on every page: title and a quiet count, views in the middle, actions on the right ---- */
 .page-head {
     flex-shrink: 0;
@@ -670,6 +692,35 @@ html[data-theme-moment="dawn"] body {
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
+/* Calendar | People: two pages of one place, switched from the header */
+.page-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+}
+.page-switch-btn {
+    padding: 3px 10px;
+    border: none;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+.page-switch-btn:hover {
+    color: var(--text-primary);
+}
+.page-switch-btn[aria-current="page"] {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+    cursor: default;
+}
+
 .page-head-views {
     display: flex;
     flex-wrap: wrap;

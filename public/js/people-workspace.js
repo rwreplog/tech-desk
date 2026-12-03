@@ -198,9 +198,6 @@ export async function openPeopleWorkspace() {
 export function initPeopleWorkspace() {
     document.getElementById("peopleWorkspaceBtn")?.addEventListener("click", () => void openPeopleWorkspace());
     document.getElementById("peopleAddBtn")?.addEventListener("click", () => openEditor(null));
-    document.getElementById("peopleOpenCalendarBtn")?.addEventListener("click", () => {
-        void import("./calendar-workspace.js").then((m) => m.openCalendarWorkspace());
-    });
     document.getElementById("peopleEditForm")?.addEventListener("submit", (e) => void savePerson(e));
     document.getElementById("peopleEditCancel")?.addEventListener("click", closeEditor);
     document.getElementById("peopleEditCloseX")?.addEventListener("click", closeEditor);

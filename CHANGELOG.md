@@ -2,6 +2,23 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.12.0 — 2026-12-03
+
+### Added
+
+- Saved board views: the menu at the start of the board filters. Start with Needs attention, Today or This week, or make your own: cards that match any of the conditions you pick, optionally with one label. Views are kept in this browser.
+- Calendar and People switch from a control in their headers.
+
+### Changed
+
+- The side menu groups its pages under small Work, Notes and Focus labels.
+- The calendar's lines are quieter, weekends are shaded, past days are fainter and today stands out.
+- Links show nothing instead of a dash where there are no notes or tags, and site icons are larger in card view.
+- With nothing playing, Music's player is one slim line.
+- Review → This week on a big monitor shows three sections per row, with the charts side by side.
+- Counts, times and dates use figures of one width, so they line up in lists.
+- Label chips are softer in the dark themes.
+
 ## 3.11.0 — 2026-12-03
 
 ### Added

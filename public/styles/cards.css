@@ -1349,11 +1349,15 @@
    on its tinted chip */
 :root {
     --label-ink: #ffffff;
-    --label-ink-mix: 52%;
+    --label-ink-mix: 46%;
 }
 [data-theme="dawn"] {
     --label-ink: #000000;
     --label-ink-mix: 58%;
+}
+/* Dark themes: a fainter chip, so labels sit behind overdue and High */
+:root:not([data-theme="dawn"]) .card-label {
+    background: color-mix(in srgb, var(--label-color, currentColor) 10%, transparent) !important;
 }
 .card-label,
 .label-chip.selected {

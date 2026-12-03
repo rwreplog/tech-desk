@@ -967,7 +967,9 @@ function renderWeek(week, today, monthCtx) {
         const isToday = ymd === today;
         const meetingCount = meetingsOn(ymd).length;
         const meetingLabel = meetingCount ? `, ${meetingCount} meeting${meetingCount === 1 ? "" : "s"}` : "";
-        daysHtml += `<button type="button" class="calendar-day${isToday ? " calendar-day--today" : ""}" data-date="${ymd}" aria-label="${escapeAttr(formatDayLong(ymd) + meetingLabel)}">
+        const when = isToday ? " calendar-day--today" : ymd < today ? " calendar-day--past" : "";
+        const weekend = c === 0 || c === 6 ? " calendar-day--weekend" : "";
+        daysHtml += `<button type="button" class="calendar-day${when}${weekend}" data-date="${ymd}" aria-label="${escapeAttr(formatDayLong(ymd) + meetingLabel)}">
             <span class="calendar-day-num">${dt ? dt.getDate() : ""}</span>${meetingCount ? `<span class="calendar-day-meetings" title="${meetingCount} meeting${meetingCount === 1 ? "" : "s"}" aria-hidden="true">${meetingCount}</span>` : ""}
         </button>`;
     }

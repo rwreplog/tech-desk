@@ -7,6 +7,8 @@ import { bumpCountIfChanged } from "./ambient-counts.js";
 import { isDoingStatus, formatDisplayDate } from "./utils.js";
 
 let activeFilter = null;
+/** @type {null | { id: string, name: string, any: string[], label?: string }} */
+let activeView = null;
 const cardCountCallbacks = [];
 let activityHeatmapDetailData = {};
 let activityHeatmapCounts = {};
@@ -485,6 +487,47 @@ function highlightText(el, query) {
     });
 }
 
+/** One board condition (a filter button, or one part of a saved view). */
+function matchesCondition(card, key, { dueDateOnly, today, oneWeekFromNow, priority, column }) {
+    if (key === "planned") return card.dataset.today === "1";
+    if (key === "overdue") return Boolean(dueDateOnly && dueDateOnly < today && column !== "Done");
+    if (key === "high") return priority === "High";
+    if (key === "due-week")
+        return Boolean(dueDateOnly && dueDateOnly <= oneWeekFromNow && dueDateOnly >= today && column !== "Done");
+    if (key === "due-today") return Boolean(dueDateOnly && dueDateOnly.getTime() === today.getTime() && column !== "Done");
+    if (key === "doing-aging")
+        return (
+            isDoingStatus(column) &&
+            !(card.classList.contains("parked") || card.dataset.parked === "1") &&
+            (card.classList.contains("aging") || card.classList.contains("stale"))
+        );
+    return true;
+}
+
+/** A saved view: cards matching any of its conditions (and its label, when it has one). Null shows all cards. */
+export function setBoardView(view) {
+    activeView = view || null;
+    if (activeView) {
+        activeFilter = null;
+        document.querySelectorAll(".filter-btn[data-filter]").forEach((btn) => btn.classList.remove("active"));
+        persistBoardFilter();
+    }
+    applyFilters();
+    fitBoardFilters();
+}
+
+export function getBoardView() {
+    return activeView;
+}
+
+export const BOARD_VIEW_EVENT = "kanban-board-view";
+
+function dropBoardView() {
+    if (!activeView) return;
+    activeView = null;
+    document.dispatchEvent(new CustomEvent(BOARD_VIEW_EVENT));
+}
+
 export function applyFilters() {
     const searchInput = document.getElementById("searchInput");
     const query = searchInput.value.toLowerCase().trim();
@@ -506,23 +549,17 @@ export function applyFilters() {
 
         const matchesSearch =
             !query || title.includes(query) || description.includes(query) || notes.includes(query) || labels.includes(query);
+        const ctx = { dueDateOnly, today, oneWeekFromNow, priority, column, labels };
         let matchesFilter = true;
-
-        if (activeFilter === "planned") {
-            matchesFilter = card.dataset.today === "1";
-        } else if (activeFilter === "overdue") {
-            matchesFilter = dueDateOnly && dueDateOnly < today && column !== "Done";
-        } else if (activeFilter === "high") {
-            matchesFilter = priority === "High";
-        } else if (activeFilter === "due-week") {
-            matchesFilter = dueDateOnly && dueDateOnly <= oneWeekFromNow && dueDateOnly >= today && column !== "Done";
-        } else if (activeFilter === "due-today") {
-            matchesFilter = dueDateOnly && dueDateOnly.getTime() === today.getTime() && column !== "Done";
-        } else if (activeFilter === "doing-aging") {
-            matchesFilter =
-                isDoingStatus(column) &&
-                !(card.classList.contains("parked") || card.dataset.parked === "1") &&
-                (card.classList.contains("aging") || card.classList.contains("stale"));
+        if (activeView) {
+            const label = String(activeView.label || "")
+                .toLowerCase()
+                .trim();
+            const anyOk = !activeView.any?.length || activeView.any.some((key) => matchesCondition(card, key, ctx));
+            const labelOk = !label || labels.split(",").some((l) => l.trim() === label);
+            matchesFilter = anyOk && labelOk;
+        } else if (activeFilter) {
+            matchesFilter = matchesCondition(card, activeFilter, ctx);
         }
 
         if (matchesSearch && matchesFilter) {
@@ -547,7 +584,7 @@ export function applyFilters() {
 function syncColumnFilterTint() {
     const searchInput = document.getElementById("searchInput");
     const query = searchInput?.value?.trim() || "";
-    const filtering = Boolean(activeFilter) || query.length > 0;
+    const filtering = Boolean(activeFilter || activeView) || query.length > 0;
 
     document.querySelectorAll(".column").forEach((column) => {
         const total = column.querySelectorAll(".cards .card").length;
@@ -560,7 +597,7 @@ function syncColumnFilterEmptyStates() {
     const searchInput = document.getElementById("searchInput");
     const query = searchInput?.value?.trim() || "";
     const hasSearch = query.length > 0;
-    const hasFilter = Boolean(activeFilter);
+    const hasFilter = Boolean(activeFilter || activeView);
 
     document.querySelectorAll(".column").forEach((column) => {
         const el = column.querySelector(".column-filter-empty");
@@ -592,6 +629,7 @@ function clearActiveFilter() {
 }
 
 function setFilter(filter) {
+    dropBoardView();
     if (activeFilter === filter) {
         clearActiveFilter();
     } else {
@@ -607,6 +645,7 @@ function setFilter(filter) {
 
 /** Apply a board filter from outside the filter bar (e.g. WIP banner). */
 export function setBoardFilter(filter) {
+    dropBoardView();
     if (!filter) {
         clearActiveFilter();
         applyFilters();
