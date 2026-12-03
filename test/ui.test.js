@@ -836,7 +836,7 @@ test("layout: titles line up on every page and tall windows are filled", async (
     const gap = await bottomGap('.column[data-kind="todo"]');
     assert.ok(gap >= 0 && gap <= 24, `columns reach the bottom (gap ${gap})`);
     const spots = [];
-    for (const hash of ["board", "review/today", "calendar", "desk-files", "link-library"]) {
+    for (const hash of ["board", "review/today", "calendar", "desk-files", "link-library", "people", "focus-timer"]) {
         await page.goto(`${base}/#${hash}`);
         await page.reload({ waitUntil: "networkidle0" });
         if (hash === "review/today") {
@@ -846,7 +846,7 @@ test("layout: titles line up on every page and tall windows are filled", async (
         }
         spots.push(
             await page.evaluate(() => {
-                const titles = [...document.querySelectorAll(".page-head h2, .calendar-range-label, .desk-files-sidebar-title")];
+                const titles = [...document.querySelectorAll(".page-head h2, .calendar-range-label")];
                 const r = titles.find((el) => el.offsetParent).getBoundingClientRect();
                 return { x: r.left, y: r.top + r.height / 2 };
             })

@@ -2,6 +2,23 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.11.0 — 2026-12-03
+
+### Added
+
+- Empty pages and columns have a small line drawing in the theme's color.
+- A card tilts when you pick it up and settles when you drop it.
+- Focus Timer, Music and the notebook have the same header as the other pages.
+
+### Changed
+
+- Every page header has the title on the left, views in the middle and actions on the right. The Calendar's fits on one line.
+- On cards, only overdue, due today and High priority are in color. Low priority and later due dates are neutral.
+- Page titles are larger, card titles a little stronger, and dates quieter.
+- Cards and Review sections have no outline; their shade sets them apart.
+- Buttons share one corner size, and icons one size with thinner lines.
+- A faint glow of the theme's color sits behind the top of each page.
+
 ## 3.10.0 — 2026-12-03
 
 ### Added

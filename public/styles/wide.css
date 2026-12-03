@@ -53,12 +53,26 @@
     }
     /* Title rows line up between pages too */
     .page-head h2,
-    .calendar-range-label,
-    .desk-files-sidebar-title {
+    .calendar-range-label {
         line-height: 40px;
     }
     .calendar-grid-toolbar {
         padding-top: 12px;
+    }
+}
+
+/* ---- Small windows: Calendar and Review keep their actions beside the title; the views get the next line ---- */
+@media (min-width: 721px) and (max-width: 1240px) {
+    .calendar-grid-toolbar .page-head-actions,
+    .review-head-actions {
+        margin-left: auto;
+    }
+    .calendar-grid-toolbar .page-head-views,
+    .review-workspace-tabs {
+        order: 1;
+        flex: 1 0 100%;
+        margin: 0;
+        box-sizing: border-box;
     }
 }
 
@@ -100,7 +114,7 @@
     #dayPlanSection {
         margin: 0;
         padding: 12px 14px;
-        border: 1px solid var(--border-default);
+        border: 1px solid transparent;
         border-radius: var(--radius-md);
         background: var(--bg-surface);
     }
@@ -149,7 +163,6 @@
 
     /* ---- Focus Timer: use the width, with a roomier side column ---- */
     .focus-timer-main {
-        max-width: 1800px;
         grid-template-columns: minmax(0, 1fr) 440px;
     }
     .focus-timer-room {

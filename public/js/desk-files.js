@@ -1159,7 +1159,7 @@ function renderList() {
 
     if (fileSummaries.length === 0) {
         listEl.innerHTML = workspaceEmptyStateHtml({
-            icon: "file-text",
+            art: "notebook",
             messageHtml: "No notes yet.",
             hintHtml: "Use New note to capture ideas, meeting notes, or drafts.",
             ctaHtml:

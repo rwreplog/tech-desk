@@ -74,6 +74,8 @@ for (const theme of ["midnight", "slate", "dawn", "evergreen", "ember"]) {
             const { page } = await openDesk(browser, base, { hash });
             await page.evaluate((th) => {
                 document.documentElement.setAttribute("data-theme", th);
+                // axe skips contrast on gradients; without the glow it checks the text on the plain page color
+                document.documentElement.style.setProperty("--page-glow", "none");
                 localStorage.setItem("kanban-theme", th);
             }, theme);
             if (act) {

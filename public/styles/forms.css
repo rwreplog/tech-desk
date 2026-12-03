@@ -9,7 +9,7 @@
     padding: 4px 10px;
     background: var(--bg-inset);
     border: 1px solid var(--border-default);
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     color: var(--text-secondary);
     font-family: inherit;
     font-weight: 600;

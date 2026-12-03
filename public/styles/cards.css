@@ -14,7 +14,8 @@
     border-radius: var(--radius-md);
     cursor: default;
     position: relative;
-    border: 1px solid var(--border-default);
+    /* The shade already separates a card from its column; the clear border is there for states to color */
+    border: 1px solid transparent;
     box-shadow: var(--card-elevation-shadow, none);
     transition:
         border-color var(--transition-fast),
@@ -215,15 +216,28 @@
     z-index: 20;
 }
 
-/* Card following the pointer — matches music library sortable-drag */
+/* Card following the pointer. Sortable sets `transform` on it, so the tilt uses rotate and scale */
 .card.sortable-drag {
     background: var(--bg-elevated) !important;
     box-shadow:
         0 10px 28px -8px color-mix(in srgb, var(--bg-primary) 55%, transparent),
         0 0 0 1px color-mix(in srgb, var(--accent-primary) 22%, var(--border-default));
-    transform: rotate(2deg) scale(1.03);
-    opacity: 0.98;
+    opacity: 0.98 !important;
     z-index: 10000;
+    pointer-events: none;
+    rotate: 2.5deg;
+    scale: 1.03;
+    transition: none;
+    animation: card-pick-up 0.16s ease-out;
+}
+.card.sortable-drag .subtasks--empty {
+    display: none !important;
+}
+@keyframes card-pick-up {
+    from {
+        rotate: 0deg;
+        scale: 1;
+    }
 }
 
 /* Slot left behind — ghost tone like music library + dashed slot cue */
@@ -263,19 +277,28 @@
 
 @keyframes card-drop-landed {
     0% {
-        transform: scale(1.02);
+        rotate: 2deg;
+        scale: 1.03;
         box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 35%, transparent);
     }
+    55% {
+        rotate: -0.5deg;
+        scale: 0.995;
+    }
     100% {
-        transform: scale(1);
-        box-shadow: none;
+        rotate: 0deg;
+        scale: 1;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .card.sortable-chosen,
-    .card.sortable-drag {
+    .card.sortable-chosen {
         transform: none;
+    }
+    .card.sortable-drag {
+        rotate: none;
+        scale: none;
+        animation: none;
     }
     .card.card--drop-landed {
         animation: none;
@@ -314,7 +337,7 @@
 }
 .card-title-text {
     display: block;
-    font-weight: 600;
+    font-weight: 650;
     font-size: var(--fs-md);
     line-height: 1.35;
     margin: 0;
@@ -701,6 +724,10 @@
     line-height: 1.5;
     cursor: default;
 }
+/* Only what needs action is in color */
+.card .card-title-badges .priority-low {
+    color: var(--text-secondary);
+}
 .card .card-title-badges .priority-badge::before {
     content: none;
 }
@@ -739,14 +766,14 @@
     color: var(--priority-high);
     border: 1px solid var(--accent-danger-subtle);
 }
-.due-date.due-soon {
-    background: var(--accent-warning-subtle);
-    color: var(--priority-medium);
-    border: 1px solid var(--accent-warning-subtle);
-}
-.due-date.on-track {
+.due-date.on-track,
+.due-date.due-soon,
+.due-date.due-tomorrow {
     padding: 0;
     background: none;
+    color: var(--text-muted);
+}
+.due-date.due-tomorrow {
     color: var(--text-secondary);
 }
 .due-date.due-today {
@@ -755,17 +782,12 @@
     border: 1px solid var(--accent-primary-subtle);
     font-weight: 600;
 }
-.due-date.due-tomorrow {
-    background: var(--accent-info-subtle);
-    color: var(--accent-info);
-    border: 1px solid var(--accent-info-subtle);
-}
 
 /* Time in column */
 .time-in-column {
     font-size: var(--fs-xs);
     font-weight: 500;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     margin-top: 6px;
     display: inline-flex;
     align-items: center;

@@ -567,7 +567,7 @@
     margin-bottom: 14px;
     padding: 14px 16px;
     background: var(--bg-inset);
-    border: 1px solid var(--border-default);
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
 }
 .review-section:last-of-type {
@@ -675,7 +675,7 @@
     margin: 0;
     padding: 8px 12px;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-muted);
     font-family: inherit;

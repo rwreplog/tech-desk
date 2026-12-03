@@ -3,6 +3,10 @@
         <header class="page-head">
             <h2>Links</h2>
             <p class="page-head-meta"><span id="linkLibraryStatTotal">0</span> saved · <span id="linkLibraryStatPinned">0</span> pinned</p>
+            <div class="view-toggle page-head-views" role="group" aria-label="Show links as">
+                <button type="button" data-link-view="cards" title="Cards" aria-label="Cards"><i data-lucide="layout-grid" class="icon-sm"></i></button>
+                <button type="button" data-link-view="list" title="List" aria-label="List"><i data-lucide="list" class="icon-sm"></i></button>
+            </div>
             <div class="page-head-actions">
                 <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="linkLibraryAddBtn"><i data-lucide="plus" class="icon-sm"></i> Add link</button>
             </div>
@@ -22,10 +26,6 @@
             <div class="link-library-search-wrap">
                 <i data-lucide="search" class="link-library-search-icon icon-sm" aria-hidden="true"></i>
                 <input type="search" class="link-library-search" id="linkLibrarySearch" placeholder="Filter by title, notes, tags, URL…" autocomplete="off" aria-label="Filter saved links" />
-            </div>
-            <div class="view-toggle" role="group" aria-label="Show links as">
-                <button type="button" data-link-view="cards" title="Cards" aria-label="Cards"><i data-lucide="layout-grid" class="icon-sm"></i></button>
-                <button type="button" data-link-view="list" title="List" aria-label="List"><i data-lucide="list" class="icon-sm"></i></button>
             </div>
         </div>
         <div class="link-library-table-wrap">

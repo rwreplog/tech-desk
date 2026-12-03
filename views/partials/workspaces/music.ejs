@@ -3,6 +3,15 @@
         <i data-lucide="wifi-off" class="icon-sm" aria-hidden="true"></i>
         <span>You are offline — playback needs a network connection for YouTube.</span>
     </div>
+    <header class="page-head music-page-head">
+        <h2>Music</h2>
+        <div class="page-head-actions">
+            <form class="music-player-add" id="musicAddForm" action="#" autocomplete="off">
+                <input type="url" class="music-player-url-input" id="musicUrlInput" name="url" placeholder="Paste YouTube link…" inputmode="url" aria-label="YouTube URL" />
+                <button type="submit" class="music-player-add-btn" id="musicAddBtn">Add</button>
+            </form>
+        </div>
+    </header>
     <div class="music-player-studio">
         <section class="music-player-hero" id="musicPlayerHero" aria-label="Now playing">
             <div class="music-player-hero-inner">
@@ -67,10 +76,6 @@
             <section class="music-player-sidebar" aria-label="Library">
                 <div class="music-player-toolbar">
                     <h3 class="music-player-library-heading" aria-level="2">Library</h3>
-                    <form class="music-player-add" id="musicAddForm" action="#" autocomplete="off">
-                        <input type="url" class="music-player-url-input" id="musicUrlInput" name="url" placeholder="Paste YouTube link…" inputmode="url" aria-label="YouTube URL" />
-                        <button type="submit" class="music-player-add-btn" id="musicAddBtn">Add</button>
-                    </form>
                 </div>
                 <div class="music-player-library-tools" role="region" aria-label="Library search and sort">
                     <div class="music-player-library-tools-row">

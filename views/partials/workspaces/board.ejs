@@ -79,11 +79,7 @@
                 <div class="cards-drop-hint" aria-hidden="true"><i data-lucide="arrow-down" class="icon-sm"></i> Drop here</div>
                 <% if (board[column].length === 0) { %>
                 <div class="empty-state">
-                    <span class="empty-icon">
-                        <% if (kind === "todo") { %><i data-lucide="sparkles" class="icon-xl"></i><% } %>
-                        <% if (kind === "doing") { %><i data-lucide="rocket" class="icon-xl"></i><% } %>
-                        <% if (kind === "done") { %><i data-lucide="party-popper" class="icon-xl"></i><% } %>
-                    </span>
+                    <span class="empty-icon"><svg class="empty-art" aria-hidden="true"><use href="#art-<%= kind %>"></use></svg></span>
                     <span class="empty-text">
                         <% if (kind === "todo") { %>Your board is clear — add something to get started.<% } %>
                         <% if (kind === "doing") { %>Nothing in progress yet.<% } %>

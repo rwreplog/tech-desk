@@ -8,7 +8,6 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--bg-primary);
 }
 
 .note-compare-studio {
@@ -97,7 +96,7 @@ label.note-compare-pane-label {
     width: 100%;
     box-sizing: border-box;
     padding: 0.65rem 0.75rem;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid color-mix(in srgb, var(--border-default) 88%, transparent);
     background: color-mix(in srgb, var(--bg-elevated) 90%, var(--bg-surface));
     color: var(--text-primary);
@@ -123,7 +122,7 @@ label.note-compare-pane-label {
 
 .note-compare-pane--diff {
     border: 1px solid color-mix(in srgb, var(--border-default) 85%, transparent);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 0.45rem 0.5rem 0.5rem;
     background: color-mix(in srgb, var(--bg-surface) 60%, var(--bg-elevated));
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -143,7 +142,7 @@ label.note-compare-pane-label {
     height: 2.25rem;
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
     color: var(--text-secondary);
     cursor: pointer;
@@ -176,7 +175,7 @@ label.note-compare-pane-label {
     flex: 1;
     min-height: 6rem;
     overflow: auto;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
     background: color-mix(in srgb, var(--bg-inset) 55%, var(--bg-elevated));
     font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
