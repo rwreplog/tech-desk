@@ -33,7 +33,6 @@ function itemHtml(card) {
 function renderFocus() {
     const list = document.getElementById("reviewFocusList");
     const progress = document.getElementById("reviewFocusProgress");
-    const next = document.getElementById("reviewFocusNext");
     if (!list || !plan) return;
     const cards = plan.thisWeek.cards;
     const done = cards.filter((c) => c.done).length;
@@ -42,11 +41,16 @@ function renderFocus() {
     const editLabel = document.getElementById("reviewPlanThisLabel");
     if (editLabel) editLabel.textContent = cards.length ? "Edit" : "Choose cards";
     list.innerHTML = cards.map(itemHtml).join("");
-    if (next) {
-        const n = plan.nextWeek.cards.length;
-        next.hidden = n === 0;
-        next.textContent = n ? `Next week: ${n} card${n === 1 ? "" : "s"} planned.` : "";
+    // Next week's focus sits at the top of Review → This week's "Next week"
+    const nextList = document.getElementById("reviewNextFocus");
+    const nextLabel = document.getElementById("reviewPlanNextLabel");
+    if (nextList) {
+        const nextCards = plan.nextWeek.cards;
+        nextList.hidden = !nextCards.length;
+        nextList.innerHTML = nextCards.map(itemHtml).join("");
+        if (typeof lucide !== "undefined") lucide.createIcons({ node: nextList });
     }
+    if (nextLabel) nextLabel.textContent = plan.nextWeek.cards.length ? "Edit focus" : "Choose focus";
     if (typeof lucide !== "undefined") lucide.createIcons({ node: list.closest(".review-focus") || list });
 }
 

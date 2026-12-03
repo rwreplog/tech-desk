@@ -32,7 +32,6 @@ after(() => stopServer?.());
 test("every GET data route responds without a server error", async () => {
     const routes = [
         "/",
-        "/activity-heatmap",
         "/board-sync",
         "/archive-cards",
         "/desk-files",
@@ -44,7 +43,6 @@ test("every GET data route responds without a server error", async () => {
         "/music",
         "/music/tag-catalog",
         "/stats",
-        "/burndown",
         "/quick-wins",
         "/weekly-review",
         "/api/weekly-exports",
@@ -538,14 +536,12 @@ test("a card due today isn't overdue; one due earlier is", async () => {
     assert.equal(await count(), before + 1);
 });
 
-test("the activity log returns more than the latest 50 changes; the heatmap covers 26 or 52 weeks", async () => {
+test("the activity log returns more than the latest 50 changes", async () => {
     for (let i = 0; i < 60; i++) {
         await api("POST", "/activity-log", { action: "Created card", cardTitle: `Logged ${i}` });
     }
     const log = (await api("GET", "/activity-log")).json;
     assert.equal(log.filter((row) => /^Logged \d+$/.test(row.CardTitle)).length, 60);
-    assert.equal((await api("GET", "/activity-heatmap")).json.weeks, 26);
-    assert.equal((await api("GET", "/activity-heatmap?weeks=52")).json.weeks, 52);
 });
 
 test("note folders: rename moves every note and keeps dates; taken, reserved and blank names are refused", async () => {
@@ -564,4 +560,32 @@ test("note folders: rename moves every note and keeps dates; taken, reserved and
     assert.equal((await get(a)).updatedAt, a.updatedAt);
     await api("POST", "/desk-files/update", { id: a.id, folder: "Taken" });
     assert.deepEqual([(await get(a)).folder, (await get(a)).updatedAt], ["Taken", a.updatedAt]);
+});
+
+test("weekly review looks ahead: next week's due cards and calendar, cards to clean up, this week's notes", async () => {
+    const { weekStarts } = require("../server/lib/week-plan");
+    const nextMonday = weekStarts().nextWeek;
+    const [y, m, d] = nextMonday.split("-").map(Number);
+    const tuesday = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+    await api("POST", "/create", { title: "Due next Tuesday", status: "To Do", dueDate: tuesday, labels: "Infra" });
+    await api("POST", "/calendar-events/create", {
+        title: "",
+        personName: "Sam",
+        eventType: "pto",
+        startDate: tuesday,
+        endDate: tuesday
+    });
+    await api("POST", "/desk-files/create", { title: "Retro notes", body: "x", folder: "Meetings" });
+    const done = (await api("POST", "/create", { title: "Shipped with a label", status: "To Do", labels: "Docs, Infra" })).json;
+    await api("POST", "/move", { id: done.id, newStatus: "Done" });
+
+    const r = (await api("GET", "/weekly-review")).json;
+    assert.equal(r.nextWeek.start, nextMonday);
+    assert.ok(r.nextWeek.due.some((c) => c.title === "Due next Tuesday" && c.dueDate === tuesday));
+    assert.ok(r.nextWeek.events.some((e) => e.person === "Sam" && e.type === "pto"));
+    assert.ok(r.notesThisWeek.some((n) => n.title === "Retro notes" && n.folder === "Meetings"));
+    assert.ok(!r.notesThisWeek.some((n) => n.title.toLowerCase() === "scratchpad"));
+    assert.deepEqual(r.completedThisWeek.find((c) => c.title === "Shipped with a label").labels, ["Docs", "Infra"]);
+    assert.equal(typeof r.completedLastWeek, "number");
+    assert.ok(r.cleanup.every((c) => c.days >= 14 && (c.reason === "parked" || c.status === "To Do")));
 });

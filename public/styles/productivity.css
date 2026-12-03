@@ -925,6 +925,92 @@ body:not([data-primary-view="board"]) .board-lens {
     text-transform: lowercase;
 }
 
+/* This week: looking back on the left, looking ahead on the right; one column on narrow screens */
+.review-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+@media (max-width: 1000px) {
+    .review-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.review-column {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+.review-column-title {
+    margin: 4px 2px 0;
+    font-size: var(--fs-xs);
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.review-columns .review-sections > .review-section {
+    flex-basis: 100%;
+}
+
+/* Done this week, by label */
+.review-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 8px 0 2px;
+    font-size: var(--fs-xs);
+    font-weight: 650;
+    color: var(--text-secondary);
+}
+.review-group-head:first-child {
+    margin-top: 0;
+}
+.review-group-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+/* "3 more than last week" beside the completed count */
+.review-stat-card__delta {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+.review-stat-card__delta:not(:empty)::before {
+    content: "· ";
+}
+.review-stat-card__delta[data-trend="up"] {
+    color: var(--priority-low);
+}
+
+/* Next week: its focus first, set apart from what's due */
+.review-next-focus {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-default);
+}
+
+/* Clean up: start, snooze or archive a card that has sat still */
+.review-cleanup-actions {
+    display: inline-flex;
+    gap: 2px;
+    flex-shrink: 0;
+}
+.review-cleanup-btn {
+    padding: 4px;
+}
+@media (min-width: 769px) and (not (pointer: coarse)) {
+    .review-cleanup-actions {
+        opacity: 0;
+        transition: opacity var(--transition-fast);
+    }
+    .productivity-item:is(:hover, :focus-within) .review-cleanup-actions {
+        opacity: 1;
+    }
+}
+
 /* Sections share each row's width; the empty ones are one line each, below the others */
 .review-sections {
     display: flex;
@@ -976,6 +1062,15 @@ body:not([data-primary-view="board"]) .board-lens {
 .review-section--overdue h4 .lucide,
 #standupBlockersHeading .lucide {
     color: var(--priority-high) !important;
+}
+.review-section--next h4 .lucide {
+    color: var(--column-todo-text) !important;
+}
+.review-section--cleanup h4 .lucide {
+    color: var(--text-secondary) !important;
+}
+.review-section--notes h4 .lucide {
+    color: var(--stat-violet) !important;
 }
 
 .review-modal .review-section {

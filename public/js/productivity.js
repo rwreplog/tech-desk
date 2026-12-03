@@ -95,6 +95,158 @@ export async function loadWeeklyReview() {
     await weeklyReviewLoader?.();
 }
 
+/** Done this week, grouped by label (a card with two labels shows under both); unlabeled cards last. */
+function renderDoneByLabel(items) {
+    const el = document.getElementById("reviewCompletedList");
+    if (!el) return;
+    if (!items.length) {
+        el.innerHTML = productivityEmptyHtml("No tasks completed this week.");
+        return;
+    }
+    const groups = new Map();
+    for (const item of items) {
+        for (const label of item.labels?.length ? item.labels : [""]) {
+            if (!groups.has(label)) groups.set(label, []);
+            groups.get(label).push(item);
+        }
+    }
+    const order = [...groups.keys()].sort((a, b) => !a - !b || groups.get(b).length - groups.get(a).length || a.localeCompare(b));
+    el.innerHTML = order
+        .map(
+            (label) =>
+                `<li class="review-group-head"><span>${escapeHtml(label || "No label")}</span><span class="review-group-count">${groups.get(label).length}</span></li>` +
+                groups
+                    .get(label)
+                    .map((item) =>
+                        productivityItemHtml({
+                            id: item.id,
+                            text: item.title,
+                            meta: item.completedAt ? formatShortDate(item.completedAt) : "",
+                            variant: "done",
+                            icon: "check-circle-2"
+                        })
+                    )
+                    .join("")
+        )
+        .join("");
+}
+
+const EVENT_ICON = { pto: "plane", holiday: "flag", release: "rocket" };
+
+function dayName(ymd) {
+    const [y, m, d] = String(ymd).split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short" });
+}
+
+/** Next week: cards due, then what's on the calendar. The focus picked for next week is added by week-plan.js. */
+function renderNextWeek(next) {
+    const el = document.getElementById("reviewNextList");
+    const range = document.getElementById("reviewNextRange");
+    if (!el || !next) return;
+    if (range) range.textContent = `${formatShortDate(next.start)} – ${formatShortDate(next.end)}`;
+    const due = next.due.map((c) =>
+        productivityItemHtml({
+            id: c.id,
+            text: c.title,
+            meta: `Due ${dayName(c.dueDate)}`,
+            variant: "planned",
+            icon: "calendar-clock"
+        })
+    );
+    const events = next.events.map((e) => {
+        const start = e.startDate < next.start ? next.start : e.startDate;
+        const end = e.endDate > next.end ? next.end : e.endDate;
+        const when = start === end ? dayName(start) : `${dayName(start)} – ${dayName(end)}`;
+        const text = e.type === "pto" ? `${e.person || e.title} out` : e.title || e.person;
+        return productivityItemHtml({ text, meta: when, variant: "doing", icon: EVENT_ICON[e.type] || "calendar" });
+    });
+    el.dataset.hasItems = String(due.length + events.length > 0);
+    el.innerHTML =
+        due.length + events.length
+            ? [...due, ...events].join("")
+            : productivityEmptyHtml("Nothing due and nothing on the calendar next week.");
+}
+
+function cleanupButtons(c) {
+    const b = (action, icon, label) =>
+        `<button type="button" class="icon-btn review-cleanup-btn" data-cleanup="${action}" data-card-id="${Number(c.id)}" title="${label}" aria-label="${label}: ${escapeHtml(c.title)}"><i data-lucide="${icon}" class="icon-sm" aria-hidden="true"></i></button>`;
+    return `<span class="review-cleanup-actions">${b("start", "play", "Move to Doing")}${b("snooze", "moon", "Snooze a week")}${b("archive", "archive", "Archive")}</span>`;
+}
+
+function renderCleanup(items) {
+    const el = document.getElementById("reviewCleanupList");
+    if (!el) return;
+    el.innerHTML = items.length
+        ? items
+              .map((c) =>
+                  productivityItemHtml({
+                      id: c.id,
+                      text: c.title,
+                      meta: c.reason === "parked" ? `Parked ${c.days} days` : `${c.days} days in ${c.status}`,
+                      variant: "aging",
+                      icon: c.reason === "parked" ? "pause-circle" : "hourglass",
+                      trailing: cleanupButtons(c)
+                  })
+              )
+              .join("")
+        : productivityEmptyHtml("Nothing has sat still for two weeks.");
+}
+
+function renderNotesThisWeek(notes) {
+    const el = document.getElementById("reviewNotesList");
+    if (!el) return;
+    el.innerHTML = notes.length
+        ? notes
+              .map(
+                  (n) => `<li class="productivity-item productivity-item--note">
+            <span class="productivity-item__icon" aria-hidden="true"><i data-lucide="file-text" class="icon-sm"></i></span>
+            <div class="productivity-item__body">
+                <button type="button" class="productivity-item__text productivity-item__open" data-review-note="${Number(n.id)}">${escapeHtml(n.title)}</button>
+                <div class="productivity-item__meta">${escapeHtml([n.folder, formatShortDate(n.updatedAt)].filter(Boolean).join(" · "))}</div>
+            </div>
+        </li>`
+              )
+              .join("")
+        : productivityEmptyHtml("No notes written or edited this week.");
+}
+
+async function runCleanup(btn) {
+    const id = Number(btn.dataset.cardId);
+    const action = btn.dataset.cleanup;
+    btn.disabled = true;
+    let ok = false;
+    const doing = document.querySelector('.column[data-kind="doing"]')?.dataset.column || "Doing";
+    if (action === "snooze") {
+        const d = new Date();
+        d.setDate(d.getDate() + 7);
+        const until = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+        ok = (
+            await fetch("/snooze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, snoozeUntil: until })
+            })
+        ).ok;
+    } else {
+        const newStatus = action === "archive" ? "Archive" : doing;
+        ok = (
+            await fetch("/move", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, newStatus })
+            })
+        ).ok;
+    }
+    if (!ok) {
+        btn.disabled = false;
+        showToast("Could not update that card", "error");
+        return;
+    }
+    showToast(action === "snooze" ? "Snoozed for a week" : action === "archive" ? "Archived" : `Moved to ${doing}`, "success");
+    void import("./live-board.js").then((m) => m.syncBoardNow({ force: true }));
+    await loadWeeklyReview();
+}
+
 export function initProductivity() {
     initDestructiveUndo();
 
@@ -120,6 +272,10 @@ export function initProductivity() {
     setInterval(checkBreakReminder, 5 * 60 * 1000);
 
     document.getElementById("reviewWorkspace")?.addEventListener("click", (e) => {
+        const cleanup = e.target.closest("[data-cleanup]");
+        if (cleanup) return void runCleanup(cleanup);
+        const note = e.target.closest("[data-review-note]");
+        if (note) return void import("./desk-files.js").then((m) => m.openDeskFileById(Number(note.dataset.reviewNote)));
         const btn = e.target.closest("[data-review-card]");
         if (btn) void openCardById(btn.dataset.reviewCard);
     });
@@ -306,7 +462,10 @@ export function initProductivity() {
             "reviewCompletedList",
             "reviewInProgressList",
             "reviewAgingList",
-            "reviewOverdueList"
+            "reviewOverdueList",
+            "reviewNextList",
+            "reviewCleanupList",
+            "reviewNotesList"
         ]);
         let data;
         try {
@@ -343,21 +502,17 @@ export function initProductivity() {
                       .join("")
                 : productivityEmptyHtml("No quick wins this week — add some from the Quick Win tool.");
 
-        const completedList = document.getElementById("reviewCompletedList");
-        completedList.innerHTML =
-            data.completedThisWeek.length > 0
-                ? data.completedThisWeek
-                      .map((item) =>
-                          productivityItemHtml({
-                              id: item.id,
-                              text: item.title,
-                              meta: item.completedAt ? `Completed ${formatShortDate(item.completedAt)}` : "",
-                              variant: "done",
-                              icon: "check-circle-2"
-                          })
-                      )
-                      .join("")
-                : productivityEmptyHtml("No tasks completed this week.");
+        renderDoneByLabel(data.completedThisWeek);
+        const delta = document.getElementById("reviewCompletedDelta");
+        if (delta) {
+            const diff = data.completedThisWeek.length - (data.completedLastWeek || 0);
+            delta.textContent =
+                diff === 0 ? "same as last week" : `${Math.abs(diff)} ${diff > 0 ? "more" : "fewer"} than last week`;
+            delta.dataset.trend = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+        }
+        renderNextWeek(data.nextWeek);
+        renderCleanup(data.cleanup || []);
+        renderNotesThisWeek(data.notesThisWeek || []);
 
         const inProgressList = document.getElementById("reviewInProgressList");
         inProgressList.innerHTML =

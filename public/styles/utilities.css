@@ -236,8 +236,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 .today-panel-action:focus-visible,
 .calendar-dd-trigger:focus-visible,
 .calendar-range-trigger:focus-visible,
-.burndown-day:focus-visible,
-.activity-heatmap-cell:focus-visible,
 .history-tab:focus-visible,
 .history-source-filter:focus-visible,
 .history-activity-filter:focus-visible {
@@ -246,8 +244,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 }
 
 /* Dawn / light theme contrast on inset surfaces */
-[data-theme="dawn"] .chart-detail-popover,
-[data-theme="dawn"] .burndown-detail-popover,
 [data-theme="dawn"] .today-panel-popover {
     background: color-mix(in srgb, var(--bg-inset) 88%, #fff);
 }
@@ -255,9 +251,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 [data-theme="dawn"] .workspace-dash-lead,
 [data-theme="dawn"] .history-dash-lead,
 [data-theme="dawn"] .productivity-empty__text,
-[data-theme="dawn"] .workspace-empty-state-hint,
-[data-theme="dawn"] .burndown-detail-head span,
-[data-theme="dawn"] .stats-dash-card__lead {
+[data-theme="dawn"] .workspace-empty-state-hint {
     color: var(--text-secondary);
 }
 
@@ -828,6 +822,38 @@ html[data-theme-moment="dawn"] body {
 }
 .drop-menu-panel.is-open {
     display: flex;
+}
+/* A plain menu row: icon and words */
+.drop-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.drop-menu-item .lucide {
+    color: var(--text-muted);
+}
+.drop-menu-item:hover:not(:disabled) {
+    background: var(--bg-surface-hover);
+}
+.drop-menu-item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.drop-menu-sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--border-default);
 }
 .drop-menu-panel .board-lens-chips {
     flex-direction: column;

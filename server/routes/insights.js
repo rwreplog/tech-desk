@@ -1,11 +1,18 @@
-/** Read-only reporting: stats, burndown, heatmap, weekly review/digest, standup. */
+/** Read-only reporting: stats, weekly review/digest, standup. */
 const express = require("express");
 const { isDoingStatus } = require("../lib/columns");
 const path = require("path");
 const fs = require("fs");
 const { ROOT } = require("../paths");
-const { cardOps, startOfWorkWeekLocal, quickWinOps } = require("../db");
-const { normalizeCardStatus, isActiveKanbanRow, activeDaysInColumnFromRow, deskToday } = require("../lib/cards");
+const { cardOps, startOfWorkWeekLocal, quickWinOps, deskFileOps, calendarEventOps } = require("../db");
+const {
+    normalizeCardStatus,
+    isActiveKanbanRow,
+    activeDaysInColumnFromRow,
+    deskToday,
+    isSnoozeActiveOnCard
+} = require("../lib/cards");
+const { weekStarts } = require("../lib/week-plan");
 
 const { parseSlot } = require("../lib/day-plan");
 
@@ -13,42 +20,6 @@ const router = express.Router();
 
 /** Card id for rows that can open the card; archived cards are not on the board. */
 const openId = (r) => (normalizeCardStatus(r.Status) === "Archive" ? null : r.ID);
-
-router.get("/activity-heatmap", (req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    const weeks = req.query.weeks === "52" ? 52 : 26;
-    const rows = cardOps.getAll();
-    const wins = quickWinOps.getAll();
-    const counts = {};
-    const details = {};
-
-    function dayKey(isoOrDate) {
-        const d = new Date(isoOrDate);
-        if (Number.isNaN(d.getTime())) return null;
-        const y = d.getFullYear();
-        const mo = String(d.getMonth() + 1).padStart(2, "0");
-        const da = String(d.getDate()).padStart(2, "0");
-        return `${y}-${mo}-${da}`;
-    }
-
-    function bump(isoOrDate, bucket, title) {
-        const key = dayKey(isoOrDate);
-        if (!key) return;
-        counts[key] = (counts[key] || 0) + 1;
-        if (!details[key]) details[key] = { completions: [], wins: [] };
-        const label = String(title || "").trim() || (bucket === "wins" ? "Quick win" : "Completed card");
-        details[key][bucket].push(label);
-    }
-
-    rows.forEach((r) => {
-        if (r.CompletedAt) bump(r.CompletedAt, "completions", r.Title);
-    });
-    wins.forEach((w) => {
-        if (w.CreatedAt) bump(w.CreatedAt, "wins", w.Text);
-    });
-
-    res.json({ weeks, counts, details });
-});
 
 router.get("/stats", (req, res) => {
     const rows = cardOps.getAll();
@@ -87,70 +58,75 @@ router.get("/stats", (req, res) => {
     res.json(stats);
 });
 
-router.get("/burndown", (req, res) => {
-    const rows = cardOps.getAll();
-    const days = 14;
-    const out = [];
-    const now = new Date();
+const STALE_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-    for (let i = days - 1; i >= 0; i--) {
-        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-        end.setDate(end.getDate() - i);
-        const endMs = end.getTime();
-        let remaining = 0;
-        let completed = 0;
+/** Next week's due cards and calendar, cards that need a decision, and notes touched this week. */
+function lookAhead(rows, weekStart) {
+    const { nextWeek: start } = weekStarts();
+    const [y, m, d] = start.split("-").map(Number);
+    const end = new Date(Date.UTC(y, m - 1, d + 6)).toISOString().slice(0, 10);
+    const inNextWeek = (ymd) => ymd && ymd >= start && ymd <= end;
 
-        rows.forEach((r) => {
-            const createdMs = r.CreatedAt ? new Date(r.CreatedAt).getTime() : NaN;
-            if (!Number.isFinite(createdMs) || createdMs > endMs) return;
-
-            const completedMs = r.CompletedAt ? new Date(r.CompletedAt).getTime() : NaN;
-            if (Number.isFinite(completedMs) && completedMs <= endMs) {
-                completed += 1;
-            } else if (normalizeCardStatus(r.Status) !== "Archive") {
-                remaining += 1;
-            }
-        });
-
-        out.push({
-            date: `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`,
-            remaining,
-            completed,
-            openCards: [],
-            completedOnDay: []
-        });
-        const dayEntry = out[out.length - 1];
-        const dayStart = new Date(end.getFullYear(), end.getMonth(), end.getDate()).getTime();
-        const dayEnd = endMs;
-
-        rows.forEach((r) => {
-            const createdMs = r.CreatedAt ? new Date(r.CreatedAt).getTime() : NaN;
-            if (!Number.isFinite(createdMs) || createdMs > endMs) return;
-
-            const completedMs = r.CompletedAt ? new Date(r.CompletedAt).getTime() : NaN;
-            const title = String(r.Title || "").trim();
-            if (!title) return;
-
-            if (Number.isFinite(completedMs) && completedMs <= endMs) {
-                if (completedMs >= dayStart && completedMs <= dayEnd) {
-                    dayEntry.completedOnDay.push(title);
-                }
-            } else if (normalizeCardStatus(r.Status) !== "Archive") {
-                dayEntry.openCards.push(title);
-            }
-        });
-    }
-
-    res.json(
-        out.map(({ date, remaining, completed, openCards, completedOnDay }) => ({
-            date,
-            remaining,
-            completed,
-            openCards,
-            completedOnDay
+    const open = rows.filter((r) => isActiveKanbanRow(r) && normalizeCardStatus(r.Status) !== "Done");
+    const due = open
+        .filter((r) => inNextWeek(String(r.DueDate || "").slice(0, 10)))
+        .map((r) => ({
+            id: r.ID,
+            title: r.Title,
+            dueDate: String(r.DueDate).slice(0, 10),
+            status: normalizeCardStatus(r.Status)
         }))
-    );
-});
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const events = calendarEventOps
+        .getAll()
+        .filter((e) => {
+            const s = String(e.StartDate || "").slice(0, 10);
+            const f = String(e.EndDate || e.StartDate || "").slice(0, 10);
+            return s && s <= end && f >= start;
+        })
+        .map((e) => ({
+            id: e.ID,
+            title: e.Title || "",
+            person: e.PersonName || "",
+            type: e.EventType || "event",
+            startDate: String(e.StartDate).slice(0, 10),
+            endDate: String(e.EndDate || e.StartDate).slice(0, 10)
+        }));
+
+    const now = Date.now();
+    const cleanup = open
+        .filter((r) => !isSnoozeActiveOnCard(r))
+        .map((r) => {
+            const parked = r.IsParked == 1 || r.IsParked === "1";
+            const status = normalizeCardStatus(r.Status);
+            if (parked) {
+                const t = new Date(r.ParkedAt).getTime();
+                const days = Number.isFinite(t) ? Math.floor((now - t) / DAY_MS) : 0;
+                return { id: r.ID, title: r.Title, status, days, reason: "parked" };
+            }
+            if (status !== "To Do") return null;
+            return { id: r.ID, title: r.Title, status, days: activeDaysInColumnFromRow(r), reason: "untouched" };
+        })
+        .filter((c) => c && c.days >= STALE_DAYS)
+        .sort((a, b) => b.days - a.days)
+        .slice(0, 12);
+
+    const notesThisWeek = deskFileOps
+        .getAll()
+        .filter(
+            (n) =>
+                String(n.Title || "")
+                    .trim()
+                    .toLowerCase() !== "scratchpad"
+        )
+        .filter((n) => n.UpdatedAt && new Date(n.UpdatedAt) >= weekStart)
+        .sort((a, b) => String(b.UpdatedAt).localeCompare(String(a.UpdatedAt)))
+        .slice(0, 10)
+        .map((n) => ({ id: n.ID, title: n.Title, folder: n.Folder || "", updatedAt: n.UpdatedAt }));
+
+    return { nextWeek: { start, end, due, events }, cleanup, notesThisWeek };
+}
 
 // Weekly review
 router.get("/weekly-review", (req, res) => {
@@ -164,7 +140,25 @@ router.get("/weekly-review", (req, res) => {
             if (!r.CompletedAt) return false;
             return new Date(r.CompletedAt) >= weekStart;
         })
-        .map((r) => ({ id: openId(r), title: r.Title, completedAt: r.CompletedAt, priority: r.Priority }));
+        .map((r) => ({
+            id: openId(r),
+            title: r.Title,
+            completedAt: r.CompletedAt,
+            priority: r.Priority,
+            labels: String(r.Labels || "")
+                .split(",")
+                .map((l) => l.trim())
+                .filter(Boolean)
+        }));
+
+    // Last week, for "3 more than last week"
+    const lastWeekStart = new Date(weekStart);
+    lastWeekStart.setDate(lastWeekStart.getDate() - 7);
+    const completedLastWeek = rows.filter((r) => {
+        if (!r.CompletedAt) return false;
+        const t = new Date(r.CompletedAt);
+        return t >= lastWeekStart && t < weekStart;
+    }).length;
 
     const quickWinsThisWeek = wins.map((w) => ({ id: w.ID, text: w.Text, createdAt: w.CreatedAt }));
 
@@ -211,6 +205,8 @@ router.get("/weekly-review", (req, res) => {
     }
 
     res.json({
+        ...lookAhead(rows, weekStart),
+        completedLastWeek,
         weekStart: weekStart.toISOString(),
         weekEnd: now.toISOString(),
         completedThisWeek,

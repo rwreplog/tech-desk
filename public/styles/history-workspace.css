@@ -774,35 +774,6 @@
     overflow: hidden;
 }
 
-.review-week-charts {
-    margin-top: 4px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (max-width: 720px) {
-    .review-week-charts {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* The burndown fills its card, however tall the heatmap beside it is */
-.review-week-charts .burndown-chart-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-.review-week-charts .burndown-chart {
-    align-items: stretch;
-}
-.review-week-charts .burndown-day {
-    height: auto;
-}
-.review-week-charts .burndown-day-bars {
-    flex: 1;
-    height: auto;
-    min-height: 52px;
-}
-
 /* Panels reuse modal body classes that set display; [hidden] must still win. */
 .workspace-review .review-view[hidden] {
     display: none !important;

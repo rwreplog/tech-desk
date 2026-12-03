@@ -2,6 +2,24 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.13.0 — 2026-12-03
+
+### Added
+
+- Review → This week looks ahead: next week's due cards and calendar time off and events, with next week's focus beside them.
+- A Clean up list in Review: To Do cards untouched for two weeks and cards parked that long, each with Move to Doing, Snooze a week and Archive.
+- Notes this week in Review: the notes you wrote or changed, one click to open.
+- The completed count says how it compares with last week.
+
+### Changed
+
+- Review → This week is two columns: Looking back (done, grouped by label; notes; quick wins) and Looking ahead (next week, clean up, in progress, overdue, aging).
+- A note's title row keeps only star and close; copy, compare, print and delete are in its ⋯ menu.
+
+### Removed
+
+- The burndown and activity charts in Review.
+
 ## 3.12.0 — 2026-12-03
 
 ### Added

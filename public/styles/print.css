@@ -37,7 +37,7 @@
     .review-workspace-tabs,
     .review-focus-actions,
     .productivity-section-link,
-    .chart-detail-popover {
+    .review-cleanup-actions {
         display: none !important;
     }
 
@@ -117,13 +117,18 @@
         margin: 0 !important;
         font-size: 18pt;
     }
+    .review-columns {
+        display: block !important;
+    }
+    .review-column-title {
+        margin-top: 6mm !important;
+    }
     .review-sections,
-    .review-week-charts {
+    .review-columns {
         margin-top: 4mm;
     }
     .review-section,
     .productivity-section,
-    .stats-dash-card,
     .review-focus,
     .card,
     img,
@@ -137,10 +142,7 @@
     h4 {
         break-after: avoid;
     }
-    /* Chart bars and tags are backgrounds, which browsers leave out by default */
-    .burndown-chart *,
-    .burndown-legend *,
-    .activity-heatmap-chart *,
+    /* Tags are backgrounds, which browsers leave out by default */
     .priority-badge,
     .card-label {
         print-color-adjust: exact;
