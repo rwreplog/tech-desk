@@ -1195,3 +1195,127 @@ test("review: the header button matches the tab; phones list the archive without
         await page.close();
     }
 });
+
+test("settings: search looks through every tab; moved settings are where they belong", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    await page.click("#profileBtn");
+    await page.click("#settingsTab-general");
+    assert.deepEqual(
+        await page.evaluate(() =>
+            ["wipLimitDoing", "autoArchiveDoneDays", "toggleThemeMoments", "toggleWeeklyCsvExport"].map(
+                (id) => document.getElementById(id).closest("[data-settings-panel]").dataset.settingsPanel
+            )
+        ),
+        ["board", "board", "general", "data"]
+    );
+    const shown = () =>
+        page.$$eval("#profileModal .profile-settings-section", (els) =>
+            els.filter((e) => e.getClientRects().length).map((e) => e.querySelector("summary").textContent.trim())
+        );
+    const general = await shown();
+    await page.type("#settingsSearch", "auto-archive");
+    assert.deepEqual(await shown(), ["Columns"]);
+    const inView = await page.evaluate(() => {
+        const hit = document.querySelector('label[for="autoArchiveDoneDays"]').getBoundingClientRect();
+        const body = document.querySelector(".profile-settings-body").getBoundingClientRect();
+        return hit.top >= body.top && hit.bottom <= body.bottom;
+    });
+    assert.ok(inView, "the matching setting is scrolled into view");
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await shown(), general, "Esc clears the search first");
+    assert.ok(await page.$eval("#profileModal", (m) => m.classList.contains("open")));
+    await page.type("#settingsSearch", "zzzz");
+    assert.deepEqual(await shown(), []);
+    assert.equal(await page.$eval("#settingsSearchNone", (n) => n.hidden), false);
+    await page.click("#settingsTab-general");
+    assert.deepEqual(await shown(), general);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("settings: link shortcuts and feeds save from rows; unfinished rows say why and wipe nothing", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const own = await startServer();
+    t.after(own.stop);
+    const ownHttp = api(own.base);
+    await ownHttp.post("/profile", {
+        ...(await ownHttp.get("/profile")),
+        calendarFeeds: [{ name: "Work", url: "http://127.0.0.1:9/work.ics" }]
+    });
+    const before = await ownHttp.get("/profile");
+    const { page, errors } = await openDesk(browser, own.base);
+    const saved = async (check) => {
+        let p;
+        for (let i = 0; i < 40; i++) {
+            p = await ownHttp.get("/profile");
+            if (check(p)) return p;
+            await sleep(100);
+        }
+        return p;
+    };
+    const fill = async (list, field, text) => {
+        await page.$eval(`#${list} li:last-child [data-field="${field}"]`, (i) => i.select());
+        await page.type(`#${list} li:last-child [data-field="${field}"]`, text);
+    };
+    await page.click("#profileBtn");
+    await page.click("#settingsTab-calendar");
+    await page.click("#addLinkRuleBtn");
+    await fill("linkRulesEditor", "name", "Tracker");
+    await fill("linkRulesEditor", "host", "https://tracker.example/");
+    await fill("linkRulesEditor", "pattern", "/t/(");
+    await page.focus("#addLinkRuleBtn");
+    assert.match(await page.$eval("#linkRulesEditor li:last-child .settings-row-problem", (p) => p.textContent), /pattern/);
+    await fill("linkRulesEditor", "pattern", "/(a | b)/(\\d+)");
+    let p = await saved((x) => x.linkRules.length === 4);
+    assert.deepEqual(p.linkRules.slice(0, 3), before.linkRules, "the other shortcuts are unchanged");
+    assert.deepEqual(p.linkRules[3], {
+        name: "Tracker",
+        host: "tracker.example",
+        pattern: "/(a | b)/(\\d+)",
+        label: "{1}",
+        upper: false
+    });
+    await page.click("#addCalendarFeedBtn");
+    await fill("calendarFeedsEditor", "name", "Half typed");
+    await page.focus("#addCalendarFeedBtn");
+    await sleep(1200);
+    assert.deepEqual((await ownHttp.get("/profile")).calendarFeeds, before.calendarFeeds);
+    for (let i = 0; i < 4; i++) await page.click("#linkRulesEditor .settings-row-remove");
+    p = await saved((x) => !x.linkRules.length);
+    assert.deepEqual(p.linkRules, [], "removing every shortcut leaves none");
+    await page.click("#restoreLinkRulesBtn");
+    p = await saved((x) => x.linkRules.length === 3);
+    assert.deepEqual(p.linkRules, before.linkRules);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("notebook folders: one-line notes; Delete replaces the date on hover and the open note is marked", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/desk-files/create", {
+        title: "A note title long enough to be cut off in the list of notes",
+        body: "x",
+        folder: "Tree"
+    });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    await waitFor(page, () => Boolean(document.querySelector('[data-folder-key="Tree"]')));
+    const row = '.desk-files-folder-block:has([data-folder-key="Tree"]) .desk-files-list-item-wrap';
+    const look = () =>
+        page.$eval(row, (w) => ({
+            height: w.getBoundingClientRect().height,
+            del: getComputedStyle(w.querySelector(".desk-files-list-delete")).opacity,
+            date: getComputedStyle(w.querySelector(".desk-files-list-date")).visibility
+        }));
+    await page.mouse.move(800, 10);
+    const idle = await look();
+    assert.ok(idle.height < 40, `one line (${idle.height}px)`);
+    assert.deepEqual([idle.del, idle.date], ["0", "visible"]);
+    await page.hover(row);
+    const hover = await look();
+    assert.deepEqual([hover.del, hover.date], ["1", "hidden"]);
+    await page.click(`${row} .desk-files-list-item`);
+    assert.ok(await waitFor(page, () => Boolean(document.querySelector('.desk-files-list-item[aria-current="true"]'))));
+    assert.deepEqual(errors, []);
+    await page.close();
+});

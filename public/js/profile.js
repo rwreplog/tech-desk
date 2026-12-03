@@ -7,6 +7,8 @@ import {
     setLinkRules
 } from "./labels.js";
 import { refreshColumnLabels } from "./utils.js";
+import { initSettingsRows, readSettingsRows, renderSettingsRows } from "./settings-rows.js";
+import { endSettingsSearch, initSettingsSearch } from "./settings-search.js";
 
 export let userProfile = {
     name: "",
@@ -46,40 +48,6 @@ export let userProfile = {
 };
 
 const HOLIDAY_BUTTON_LABELS = { US: "US holidays", CA: "Canada holidays", GB: "UK holidays" };
-
-/** "Name | host | regex | label" lines ⇄ rule objects (Settings → Link shortcuts). */
-function linkRulesToText(rules) {
-    return (Array.isArray(rules) ? rules : []).map((r) => [r.name, r.host, r.pattern, r.label].join(" | ")).join("\n");
-}
-
-function linkRulesFromText(text) {
-    const lines = String(text || "")
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean);
-    if (!lines.length) return ""; // server restores the default rules
-    return lines.map((line) => {
-        const [name = "", host = "", pattern = "", label = ""] = line.split(/\s+\|\s+/);
-        const prev = (userProfile.linkRules || []).find((r) => r.name === name.trim() && r.host === host.trim());
-        return { name, host, pattern, label: label || "{1}", upper: Boolean(prev?.upper) };
-    });
-}
-
-/** "Name | URL" lines ⇄ [{ name, url }] (Settings → Calendar feeds). */
-function calendarFeedsToText(feeds) {
-    return (Array.isArray(feeds) ? feeds : []).map((f) => `${f.name} | ${f.url}`).join("\n");
-}
-
-function calendarFeedsFromText(text) {
-    return String(text || "")
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => {
-            const bar = line.lastIndexOf(" | ");
-            return bar === -1 ? { name: "", url: line } : { name: line.slice(0, bar).trim(), url: line.slice(bar + 3).trim() };
-        });
-}
 
 /** Music off hides every way into the player and stops playback. Cached locally so the first paint is right. */
 function applyMusicSetting() {
@@ -575,8 +543,7 @@ function updateProfileForm() {
     }
     const regionEl = document.getElementById("profileHolidayRegion");
     if (regionEl) regionEl.value = userProfile.holidayRegion || "US";
-    const rulesEl = document.getElementById("profileLinkRules");
-    if (rulesEl) rulesEl.value = linkRulesToText(userProfile.linkRules);
+    renderSettingsRows("linkRules", userProfile.linkRules);
     if (toggleStandup) toggleStandup.checked = userProfile.enableStandup;
     if (toggleQuickWin) toggleQuickWin.checked = userProfile.enableQuickWin;
     if (toggleFocus) toggleFocus.checked = userProfile.enableFocus;
@@ -614,8 +581,7 @@ function updateProfileForm() {
     if (toggleMusic) toggleMusic.checked = userProfile.enableMusic !== false;
     const toggleDueReminders = document.getElementById("toggleDueReminders");
     if (toggleDueReminders) toggleDueReminders.checked = userProfile.enableDueReminders === true;
-    const feedsEl = document.getElementById("profileCalendarFeeds");
-    if (feedsEl) feedsEl.value = calendarFeedsToText(userProfile.calendarFeeds);
+    renderSettingsRows("calendarFeeds", userProfile.calendarFeeds);
     const toggleThemeMoments = document.getElementById("toggleThemeMoments");
     if (toggleThemeMoments) {
         void import("./theme-moments.js").then((m) => {
@@ -746,7 +712,7 @@ function collectProfileFromForm() {
         enableBreakReminder: document.getElementById("toggleBreakReminder")?.checked ?? false,
         enableMusic: document.getElementById("toggleMusic")?.checked ?? true,
         enableDueReminders: document.getElementById("toggleDueReminders")?.checked ?? false,
-        calendarFeeds: calendarFeedsFromText(document.getElementById("profileCalendarFeeds")?.value),
+        calendarFeeds: readSettingsRows("calendarFeeds"),
         theme: currentTheme,
         autoArchiveDoneDays,
         labelPalette: collectLabelPaletteFromEditor(),
@@ -767,7 +733,7 @@ function collectProfileFromForm() {
         columns: collectColumnsFromEditor(),
         timeZone: document.getElementById("profileTimeZone")?.value.trim() || "",
         holidayRegion: document.getElementById("profileHolidayRegion")?.value || "US",
-        linkRules: linkRulesFromText(document.getElementById("profileLinkRules")?.value)
+        linkRules: readSettingsRows("linkRules")
     };
     return newProfile;
 }
@@ -846,6 +812,7 @@ async function saveProfileFromForm() {
 const LS_SETTINGS_TAB = "kanban-settings-tab";
 
 function showSettingsTab(key) {
+    endSettingsSearch();
     const panels = [...document.querySelectorAll("[data-settings-panel]")];
     if (!panels.some((p) => p.dataset.settingsPanel === key)) key = panels[0]?.dataset.settingsPanel;
     panels.forEach((p) => (p.hidden = p.dataset.settingsPanel !== key));
@@ -857,7 +824,7 @@ function showSettingsTab(key) {
     });
     const sel = document.getElementById("settingsTabSelect");
     if (sel) sel.value = key;
-    document.querySelector(".settings-panels")?.scrollTo?.(0, 0);
+    document.querySelector(".profile-settings-body")?.scrollTo(0, 0);
     try {
         localStorage.setItem(LS_SETTINGS_TAB, key);
     } catch {
@@ -965,6 +932,8 @@ export function initProfile() {
         profileModal?.classList.remove("open");
     });
     wireColumnsEditor();
+    initSettingsRows(() => scheduleProfileSave(250));
+    initSettingsSearch(() => showSettingsTab(localStorage.getItem(LS_SETTINGS_TAB) || "general"));
 
     // However Settings closes (Done, ✕, backdrop, Esc): save anything pending, and rebuild the board
     // if columns were added, removed or reordered.

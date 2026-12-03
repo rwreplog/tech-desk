@@ -181,7 +181,7 @@ export function parseDateLocal(dateStr) {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
-/** Display name for a status key ("To Do" | "Doing" | "Done"); configurable in Settings → Board & region. */
+/** Display name for a status key ("To Do" | "Doing" | "Done"); configurable in Settings → Board → Columns. */
 export function columnLabel(status) {
     const labels = (typeof window !== "undefined" && window.__columnLabels) || {};
     return labels[status] || status;
