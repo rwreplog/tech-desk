@@ -212,7 +212,7 @@
 }
 
 .link-library-table-wrap--reorder .link-library-drag-handle:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
 }
 
@@ -286,7 +286,7 @@
 }
 
 .link-library-pin-btn[aria-pressed="true"] {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .link-library-title-link {
@@ -331,7 +331,7 @@
 }
 
 .link-library-title-link:hover .link-library-title-text {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     text-decoration: underline;
 }
 
@@ -389,7 +389,7 @@
 }
 
 .link-library-open-btn:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .link-library-del-btn:hover:not(:disabled) {

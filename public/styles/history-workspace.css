@@ -64,7 +64,7 @@
 .history-tab.active {
     background: var(--accent-primary-subtle);
     border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .history-tab-count {
@@ -78,7 +78,7 @@
 
 .history-tab.active .history-tab-count {
     background: color-mix(in srgb, var(--accent-primary) 22%, transparent);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .history-toolbar {
@@ -152,7 +152,7 @@
 .history-source-filter.active {
     background: var(--accent-primary-subtle);
     border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .history-panel {
@@ -341,7 +341,7 @@
 
 .history-pagination-btn:hover:not(:disabled) {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .history-pagination-btn:disabled {
@@ -403,7 +403,7 @@
 }
 
 .history-title-cell--truncated:hover .history-title-text {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .history-title-cell:focus-visible {
@@ -476,7 +476,7 @@
 }
 
 .history-desc-cell-btn--truncated:hover [data-expand-text] {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .history-desc-cell-btn:focus-visible {
@@ -537,7 +537,7 @@
 
 .history-preview-btn.is-active {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: var(--accent-primary-subtle);
 }
 
@@ -613,7 +613,7 @@
 .history-activity-filter.active {
     background: var(--accent-primary-subtle);
     border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .history-source-cell {

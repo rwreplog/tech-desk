@@ -307,7 +307,7 @@
 
 .snoozed-banner-toggle:hover {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .column-snoozed-badge {
@@ -488,13 +488,13 @@
 #todayViewBtn.side-nav-tool--on {
     border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
     background: var(--accent-primary-subtle);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .board-mode-btn.active {
     border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
     background: var(--accent-primary-subtle);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .planning-panel-actions {
@@ -527,7 +527,7 @@
 .planning-panel-btn:hover {
     border-color: var(--accent-primary);
     background: var(--accent-primary-subtle);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 body:not([data-primary-view="board"]) .board-lens {
@@ -847,7 +847,7 @@ body:not([data-primary-view="board"]) .board-lens {
 
 .productivity-section-link:hover {
     border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: var(--accent-primary-subtle);
 }
 
@@ -1659,7 +1659,7 @@ body.day-plan-dragging * {
 }
 
 .day-plan-schedule:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: var(--accent-primary-subtle);
 }
 

@@ -146,7 +146,7 @@
     background: var(--accent-primary-hover);
 }
 .calendar-add-btn.active {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: var(--accent-primary-subtle);
 }
 .calendar-add-btn:focus-visible {
@@ -458,7 +458,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     font-weight: 700;
 }
 
@@ -984,7 +984,7 @@
 }
 
 .calendar-range-nav:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
 }
 
@@ -1553,7 +1553,7 @@
 }
 
 .calendar-list-body--clickable:hover strong {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .calendar-list-edit {
@@ -1572,7 +1572,7 @@
 }
 
 .calendar-list-edit:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
     border-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
 }

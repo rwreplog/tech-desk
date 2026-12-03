@@ -2,6 +2,19 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.8.0 — 2026-12-03
+
+### Changed
+
+- Evergreen and Ember have their own side menu colors, deep green and deep brown, instead of Midnight's navy.
+- Ember: To Do and "Due tomorrow" are soft blue, so orange is kept for buttons and what's due today.
+- Evergreen: To Do is sky blue, so it no longer looks like Done.
+- Dawn: darker amber and orange that are easier to see on white.
+- Slate: cards are lighter than their columns, and warnings are amber instead of orange.
+- Midnight: the current page in the side menu has the same soft tint as the other themes, and buttons glow less.
+- Links and other accent-colored text are easier to read in Midnight, Slate and Dawn.
+- The burndown uses the board's To Do and Done colors.
+
 ## 3.7.0 — 2026-12-03
 
 ### Added

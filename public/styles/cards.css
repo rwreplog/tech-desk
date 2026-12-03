@@ -251,7 +251,7 @@
     padding: 8px 12px;
     font-size: var(--fs-2xs);
     font-weight: 600;
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     text-align: center;
     line-height: 1.3;
     pointer-events: none;
@@ -386,7 +386,7 @@
 }
 
 .card-signal--pinned {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: var(--accent-primary-subtle);
     border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, transparent);
 }
@@ -635,7 +635,7 @@
 .focus-timer-btn:hover,
 .focus-timer-btn:focus-visible {
     background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-surface-hover));
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 .focus-timer-btn:active {
     transform: scale(0.95);
@@ -943,13 +943,9 @@
 }
 .card-link-pill:hover {
     border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     background: var(--accent-primary-subtle);
 }
-[data-theme="slate"] .card {
-    background: var(--bg-surface);
-}
-
 [data-theme="slate"] .card:hover {
     background: var(--bg-surface-hover);
 }
@@ -1098,7 +1094,7 @@
 }
 
 .subtask-add-trigger:hover {
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
 }
 
 .subtask-add-trigger:focus-visible {
@@ -1168,7 +1164,7 @@
     border: 1px solid color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
     border-radius: var(--radius-sm);
     background: var(--accent-primary-subtle);
-    color: var(--accent-primary);
+    color: var(--accent-primary-text);
     cursor: pointer;
 }
 
