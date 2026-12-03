@@ -88,7 +88,12 @@ function drawProp(form, el) {
         return;
     }
     const list = el.querySelector(".card-prop-options") || el.querySelector(".card-prop-pop");
-    list.innerHTML = optionsFor(prop, value)
+    list.innerHTML = optionsHtml(prop, value);
+}
+
+/** The picker's buttons (also used by the Snooze dialog). */
+export function optionsHtml(prop, value) {
+    return optionsFor(prop, value)
         .map(
             ([v, label, hint]) =>
                 `<button type="button" class="card-prop-option" data-option="${escapeAttr(v)}" aria-pressed="${v === value}"><span>${escapeHtml(label)}</span>${hint ? `<span class="card-prop-option-hint">${escapeHtml(hint)}</span>` : ""}</button>`

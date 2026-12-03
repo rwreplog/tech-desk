@@ -667,10 +667,46 @@
     box-shadow: 0 0 0 2px var(--accent-primary-subtle);
 }
 
+/* Phones: each archived card is a block instead of a row in a table that runs off the side */
 @media (max-width: 720px) {
-    /* Fixed-layout tables squeeze columns to ~19px on phones; keep a readable width and scroll the wrap sideways. */
-    .history-table-wrap .card-table {
-        min-width: 680px;
+    .history-table-wrap #historyArchiveTable,
+    #historyArchiveTable tbody,
+    #historyArchiveTable .history-archive-preview-row:not([hidden]),
+    #historyArchiveTable .history-archive-preview-row > td,
+    #historyArchiveTable tr:has(.history-table-empty),
+    #historyArchiveTable .history-table-empty {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    #historyArchiveTable :is(thead, colgroup) {
+        display: none;
+    }
+    #historyArchiveTable .history-archive-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 12px;
+        border-bottom: 1px solid var(--border-default);
+    }
+    .history-table-wrap #historyArchiveTable tbody tr.history-archive-row > td {
+        width: auto;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0;
+        border: none;
+    }
+    .history-table-wrap #historyArchiveTable tbody tr.history-archive-row > td.table-title {
+        flex: 1 1 100%;
+        white-space: normal;
+    }
+    .history-table-wrap #historyArchiveTable tbody tr.history-archive-row > td.table-actions {
+        margin-left: auto;
+    }
+    /* Created date; the description is under "Show details" */
+    #historyArchiveTable .history-archive-row > td:is(:nth-child(6), .history-desc-cell, .table-labels-cell:not(:has(*))) {
+        display: none;
     }
 }
 
@@ -693,7 +729,16 @@
 
 .review-workspace-tabs {
     flex: 0 1 500px;
-    margin: 0 0 0 auto;
+    margin: 0;
+}
+
+/* The tab's main action sits beside the tabs, which stay put */
+.review-head-actions {
+    display: flex;
+    margin-left: auto;
+}
+.review-head-actions [hidden] {
+    display: none;
 }
 
 .review-workspace-tabs .review-tab {
@@ -728,11 +773,6 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-}
-
-.workspace-review .modal-buttons {
-    justify-content: flex-end;
-    border-radius: var(--radius-md);
 }
 
 .review-week-charts {
@@ -783,6 +823,9 @@
     .review-workspace-tabs {
         flex: 1 1 100%;
     }
+    .review-head-actions {
+        order: 1;
+    }
 
     .workspace-review .review-view:not([hidden]):not(#reviewViewHistory) {
         max-width: 100%;
@@ -799,14 +842,6 @@
 
 .workspace-review .review-view:not(#reviewViewHistory) > * {
     flex-shrink: 0;
-}
-
-/* Footer actions sit on the page, not in a dialog footer bar */
-.workspace-review .modal-buttons {
-    background: transparent;
-    border: none;
-    padding: 0;
-    margin: 0;
 }
 
 /* Phones: leave room for the floating New button under the last row */

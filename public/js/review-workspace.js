@@ -62,6 +62,9 @@ async function showTab(tab, { historyTab } = {}) {
         btn.classList.toggle("is-active", on);
         btn.setAttribute("aria-selected", on ? "true" : "false");
     });
+    document.querySelectorAll("[data-review-action]").forEach((btn) => {
+        btn.hidden = btn.dataset.reviewAction !== activeTab;
+    });
     for (const [tab, id] of Object.entries(PANEL_IDS)) {
         const el = document.getElementById(id);
         if (el) el.hidden = tab !== activeTab;

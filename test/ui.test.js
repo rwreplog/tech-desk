@@ -1078,3 +1078,120 @@ test("new card: column, checklist paste, and a clean form next time", async (t) 
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("snooze: choosing a day snoozes the card at once; Don't snooze clears it", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { card } = await http.post("/create", { title: "Sleepy card", status: "To Do" });
+    const stored = async () =>
+        (await http.get("/board-sync?full=1")).cards.find((c) => String(c.id) === String(card.ID)).row.SnoozeUntil;
+    const { page, errors } = await openDesk(browser, base);
+    const choose = async (text) => {
+        await page.evaluate(async (title) => {
+            const { openSnoozeModal } = await import("/js/snooze.js");
+            openSnoozeModal(document.querySelector(`.card[data-title="${title}"]`));
+        }, "Sleepy card");
+        await page.evaluate((x) => {
+            [...document.querySelectorAll("#snoozeOptions [data-option]")].find((b) => b.textContent.startsWith(x)).click();
+        }, text);
+        assert.ok(await waitFor(page, () => !document.getElementById("snoozeModal").classList.contains("open")));
+    };
+    await choose("Tomorrow");
+    assert.match(await stored(), /^\d{4}-\d{2}-\d{2}$/);
+    const covered = await page.evaluate(() => {
+        const bottom = document.getElementById("snoozedBanner").getBoundingClientRect().bottom;
+        return !bottom || bottom > document.getElementById("boardToolbar").getBoundingClientRect().top;
+    });
+    assert.equal(covered, false, "the snoozed notice sits above the board's header");
+    await page.click('[data-dismiss-banner="snoozed"]');
+    assert.equal(await page.$eval("#snoozedBanner", (b) => b.getClientRects().length), 0);
+    await choose("Don't snooze");
+    assert.equal(await stored(), "");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("add link: the title comes from the address until you type your own", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "link-library" });
+    await page.click("#linkLibraryAddBtn");
+    const title = () => page.$eval("#linkLibraryEditTitle", (i) => i.value);
+    await page.type("#linkLibraryEditUrl", "docs.example.com/guides/release-plan");
+    assert.equal(await title(), "Release plan");
+    await page.$eval("#linkLibraryEditTitle", (i) => i.select());
+    await page.type("#linkLibraryEditTitle", "My plan");
+    await page.type("#linkLibraryEditUrl", "-two");
+    assert.equal(await title(), "My plan");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("help tabs show one panel and follow the arrow keys", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base);
+    const shown = () => page.$$eval('[id^="helpPanel-"]', (els) => els.filter((e) => e.getClientRects().length).map((e) => e.id));
+    await page.keyboard.press("?");
+    assert.deepEqual(await shown(), ["helpPanel-keys"]);
+    await page.click("#helpTab-howto");
+    assert.deepEqual(await shown(), ["helpPanel-howto"]);
+    await page.keyboard.press("ArrowRight");
+    assert.deepEqual(await shown(), ["helpPanel-cards"]);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("add event: Team member shows only for PTO", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "calendar" });
+    await page.click("#calendarAddEventBtn");
+    const visible = () => page.$eval("#calendarPersonField", (f) => f.getClientRects().length > 0);
+    assert.equal(await visible(), false);
+    await page.click("#calendarEventTypeTrigger");
+    await page.click('#calendarEventTypeMenu [data-value="pto"]');
+    assert.equal(await visible(), true);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("focus timer: ticking the pinned card's checklist saves it", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { card } = await http.post("/create", {
+        title: "Deep work",
+        status: "Doing",
+        subtasksAsStored: "0:First step|0:Second step"
+    });
+    const { page, errors } = await openDesk(browser, base);
+    await page.evaluate(async () => (await import("/js/focus-timer-workspace.js")).openFocusTimerForCard("Deep work"));
+    await waitFor(page, () => document.querySelectorAll("#focusTimerChecklist input").length === 2);
+    await page.click("#focusTimerChecklist li:nth-child(2) input");
+    let subtasks = "";
+    for (let i = 0; i < 20 && !subtasks.includes("1:"); i++) {
+        await sleep(100);
+        subtasks = (await http.get("/board-sync?full=1")).cards.find((c) => String(c.id) === String(card.ID)).row.Subtasks;
+    }
+    assert.equal(subtasks, "0:First step|1:Second step");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("review: the header button matches the tab; phones list the archive without overflow", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/create", { title: "Old card with a fairly long title to wrap", status: "To Do", labels: "Backend" });
+    await http.post("/move", { title: "Old card with a fairly long title to wrap", newStatus: "Archive" });
+    const buttons = (page) =>
+        page.$$eval("[data-review-action]", (els) => els.filter((e) => e.getClientRects().length).map((e) => e.id));
+    for (const [hash, expected] of [
+        ["review/today", ["standupCopy"]],
+        ["review/week", ["reviewExport"]],
+        ["history/archive", []]
+    ]) {
+        const { page, errors } = await openDesk(browser, base, { hash, width: 390, height: 844 });
+        assert.deepEqual(await buttons(page), expected, hash);
+        if (hash === "history/archive") {
+            assert.ok(await waitFor(page, () => document.querySelectorAll(".history-archive-row").length));
+            const fits = await page.$eval(".history-table-wrap", (w) => w.scrollWidth <= w.clientWidth);
+            assert.ok(fits, "no sideways scrolling");
+        }
+        assert.deepEqual(errors, []);
+        await page.close();
+    }
+});

@@ -2,6 +2,10 @@
     <div class="review-workspace-main">
         <header class="page-head review-page-head">
         <h2>Review</h2>
+        <div class="review-head-actions">
+            <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="standupCopy" data-review-action="today" hidden><i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard</button>
+            <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="reviewExport" data-review-action="week" hidden><i data-lucide="file-text" class="icon-sm"></i> Export summary</button>
+        </div>
         <div class="review-modal-tabs review-workspace-tabs" role="tablist" aria-label="Review views">
             <button type="button" class="review-tab is-active" role="tab" aria-selected="true" data-review-view="today" aria-controls="reviewViewToday"><i data-lucide="sun" class="icon-sm"></i> Today</button>
             <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="week" aria-controls="reviewViewWeek"><i data-lucide="bar-chart-3" class="icon-sm"></i> This week</button>
@@ -60,9 +64,6 @@
                 <ul class="productivity-item-list" id="standupBlockers"></ul>
             </section>
         
-            <div class="modal-buttons standup-modal__footer">
-                <button type="button" class="save-btn" id="standupCopy"><i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard</button>
-            </div>
             </div>
         </section>
 
@@ -171,9 +172,6 @@
                         </div>
                     </div>
                 </section>
-            </div>
-            <div class="modal-buttons review-modal__footer">
-                <button type="button" class="save-btn" id="reviewExport"><i data-lucide="file-text" class="icon-sm"></i> Export summary</button>
             </div>
         </section>
 

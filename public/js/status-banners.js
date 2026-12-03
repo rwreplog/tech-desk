@@ -23,13 +23,6 @@ function bannerElement(id) {
     return null;
 }
 
-export function syncStatusBannerDockLayout() {
-    const nav = document.querySelector(".navbar");
-    const dock = document.getElementById("statusBannerDock");
-    if (!nav || !dock) return;
-    dock.style.top = `${nav.getBoundingClientRect().height}px`;
-}
-
 const bannerFingerprints = new Map();
 
 /** @param {string} id @param {string} fingerprint */
@@ -43,9 +36,6 @@ export function getStatusBannerFingerprint(id) {
 }
 
 export function initStatusBanners() {
-    syncStatusBannerDockLayout();
-    window.addEventListener("resize", syncStatusBannerDockLayout, { passive: true });
-
     document.getElementById("statusBannerDock")?.addEventListener("click", (e) => {
         const btn = e.target instanceof Element ? e.target.closest("[data-dismiss-banner]") : null;
         if (!btn) return;
@@ -54,7 +44,6 @@ export function initStatusBanners() {
         const id = btn.getAttribute("data-dismiss-banner");
         if (!id) return;
         dismissStatusBanner(id, getStatusBannerFingerprint(id));
-        syncStatusBannerDockLayout();
     });
 }
 

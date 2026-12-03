@@ -1,7 +1,8 @@
+import { optionsHtml } from "./card-form.js";
 import { showToast, showSaving, showSaved, dismissSaveIndicator } from "./ui.js";
 import { logActivity } from "./activity-log.js";
 import { syncCardStatusBadges } from "./labels.js";
-import { shouldShowStatusBanner, registerStatusBannerFingerprint, syncStatusBannerDockLayout } from "./status-banners.js";
+import { shouldShowStatusBanner, registerStatusBannerFingerprint } from "./status-banners.js";
 
 const LS_SHOW_SNOOZED = "kanban-show-snoozed";
 
@@ -73,7 +74,6 @@ export function refreshSnoozedBanner() {
     if (n === 0) {
         banner.classList.add("snoozed-banner--collapsed");
         banner.hidden = false;
-        syncStatusBannerDockLayout();
         return;
     }
 
@@ -81,7 +81,6 @@ export function refreshSnoozedBanner() {
     const fingerprint = String(n);
     registerStatusBannerFingerprint("snoozed", fingerprint);
     banner.hidden = !shouldShowStatusBanner("snoozed", fingerprint);
-    syncStatusBannerDockLayout();
 }
 
 export async function afterSnoozeDomChange() {
@@ -157,6 +156,7 @@ export function openSnoozeModal(card) {
     const pick = document.getElementById("snoozeDatePick");
     if (titleEl) titleEl.textContent = card.dataset.title;
     if (hidden) hidden.value = card.dataset.title;
+    document.getElementById("snoozeOptions").innerHTML = optionsHtml("snoozeUntil", card.dataset.snoozeUntil || "");
     if (pick) {
         pick.value = card.dataset.snoozeUntil || "";
         if (!pick.value) pick.value = addLocalDays(1);
@@ -186,18 +186,9 @@ export function initSnooze() {
         if (e.target.id === "snoozeModal") closeSnoozeModal();
     });
 
-    document.querySelectorAll(".snooze-chip[data-snooze-days]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const days = parseInt(btn.getAttribute("data-snooze-days"), 10);
-            const pick = document.getElementById("snoozeDatePick");
-            if (pick && Number.isFinite(days)) pick.value = addLocalDays(days);
-        });
-    });
-
-    document.getElementById("snoozeClearBtn")?.addEventListener("click", async () => {
-        const title = document.getElementById("snoozeTargetTitle")?.value;
-        if (!title) return;
-        await applySnooze(title, "");
+    document.getElementById("snoozeOptions")?.addEventListener("click", (e) => {
+        const option = e.target.closest("[data-option]");
+        if (option) void applySnooze(document.getElementById("snoozeTargetTitle").value, option.dataset.option);
     });
 
     document.getElementById("snoozeApplyBtn")?.addEventListener("click", async () => {

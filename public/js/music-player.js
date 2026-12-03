@@ -1,5 +1,5 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
-import { showToast } from "./ui.js";
+import { showToast, workspaceEmptyStateHtml } from "./ui.js";
 import { initMusicTags, openMusicTagsModal, closeMusicTagsModal } from "./music-tags.js";
 import { formatMusicTime, splitTrackDisplayTitle, parseTagsFromTrack, fetchYoutubeTitleInBrowser } from "./music-text.js";
 import { closeDeskFiles, setPrimaryView } from "./desk-files.js";
@@ -1161,8 +1161,19 @@ function renderList() {
     const musicWs = document.getElementById("musicPlayerWorkspace");
     if (tracks.length === 0) {
         musicWs?.setAttribute("data-music-reorder-on", "0");
-        listEl.innerHTML =
-            '<tr><td colspan="5" class="music-player-track-empty" role="status">Paste a YouTube link above and tap <strong>Add</strong>.</td></tr>';
+        listEl.innerHTML = `<tr><td colspan="5" class="music-player-track-empty"><div class="page-empty">${workspaceEmptyStateHtml(
+            {
+                icon: "headphones",
+                messageHtml: "No music yet",
+                hintHtml: "Paste a YouTube link above to start your library.",
+                ctaHtml:
+                    '<button type="button" class="workspace-empty-cta" data-music-empty-add><i data-lucide="plus" class="icon-sm"></i> Add a link</button>'
+            }
+        )}</div></td></tr>`;
+        listEl
+            .querySelector("[data-music-empty-add]")
+            .addEventListener("click", () => document.getElementById("musicUrlInput").focus());
+        if (typeof lucide !== "undefined") lucide.createIcons({ node: listEl });
         rebuildTagStrip();
         syncLibraryBulkBar();
         syncLibraryEditUi();

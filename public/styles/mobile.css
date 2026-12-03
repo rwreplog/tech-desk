@@ -383,7 +383,7 @@
             transform: translateY(0);
         }
     }
-    .modal h3 {
+    .modal > h3 {
         font-size: var(--fs-lg);
         padding-bottom: 10px;
         border-bottom: 1px solid var(--border-default);

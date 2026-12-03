@@ -56,18 +56,13 @@
             <button type="button" class="modal-close" id="snoozeCloseX" title="Close"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
         <div class="modal-body">
-            <p class="modal-hint">Hide <strong id="snoozeCardTitle"></strong> from the board until the start of this date (local time).</p>
+            <p class="modal-hint">Hide <strong id="snoozeCardTitle"></strong> from the board until the day you choose.</p>
             <input type="hidden" id="snoozeTargetTitle" value="" />
-            <div class="snooze-quick-row">
-                <button type="button" class="cancel-btn snooze-chip" data-snooze-days="1">Tomorrow</button>
-                <button type="button" class="cancel-btn snooze-chip" data-snooze-days="3">3 days</button>
-                <button type="button" class="cancel-btn snooze-chip" data-snooze-days="7">1 week</button>
-            </div>
-            <label for="snoozeDatePick">Or pick a date</label>
-            <input type="date" id="snoozeDatePick" />
-            <div class="modal-buttons snooze-modal-actions">
-                <button type="button" class="cancel-btn" id="snoozeClearBtn">Clear snooze</button>
-                <button type="button" class="save-btn" id="snoozeApplyBtn">Apply</button>
+            <div class="snooze-options" id="snoozeOptions" role="group" aria-label="Snooze until"></div>
+            <label class="snooze-date-label" for="snoozeDatePick">Or pick a date</label>
+            <div class="snooze-date-row">
+                <input type="date" id="snoozeDatePick" />
+                <button type="button" class="save-btn" id="snoozeApplyBtn">Snooze</button>
             </div>
         </div>
     </div>

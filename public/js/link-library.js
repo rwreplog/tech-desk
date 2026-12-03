@@ -1,6 +1,6 @@
 import { setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
-import { linkFaviconAndHost } from "./card-links.js";
+import { linkFaviconAndHost, matchLinkRule } from "./card-links.js";
 import { showToast, workspaceEmptyStateHtml, tableLoadingSkeletonHtml } from "./ui.js";
 
 const LS_ACTIVE_LIST = "kanban-link-library-active-list-id";
@@ -333,6 +333,42 @@ function renderLinkLibrary() {
     tbody.classList.remove("link-library-tbody--dragging");
 }
 
+/** A readable title from the address alone (no page is fetched): "docs.example.com/release-plan" → "Release plan". */
+function titleFromUrl(raw) {
+    let url;
+    try {
+        url = new URL(normalizeClientUrl(raw));
+    } catch {
+        return "";
+    }
+    if (!url.hostname.includes(".")) return "";
+    const rule = matchLinkRule(url.href);
+    if (rule) return `${rule.name}: ${rule.label}`;
+    let last = url.pathname.split("/").filter(Boolean).pop() || "";
+    try {
+        last = decodeURIComponent(last);
+    } catch {
+        /* keep it as typed */
+    }
+    const words = last
+        .replace(/\.[a-z0-9]{2,5}$/i, "")
+        .replace(/[-_+]+/g, " ")
+        .trim();
+    // Ids and hashes don't read as titles
+    if (!/[a-z]{3}/i.test(words) || /\d{4,}/.test(words) || /\S{25,}/.test(words)) return url.hostname.replace(/^www\./, "");
+    return words[0].toUpperCase() + words.slice(1);
+}
+
+/** What we last put in the Title field; typing your own title stops the suggestions. */
+let suggestedTitle = "";
+
+function suggestTitle() {
+    const titleEl = document.getElementById("linkLibraryEditTitle");
+    if (titleEl.value.trim() && titleEl.value !== suggestedTitle) return;
+    suggestedTitle = titleFromUrl(document.getElementById("linkLibraryEditUrl").value).slice(0, 200);
+    titleEl.value = suggestedTitle;
+}
+
 function openEditModal(row) {
     const overlay = document.getElementById("linkLibraryEditModal");
     const titleHeading = document.getElementById("linkLibraryEditModalTitle");
@@ -375,7 +411,8 @@ function openEditModal(row) {
     }
     overlay.classList.add("open");
     overlay.setAttribute("aria-hidden", "false");
-    titleEl.focus();
+    suggestedTitle = "";
+    (row ? titleEl : urlEl).focus();
     if (typeof lucide !== "undefined") lucide.createIcons({ node: overlay });
 }
 
@@ -633,6 +670,7 @@ export function initLinkLibrary() {
     document.getElementById("linkLibraryListModalCancel")?.addEventListener("click", () => closeListModal());
     document.getElementById("linkLibraryListModalCloseX")?.addEventListener("click", () => closeListModal());
 
+    document.getElementById("linkLibraryEditUrl")?.addEventListener("input", suggestTitle);
     document.getElementById("linkLibraryEditForm")?.addEventListener("submit", (e) => void saveLinkFromForm(e));
     document.getElementById("linkLibraryEditCancel")?.addEventListener("click", () => closeEditModal());
     document.getElementById("linkLibraryEditCloseX")?.addEventListener("click", () => closeEditModal());

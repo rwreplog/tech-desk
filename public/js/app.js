@@ -186,6 +186,29 @@ function toggleHelpModal() {
     }
 }
 
+const helpTabs = [...document.querySelectorAll(".help-tabs [role=tab]")];
+function showHelpTab(tab) {
+    helpTabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+}
+helpTabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => showHelpTab(tab));
+    tab.addEventListener("keydown", (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        e.stopPropagation(); // the arrows also move between cards
+        const next = helpTabs[(i + step + helpTabs.length) % helpTabs.length];
+        showHelpTab(next);
+        next.focus();
+    });
+});
+
 const kbdHintBtn = document.getElementById("kbdHintBtn");
 const kbdModalOverlay = document.getElementById("kbdModalOverlay");
 if (kbdHintBtn && kbdModalOverlay) {

@@ -270,7 +270,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
-    width: min(580px, 92vw);
+    width: min(760px, 92vw);
     max-width: 92vw;
     max-height: 85vh;
     overflow-y: auto;
@@ -300,11 +300,13 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 .kbd-modal-body {
     padding: 16px 20px 20px;
 }
-.help-modal-lead {
+.help-tabs {
     margin: 0 0 14px;
-    font-size: var(--fs-sm);
-    line-height: 1.45;
-    color: var(--text-secondary);
+}
+@media (max-width: 720px) {
+    .help-tabs .lucide {
+        display: none;
+    }
 }
 .kbd-section {
     margin-bottom: 12px;
@@ -684,4 +686,37 @@ html[data-theme-moment="dawn"] body {
 
 .help-howto strong {
     color: var(--text-primary);
+}
+
+/* Help: shortcuts and how-tos use the dialog's width */
+@media (min-width: 720px) {
+    #helpPanel-keys:not([hidden]) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 32px;
+    }
+    #helpPanel-keys .kbd-section-title {
+        grid-column: 1 / -1;
+    }
+}
+
+/* A page with nothing in it yet: the message sits in the middle */
+.page-empty {
+    display: grid;
+    grid-column: 1 / -1;
+    place-items: center;
+    min-height: min(52vh, 480px);
+}
+.page-empty .workspace-empty-state-text {
+    color: var(--text-primary);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+}
+.page-empty .workspace-empty-state-hint {
+    font-size: var(--fs-base);
+}
+.page-empty .workspace-empty-cta {
+    margin-top: 10px;
+    padding: 9px 18px;
+    font-size: var(--fs-base);
 }
