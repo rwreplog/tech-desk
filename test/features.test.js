@@ -137,3 +137,12 @@ test("a card planned on an earlier day is no longer 'today'", () => {
     assert.equal(cardToFrontend({ ID: 1, Title: "x", Status: "To Do", TodayDate: "2000-01-01" }).Today, "");
     assert.equal(cardToFrontend({ ID: 1, Title: "x", Status: "To Do" }).Today, "");
 });
+
+test("card history keeps the order things happened when the clock steps back or events share a millisecond", () => {
+    const { cardOps } = require("../server/db");
+    const { cardHistory } = require("../server/lib/card-history");
+    const id = cardOps.create({ title: "Clock card", status: "To Do", created_at: "2026-12-01T10:00:00.000Z" }).lastInsertRowid;
+    const at = ["10:00:00.000", "10:00:01.000", "10:00:01.000", "09:59:58.000"].map((t) => `2026-12-01T${t}Z`);
+    ["created", "renamed", "priority", "completed"].forEach((type, i) => cardOps.appendHistory(id, { at: at[i], type, detail: "" }));
+    assert.deepEqual(cardHistory(id).map((e) => e.type), ["completed", "priority", "renamed", "created"]);
+});

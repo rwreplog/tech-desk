@@ -1,5 +1,4 @@
 const express = require("express");
-const bodyParser = require("body-parser");
 const { PUBLIC_DIR, VIEWS_DIR } = require("./server/paths");
 const { initializeDatabase } = require("./server/db");
 const { getAutoArchiveDoneDays, runAutoArchiveStaleDone } = require("./server/lib/auto-archive");
@@ -17,7 +16,7 @@ app.set("view engine", "ejs");
 app.set("views", VIEWS_DIR);
 
 // 20mb: Trello board exports (POST /import) can be large; everything else is small.
-app.use(bodyParser.json({ limit: "20mb" }));
+app.use(express.json({ limit: "20mb" }));
 app.use(express.static(PUBLIC_DIR));
 
 initializeDatabase();
