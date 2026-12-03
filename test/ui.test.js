@@ -1,5 +1,5 @@
 // Desktop browser checks for features that unit/API tests can't see: the board toolbar and card moves,
-// the side-panel editor, the Notebook (save state, zoom, Scratchpad), the Calendar add form, Settings,
+// the card editor, the Notebook (save state, zoom, Scratchpad), the Calendar add form, Settings,
 // live board sync and wide-screen layouts. Skipped when no headless Chrome is installed.
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -85,16 +85,21 @@ test("cards: priority dot, short dates, hover move buttons move the card", async
     await page.close();
 });
 
-test("edit card opens as a right-hand panel and saves", async (t) => {
+test("edit card opens as a centered dialog with details beside the content, and saves", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const { page, errors } = await openDesk(browser, base);
     await page.click(`${cardSel("Customer interviews")} .card-title-text`);
     await waitFor(page, () => document.getElementById("editModal").classList.contains("open"));
-    const box = await page.$eval("#editModal .modal", (m) => {
-        const r = m.getBoundingClientRect();
-        return { right: Math.round(innerWidth - r.right), fullHeight: Math.round(r.height) === innerHeight };
+    const box = await page.evaluate(() => {
+        const r = document.querySelector("#editModal .modal").getBoundingClientRect();
+        const rect = (s) => document.querySelector(`#editForm ${s}`).getBoundingClientRect();
+        return {
+            centered: Math.abs(r.left - (innerWidth - r.right)) <= 1,
+            fits: r.top > 0 && r.bottom < innerHeight,
+            beside: rect(".card-props").left >= rect(".card-form-content").right
+        };
     });
-    assert.deepEqual(box, { right: 0, fullHeight: true });
+    assert.deepEqual(box, { centered: true, fits: true, beside: true });
     await page.$eval("#editCardTitle", (i) => (i.value = "Customer interviews (round 2)"));
     await page.click("#editForm .save-btn");
     const title = await waitFor(page, () =>
@@ -969,9 +974,8 @@ test("edit card: options, checklist and column save together", async (t) => {
         );
     };
     await open();
-    assert.equal(await page.$eval('#editForm [data-section="notes"]', (s) => s.hidden), true, "empty sections are hidden");
 
-    // Escape closes the picker, not the panel
+    // Escape closes the picker, not the dialog
     await page.click('#editForm [data-prop="dueDate"] .card-prop-btn');
     await page.keyboard.press("Escape");
     assert.deepEqual(
@@ -1031,7 +1035,7 @@ test("edit card: options, checklist and column save together", async (t) => {
     await page.close();
 });
 
-test("new card: column, checklist paste, and a clean form next time; wide screens give options a column", async (t) => {
+test("new card: column, checklist paste, and a clean form next time", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const { page, errors } = await openDesk(browser, base, { width: 2560, height: 1440 });
     await page.keyboard.press("n");
@@ -1039,7 +1043,7 @@ test("new card: column, checklist paste, and a clean form next time; wide screen
     await page.keyboard.type("Made in the panel");
     await page.click('#addForm [data-prop="status"] .card-prop-btn');
     await page.click('#addForm [data-option="Doing"]');
-    await page.click('#addForm [data-reveal="subtasks"]');
+    await page.click("#addForm .card-checklist-add");
     await page.evaluate(() => {
         const data = new DataTransfer();
         data.setData("text", "one\ntwo\nthree");
@@ -1053,7 +1057,7 @@ test("new card: column, checklist paste, and a clean form next time; wide screen
             document.querySelector("#addForm .card-props").getBoundingClientRect().left >=
             document.querySelector("#addForm .card-form-content").getBoundingClientRect().right
     }));
-    assert.deepEqual(layout, { width: 860, beside: true });
+    assert.deepEqual(layout, { width: 1080, beside: true });
     await page.click("#addForm .save-btn");
     const made = await waitFor(
         page,

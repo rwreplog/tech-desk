@@ -2,6 +2,13 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.4.0 — 2026-12-03
+
+### Changed
+
+- New card and Edit card are a centered dialog: description, checklist, notes and links on the left, and labelled details (column, priority, due date, labels, repeat, snooze) on the right. Nothing is hidden behind "+" buttons.
+- Ctrl+Enter saves the card. Clicking outside the New card dialog no longer throws away what you typed.
+
 ## 3.3.0 — 2026-12-03
 
 ### Added

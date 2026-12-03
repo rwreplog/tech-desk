@@ -1,6 +1,6 @@
 <%# Shared by New card (kind "add") and Edit card (kind "edit"). Behaviour: public/js/card-form.js %>
 <% const isEdit = kind === 'edit'; %>
-<% const prop = (name, icon, label) => `<button type="button" class="card-prop-btn" aria-haspopup="true" aria-expanded="false" aria-controls="${kind}Prop-${name}"><i data-lucide="${icon}" class="icon-sm" aria-hidden="true"></i><span class="card-prop-name">${label}</span><span class="card-prop-value"></span></button>`; %>
+<% const prop = (name, icon, label, empty) => `<button type="button" class="card-prop-btn" aria-haspopup="true" aria-expanded="false" aria-controls="${kind}Prop-${name}"><i data-lucide="${icon}" class="icon-sm" aria-hidden="true"></i><span class="card-prop-name">${label}</span><span class="card-prop-value" data-empty="${empty || 'None'}"></span></button>`; %>
 <div class="card-form-head">
     <h3 id="<%= kind %>ModalTitle" aria-level="2" class="visually-hidden"><%= isEdit ? 'Edit card' : 'New card' %></h3>
     <input id="<%= kind %>CardTitle" class="card-form-title" type="text" name="title" aria-label="Title" placeholder="<%= isEdit ? 'Title' : 'What needs to be done?' %>" required autocomplete="off" />
@@ -34,13 +34,13 @@
             </div>
         </div>
         <div class="card-prop" data-prop="repeat">
-            <%- prop('repeat', 'repeat', 'Repeat') %>
+            <%- prop('repeat', 'repeat', 'Repeat', 'Never') %>
             <input type="hidden" name="repeat" id="<%= kind %>CardRepeat" />
             <div class="card-prop-pop" id="<%= kind %>Prop-repeat" role="group" aria-label="Repeat" hidden></div>
         </div>
         <% if (isEdit) { %>
         <div class="card-prop" data-prop="snoozeUntil">
-            <%- prop('snoozeUntil', 'moon', 'Snooze') %>
+            <%- prop('snoozeUntil', 'moon', 'Snooze', 'Off') %>
             <div class="card-prop-pop" id="editProp-snoozeUntil" role="group" aria-label="Snooze until" hidden>
                 <div class="card-prop-options"></div>
                 <input type="date" name="snoozeUntil" id="editSnoozeUntil" aria-label="Pick a snooze date" />
@@ -50,44 +50,30 @@
         <% } %>
     </div>
     <div class="card-form-content">
-        <% if (!isEdit) { %>
-        <div class="template-row">
-            <select id="addTemplateSelect" aria-label="Start from template">
-                <option value="">Use template…</option>
-            </select>
-            <button type="button" class="template-btn" id="addSaveTemplateBtn" title="Save as template" aria-label="Save as template"><i data-lucide="save" class="icon-sm"></i></button>
-            <button type="button" class="template-btn" id="addManageTemplatesBtn" title="Manage templates" aria-label="Manage templates"><i data-lucide="settings" class="icon-sm"></i></button>
-        </div>
-        <% } %>
         <section class="card-form-section">
             <label for="<%= kind %>CardDescription">Description</label>
-            <div class="modal-writing-field modal-writing-field--single">
-                <input id="<%= kind %>CardDescription" type="text" name="description" placeholder="Short summary" autocomplete="off" />
+            <div class="modal-writing-field modal-writing-field--multiline">
+                <textarea id="<%= kind %>CardDescription" name="description" rows="2" placeholder="What is this about?"></textarea>
                 <button type="button" class="writing-room-trigger writing-room-trigger--infield" data-writing-for="description" title="Distraction-free editor · Esc to exit" aria-label="Open description in the writing room"><i data-lucide="expand" class="icon-sm"></i></button>
             </div>
         </section>
-        <section class="card-form-section" data-section="subtasks" aria-label="Checklist" hidden>
+        <section class="card-form-section" aria-label="Checklist">
             <div class="card-form-label">Checklist <span class="card-checklist-count"></span></div>
             <input type="hidden" name="subtasks" />
             <ul class="card-checklist"></ul>
             <button type="button" class="card-checklist-add"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i> Add item</button>
         </section>
-        <section class="card-form-section" data-section="notes" hidden>
+        <section class="card-form-section">
             <label for="<%= kind %>CardNotes">Notes</label>
             <div class="modal-writing-field modal-writing-field--multiline">
-                <textarea id="<%= kind %>CardNotes" name="notes" rows="4" placeholder="Anything else to remember…"></textarea>
+                <textarea id="<%= kind %>CardNotes" name="notes" rows="3" placeholder="Anything else to remember…"></textarea>
                 <button type="button" class="writing-room-trigger writing-room-trigger--infield" data-writing-for="notes" title="Distraction-free editor · Esc to exit" aria-label="Open notes in the writing room"><i data-lucide="expand" class="icon-sm"></i></button>
             </div>
         </section>
-        <section class="card-form-section" data-section="links" hidden>
+        <section class="card-form-section">
             <label for="<%= kind %>CardLinks">Links <span class="card-form-hint">(one per line)</span></label>
-            <textarea id="<%= kind %>CardLinks" name="links" rows="2" placeholder="https://docs.example.com"></textarea>
+            <textarea id="<%= kind %>CardLinks" name="links" rows="1" placeholder="https://docs.example.com"></textarea>
         </section>
-        <div class="card-form-more">
-            <button type="button" data-reveal="subtasks"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i> Checklist</button>
-            <button type="button" data-reveal="notes"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i> Notes</button>
-            <button type="button" data-reveal="links"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i> Links</button>
-        </div>
         <% if (isEdit) { %>
         <div class="edit-linked-notes" id="editLinkedNotes" hidden>
             <span class="edit-linked-notes-label"><i data-lucide="file-text" class="icon-sm" aria-hidden="true"></i> Linked notes</span>
@@ -101,6 +87,15 @@
     </div>
 </div>
 <div class="modal-buttons">
+    <% if (!isEdit) { %>
+    <div class="template-row">
+        <select id="addTemplateSelect" aria-label="Start from template">
+            <option value="">Use template…</option>
+        </select>
+        <button type="button" class="template-btn" id="addSaveTemplateBtn" title="Save as template" aria-label="Save as template"><i data-lucide="save" class="icon-sm"></i></button>
+        <button type="button" class="template-btn" id="addManageTemplatesBtn" title="Manage templates" aria-label="Manage templates"><i data-lucide="settings" class="icon-sm"></i></button>
+    </div>
+    <% } %>
     <button type="button" class="cancel-btn" id="<%= kind %>Cancel">Cancel</button>
     <button type="submit" class="save-btn"><%= isEdit ? 'Save changes' : 'Add card' %></button>
 </div>

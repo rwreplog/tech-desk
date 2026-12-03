@@ -334,9 +334,6 @@ export function initBoard() {
 
     addCancel.addEventListener("click", closeForm);
     document.getElementById("addCloseX")?.addEventListener("click", closeForm);
-    addModal.addEventListener("click", (e) => {
-        if (e.target === addModal) closeForm();
-    });
 
     // Template selection in add modal
     addTemplateSelect.addEventListener("change", () => {

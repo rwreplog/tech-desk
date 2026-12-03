@@ -168,7 +168,7 @@ document.querySelectorAll(".modal-close").forEach((btn) => {
 });
 
 // Click-on-overlay to close. Some modals only dismiss via Cancel / Save / × (no backdrop close).
-const MODAL_NO_BACKDROP_CLOSE = new Set(["editModal", "linkLibraryEditModal", "linkLibraryListModal"]);
+const MODAL_NO_BACKDROP_CLOSE = new Set(["addModal", "editModal", "linkLibraryEditModal", "linkLibraryListModal"]);
 document.querySelectorAll(".modal-overlay").forEach((overlay) => {
     if (MODAL_NO_BACKDROP_CLOSE.has(overlay.id)) return;
     overlay.addEventListener("click", (e) => {
