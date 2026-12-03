@@ -1319,3 +1319,74 @@ test("notebook folders: one-line notes; Delete replaces the date on hover and th
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("notebook folders: drag a note to a folder and to Unfiled, undo, and rename in place", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const own = await startServer();
+    t.after(own.stop);
+    const ownHttp = api(own.base);
+    for (const n of await ownHttp.get("/desk-files")) await ownHttp.post("/desk-files/update", { id: n.id, folder: "Alpha" });
+    const note = await ownHttp.post("/desk-files/create", { title: "Mover", body: "text", folder: "Alpha" });
+    await ownHttp.post("/desk-files/create", { title: "Stayer", body: "x", folder: "Beta" });
+    const folder = async () => (await ownHttp.get(`/desk-files/${note.id}`)).folder;
+    const eventually = async (want) => {
+        for (let i = 0; i < 30 && (await folder()) !== want; i++) await sleep(100);
+        assert.equal(await folder(), want);
+    };
+    const { page, errors } = await openDesk(browser, own.base, { hash: "desk-files" });
+    const item = `.desk-files-list-item[data-id="${note.id}"]`;
+    await waitFor(page, (s) => Boolean(document.querySelector(s)), item);
+    await page.click(item);
+    await waitFor(page, () => document.getElementById("deskFilesTitleInput").value === "Mover");
+    const centre = (sel) =>
+        page.$eval(sel, (el) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        });
+    const drag = async (key) => {
+        const from = await centre(item);
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await page.mouse.move(from.x + 8, from.y + 8, { steps: 3 });
+        await sleep(100);
+        const to = await centre(`[data-folder-key="${key}"]`);
+        await page.mouse.move(to.x, to.y, { steps: 5 });
+        await sleep(100);
+        await page.mouse.move(to.x + 3, to.y + 2, { steps: 2 }); // real browsers repeat dragover while you hover
+        await sleep(100);
+        await page.mouse.up();
+    };
+    await drag("Beta");
+    await eventually("Beta");
+    assert.equal(await page.$eval("#deskFilesFolderInput", (i) => i.value), "Beta", "the open note follows");
+    await page.click(".toast-action-btn");
+    await eventually("Alpha");
+    await waitFor(page, (s) => document.querySelector(s).closest("section").textContent.includes("Alpha"), item);
+    await drag("__unfiled__");
+    await eventually("");
+    await waitFor(page, (s) => document.querySelector(s).closest("section").textContent.includes("Unfiled"), item);
+    await drag("Beta");
+    await eventually("Beta");
+
+    const beta = '[data-folder-key="Beta"]';
+    await page.hover(beta);
+    await page.click(`.desk-files-folder-head:has(${beta}) .desk-files-folder-rename-btn`);
+    await page.keyboard.type("Nope");
+    await page.keyboard.press("Escape");
+    assert.ok(await page.$(beta), "Esc keeps the old name");
+    await page.focus(beta);
+    await page.keyboard.press("F2");
+    await page.keyboard.type("Gamma");
+    await page.keyboard.press("Enter");
+    assert.ok(await waitFor(page, () => Boolean(document.querySelector('[data-folder-key="Gamma"]'))));
+    await eventually("Gamma");
+    // The open note keeps the new name when it next saves
+    await page.focus("#deskFilesTitleInput");
+    await page.keyboard.type("!");
+    for (let i = 0; i < 50 && !(await ownHttp.get(`/desk-files/${note.id}`)).title.includes("!"); i++) await sleep(100);
+    const saved = await ownHttp.get(`/desk-files/${note.id}`);
+    assert.ok(saved.title.includes("!"));
+    assert.equal(saved.folder, "Gamma");
+    assert.deepEqual(errors, []);
+    await page.close();
+});

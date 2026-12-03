@@ -2,6 +2,17 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.7.0 — 2026-12-03
+
+### Added
+
+- Drag a note onto a folder to move it, with Undo. Drop it on Unfiled to take it out of its folder.
+- Rename a folder in place: point at it and select the pencil, or press F2.
+
+### Changed
+
+- Moving a note to another folder no longer changes its date.
+
 ## 3.6.1 — 2026-12-03
 
 ### Changed

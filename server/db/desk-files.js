@@ -51,10 +51,24 @@ const deskFileOps = {
         if (folder !== undefined) {
             rows[idx].Folder = folder != null ? String(folder).trim() : "";
         }
-        rows[idx].UpdatedAt = new Date().toISOString();
+        // Filing a note elsewhere isn't an edit: its date and place in the list stay
+        if (title !== undefined || body !== undefined || pinned !== undefined) {
+            rows[idx].UpdatedAt = new Date().toISOString();
+        }
         setRows(store, "DeskFiles", rows);
         saveStore(store);
         return rows[idx];
+    },
+    /** Moves every note in folder `from` to `to`; returns how many. */
+    renameFolder(from, to) {
+        const store = loadStore();
+        const rows = getRows(store, "DeskFiles");
+        const inFolder = rows.filter((r) => String(r.Folder || "").trim() === from);
+        if (!inFolder.length) return 0;
+        for (const r of inFolder) r.Folder = to;
+        setRows(store, "DeskFiles", rows);
+        saveStore(store);
+        return inFolder.length;
     },
     delete(id) {
         const n = parseInt(String(id), 10);
