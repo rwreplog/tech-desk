@@ -190,3 +190,29 @@
         max-height: 520px;
     }
 }
+
+/* ---- Notebook: an open note is a page with a visible edge, lying on the darker desk. It's as wide as the pane,
+   up to a limit that keeps long lines readable; title, toolbar, text and footer all use its full width ---- */
+@media (min-width: 769px) {
+    .desk-files-split-cell--editor-column:not(.desk-files-editor-column--no-note) {
+        justify-self: center;
+        width: calc(100% - 32px);
+        max-width: 80rem;
+        margin: 16px;
+        box-sizing: border-box;
+        border: 1px solid var(--border-hover);
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        box-shadow: var(--shadow-md);
+    }
+    .desk-files-split-cell--editor-column .desk-files-editor-panel {
+        background: none;
+    }
+    .desk-files-editor-header,
+    .desk-files-body-area,
+    .desk-files-editor-footer,
+    .desk-files-rich-root .tiptap,
+    .desk-files-rich-root .desk-files-tiptap {
+        max-width: none;
+    }
+}

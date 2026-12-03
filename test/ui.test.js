@@ -921,3 +921,24 @@ test("calendar: a card shows on its due date and opens from there; burndown has 
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("notebook: an open note is a bordered page that uses a wide screen", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const note = await http.post("/desk-files/create", { title: "Wide page", body: "Some text", folder: "" });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files", width: 2560, height: 1440 });
+    await page.evaluate(async (id) => (await import("/js/desk-files.js")).openDeskFileById(id), note.id);
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap"));
+    const r = await page.evaluate(() => {
+        const sheet = document.getElementById("deskFilesEditorColumn");
+        return {
+            border: getComputedStyle(sheet).borderLeftWidth,
+            sheet: sheet.getBoundingClientRect().width,
+            text: document.querySelector(".desk-files-tiptap").getBoundingClientRect().width
+        };
+    });
+    assert.equal(r.border, "1px");
+    assert.ok(r.sheet >= 1200, `page is ${r.sheet}px wide`);
+    assert.ok(r.text > r.sheet - 60, `text area (${r.text}px) fills the page`);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
