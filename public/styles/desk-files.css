@@ -445,52 +445,56 @@
     padding: 0.35rem 0.2rem 0.55rem;
 }
 
+/* Folders are rows of a tree; their notes hang off a line under the folder icon */
 .desk-files-folder-block {
-    margin-bottom: 0.35rem;
-    border-radius: 8px;
-    border: 1px solid color-mix(in srgb, var(--border-default) 80%, transparent);
-    background: color-mix(in srgb, var(--bg-surface) 40%, var(--bg-elevated));
-    overflow: hidden;
+    margin-bottom: 6px;
 }
 
 .desk-files-folder-toggle {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 8px;
     width: 100%;
     margin: 0;
-    padding: 0.42rem 0.45rem 0.42rem 0.4rem;
+    padding: 7px 8px 7px 6px;
     border: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 65%, transparent);
-    background: color-mix(in srgb, var(--bg-inset) 35%, transparent);
+    border-radius: var(--radius-sm);
+    background: none;
     color: var(--text-primary);
-    font-family: inherit;
-    font-size: var(--fs-sm);
+    font: inherit;
+    font-size: var(--fs-base);
     font-weight: 600;
-    letter-spacing: 0;
-    cursor: pointer;
     text-align: left;
-    transition:
-        background 0.12s ease,
-        color 0.12s ease;
+    cursor: pointer;
 }
 
-.desk-files-folder-toggle:hover {
-    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-inset));
-    color: var(--text-primary);
+.desk-files-folder-toggle:hover,
+.desk-files-list-item-wrap:hover {
+    background: var(--bg-surface-hover);
 }
 
-.desk-files-folder-toggle:focus-visible {
+.desk-files-folder-toggle:focus-visible,
+.desk-files-folder-notes .desk-files-list-item:focus-visible {
     outline: 2px solid var(--border-focus, var(--accent-primary));
-    outline-offset: -1px;
+    outline-offset: -2px;
 }
 
 .desk-files-folder-toggle-chevron {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
-    width: 1.1rem;
+    color: var(--text-muted);
+}
+
+.desk-files-folder-toggle .lucide {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.desk-files-folder-toggle-icon {
+    color: var(--accent-primary);
+}
+.desk-files-folder-toggle[data-folder-key="__unfiled__"] .desk-files-folder-toggle-icon {
     color: var(--text-muted);
 }
 
@@ -504,128 +508,113 @@
 
 .desk-files-folder-toggle-count {
     flex-shrink: 0;
-    font-size: var(--fs-2xs);
-    font-weight: 600;
+    min-width: 1.4em;
+    font-size: var(--fs-xs);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
+    text-align: right;
     color: var(--text-muted);
-    padding: 0.1rem 0.35rem;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
-}
-
-.desk-files-folder-block.is-collapsed .desk-files-folder-toggle {
-    border-bottom: none;
 }
 
 .desk-files-folder-notes {
+    display: grid;
+    gap: 1px;
+    margin: 0 0 0 37px; /* the middle of the folder icon */
+    padding: 2px 0 4px 8px;
+    border-left: 1px solid var(--border-default);
     list-style: none;
-    margin: 0;
-    padding: 0.2rem 0.15rem 0.35rem 0.35rem;
 }
 
-.desk-files-folder-notes .desk-files-list-row {
-    margin-bottom: 2px;
-}
-
-.desk-files-folder-notes .desk-files-list-row:last-child {
-    margin-bottom: 0;
+.desk-files-folder-notes[hidden] {
+    display: none;
 }
 
 .desk-files-list-row {
-    margin-bottom: 3px;
+    min-width: 0;
 }
 
 .desk-files-list-item-wrap {
+    position: relative;
     display: flex;
-    align-items: stretch;
-    gap: 2px;
-    border-radius: 4px;
-    border: 1px solid transparent;
-    border-left: 3px solid transparent;
-    background: transparent;
-    overflow: hidden;
-    transition:
-        background 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
-}
-
-.desk-files-list-item-wrap:hover {
-    background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-elevated));
+    align-items: center;
+    border-radius: var(--radius-sm);
 }
 
 .desk-files-list-item-wrap.is-active {
-    background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-elevated));
-    border-color: color-mix(in srgb, var(--accent-primary) 28%, transparent);
-    border-left-color: color-mix(in srgb, var(--accent-primary) 72%, var(--border-default));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-primary) 14%, transparent);
+    background: var(--accent-primary-subtle);
+}
+.desk-files-list-item-wrap.is-active .desk-files-list-title {
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 .desk-files-list-item {
     flex: 1;
     min-width: 0;
-    text-align: left;
-    padding: 0.45rem 0.4rem 0.45rem 0.55rem;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    color: var(--text-primary);
-    cursor: pointer;
-    font-family: inherit;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.18rem;
-}
-
-.desk-files-list-item-top {
     display: flex;
     align-items: center;
-    gap: 0.28rem;
-    min-width: 0;
+    gap: 8px;
+    padding: 7px 8px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 .desk-files-list-pin-slot {
     flex-shrink: 0;
     display: inline-flex;
-    align-items: center;
     color: color-mix(in srgb, var(--accent-warning) 88%, var(--text-muted));
 }
-
-.desk-files-list-item-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.2rem 0.35rem;
-    font-size: var(--fs-2xs);
-    color: var(--text-secondary);
+.desk-files-list-pin-slot .lucide {
+    width: 14px;
+    height: 14px;
 }
 
-.desk-files-list-delete {
+.desk-files-list-title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-base);
+    font-weight: 450;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.desk-files-list-date {
     flex-shrink: 0;
-    align-self: center;
-    width: 30px;
-    height: 30px;
-    margin-right: 2px;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Delete takes the date's place while you point at or tab to the note */
+.desk-files-list-delete {
+    position: absolute;
+    right: 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 26px;
+    height: 26px;
     padding: 0;
     border: none;
-    border-radius: 4px;
-    background: transparent;
+    border-radius: var(--radius-sm);
+    background: none;
     color: var(--text-muted);
     cursor: pointer;
-    opacity: 0.4;
-    transition:
-        color 0.15s ease,
-        background 0.15s ease,
-        opacity 0.15s ease;
+    opacity: 0;
 }
 
-.desk-files-list-item-wrap:hover .desk-files-list-delete,
-.desk-files-list-item-wrap:focus-within .desk-files-list-delete {
+.desk-files-list-item-wrap:is(:hover, :focus-within) .desk-files-list-delete {
     opacity: 1;
+}
+.desk-files-list-item-wrap:is(:hover, :focus-within) .desk-files-list-date {
+    visibility: hidden;
 }
 
 .desk-files-list-delete:hover {
@@ -643,21 +632,18 @@
     height: 15px;
 }
 
-.desk-files-list-title {
-    flex: 1;
-    min-width: 0;
-    font-size: var(--fs-base);
-    font-weight: 600;
-    line-height: 1.28;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.desk-files-list-date {
-    font-size: var(--fs-2xs);
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
+/* Touch screens have no hover: delete from the open note's own buttons, so a tap can't hit a hidden one */
+@media (hover: none) and (pointer: coarse) {
+    .desk-files-list-delete {
+        display: none;
+    }
+    .desk-files-list-item-wrap:is(:hover, :focus-within) .desk-files-list-date {
+        visibility: visible;
+    }
+    .desk-files-folder-toggle,
+    .desk-files-folder-notes .desk-files-list-item {
+        min-height: 42px;
+    }
 }
 
 /* Editor pane: flexes to fill `.desk-files-split-cell--editor-column` under the note header */

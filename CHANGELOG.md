@@ -2,6 +2,12 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.6.1 — 2026-12-03
+
+### Changed
+
+- Notebook folders are a tidier tree: folder icons, one line per note with its date on the right, and Delete shown when you point at a note. On touch screens, delete from the open note.
+
 ## 3.6.0 — 2026-12-03
 
 ### Added

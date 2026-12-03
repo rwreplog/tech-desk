@@ -974,14 +974,10 @@ function deskNoteRowHtml(f) {
     return `
         <li class="desk-files-list-row">
             <div class="desk-files-list-item-wrap${active ? " is-active" : ""}">
-                <button type="button" class="desk-files-list-item" data-id="${f.id}">
-                    <span class="desk-files-list-item-top">
-                        ${pinIcon ? `<span class="desk-files-list-pin-slot">${pinIcon}</span>` : ""}
-                        <span class="desk-files-list-title">${safeTitle}</span>
-                    </span>
-                    <span class="desk-files-list-item-meta">
-                        <span class="desk-files-list-date">${dateStr || "—"}</span>
-                    </span>
+                <button type="button" class="desk-files-list-item" data-id="${f.id}" title="${escapeAttr(title)}"${active ? ' aria-current="true"' : ""}>
+                    ${pinIcon ? `<span class="desk-files-list-pin-slot">${pinIcon}</span>` : ""}
+                    <span class="desk-files-list-title">${safeTitle}</span>
+                    <span class="desk-files-list-date">${dateStr}</span>
                 </button>
                 <button type="button" class="desk-files-list-delete" data-id="${f.id}" title="Delete note" aria-label="Delete ${escapeAttr(title)}"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button>
             </div>
@@ -1125,10 +1121,12 @@ function renderList() {
         const expanded = Boolean(q) || isFolderGroupExpanded(key); // a search shows every match
         const panelId = `deskFilesFolderPanel-${panelIdx++}`;
         const chevronIcon = expanded ? "chevron-down" : "chevron-right";
+        const folderIcon = key === "__unfiled__" ? "inbox" : expanded ? "folder-open" : "folder";
         blocks.push(`
       <section class="desk-files-folder-block${expanded ? "" : " is-collapsed"}">
         <button type="button" class="desk-files-folder-toggle" aria-expanded="${expanded ? "true" : "false"}" aria-controls="${panelId}" data-folder-key="${escapeAttr(key)}">
           <span class="desk-files-folder-toggle-chevron" aria-hidden="true"><i data-lucide="${chevronIcon}" class="icon-sm"></i></span>
+          <i data-lucide="${folderIcon}" class="icon-sm desk-files-folder-toggle-icon" aria-hidden="true"></i>
           <span class="desk-files-folder-toggle-label">${escapeHtml(label)}</span>
           <span class="desk-files-folder-toggle-count">${files.length}</span>
         </button>

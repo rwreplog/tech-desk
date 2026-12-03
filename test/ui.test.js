@@ -1290,3 +1290,32 @@ test("settings: link shortcuts and feeds save from rows; unfinished rows say why
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("notebook folders: one-line notes; Delete replaces the date on hover and the open note is marked", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/desk-files/create", {
+        title: "A note title long enough to be cut off in the list of notes",
+        body: "x",
+        folder: "Tree"
+    });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    await waitFor(page, () => Boolean(document.querySelector('[data-folder-key="Tree"]')));
+    const row = '.desk-files-folder-block:has([data-folder-key="Tree"]) .desk-files-list-item-wrap';
+    const look = () =>
+        page.$eval(row, (w) => ({
+            height: w.getBoundingClientRect().height,
+            del: getComputedStyle(w.querySelector(".desk-files-list-delete")).opacity,
+            date: getComputedStyle(w.querySelector(".desk-files-list-date")).visibility
+        }));
+    await page.mouse.move(800, 10);
+    const idle = await look();
+    assert.ok(idle.height < 40, `one line (${idle.height}px)`);
+    assert.deepEqual([idle.del, idle.date], ["0", "visible"]);
+    await page.hover(row);
+    const hover = await look();
+    assert.deepEqual([hover.del, hover.date], ["1", "hidden"]);
+    await page.click(`${row} .desk-files-list-item`);
+    assert.ok(await waitFor(page, () => Boolean(document.querySelector('.desk-files-list-item[aria-current="true"]'))));
+    assert.deepEqual(errors, []);
+    await page.close();
+});
