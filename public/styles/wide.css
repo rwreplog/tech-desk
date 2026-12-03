@@ -1,7 +1,7 @@
 /* ==========================================
    WIDE SCREENS
    Large monitors use the room instead of centring a laptop-sized column.
-   Nothing here changes layouts below 1700px wide, except the calendar filling the window's height.
+   Below 1700px this only sets the shared page edges and lets pages fill the window's height.
    ========================================== */
 
 /* ---- Interface size: "Auto" (Settings → Appearance) grows slightly on big monitors ---- */
@@ -39,13 +39,78 @@
     }
 }
 
+/* ---- Every page starts at the same left edge (16px, like Calendar and Notebook) and uses the width; a cap
+   keeps ultra-wide windows readable ---- */
+@media (min-width: 769px) {
+    .review-page-head,
+    .workspace-review .review-view:not([hidden]):not(#reviewViewHistory),
+    .workspace-review .history-main,
+    .people-main,
+    .workspace-link-library .link-library-main {
+        max-width: 2560px;
+        margin-inline: 0;
+        padding-inline: 16px;
+    }
+    /* Title rows line up between pages too */
+    .page-head h2,
+    .calendar-range-label,
+    .desk-files-sidebar-title {
+        line-height: 40px;
+    }
+    .calendar-grid-toolbar {
+        padding-top: 12px;
+    }
+}
+
+/* ---- Board: columns run to the bottom of the window (and grow past it when they're full) ---- */
+@media (min-width: 901px) {
+    .workspace-board:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+    }
+    .workspace-board > * {
+        flex-shrink: 0;
+    }
+    .board {
+        flex: 1 0 auto;
+        max-width: 2560px;
+        padding: 12px 16px 16px;
+        gap: 16px;
+    }
+    /* Columns share the width; when many don't fit, the board scrolls sideways instead of cutting them off */
+    .workspace-board:not([hidden]) {
+        overflow-x: auto;
+    }
+    .board .column {
+        min-width: 180px;
+        max-width: none;
+    }
+}
+
 /* Review → Today: the lists beside the day timeline (here, not in productivity.css, to win over history-workspace.css) */
 @media (min-width: 1100px) {
     .workspace-review .review-view#reviewViewToday:not([hidden]) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
-        align-items: start;
-        gap: 0 36px;
+        grid-template-rows: minmax(min-content, 1fr);
+        gap: 0 12px;
+    }
+    /* Lists and timeline are cards, like This week's */
+    .standup-lists > .productivity-section,
+    #dayPlanSection {
+        margin: 0;
+        padding: 12px 14px;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+    }
+    .standup-lists {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .standup-lists > .productivity-section {
+        flex: 1 0 auto;
     }
     #dayPlanSection {
         grid-column: 2;
@@ -61,41 +126,29 @@
 }
 
 @media (min-width: 1700px) {
-    /* ---- Review: wider pages; Today's lists side by side ---- */
-    .review-page-head,
-    .workspace-review .review-view:not([hidden]):not(#reviewViewHistory),
-    .history-main {
-        max-width: min(1760px, calc(100% - 48px));
-    }
-
+    /* ---- Review → Today: lists two by two beside a wider timeline ---- */
     .workspace-review .review-view#reviewViewToday:not([hidden]) {
-        grid-template-columns: minmax(0, 1fr) 420px;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
     .standup-lists {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        align-content: start;
-        gap: 28px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        /* two rows of lists (three when there are meetings), then the button */
+        grid-template-rows: repeat(2, minmax(min-content, 1fr)) auto;
     }
-    .standup-lists > .productivity-section + .productivity-section {
-        margin-top: 0;
-        padding-top: 0;
-        border-top: none;
+    .standup-lists:has(> #standupMeetingsSection:not([hidden])) {
+        grid-template-rows: repeat(3, minmax(min-content, 1fr)) auto;
+    }
+    .standup-lists:has(> #standupMeetingsSection:not([hidden])) > :nth-last-child(2) {
+        grid-column: 1 / -1;
     }
     .standup-lists > .standup-modal__footer {
+        align-self: end;
         grid-column: 1 / -1;
     }
 
     .review-sections {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    /* ---- Links and People: wider tables and more cards per row ---- */
-    .workspace-link-library .link-library-main {
-        --link-library-content-max: min(110rem, calc(100% - 3rem));
-    }
-    .people-main {
-        max-width: min(1760px, calc(100% - 48px));
     }
 
     /* ---- Focus Timer: a big, centred timer ---- */

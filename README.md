@@ -63,7 +63,7 @@ Everything is in **`tech-desk.db`** (SQLite) in the project folder, with `note-i
 
 - Drag-and-drop columns, card details, labels (with customizable palette on the profile sheet), tags, subtasks, due dates, and notes
 - **New** button (sidebar, or the floating button on phones) for everything you create: card, Today's TODO, quick win, note, link, calendar event. Press `N` for a new card; `Ctrl/⌘+Shift+K` for quick capture
-- Dashboard with column counts and who's out today; starts collapsed to one row so cards stay above the fold. Card checklists collapse to their `0/3` ring — click it to expand
+- One header row: the numbers, filters with counts, and who's out or coming up. Card checklists collapse to their `0/3` ring — click it to expand
 - On phones: a bottom tab bar (Board, Notebook, Calendar, Review, More)
 - **Settings** in tabs (General, Board, Daily routine, Calendar & links, Data); changes save as you make them
 - **Review** workspace: *Today* (standup — yesterday, today, blockers), *This week* (summary, burndown, activity heatmap, text export), *History* (archive and activity log) and *Saved CSVs*

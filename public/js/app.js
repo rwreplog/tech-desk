@@ -8,7 +8,7 @@ import { loadProfile, initProfile } from "./profile.js";
 import { initNavTooltips } from "./nav-tooltips.js";
 import { initActivityLog } from "./activity-log.js";
 import { loadTemplates, initTemplates } from "./templates.js";
-import { loadStats, initStats, setStatsPanelLoading } from "./stats.js";
+import { loadStats, initStats } from "./stats.js";
 import { initCards, openEditModal } from "./cards.js";
 import { openForm, closeForm, initBoard } from "./board.js";
 import { initLiveBoard, syncBoardNow } from "./live-board.js";
@@ -111,12 +111,7 @@ void syncCalendarPresenceUi();
 // Load async data
 loadProfile();
 void (async () => {
-    setStatsPanelLoading(true);
-    try {
-        await loadStats();
-    } finally {
-        setStatsPanelLoading(false);
-    }
+    await loadStats();
     if (!(await maybeRunSetup())) void runMorningRoutine();
 })();
 loadTemplates();

@@ -14,7 +14,6 @@
     box-shadow: none;
 }
 
-[data-theme="slate"] .stats-panel,
 [data-theme="slate"] .burndown-chart {
     box-shadow: none;
     border-color: var(--border-hover);

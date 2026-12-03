@@ -209,7 +209,7 @@ test("wide screens: Review Today lists sit side by side; the calendar month fill
     if (skipReason) return t.skip(skipReason);
     const { page, errors } = await openDesk(browser, base, { hash: "review/today", width: 2560, height: 1440 });
     const cols = await page.$eval(".standup-lists", (v) => getComputedStyle(v).gridTemplateColumns.split(" ").length);
-    assert.ok(cols >= 3, `expected 3+ columns, got ${cols}`);
+    assert.equal(cols, 2, "lists two by two beside the day plan");
     await page.goto(base + "/#calendar", { waitUntil: "networkidle0" });
     await waitFor(page, () => document.querySelector(".calendar-weeks"));
     const fill = await page.evaluate(() => {
@@ -630,12 +630,13 @@ test("day plan: drag a planned card onto the timeline, move it with the keyboard
     const at = await page.evaluate((id) => {
         const row = document.querySelector(`[data-plan-schedule="${id}"]`).closest("li").getBoundingClientRect();
         const track = document.getElementById("dayPlanTrack").getBoundingClientRect();
+        const hour = document.querySelector(".day-plan-hour").getBoundingClientRect().height;
         // The timeline is beside the lists; aim 2 hours below its start
         return {
             x: row.left + 60,
             y: row.top + row.height / 2,
             tx: track.left + 80,
-            ty: track.top + 122,
+            ty: track.top + hour * 2 + 2,
             beside: track.left > row.right
         };
     }, card.ID);
@@ -819,6 +820,104 @@ test("review: activity is a day-grouped list that filters; tall screens get a ye
     await waitFor(page, () => document.querySelectorAll(".activity-heatmap-cell").length < 200);
     assert.ok((await columns()) <= 27);
     assert.ok(await page.$eval(".activity-heatmap", (el) => el.scrollWidth <= el.clientWidth + 1));
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("layout: titles line up on every page and tall windows are filled", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "board", width: 2560, height: 1440 });
+    const bottomGap = (sel) => page.$eval(sel, (el) => innerHeight - el.getBoundingClientRect().bottom);
+    const gap = await bottomGap('.column[data-kind="todo"]');
+    assert.ok(gap >= 0 && gap <= 24, `columns reach the bottom (gap ${gap})`);
+    const spots = [];
+    for (const hash of ["board", "review/today", "calendar", "desk-files", "link-library"]) {
+        await page.goto(`${base}/#${hash}`);
+        await page.reload({ waitUntil: "networkidle0" });
+        if (hash === "review/today") {
+            await waitFor(page, () => document.querySelector(".day-plan-hour"));
+            const planGap = await bottomGap("#dayPlanSection");
+            assert.ok(planGap >= 0 && planGap <= 24, `the day plan reaches the bottom (gap ${planGap})`);
+        }
+        spots.push(
+            await page.evaluate(() => {
+                const titles = [...document.querySelectorAll(".page-head h2, .calendar-range-label, .desk-files-sidebar-title")];
+                const r = titles.find((el) => el.offsetParent).getBoundingClientRect();
+                return { x: r.left, y: r.top + r.height / 2 };
+            })
+        );
+    }
+    assert.equal(new Set(spots.map((s) => s.x)).size, 1, JSON.stringify(spots));
+    assert.ok(Math.max(...spots.map((s) => s.y)) - Math.min(...spots.map((s) => s.y)) <= 3, JSON.stringify(spots));
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("links: a grid of cards on wide screens, a list when you choose it, no sideways overflow on phones", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    for (const title of ["Grid one", "Grid two"]) {
+        await http.post("/saved-links/create", { title, url: "http://127.0.0.1:9/" });
+    }
+    const { page, errors } = await openDesk(browser, base, { hash: "link-library", width: 2560, height: 1440 });
+    const tops = () =>
+        page.$$eval(".link-library-link-row", (rows) => rows.slice(0, 2).map((r) => r.getBoundingClientRect().top));
+    assert.ok(await waitFor(page, () => document.querySelectorAll(".link-library-link-row").length >= 2));
+    let [a, b] = await tops();
+    assert.equal(a, b, "cards sit side by side");
+    const ids = () => page.$$eval(".link-library-link-row", (rows) => rows.map((r) => Number(r.dataset.linkId)));
+    const before = await ids();
+    const spot = (i, sel, fx) =>
+        page.evaluate(
+            (n, s, f) => {
+                const row = document.querySelectorAll(".link-library-link-row")[n];
+                const r = (s ? row.querySelector(s) : row).getBoundingClientRect();
+                return { x: r.left + r.width * f, y: r.top + r.height / 2 };
+            },
+            i,
+            sel,
+            fx
+        );
+    const from = await spot(1, "[data-drag-handle]", 0.5);
+    const to = await spot(0, null, 0.2);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+    await page.mouse.up();
+    assert.ok(
+        await waitFor(page, (id) => Number(document.querySelector(".link-library-link-row").dataset.linkId) === id, before[1])
+    );
+    assert.deepEqual((await ids()).slice(0, 2), [before[1], before[0]]);
+    await page.click('[data-link-view="list"]');
+    [a, b] = await tops();
+    assert.ok(b > a, "rows stack in the list");
+    await page.evaluate(() => localStorage.removeItem("kanban-link-library-view"));
+    await page.setViewport({ width: 390, height: 844 });
+    await page.reload({ waitUntil: "networkidle0" });
+    assert.ok(await waitFor(page, () => document.querySelector(".link-library--cards .link-library-link-row")));
+    assert.ok(await page.$eval(".link-library-main", (el) => el.scrollWidth <= el.clientWidth));
+    assert.deepEqual(
+        errors.filter((e) => !/ERR_|Failed to load/.test(String(e))),
+        []
+    );
+    await page.close();
+});
+
+test("calendar: a card shows on its due date and opens from there; burndown has no bar for zero", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const d = new Date();
+    const due = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    await http.post("/create", { title: "Due on the calendar", status: "To Do", dueDate: due });
+    const { page, errors } = await openDesk(browser, base, { hash: "calendar" });
+    await page.click('[data-cal-filter="due"]');
+    const sel = '.calendar-due-card[title="Due: Due on the calendar"]';
+    assert.ok(await waitFor(page, (s) => document.querySelector(s), sel));
+    await page.click(sel);
+    assert.ok(await waitFor(page, () => document.getElementById("editModal").classList.contains("open")));
+    assert.equal(await page.$eval("#editCardTitle", (i) => i.value), "Due on the calendar");
+    const days = await http.get("/burndown");
+    assert.equal(days.at(-1).date, due);
+    const bars = await page.$$eval(".burndown-bar--done", (els) => els.map((el) => el.style.height));
+    days.forEach((day, i) => assert.equal(bars[i] === "0%", day.completed === 0));
     assert.deepEqual(errors, []);
     await page.close();
 });

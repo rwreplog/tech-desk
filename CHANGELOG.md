@@ -2,6 +2,27 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.2.0 — 2026-12-03
+
+### Added
+
+- Links can show as cards (the default on wide screens and phones) or as a list.
+- The calendar's one-month view shows board cards on their due dates, with a "Due cards" filter.
+
+### Changed
+
+- Board columns run to the bottom of the window, and the numbers and filters share one header.
+- Every page starts at the same left edge, with its title in the same place, and uses the width of big monitors.
+- Review → Today: the lists are cards, and the day plan fills the window's height.
+- High and Low priority are a tag with an icon and a word instead of a coloured dot.
+- The calendar tints the whole of today and shows the neighbouring months' dates.
+- Notebook has one main "New note" button, and an empty weekly focus is one slim line.
+
+### Fixed
+
+- The burndown chart has a scale, and a day with zero cards no longer shows a bar.
+- The burndown chart's dates were a day ahead when the server's time zone is west of UTC.
+
 ## 3.1.0 — 2026-12-03
 
 ### Changed

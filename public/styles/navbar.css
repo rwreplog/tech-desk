@@ -812,7 +812,7 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
 }
 
 /* Deep work — hide dashboard noise, de-emphasize Done */
-body.board-mode-deep-work .stats-panel,
+body.board-mode-deep-work .board-stats,
 body.board-mode-deep-work .board-lens-context {
     display: none !important;
 }
@@ -836,9 +836,6 @@ body.board-mode-planning .column[data-kind="todo"] {
     max-width: 480px;
     box-shadow: var(--shadow-md);
     border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
-}
-body.board-mode-planning .stats-panel {
-    opacity: 0.45;
 }
 
 /* Search input (legacy) */

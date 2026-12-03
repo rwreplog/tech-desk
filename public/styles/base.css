@@ -368,10 +368,6 @@ SLATE_ORIGINAL — near-black slate:
     border-color: color-mix(in srgb, var(--border-default) 70%, transparent);
     box-shadow: var(--shadow-sm);
 }
-[data-theme="midnight"] .stats-panel {
-    border-color: color-mix(in srgb, var(--border-default) 70%, transparent);
-    box-shadow: var(--shadow-md);
-}
 [data-theme="midnight"] .card {
     border-color: color-mix(in srgb, var(--border-default) 65%, transparent);
 }
@@ -1009,7 +1005,6 @@ p {
 
     .modal,
     .toast,
-    .stats-panel,
     .column {
         animation: none !important;
     }

@@ -1,5 +1,5 @@
 import { meetingNoteButtonHtml } from "./meeting-notes.js";
-import { setPrimaryView } from "./desk-files.js";
+import { openCardById, setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
 import { showToast } from "./ui.js";
 import { initCalendarDrag } from "./calendar-drag.js";
@@ -14,7 +14,7 @@ let gridAnchor = startOfMonth(new Date());
 /** @type {1|3|4} */
 let monthsVisible = 1; // one readable month by default; 3 and 4 are a click away (remembered)
 
-/** @type {"all"|"pto"|"release"|"holiday"} */
+/** @type {"all"|"pto"|"release"|"holiday"|"due"} */
 let filterMode = "all";
 /** @type {string|null} */
 let dayDetailYmd = null;
@@ -125,7 +125,7 @@ function daysUntil(startYmd) {
 function loadFilterPrefs() {
     try {
         const f = localStorage.getItem(FILTER_LS_KEY);
-        if (f === "all" || f === "pto" || f === "release" || f === "holiday") filterMode = f;
+        if (f === "all" || f === "pto" || f === "release" || f === "holiday" || f === "due") filterMode = f;
         const m = Number(localStorage.getItem(MONTHS_LS_KEY));
         if (m === 1 || m === 3 || m === 4) monthsVisible = m;
         const holidays = localStorage.getItem(OTHER_HOLIDAYS_LS_KEY);
@@ -163,6 +163,7 @@ function eventMatchesTypeFilter(ev) {
     if (filterMode === "pto") return ev.eventType === "pto";
     if (filterMode === "release") return ev.eventType === "release";
     if (filterMode === "holiday") return ev.eventType === "holiday";
+    if (filterMode === "due") return false;
     return true;
 }
 
@@ -237,6 +238,26 @@ async function loadFeedEvents({ refresh = false } = {}) {
     } catch {
         /* offline: calendar still works without feeds */
     }
+}
+
+/** Open board cards with a due date: { id, title, dueDate } */
+let dueCards = [];
+
+async function loadDueCards() {
+    try {
+        const res = await fetch("/board-sync", { cache: "no-store" });
+        if (!res.ok) return;
+        const { cards } = await res.json();
+        dueCards = cards
+            .filter((c) => c.dueDate && c.status !== "Done" && !c.snoozed)
+            .map((c) => ({ id: c.id, title: c.title, dueDate: c.dueDate.slice(0, 10) }));
+    } catch {
+        /* the calendar still works without them */
+    }
+}
+
+function cardsDueOn(ymd) {
+    return dueCards.filter((c) => c.dueDate === ymd);
 }
 
 function meetingsOn(ymd) {
@@ -870,6 +891,17 @@ function weekLaneStats(week) {
     const overlapping = visibleEv.filter((ev) => eventOverlapsWeek(ev, week));
     const segments = overlapping.map((ev) => ({ ev, seg: weekSegmentForEvent(ev, week) })).filter((item) => item.seg);
     const assigned = assignWeekLanes(segments);
+    // One month has room for the cards due each day; they take the free lanes under the events
+    if (monthsVisible === 1 && (filterMode === "all" || filterMode === "due")) {
+        week.forEach((ymd, col) => {
+            if (!ymd) return;
+            for (const card of cardsDueOn(ymd)) {
+                let lane = 0;
+                while (assigned.some((a) => a.lane === lane && a.seg.startCol <= col && a.seg.endCol >= col)) lane++;
+                assigned.push({ card, seg: { startCol: col, endCol: col, span: 1 }, lane });
+            }
+        });
+    }
     const maxLane = assigned.length ? Math.max(...assigned.map((a) => a.lane)) + 1 : 0;
     return {
         assigned,
@@ -923,7 +955,11 @@ function renderWeek(week, today, monthCtx) {
     for (let c = 0; c < 7; c++) {
         const ymd = week[c];
         if (!ymd) {
-            daysHtml += `<div class="calendar-day calendar-day--pad" aria-hidden="true"></div>`;
+            // Days of the months either side, as faded numbers
+            const known = week.findIndex(Boolean);
+            const pad = parseYmd(addDaysYmd(week[known], c - known));
+            const num = monthsVisible === 1 ? `<span class="calendar-day-num">${pad.getDate()}</span>` : "";
+            daysHtml += `<div class="calendar-day calendar-day--pad" aria-hidden="true">${num}</div>`;
             continue;
         }
         const dt = parseYmd(ymd);
@@ -937,7 +973,11 @@ function renderWeek(week, today, monthCtx) {
 
     const barsHtml = assigned
         .filter((a) => a.lane < laneCap)
-        .map(({ ev, seg, lane }) => {
+        .map(({ ev, card, seg, lane }) => {
+            if (card) {
+                const late = card.dueDate < today ? " calendar-due-card--late" : "";
+                return `<button type="button" class="calendar-due-card${late}" data-due-card="${Number(card.id)}" style="grid-column:${seg.startCol + 1};grid-row:${lane + 1}" title="${escapeAttr(`Due: ${card.title}`)}"><i data-lucide="square-kanban" aria-hidden="true"></i><span>${escapeHtml(card.title)}</span></button>`;
+            }
             const end = ev.endDate || ev.startDate;
             const startYmd = week[seg.startCol];
             const endYmd = week[seg.endCol];
@@ -956,10 +996,11 @@ function renderWeek(week, today, monthCtx) {
 
     const overflowHtml =
         overflowLanes > 0
-            ? `<span class="calendar-week-overflow" title="${overflowLanes} more event${overflowLanes === 1 ? "" : "s"} this week">+${overflowLanes}</span>`
+            ? `<span class="calendar-week-overflow" title="${overflowLanes} more row${overflowLanes === 1 ? "" : "s"} this week; select a day to see everything">+${overflowLanes}</span>`
             : "";
 
-    return `<div class="calendar-week">
+    const todayCol = week.indexOf(today);
+    return `<div class="calendar-week${todayCol >= 0 ? " calendar-week--today" : ""}" style="--today-col:${todayCol}">
         ${overflowHtml}
         <div class="calendar-week-head">${daysHtml}</div>
         <div class="calendar-week-bars">${barsHtml}</div>
@@ -1174,7 +1215,21 @@ function openDayDetailModal(ymd) {
         )
         .join("");
 
-    if (!dayEvents.length && !meetings.length) {
+    const due = cardsDueOn(ymd);
+    const dueHtml = due
+        .map(
+            (c) => `<div class="calendar-day-detail-item">
+                    <span class="calendar-list-swatch" style="background:var(--text-muted)"></span>
+                    <div class="calendar-day-detail-item-body">
+                        <strong>${escapeHtml(c.title)}</strong>
+                        <span class="calendar-list-badge">Card due</span>
+                    </div>
+                    <button type="button" class="calendar-list-edit" data-due-card="${Number(c.id)}" title="Open card" aria-label="${escapeAttr(`Open card: ${c.title}`)}"><i data-lucide="square-kanban" class="icon-sm"></i></button>
+                </div>`
+        )
+        .join("");
+
+    if (!dayEvents.length && !meetings.length && !due.length) {
         listEl.innerHTML = calendarEmptyHtml("Nothing scheduled for this day.");
     } else {
         listEl.innerHTML =
@@ -1194,7 +1249,9 @@ function openDayDetailModal(ymd) {
                     <button type="button" class="calendar-list-edit" data-edit-id="${ev.id}" title="Edit"><i data-lucide="pencil" class="icon-sm"></i></button>
                 </div>`;
                 })
-                .join("") + meetingsHtml;
+                .join("") +
+            meetingsHtml +
+            dueHtml;
     }
 
     modal.classList.add("open");
@@ -1211,7 +1268,7 @@ function closeDayDetailModal() {
 }
 
 export async function loadCalendarContent() {
-    await Promise.all([loadEvents(), loadTeamRoster(), loadFeedEvents()]);
+    await Promise.all([loadEvents(), loadTeamRoster(), loadFeedEvents(), loadDueCards()]);
     renderAll();
     if (feedErrors.length) {
         showToast(`Calendar feed problem: ${feedErrors.map((e) => `${e.feed} (${e.error})`).join(", ")}`, "warning", 7000);
@@ -1424,7 +1481,7 @@ export function initCalendarWorkspace() {
 
     document.querySelectorAll(".calendar-filter-chip[data-cal-filter]").forEach((btn) => {
         btn.addEventListener("click", () => {
-            filterMode = /** @type {"all"|"pto"|"release"|"holiday"} */ (btn.getAttribute("data-cal-filter") || "all");
+            filterMode = /** @type {"all"|"pto"|"release"|"holiday"|"due"} */ (btn.getAttribute("data-cal-filter") || "all");
             saveFilterPrefs();
             renderAll();
         });
@@ -1475,6 +1532,12 @@ export function initCalendarWorkspace() {
         if (dayDetailYmd) prefillFormForDay(dayDetailYmd);
     });
     document.addEventListener("click", async (e) => {
+        const dueBtn = e.target.closest("[data-due-card]");
+        if (dueBtn) {
+            closeDayDetailModal();
+            void openCardById(dueBtn.dataset.dueCard);
+            return;
+        }
         const dayBtn = e.target.closest(".calendar-day[data-date]");
         if (dayBtn && document.getElementById("calendarWorkspace")?.contains(dayBtn)) {
             const ymd = dayBtn.getAttribute("data-date");

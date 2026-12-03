@@ -667,11 +667,6 @@
     box-shadow: 0 0 0 2px var(--accent-primary-subtle);
 }
 
-[data-theme="slate"] .stats-panel {
-    box-shadow: none;
-    border-color: var(--border-hover);
-}
-
 @media (max-width: 720px) {
     /* Fixed-layout tables squeeze columns to ~19px on phones; keep a readable width and scroll the wrap sideways. */
     .history-table-wrap .card-table {

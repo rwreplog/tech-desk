@@ -34,14 +34,6 @@ function animateStatValue(el, newValue) {
     }
 }
 
-/** Full-panel overlay in #statsBusy; use for initial dashboard fetch only (not every card update). */
-export function setStatsPanelLoading(on) {
-    const panel = document.getElementById("statsPanel");
-    const busy = document.getElementById("statsBusy");
-    panel?.setAttribute("aria-busy", on ? "true" : "false");
-    if (busy) busy.hidden = !on;
-}
-
 export async function loadStats() {
     const res = await fetch("/stats", { cache: "no-store" });
     if (!res.ok) return;
@@ -50,16 +42,10 @@ export async function loadStats() {
     animateStatValue(document.getElementById("statTotal"), stats.total);
     animateStatValue(document.getElementById("statWeek"), stats.completedThisWeek);
     animateStatValue(document.getElementById("statAvg"), stats.avgCompletionDays);
-    const overdueCard = document.getElementById("overdueCard");
-    if (overdueCard) overdueCard.hidden = !(stats.overdue > 0);
-    if (stats.overdue > 0) animateStatValue(document.getElementById("statOverdue"), stats.overdue);
 
     const total = stats.toDo + stats.doing + stats.done;
     const progress = total > 0 ? Math.round((stats.done / total) * 100) : 0;
     document.getElementById("progressPercent").textContent = progress + "%";
-    document.getElementById("progressFill").style.width = progress + "%";
-    const progressTrack = document.getElementById("progressBarTrack");
-    if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(progress));
 
     updateFilterCounts();
     loadBurndown();
@@ -153,6 +139,16 @@ async function loadActivityHeatmap() {
     }
 }
 
+let burndownDays = []; // what the chart shows now; the hover details read from here
+
+/** Gridline spacing (1, 2, 5, 10, 20…) that gives at most five lines above zero. */
+function niceStep(max) {
+    for (let unit = 1; ; unit *= 10) {
+        const step = [1, 2, 5].map((n) => n * unit).find((n) => max / n <= 5);
+        if (step) return step;
+    }
+}
+
 async function loadBurndown() {
     const chart = document.getElementById("burndownChart");
     const popover = document.getElementById("burndownDetailPopover");
@@ -168,27 +164,26 @@ async function loadBurndown() {
             return;
         }
         const maxVal = Math.max(...data.map((d) => Math.max(d.remaining || 0, d.completed || 0)), 1);
-        chart.innerHTML = data
-            .map((d, i) => {
-                const openH = Math.max(((d.remaining || 0) / maxVal) * 100, 4);
-                const doneH = Math.max(((d.completed || 0) / maxVal) * 100, 4);
-                const showDate = i === 0 || i === data.length - 1 || i === Math.floor(data.length / 2);
-                const dateLabel = new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric"
-                });
-                const tip = `${dateLabel}: ${d.remaining} open, ${d.completed} completed (cumulative)`;
-                return `<button type="button" class="burndown-day" data-burndown-index="${i}" title="${escapeAttr(tip)}" aria-label="${escapeAttr(tip)}">
+        const step = niceStep(maxVal);
+        const top = Math.ceil(maxVal / step) * step;
+        const lines = [];
+        for (let v = 0; v <= top; v += step) lines.push(`<span style="bottom:${(v / top) * 100}%">${v}</span>`);
+        const days = data.map((d, i) => {
+            const showDate = i === 0 || i === data.length - 1 || i === Math.floor(data.length / 2);
+            const dateLabel = new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+            const tip = `${dateLabel}: ${d.remaining} open, ${d.completed} completed (cumulative)`;
+            return `<button type="button" class="burndown-day" data-burndown-index="${i}" aria-label="${escapeAttr(tip)}">
                     <div class="burndown-day-bars">
-                        <div class="burndown-bar burndown-bar--open" style="height:${openH}%"></div>
-                        <div class="burndown-bar burndown-bar--done" style="height:${doneH}%"></div>
+                        <div class="burndown-bar burndown-bar--open" style="height:${((d.remaining || 0) / top) * 100}%"></div>
+                        <div class="burndown-bar burndown-bar--done" style="height:${((d.completed || 0) / top) * 100}%"></div>
                     </div>
-                    ${showDate ? `<span class="burndown-day-label">${escapeHtml(dateLabel)}</span>` : `<span class="burndown-day-label burndown-day-label--spacer" aria-hidden="true">&nbsp;</span>`}
+                    <span class="burndown-day-label">${showDate ? escapeHtml(dateLabel) : "&nbsp;"}</span>
                 </button>`;
-            })
-            .join("");
+        });
+        chart.innerHTML = `<div class="burndown-scale" aria-hidden="true">${lines.join("")}</div>${days.join("")}`;
+        burndownDays = data;
         chart.setAttribute("aria-label", "14-day burndown: open vs completed cumulative counts");
-        wireBurndownInteractivity(chart, popover, data);
+        wireBurndownInteractivity(chart, popover);
     } catch {
         chart.innerHTML = `<p class="burndown-empty">Could not load burndown.</p>`;
         popover?.setAttribute("hidden", "");
@@ -334,7 +329,7 @@ function wireActivityHeatmapInteractivity(chart, popover) {
     });
 }
 
-function wireBurndownInteractivity(chart, popover, data) {
+function wireBurndownInteractivity(chart, popover) {
     if (!chart || chart.dataset.burndownWired === "1") return;
     chart.dataset.burndownWired = "1";
 
@@ -342,7 +337,7 @@ function wireBurndownInteractivity(chart, popover, data) {
         const dayEl = e.target.closest(".burndown-day");
         if (!dayEl || !chart.contains(dayEl)) return;
         const idx = parseInt(dayEl.dataset.burndownIndex || "", 10);
-        const day = data[idx];
+        const day = burndownDays[idx];
         if (!day) return;
         chart.querySelectorAll(".burndown-day.is-active").forEach((el) => el.classList.remove("is-active"));
         dayEl.classList.add("is-active");
@@ -359,7 +354,7 @@ function wireBurndownInteractivity(chart, popover, data) {
         const dayEl = e.target.closest(".burndown-day");
         if (!dayEl) return;
         const idx = parseInt(dayEl.dataset.burndownIndex || "", 10);
-        showBurndownPopover(popover, dayEl, data[idx]);
+        showBurndownPopover(popover, dayEl, burndownDays[idx]);
     });
 
     chart.addEventListener("focusout", () => {
