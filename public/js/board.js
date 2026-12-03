@@ -5,7 +5,8 @@ import { loadStats, updateCardCounts } from "./stats.js";
 import { recordMoveUndo } from "./destructive-undo.js";
 import { applyInitialMinimizedForCard, syncCardMinimizedForStatus } from "./cards.js";
 import { syncCardDomAfterStatusChange, finalizeCardMove } from "./board-card-sync.js";
-import { setModalPriorityValue, formatDisplayDate } from "./utils.js";
+import { formatDisplayDate } from "./utils.js";
+import { fillCardForm, readCardForm, refreshCardForm } from "./card-form.js";
 import { collectCardLinkUrls } from "./labels.js";
 import { emptyStateHtml } from "./board-move-dom.js";
 import { createCardElement } from "./card-dom.js";
@@ -55,19 +56,14 @@ export function openForm() {
     document.body.style.overflow = "hidden";
     updateTemplateSelect();
     if (typeof lucide !== "undefined") lucide.createIcons({ node: addModal });
-    setModalPriorityValue(
-        document.getElementById("addCardPriority"),
-        addForm.querySelector('input[name="priority"]')?.value || "Medium"
-    );
+    refreshCardForm(addForm);
     setTimeout(() => addForm.querySelector('input[name="title"]')?.focus(), 100);
 }
 
 export function closeForm() {
     addModal.classList.remove("open");
     document.body.style.overflow = "";
-    addForm.reset();
-    setModalPriorityValue(document.getElementById("addCardPriority"), "Medium");
-    document.querySelectorAll("#addLabelPicker .label-chip").forEach((c) => c.classList.remove("selected"));
+    fillCardForm(addForm, {});
 }
 
 function normalizeLinksField(links) {
@@ -230,6 +226,7 @@ export async function createCardOnBoard(fields, options = {}) {
         labels = "",
         links = "",
         status = "To Do",
+        subtasksAsStored,
         repeat = null
     } = fields;
     const { closeAddModal = false, scrollToCard = true, quiet = false } = options;
@@ -255,9 +252,11 @@ export async function createCardOnBoard(fields, options = {}) {
                 ahaLink: "",
                 notes,
                 subtasks,
+                ...(subtasksAsStored !== undefined ? { subtasksAsStored } : {}),
                 labels,
                 links: linksNorm,
                 status,
+                ...(status === "Done" ? { completedAt: new Date().toISOString() } : {}),
                 ...(repeat ? { repeat } : {})
             })
         });
@@ -346,22 +345,12 @@ export function initBoard() {
 
         const template = templates.find((t) => t.ID === templateId);
         if (template) {
-            addForm.querySelector('[name="description"]').value = template.Description || "";
-            setModalPriorityValue(document.getElementById("addCardPriority"), template.Priority || "Medium");
-            addForm.querySelector('[name="subtasks"]').value = template.Subtasks
-                ? template.Subtasks.split("|")
-                      .map((s) => s.split(":")[1])
-                      .join("\n")
-                : "";
-            const tmplLabels = (template.Labels || "")
-                .split(",")
-                .map((l) => l.trim())
-                .filter(Boolean);
-            const addPicker = document.getElementById("addLabelPicker");
-            const addLabelsInput = document.getElementById("addLabelsInput");
-            if (addLabelsInput) addLabelsInput.value = tmplLabels.join(",");
-            addPicker?.querySelectorAll(".label-chip").forEach((chip) => {
-                chip.classList.toggle("selected", tmplLabels.includes(chip.dataset.label));
+            fillCardForm(addForm, {
+                ...readCardForm(addForm),
+                description: template.Description,
+                priority: template.Priority,
+                subtasks: template.Subtasks,
+                labels: template.Labels
             });
         }
 
@@ -382,45 +371,18 @@ export function initBoard() {
     addForm.addEventListener("submit", async (e) => {
         e.preventDefault();
 
-        const formData = new FormData(addForm);
-        const title = formData.get("title").trim();
-        if (!title) return;
+        const { repeat: schedule, ...fields } = readCardForm(addForm);
+        if (!fields.title) return;
 
-        const description = formData.get("description").trim();
-        const priority = formData.get("priority");
-        const dueDate = formData.get("dueDate");
-        const notes = formData.get("notes").trim();
-        const subtasks = formData.get("subtasks") ? formData.get("subtasks").trim() : "";
-        const labels = formData.get("labels") || "";
-        const linksRaw = formData.get("links") ? formData.get("links").trim() : "";
-        const links = linksRaw
-            ? linksRaw
-                  .split("\n")
-                  .map((l) => l.trim())
-                  .filter(Boolean)
-                  .join("|")
-            : "";
         // Repeat anchors on the due date if set (weekday / day of month), otherwise today.
-        const schedule = String(formData.get("repeat") || "");
         let repeat = null;
         if (schedule) {
-            const anchor = dueDate ? new Date(`${dueDate}T00:00:00`) : new Date();
+            const anchor = fields.dueDate ? new Date(`${fields.dueDate}T00:00:00`) : new Date();
             repeat = { schedule, weekday: anchor.getDay(), monthDay: anchor.getDate() };
         }
 
         await createCardOnBoard(
-            {
-                title,
-                description,
-                priority,
-                dueDate,
-                notes,
-                subtasks,
-                labels,
-                links,
-                status: "To Do",
-                repeat
-            },
+            { ...fields, subtasksAsStored: fields.subtasks, repeat },
             { closeAddModal: true, scrollToCard: true }
         );
     });

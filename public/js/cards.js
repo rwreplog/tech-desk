@@ -4,8 +4,9 @@ import { rerenderCardInPlace, animateCardMove } from "./card-dom.js";
 import { renderCardHistory } from "./card-history.js";
 import { loadStats, updateCardCounts } from "./stats.js";
 import { recordCardDeleteUndo } from "./destructive-undo.js";
-import { setModalPriorityValue, positionFloatingMenu, formatDisplayDate } from "./utils.js";
-import { cardLinksForForm, collectCardLinkUrls, syncCardStatusBadges } from "./labels.js";
+import { positionFloatingMenu, formatDisplayDate } from "./utils.js";
+import { fillCardForm, readCardForm, refreshCardForm } from "./card-form.js";
+import { syncCardStatusBadges } from "./labels.js";
 import { openSnoozeModal, syncCardSnoozeClass, refreshSnoozedBanner, updateColumnHeaderCounts } from "./snooze.js";
 import { ensureBoardPrimaryView } from "./desk-files.js";
 import { syncCardDomAfterStatusChange, finalizeCardMove } from "./board-card-sync.js";
@@ -422,35 +423,6 @@ const editForm = document.getElementById("editForm");
 const editCancel = document.getElementById("editCancel");
 let cardToEdit = null;
 
-/** Expand edit sections that already have data so users see what is set. */
-function syncEditModalAccordionState(card) {
-    const detailsList = editForm?.querySelectorAll("details.edit-form-section");
-    if (!detailsList || detailsList.length < 4) return;
-    const dTask = detailsList[0];
-    const dChecklist = detailsList[1];
-    const dLinks = detailsList[2];
-    const dNotes = detailsList[3];
-
-    dTask.setAttribute("open", "");
-
-    const subtasksHasLines = (card.dataset.subtasks || "").split("|").some((s) => {
-        const parts = s.split(":");
-        const text = parts.length > 1 ? parts.slice(1).join(":") : "";
-        return text.trim().length > 0;
-    });
-    const hasLabels = (card.dataset.labels || "").trim().length > 0;
-    if (subtasksHasLines || hasLabels) dChecklist.setAttribute("open", "");
-    else dChecklist.removeAttribute("open");
-
-    const hasLinks = collectCardLinkUrls(card.dataset.links).length > 0;
-    if (hasLinks) dLinks.setAttribute("open", "");
-    else dLinks.removeAttribute("open");
-
-    const hasNotes = (card.dataset.notes || "").trim().length > 0;
-    if (hasNotes) dNotes.setAttribute("open", "");
-    else dNotes.removeAttribute("open");
-}
-
 /** The recurring rule whose latest card is `cardId`, if any (Repeat in the edit dialog). */
 async function findRepeatRule(cardId) {
     if (!cardId) return null;
@@ -473,6 +445,7 @@ async function loadEditRepeat(cardId) {
     if (rule) {
         sel.value = rule.schedule;
         sel.dataset.ruleId = String(rule.id);
+        refreshCardForm(editForm);
     }
 }
 
@@ -538,36 +511,7 @@ export function openEditModal(card) {
 
     editForm.querySelector('[name="cardId"]').value = cardToEdit.dataset.id || "";
     editForm.querySelector('[name="originalTitle"]').value = cardToEdit.dataset.title;
-    editForm.querySelector('[name="title"]').value = cardToEdit.dataset.title;
-    editForm.querySelector('[name="description"]').value = cardToEdit.dataset.description;
-    setModalPriorityValue(document.getElementById("editCardPriority"), cardToEdit.dataset.priority || "Medium");
-    editForm.querySelector('[name="dueDate"]').value = cardToEdit.dataset.dueDate || "";
-    editForm.querySelector('[name="notes"]').value = cardToEdit.dataset.notes || "";
-    editForm.querySelector('[name="links"]').value = cardLinksForForm(cardToEdit.dataset.links);
-
-    const currentLabels = (cardToEdit.dataset.labels || "").split(",").filter((l) => l.trim());
-    const editPicker = document.getElementById("editLabelPicker");
-    editPicker?.querySelectorAll(".label-chip").forEach((chip) => {
-        chip.classList.toggle("selected", currentLabels.includes(chip.dataset.label));
-    });
-    const editLabelsInput = document.getElementById("editLabelsInput");
-    if (editLabelsInput) editLabelsInput.value = currentLabels.join(",");
-
-    const subtasksStored = cardToEdit.dataset.subtasks || "";
-    const subtasksText = subtasksStored
-        .split("|")
-        .map((s) => {
-            const parts = s.split(":");
-            return parts.length > 1 ? parts.slice(1).join(":") : "";
-        })
-        .filter((s) => s)
-        .join("\n");
-    editForm.querySelector('[name="subtasks"]').value = subtasksText;
-
-    const snoozeEl = document.getElementById("editSnoozeUntil");
-    if (snoozeEl) snoozeEl.value = cardToEdit.dataset.snoozeUntil || "";
-
-    syncEditModalAccordionState(cardToEdit);
+    fillCardForm(editForm, { ...cardToEdit.dataset, status: cardToEdit.closest(".cards")?.dataset.status });
 
     void renderLinkedNotes(cardToEdit.dataset.id);
 
@@ -603,24 +547,7 @@ export function openDeleteModal(card) {
     deleteModal.classList.add("open");
 }
 
-function initLabelPickers() {
-    document.querySelectorAll(".label-picker").forEach((picker) => {
-        picker.addEventListener("click", (e) => {
-            const chip = e.target.closest(".label-chip");
-            if (!chip) return;
-            chip.classList.toggle("selected");
-            const input = picker.parentElement.querySelector('input[name="labels"]');
-            if (input) {
-                const selected = Array.from(picker.querySelectorAll(".label-chip.selected")).map((c) => c.dataset.label);
-                input.value = selected.join(",");
-            }
-        });
-    });
-}
-
 export function initCards() {
-    initLabelPickers();
-
     // Track drag state so clicks after drag don't open the edit modal
     let justDragged = false;
     document.addEventListener("mousedown", () => {
@@ -923,28 +850,15 @@ export function initCards() {
         e.preventDefault();
         if (!cardToEdit) return;
 
-        const formData = new FormData(editForm);
-        const linksRaw = formData.get("links") ? formData.get("links").trim() : "";
-        const linksNorm = linksRaw
-            ? linksRaw
-                  .split("\n")
-                  .map((l) => l.trim())
-                  .filter(Boolean)
-                  .join("|")
-            : "";
+        const { status, subtasks, subtasksChanged, ...fields } = readCardForm(editForm);
+        if (!fields.title) return;
         const updateData = {
-            id: formData.get("cardId") || undefined,
-            originalTitle: formData.get("originalTitle"),
-            title: formData.get("title").trim(),
-            description: formData.get("description").trim(),
-            priority: formData.get("priority"),
-            dueDate: formData.get("dueDate"),
+            id: editForm.elements.cardId.value || undefined,
+            originalTitle: editForm.elements.originalTitle.value,
+            ...fields,
             ahaLink: "",
-            notes: formData.get("notes").trim(),
-            subtasks: formData.get("subtasks") ? formData.get("subtasks").trim() : "",
-            labels: formData.get("labels") || "",
-            links: linksNorm,
-            snoozeUntil: formData.get("snoozeUntil") || ""
+            // Untouched checklists stay out of the request, so a tick made elsewhere isn't undone
+            ...(subtasksChanged ? { subtasksAsStored: subtasks } : {})
         };
 
         showSaving();
@@ -962,11 +876,16 @@ export function initCards() {
                 } catch {
                     showToast("Saved, but the Repeat setting could not be updated", "warning");
                 }
-                applyCardUpdate(cardToEdit, updateData, result);
-                showSaved();
-                showToast("Card updated", "success");
+                const card = cardToEdit;
+                applyCardUpdate(card, updateData, result);
                 editModal.classList.remove("open");
                 cardToEdit = null;
+                if (status && status !== card.closest(".cards")?.dataset.status) {
+                    await moveCardTo(card, status);
+                } else {
+                    showSaved();
+                    showToast("Card updated", "success");
+                }
             } else {
                 dismissSaveIndicator();
                 showToast("Failed to save", "error");

@@ -254,8 +254,21 @@ router.post("/daily-todo/create", (req, res) => {
 });
 
 router.post("/update", (req, res) => {
-    const { originalTitle, title, description, ahaLink, priority, dueDate, notes, tags, subtasks, labels, links, snoozeUntil } =
-        req.body;
+    const {
+        originalTitle,
+        title,
+        description,
+        ahaLink,
+        priority,
+        dueDate,
+        notes,
+        tags,
+        subtasks,
+        subtasksAsStored,
+        labels,
+        links,
+        snoozeUntil
+    } = req.body;
 
     if (!originalTitle && req.body.id == null) {
         return res.status(400).json({ error: "Missing card id" });
@@ -266,7 +279,10 @@ router.post("/update", (req, res) => {
         return res.status(404).json({ error: "Card not found" });
     }
 
-    const subtasksFormatted = subtasks !== undefined ? mergeSubtasksFromEditText(subtasks, row.Subtasks) : row.Subtasks || "";
+    let subtasksFormatted = row.Subtasks || "";
+    if (typeof subtasksAsStored === "string")
+        subtasksFormatted = subtasksAsStored; // the checklist editor sends ticks too
+    else if (subtasks !== undefined) subtasksFormatted = mergeSubtasksFromEditText(subtasks, row.Subtasks);
 
     const snoozeNorm = snoozeUntil !== undefined ? normalizeSnoozeUntilValue(snoozeUntil) : undefined;
 
@@ -308,7 +324,7 @@ router.post("/subtask", (req, res) => {
         return res.status(400).json({ error: "Invalid subtask index" });
     }
 
-    const [, taskText] = subtasks[subtaskIndex].split(":");
+    const taskText = subtasks[subtaskIndex].split(":").slice(1).join(":"); // the text may contain colons
     subtasks[subtaskIndex] = `${completed ? "1" : "0"}:${taskText}`;
 
     cardOps.updateSubtasks(row.ID, subtasks.join("|"));

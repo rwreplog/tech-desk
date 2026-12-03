@@ -115,15 +115,3 @@
     border-color: var(--accent-primary);
     color: var(--accent-primary);
 }
-
-/* The template picker comes after the task fields, smaller than they are */
-#addModal .template-row select {
-    margin: 0;
-    padding: 6px 8px;
-    font-size: var(--fs-sm);
-}
-#addModal .template-row .template-btn {
-    width: 32px;
-    min-width: 32px;
-    padding: 0;
-}
