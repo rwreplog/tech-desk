@@ -690,27 +690,33 @@
     box-shadow: 0 0 6px var(--accent-success-subtle);
 }
 
-/* On board cards priority is just a dot (name on hover); Medium, the usual case, shows nothing.
-   Table view and History keep the labelled badge. */
+/* On board cards High and Low are a small tag, icon and word; Medium, the usual case, shows nothing.
+   Not a coloured left edge: that already means aging, blocker or parked. */
 .card .card-title-badges .priority-badge {
-    gap: 0;
-    padding: 4px;
+    padding: 1px 7px 1px 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 13%, transparent);
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.5;
     cursor: default;
 }
-/* The word stays for screen readers ("High priority"), visually it's just the dot */
-.card .card-title-badges .priority-badge__text {
+.card .card-title-badges .priority-badge::before {
+    content: none;
+}
+.card .card-title-badges .priority-badge .lucide {
+    width: 11px;
+    height: 11px;
+}
+.card.minimized .card-title-badges .priority-badge {
+    padding: 4px;
+}
+.card.minimized .priority-badge__text {
     position: absolute;
     width: 1px;
     height: 1px;
-    margin: -1px;
-    padding: 0;
     overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-}
-.card .card-title-badges .priority-badge::before {
-    box-shadow: none;
+    clip-path: inset(50%);
 }
 .card .card-title-badges .priority-medium {
     display: none;
@@ -1337,7 +1343,7 @@
 }
 
 /* With a mouse, a card's hover buttons sit inside its top corner (Previous / Next in the bottom one). No room
-   is reserved for them: titles get the full width, and the checklist count and priority dot step aside on hover */
+   is reserved for them: titles get the full width, and the checklist count and priority tag step aside on hover */
 @media (min-width: 769px) and (not (pointer: coarse)) {
     .card:not(.minimized) {
         min-height: 60px; /* both rows of buttons fit on a title-only card */

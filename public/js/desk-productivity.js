@@ -4,7 +4,7 @@ import { getLabelPalette } from "./labels.js";
 import { getBoardColumns } from "./utils.js";
 import { onCardCountsUpdated, setBoardFilter } from "./stats.js";
 import { scrollToDoingAndHighlight } from "./board-move-dom.js";
-import { activeDaysFromCardDataset, parseDateLocal } from "./utils.js";
+import { activeDaysFromCardDataset } from "./utils.js";
 import { shouldShowStatusBanner, registerStatusBannerFingerprint, syncStatusBannerDockLayout } from "./status-banners.js";
 
 const LS_EOD_DISMISS = "kanban-eod-dismissed-date";
@@ -101,17 +101,6 @@ function upsertColumnHeaderHint(columnName, className, text, title) {
     else hint.removeAttribute("title");
 }
 
-function todoOverdueCount() {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    let count = 0;
-    document.querySelectorAll('.column[data-column="To Do"] .card:not(.card--snoozed):not(.filtered-out)').forEach((card) => {
-        const due = parseDateLocal(card.dataset.dueDate);
-        if (due && due < today) count += 1;
-    });
-    return count;
-}
-
 function doneThisWeekCount() {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -146,16 +135,6 @@ function refreshDoingColumnHint(aging, stale, count, limit) {
               : `Doing WIP ${count}/${limit}`;
 
     upsertColumnHeaderHint("Doing", variant, text, parts.length ? title : "");
-}
-
-function refreshTodoColumnHint() {
-    const overdue = todoOverdueCount();
-    upsertColumnHeaderHint(
-        "To Do",
-        "column-meta-hint--overdue",
-        overdue > 0 ? `${overdue} overdue` : "",
-        overdue > 0 ? `${overdue} To Do card${overdue === 1 ? "" : "s"} past due date` : ""
-    );
 }
 
 function refreshDoneColumnHint() {
@@ -197,7 +176,6 @@ export function refreshDeskProductivityHints() {
     }
 
     refreshDoingColumnHint(aging, stale, n, limit);
-    refreshTodoColumnHint();
     refreshDoneColumnHint();
 
     if (segments.length === 0) {

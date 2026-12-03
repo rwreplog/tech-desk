@@ -7,19 +7,12 @@
     display: flex;
     gap: var(--space-4, 16px);
     padding: var(--space-3, 12px) var(--space-4, 16px);
-    justify-content: center;
     flex-wrap: nowrap;
-    /* --board-columns is set on the element (Settings → Board → Columns) */
-    max-width: calc(
-        var(--board-columns, 3) * 400px + (var(--board-columns, 3) - 1) * var(--space-4, 16px) + 2 * var(--space-4, 16px)
-    );
-    margin: 0 auto;
 }
 
 .column {
     flex: 1;
-    min-width: 280px;
-    max-width: 400px;
+    min-width: 240px;
     padding: var(--space-3, 12px);
     border-radius: var(--radius-lg);
     background: var(--bg-surface);
@@ -376,9 +369,8 @@ body.kanban-dragging .empty-state {
     border-bottom-color: color-mix(in srgb, var(--accent-primary) 22%, var(--border-default));
 }
 
-/* Table View — same horizontal span as .stats-panel (dashboard) */
+/* Table View */
 .table-view-container {
-    max-width: calc(3 * 400px + 2 * 16px);
     width: calc(100% - 32px);
     margin: 16px auto 12px;
     padding: 12px 14px;

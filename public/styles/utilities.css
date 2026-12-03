@@ -240,8 +240,7 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 [data-theme="dawn"] .productivity-empty__text,
 [data-theme="dawn"] .workspace-empty-state-hint,
 [data-theme="dawn"] .burndown-detail-head span,
-[data-theme="dawn"] .stats-dash-card__lead,
-[data-theme="dawn"] .stat-pill__label {
+[data-theme="dawn"] .stats-dash-card__lead {
     color: var(--text-secondary);
 }
 
@@ -504,17 +503,8 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 @media (max-width: 1400px) {
     .column {
         min-width: 260px;
-        max-width: 350px;
     }
     .board {
-        max-width: calc(3 * 350px + 2 * 16px + 32px);
-    }
-    .stats-panel,
-    .board-toolbar {
-        max-width: calc(3 * 350px + 2 * 16px);
-    }
-    .table-view-container {
-        max-width: calc(3 * 350px + 2 * 16px);
     }
 }
 
@@ -526,14 +516,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     }
     .column {
         min-width: 240px;
-        max-width: 320px;
-    }
-    .stats-panel,
-    .board-toolbar {
-        max-width: calc(3 * 320px + 2 * 12px);
-    }
-    .table-view-container {
-        max-width: calc(3 * 320px + 2 * 12px);
     }
     .navbar-left .greeting {
         display: none;
@@ -556,15 +538,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     .column {
         min-width: 220px;
         max-width: none;
-    }
-    .stats-panel,
-    .board-toolbar {
-        max-width: none;
-        width: calc(100% - 20px);
-    }
-    .table-view-container {
-        max-width: none;
-        width: calc(100% - 20px);
     }
     .stat-card {
         padding: 8px;
@@ -594,39 +567,21 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 /* ---- Large screens (1600px+) ---- */
 @media (min-width: 1600px) {
     .column {
-        max-width: 480px;
     }
     .board {
         gap: 20px;
         padding: 18px 24px;
-        max-width: calc(3 * 480px + 2 * 20px + 48px);
-    }
-    .stats-panel,
-    .board-toolbar {
-        max-width: calc(3 * 480px + 2 * 20px);
-    }
-    .table-view-container {
-        max-width: calc(3 * 480px + 2 * 20px);
     }
 }
 
 /* ---- Extra-large screens (1920px+) ---- */
 @media (min-width: 1920px) {
     .column {
-        max-width: 560px;
         min-width: 340px;
     }
     .board {
         gap: 24px;
         padding: 20px 32px;
-        max-width: calc(3 * 560px + 2 * 24px + 64px);
-    }
-    .stats-panel,
-    .board-toolbar {
-        max-width: calc(3 * 560px + 2 * 24px);
-    }
-    .table-view-container {
-        max-width: calc(3 * 560px + 2 * 24px);
     }
     .card-detail-modal {
         max-width: 720px;
@@ -636,20 +591,11 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 /* ---- Ultra-wide screens (2400px+) ---- */
 @media (min-width: 2400px) {
     .column {
-        max-width: 640px;
         min-width: 400px;
     }
     .board {
         gap: 28px;
         padding: 24px 40px;
-        max-width: calc(3 * 640px + 2 * 28px + 80px);
-    }
-    .stats-panel,
-    .board-toolbar {
-        max-width: calc(3 * 640px + 2 * 28px);
-    }
-    .table-view-container {
-        max-width: calc(3 * 640px + 2 * 28px);
     }
 }
 

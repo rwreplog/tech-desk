@@ -1,47 +1,15 @@
 <div id="boardWorkspace" class="workspace-board" tabindex="-1">
 
 
-<div class="stats-panel" id="statsPanel" role="region" aria-label="Dashboard">
-    <div class="stats-content">
-        <!-- Who's out / upcoming (Calendar); lives in the board dashboard rather than above every workspace -->
-        <div id="workspaceOutTodayBar" class="workspace-pto-strip workspace-pto-strip--dashboard" role="region" aria-label="Team PTO" hidden></div>
-        <div class="stats-busy" id="statsBusy" hidden role="status" aria-live="polite">
-            <div class="stats-busy-inner">
-                <span class="loading-spinner stats-busy-spinner" aria-hidden="true"></span>
-                <span class="stats-busy-label">Loading dashboard…</span>
-            </div>
-        </div>
-        <div class="stats-snapshot-ribbon" aria-label="Board snapshot">
-            <div class="stats-snapshot-metrics" id="statsSnapshotMetrics">
-                <div class="stat-pill" title="Open cards: To Do and every in-progress column.">
-                    <span class="stat-pill__value" id="statTotal">-</span>
-                    <span class="stat-pill__label">active</span>
-                </div>
-                <div class="stat-pill stat-pill--warning" id="overdueCard" hidden title="Open cards with a due date before today.">
-                    <span class="stat-pill__value" id="statOverdue">-</span>
-                    <span class="stat-pill__label">overdue</span>
-                </div>
-                <div class="stat-pill" title="Cards completed during the current calendar week.">
-                    <span class="stat-pill__value" id="statWeek">-</span>
-                    <span class="stat-pill__label">done this week</span>
-                </div>
-                <div class="stat-pill" title="Average days from creation to completion (completed cards only).">
-                    <span class="stat-pill__value" id="statAvg">-</span>
-                    <span class="stat-pill__label">avg days to done</span>
-                </div>
-            </div>
-            <div class="stats-snapshot-progress" title="Share of active work already in Done">
-                <span class="stats-snapshot-progress__value" id="progressPercent" aria-live="polite">0%</span>
-                <div class="progress-bar progress-bar--ribbon" role="progressbar" aria-label="Share of open work done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
-                    <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- One toolbar above the columns: filters and modes on the left, board display on the right -->
-<div class="board-toolbar" id="boardToolbar">
+<!-- One header above the columns: title, a few numbers, filters (their counts are the rest of the numbers), board display -->
+<header class="board-toolbar page-head" id="boardToolbar">
+    <h2>Board</h2>
+    <p class="page-head-meta board-stats" id="statsPanel">
+        <span title="Open cards: To Do and every in-progress column."><b id="statTotal">-</b> active</span>
+        <span title="Share of cards on the board that are in Done."><b id="progressPercent">0%</b> done</span>
+        <span class="board-stats-extra" title="Cards completed during the current calendar week."><b id="statWeek">-</b> done this week</span>
+        <span class="board-stats-extra" title="Average days from creation to completion (completed cards only)."><b id="statAvg">-</b> avg days to done</span>
+    </p>
     <div class="board-lens" id="boardLens" role="toolbar" aria-label="Board filters and modes">
         <div class="board-lens-scroll">
             <div class="board-lens-chips" role="group" aria-label="Filters">
@@ -75,7 +43,9 @@
             <button id="viewTable" type="button" title="Table view" aria-label="Table view"><i data-lucide="table" class="icon-sm"></i></button>
         </div>
     </div>
-</div>
+    <!-- Who's out / upcoming (Calendar) -->
+    <div id="workspaceOutTodayBar" class="workspace-pto-strip workspace-pto-strip--dashboard" role="region" aria-label="Team PTO" hidden></div>
+</header>
 
 <div class="board" id="mainContent" role="region" aria-label="Kanban board" style="--board-columns: <%= Object.keys(board).length %>">
     <% const _kinds = Object.fromEntries((locals.columns || []).map((c) => [c.key, c.kind])); %>

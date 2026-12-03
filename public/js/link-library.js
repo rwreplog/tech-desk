@@ -5,6 +5,26 @@ import { showToast, workspaceEmptyStateHtml, tableLoadingSkeletonHtml } from "./
 
 const LS_ACTIVE_LIST = "kanban-link-library-active-list-id";
 
+const LS_VIEW = "kanban-link-library-view";
+/** Cards on wide screens and on phones (the table is too tight there), a list between, until you pick one. */
+const cardsQuery = window.matchMedia("(min-width: 1700px), (max-width: 768px)");
+
+function linkView() {
+    const saved = localStorage.getItem(LS_VIEW);
+    if (saved === "cards" || saved === "list") return saved;
+    return cardsQuery.matches ? "cards" : "list";
+}
+
+function syncLinkView() {
+    const view = linkView();
+    document.querySelector(".link-library-table-wrap")?.classList.toggle("link-library--cards", view === "cards");
+    document.querySelectorAll("[data-link-view]").forEach((btn) => {
+        const on = btn.dataset.linkView === view;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+    });
+}
+
 /** @type {{ id: number, name: string, sortOrder: number }[]} */
 let linkLists = [];
 /** @type {number} */
@@ -155,11 +175,20 @@ function rowMatchesQuery(row, q) {
 
 /**
  * @param {HTMLElement} tbody
+ * @param {number} clientX
  * @param {number} clientY
  */
-function dragInsertMeta(tbody, clientY) {
+function dragInsertMeta(tbody, clientX, clientY) {
     const rows = [...tbody.querySelectorAll("tr[data-link-id]")];
     if (!rows.length) return null;
+    if (linkView() === "cards") {
+        for (const card of rows) {
+            const r = card.getBoundingClientRect();
+            if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) continue;
+            return { targetId: Number(card.dataset.linkId), insertBefore: clientX < r.left + r.width / 2 };
+        }
+        return null;
+    }
     const first = rows[0];
     const fr = first.getBoundingClientRect();
     const fid = parseInt(first.getAttribute("data-link-id") || "", 10);
@@ -290,7 +319,7 @@ function renderLinkLibrary() {
                 </td>
                 <td class="link-library-td-title"><a class="link-library-title-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}">${faviconHtml}<span class="link-library-title-text">${safeTitle}</span>${host ? `<span class="link-library-host">${escapeHtml(host)}</span>` : ""}</a></td>
                 <td class="link-library-td-notes"><span class="link-library-notes-text">${notesCell}</span></td>
-                <td class="link-library-td-tags">${tags}</td>
+                <td class="link-library-td-tags${r.tags ? "" : " link-library-td-tags--empty"}">${tags}</td>
                 <td class="link-library-td-actions">
                     <a class="icon-btn link-library-open-btn row-action" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}"><i data-lucide="external-link" class="icon-sm" aria-hidden="true"></i></a>
                     <button type="button" class="icon-btn link-library-edit-btn row-action" data-action="edit" title="Edit" aria-label="${escapeAttr(editAria)}"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i></button>
@@ -574,6 +603,14 @@ export function initLinkLibrary() {
     document.getElementById("linkLibraryMobileBtn")?.addEventListener("click", () => void openLinkLibrary());
     document.getElementById("linkLibraryAddBtn")?.addEventListener("click", () => openEditModal(null));
     document.getElementById("linkLibrarySearch")?.addEventListener("input", () => renderLinkLibrary());
+    document.querySelectorAll("[data-link-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            localStorage.setItem(LS_VIEW, btn.dataset.linkView);
+            syncLinkView();
+        });
+    });
+    cardsQuery.addEventListener("change", syncLinkView);
+    syncLinkView();
 
     document.getElementById("linkLibraryTabsInner")?.addEventListener("click", (e) => {
         const tab = e.target.closest(".link-library-tab[data-list-id]");
@@ -634,7 +671,7 @@ export function initLinkLibrary() {
             /* ignore */
         }
         clearLinkDragOver(linkTbody);
-        const meta = dragInsertMeta(linkTbody, e.clientY);
+        const meta = dragInsertMeta(linkTbody, e.clientX, e.clientY);
         if (!meta) return;
         const row = linkTbody.querySelector(`tr[data-link-id="${meta.targetId}"]`);
         row?.classList.add("link-library-row-drag-over");
@@ -646,7 +683,7 @@ export function initLinkLibrary() {
         linkDragId = null;
         clearLinkDragOver(linkTbody);
         linkTbody.querySelectorAll(".link-library-link-row.is-dragging").forEach((el) => el.classList.remove("is-dragging"));
-        const meta = dragInsertMeta(linkTbody, e.clientY);
+        const meta = dragInsertMeta(linkTbody, e.clientX, e.clientY);
         if (!meta) return;
         if (!reorderLinkRowsInMemory(fromId, meta.targetId, meta.insertBefore)) return;
         renderLinkLibrary();

@@ -3,153 +3,43 @@
    Statistics panel and progress bar
    ========================================== */
 
-.stats-panel {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
-    margin: 12px auto 8px;
-    /* Match .board max-width so dashboard spans the same row as columns */
-    max-width: calc(3 * 400px + 2 * var(--space-4, 16px) + 2 * var(--space-4, 16px));
-    width: calc(100% - 2 * var(--space-4, 16px));
-    box-sizing: border-box;
-    overflow: hidden;
-    animation: columnFadeIn 0.35s ease-out forwards;
-}
-/* Filters, modes and view switcher: one row between the dashboard and the columns */
+/* Board header: title, numbers, filters, view switcher; the who's-out line wraps below when there is one */
 .board-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    max-width: calc(3 * 400px + 2 * var(--space-4, 16px) + 2 * var(--space-4, 16px));
-    width: calc(100% - 2 * var(--space-4, 16px));
-    margin: 0 auto;
+    gap: 6px 14px;
+    width: auto;
+    margin: 12px 16px 0;
     box-sizing: border-box;
+}
+.board-stats {
+    display: flex;
+    gap: 12px;
+    white-space: nowrap;
+}
+.board-stats b {
+    font-weight: 650;
+    color: var(--text-primary);
+}
+.board-stats b.updated {
+    display: inline-block;
+    animation: statFlash 0.4s ease-out;
+}
+.board-stats-extra {
+    display: none;
+}
+@media (min-width: 1700px) {
+    .board-stats-extra {
+        display: inline;
+    }
 }
 .board-toolbar .navbar-board-view-tools {
     margin-left: auto;
 }
-
-/* One line when it fits: numbers, who's out, progress */
-.stats-content {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 24px;
-    padding: 8px 14px;
-    overflow: visible;
+.filter-btn[data-filter="overdue"]:not(.active):has(.filter-count) {
+    color: var(--priority-high);
 }
-.stats-busy {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    padding: 12px;
-    background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
-    backdrop-filter: blur(3px);
-    border-radius: var(--radius-lg);
-}
-.stats-busy[hidden] {
-    display: none !important;
-}
-.stats-busy-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    text-align: center;
-}
-.stats-busy-spinner {
-    width: 28px;
-    height: 28px;
-    border-width: 2px;
-    flex-shrink: 0;
-}
-.stats-busy-label {
-    font-size: var(--fs-sm);
-    font-weight: 500;
-    color: var(--text-muted);
-}
-/* ---- Snapshot line (always visible): a few numbers inline, progress on the right ---- */
-.stats-snapshot-ribbon {
-    display: contents;
-}
-
-.stats-snapshot-metrics {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 20px;
-    min-width: 0;
-}
-
-.stat-pill {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    min-width: 0;
-    cursor: help;
-}
-
-.stat-pill[hidden] {
-    display: none;
-}
-
-.stat-pill__value {
-    font-size: var(--fs-lg);
-    font-weight: 650;
-    color: var(--text-primary);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-}
-
-.stat-pill__value.updated {
-    animation: statFlash 0.4s ease-out;
-}
-
-.stat-pill__label {
-    font-size: var(--fs-base);
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
-.stat-pill--warning .stat-pill__value,
-.stat-pill--warning .stat-pill__label {
-    color: var(--accent-danger);
-}
-
-.stats-snapshot-progress {
-    order: 2;
-    flex: 0 0 150px;
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.stats-snapshot-progress__value {
-    flex: 0 0 auto;
-    font-size: var(--fs-base);
-    font-weight: 600;
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-.progress-bar--ribbon {
-    flex: 1;
-    height: 6px;
-    border-radius: 999px;
-    border: none;
-    background: var(--bg-inset);
-}
-
-@media (max-width: 720px) {
-    .stats-snapshot-progress {
-        flex: 1 1 100%;
-    }
+.filter-btn[data-filter="overdue"]:not(.active) .filter-count {
+    background: var(--accent-danger-subtle);
+    color: var(--priority-high);
 }
 
 /* Legacy stat cards (history workspace, etc.) */
@@ -397,12 +287,39 @@
     display: flex;
     align-items: flex-end;
     gap: 4px;
+    position: relative;
     min-height: 96px;
     flex: 1;
-    padding: 8px 4px 0;
+    padding: 10px 8px 0 34px;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
     background: var(--bg-inset);
+}
+
+/* Gridlines and their values, over exactly the bars' area (the dates sit under it) */
+.burndown-scale {
+    position: absolute;
+    inset: 10px 8px 22px 34px;
+    pointer-events: none;
+}
+.burndown-scale span {
+    position: absolute;
+    left: -34px;
+    right: 0;
+    height: 0;
+    padding-left: 8px;
+    font-size: var(--fs-2xs);
+    line-height: 0;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.burndown-scale span::after {
+    content: "";
+    position: absolute;
+    left: 34px;
+    right: 0;
+    top: 0;
+    border-top: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);
 }
 
 .burndown-chart-wrap {
@@ -509,8 +426,8 @@
 }
 
 .burndown-bar {
+    position: relative;
     width: 42%;
-    min-height: 4px;
     border-radius: 2px 2px 0 0;
     transition: height 0.2s ease;
 }
@@ -524,14 +441,12 @@
 }
 
 .burndown-day-label {
+    height: 18px;
+    line-height: 18px;
     font-size: var(--fs-2xs);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-}
-
-.burndown-day-label--spacer {
-    visibility: hidden;
 }
 
 .burndown-empty {
@@ -745,9 +660,8 @@
 
 /* Who's-out strip inside the dashboard (was a full-width band above every workspace) */
 /* On the board it's one plain line, like the stats under it: names and dates as text, no chips or tint */
-.stats-panel .workspace-pto-strip--dashboard {
-    order: 1;
-    flex: 1 1 340px;
+.board-toolbar .workspace-pto-strip--dashboard {
+    flex: 1 0 100%;
     width: auto;
     min-width: 0;
     margin: 0;

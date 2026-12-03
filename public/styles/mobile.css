@@ -312,24 +312,26 @@
         display: none;
     }
 
-    /* Stats panel: on a phone it is just the header and one line of numbers, so cards come first */
-    .stats-panel {
-        margin: 6px 10px;
-        border-radius: var(--radius-md);
+    /* Board header on a phone: one line of numbers, then the filters, so cards come first */
+    .board-toolbar h2 {
+        display: none;
     }
-    .stats-panel .workspace-pto-strip--dashboard {
+    .board-stats {
+        flex: 1 0 100%;
+    }
+    .board-stats-extra {
+        display: inline;
+    }
+    .board-toolbar .workspace-pto-strip--dashboard {
         display: none !important;
     }
     .board-toolbar {
         width: auto;
-        margin: 0 10px;
-        gap: 8px;
+        margin: 6px 10px 0;
+        gap: 6px 8px;
     }
     .table-view-container {
         margin: 6px 10px;
-    }
-    .stats-content {
-        padding: 10px;
     }
     .stat-card {
         padding: 8px 4px;
@@ -604,7 +606,7 @@
    LANDSCAPE PHONES
    ========================================== */
 @media (max-width: 768px) and (orientation: landscape) {
-    .stats-panel {
+    .board-stats {
         display: none;
     }
     .modal {

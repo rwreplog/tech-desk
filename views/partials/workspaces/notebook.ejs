@@ -5,18 +5,16 @@
             <div class="desk-files-sidebar-top">
                 <div class="desk-files-sidebar-title-row">
                     <div class="desk-files-sidebar-title-left">
-                        <span class="desk-files-sidebar-title">Notes</span>
+                        <h2 class="desk-files-sidebar-title">Notebook</h2>
+                        <span class="desk-files-sidebar-count" id="deskFilesSidebarCount" aria-live="polite"></span>
                     </div>
-                    <span class="desk-files-sidebar-count" id="deskFilesSidebarCount" aria-live="polite"></span>
+                    <button type="button" class="desk-files-new" id="deskFilesNewBtn"><i data-lucide="plus" class="icon-sm"></i> New note</button>
                 </div>
                     <div class="desk-files-sidebar-controls">
                     <div class="desk-files-search-wrap">
                         <i data-lucide="search" class="desk-files-search-icon icon-sm" aria-hidden="true"></i>
                         <input type="search" class="desk-files-search" id="deskFilesSearch" placeholder="Search notes…" autocomplete="off" aria-label="Search notes in this list" />
                     </div>
-                </div>
-                <div class="desk-files-new-row">
-                    <button type="button" class="desk-files-new" id="deskFilesNewBtn"><i data-lucide="plus" class="icon-sm"></i> New note</button>
                 </div>
             </div>
         </div>
@@ -67,7 +65,7 @@
                         <h3 class="desk-files-editor-empty-title" aria-level="2">Recent notes</h3>
                         <ul class="desk-files-recent" id="deskFilesRecent"></ul>
                     </div>
-                    <button type="button" class="desk-files-new" id="deskFilesEmptyNewBtn"><i data-lucide="plus" class="icon-sm"></i> New note</button>
+                    <button type="button" class="desk-files-new desk-files-new--quiet" id="deskFilesEmptyNewBtn"><i data-lucide="plus" class="icon-sm"></i> New note</button>
                 </div>
                 <div class="desk-files-body-area" id="deskFilesBodyArea">
                     <div class="desk-files-body-toolbars">

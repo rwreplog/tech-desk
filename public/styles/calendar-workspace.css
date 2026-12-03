@@ -385,6 +385,61 @@
     pointer-events: none;
 }
 
+.calendar-day--pad .calendar-day-num {
+    opacity: 0.45;
+    font-weight: 500;
+}
+
+/* Today: the whole cell is tinted, date and events alike */
+.calendar-week--today .calendar-week-bars {
+    --cal-today: color-mix(in srgb, var(--accent-primary) 11%, transparent);
+    background:
+        linear-gradient(var(--cal-today), var(--cal-today)) calc(var(--today-col) * 100% / 6) 0 / calc(100% / 7) 100% no-repeat,
+        repeating-linear-gradient(
+            to right,
+            transparent,
+            transparent calc(100% / 7 - 1px),
+            color-mix(in srgb, var(--border-default) 72%, transparent) calc(100% / 7 - 1px),
+            color-mix(in srgb, var(--border-default) 72%, transparent) calc(100% / 7)
+        );
+}
+
+/* A board card on its due date: outlined, so it doesn't read as an event */
+.calendar-due-card {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    height: var(--cal-bar-h);
+    margin: 0 4px 0 3px;
+    padding: 0 6px;
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: var(--fs-xs);
+    cursor: pointer;
+}
+.calendar-due-card span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.calendar-due-card .lucide {
+    flex-shrink: 0;
+    width: 11px;
+    height: 11px;
+}
+.calendar-due-card:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+}
+.calendar-due-card--late {
+    border-color: color-mix(in srgb, var(--accent-danger) 45%, transparent);
+    color: var(--priority-high);
+}
+
 .calendar-day--today {
     background: color-mix(in srgb, var(--accent-primary) 11%, transparent);
     box-shadow: inset 0 2px 0 var(--accent-primary);

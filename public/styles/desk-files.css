@@ -136,7 +136,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
-    padding: 0.85rem 0.9rem 0.75rem;
+    padding: 12px 16px;
     background: linear-gradient(
         180deg,
         color-mix(in srgb, var(--bg-elevated) 100%, transparent) 0%,
@@ -146,7 +146,7 @@
 
 .desk-files-sidebar-title-row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     min-height: 1.1rem;
@@ -161,10 +161,11 @@
 }
 
 .desk-files-sidebar-title {
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    letter-spacing: 0;
-    color: var(--text-muted);
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
 }
 
 .desk-files-sidebar-count {
@@ -180,29 +181,19 @@
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-    padding: 0.5rem 0.55rem;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--bg-surface) 50%, var(--bg-elevated));
-    border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.desk-files-sidebar-title-row .desk-files-new {
+    flex: none;
+    width: auto;
+    padding: 6px 12px;
+    font-size: var(--fs-sm);
 }
 
 .desk-files-sidebar-controls .desk-files-search {
     background: var(--bg-inset);
     border-color: color-mix(in srgb, var(--border-default) 85%, transparent);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-}
-
-.desk-files-new-row {
-    display: flex;
-    align-items: stretch;
-    gap: 0.45rem;
-    margin-top: 0.35rem;
-}
-
-.desk-files-new-row .desk-files-new {
-    flex: 1;
-    min-width: 0;
 }
 
 /* Custom folder filter (replaces native select) */
@@ -422,6 +413,18 @@
 
 .desk-files-new:hover {
     background: var(--accent-primary-hover);
+}
+
+/* One solid button per screen: the copy in the empty editor is quiet */
+.desk-files-new--quiet {
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--border-default);
+}
+
+.desk-files-new--quiet:hover {
+    color: var(--text-primary);
+    background: var(--bg-surface-hover);
 }
 
 .desk-files-new:focus-visible {

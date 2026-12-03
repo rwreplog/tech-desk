@@ -113,7 +113,7 @@ router.get("/burndown", (req, res) => {
         });
 
         out.push({
-            date: end.toISOString().slice(0, 10),
+            date: `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`,
             remaining,
             completed,
             openCards: [],
