@@ -26,18 +26,16 @@
                         <button type="button" class="icon-btn desk-files-pin-btn" id="deskFilesPinBtn" title="Pin to top" aria-label="Pin to top" aria-pressed="false" disabled>
                             <i data-lucide="star" class="icon-sm" aria-hidden="true"></i>
                         </button>
-                        <button type="button" class="icon-btn desk-files-copy-btn" id="deskFilesCopyBtn" title="Copy note text" aria-label="Copy note text" disabled>
-                            <i data-lucide="copy" class="icon-sm" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="icon-btn desk-files-compare-btn" id="deskFilesCompareBtn" title="Compare this note with other text" aria-label="Compare this note with other text" disabled>
-                            <i data-lucide="git-compare" class="icon-sm" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="icon-btn desk-files-print-btn" id="deskFilesPrintBtn" data-print title="Print or save as PDF" aria-label="Print this note" disabled>
-                            <i data-lucide="printer" class="icon-sm" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="icon-btn desk-files-delete-note-btn" id="deskFilesDeleteBtn" title="Delete this note" aria-label="Delete this note" disabled>
-                            <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
-                        </button>
+                        <div class="drop-menu desk-files-note-menu">
+                            <button type="button" class="icon-btn" id="deskFilesNoteMenuBtn" title="More" aria-label="More note actions" aria-expanded="false" aria-controls="deskFilesNoteMenu"><i data-lucide="ellipsis" class="icon-sm" aria-hidden="true"></i></button>
+                            <div class="drop-menu-panel" id="deskFilesNoteMenu" role="group" aria-label="Note actions">
+                            <button type="button" class="drop-menu-item desk-files-copy-btn" id="deskFilesCopyBtn" disabled><i data-lucide="copy" class="icon-sm" aria-hidden="true"></i> Copy text</button>
+                            <button type="button" class="drop-menu-item desk-files-compare-btn" id="deskFilesCompareBtn" disabled><i data-lucide="git-compare" class="icon-sm" aria-hidden="true"></i> Compare with other text…</button>
+                            <button type="button" class="drop-menu-item desk-files-print-btn" id="deskFilesPrintBtn" data-print disabled><i data-lucide="printer" class="icon-sm" aria-hidden="true"></i> Print or save as PDF</button>
+                            <div class="drop-menu-sep" role="separator"></div>
+                            <button type="button" class="drop-menu-item desk-files-delete-note-btn" id="deskFilesDeleteBtn" disabled><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i> Delete note</button>
+                            </div>
+                        </div>
                         <button type="button" class="icon-btn desk-files-close-note-btn" id="deskFilesCloseNoteBtn" title="Close note — saves if needed, then returns to the list" aria-label="Close note" disabled>
                             <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
                         </button>

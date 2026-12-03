@@ -757,7 +757,7 @@ function syncEditorEnabled() {
     if (!on) setNoteFolderDdOpen(false);
     if (pinBtn) pinBtn.disabled = !on;
     if (closeNoteBtn) closeNoteBtn.disabled = !on;
-    for (const id of ["deskFilesCopyBtn", "deskFilesCompareBtn", "deskFilesPrintBtn"]) {
+    for (const id of ["deskFilesCopyBtn", "deskFilesCompareBtn", "deskFilesPrintBtn", "deskFilesNoteMenuBtn"]) {
         const b = document.getElementById(id);
         if (b) b.disabled = !on;
     }
@@ -1470,6 +1470,9 @@ export function initDeskFiles() {
     const imageInput = document.getElementById("deskFilesImageInput");
     const insertMenuBtn = document.getElementById("deskFilesInsertMenuBtn");
     if (insertMenuBtn) initDropMenu(insertMenuBtn, document.getElementById("deskFilesInsertMenu"));
+    // Copy, compare, print and delete live in the ⋯ menu beside the star
+    const noteMenuBtn = document.getElementById("deskFilesNoteMenuBtn");
+    if (noteMenuBtn) initDropMenu(noteMenuBtn, document.getElementById("deskFilesNoteMenu"));
     document.getElementById("deskFilesImageBtn")?.addEventListener("click", () => imageInput?.click());
     imageInput?.addEventListener("change", async () => {
         const editor = richEditorHandle?.getEditor?.();

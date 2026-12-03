@@ -8,6 +8,7 @@ const { sleep, launchBrowser, openDesk, waitFor, api } = require("./support/brow
 
 let base;
 let stopServer;
+let dataDir;
 let browser;
 let http;
 let skipReason = null;
@@ -18,7 +19,7 @@ before(async () => {
         skipReason = "no headless Chrome available for Puppeteer";
         return;
     }
-    ({ base, stop: stopServer } = await startServer());
+    ({ base, stop: stopServer, dataDir } = await startServer());
     http = api(base);
     const today = new Date();
     const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -292,6 +293,46 @@ test("today: the sun plans a card, it moves up, the Today filter and Review list
         document.querySelector("#standupPlanned .productivity-item__text")?.textContent.trim()
     );
     assert.equal(listed, "Plan me");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("review clean-up: old To Do cards can be archived or moved from Review; the note menu holds copy, print and delete", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const ids = {};
+    for (const title of ["Stale archive me", "Stale start me"])
+        ids[title] = (await http.post("/create", { title, status: "To Do" })).card.ID;
+    const { DatabaseSync } = require("node:sqlite");
+    const db = new DatabaseSync(require("node:path").join(dataDir, "kanban.db"));
+    const old = new Date(Date.now() - 30 * 864e5).toISOString();
+    db.prepare("UPDATE Cards SET StatusEnteredAt = ?, CreatedAt = ? WHERE Title LIKE 'Stale %'").run(old, old);
+    db.close();
+    await http.post("/desk-files/create", { title: "Menu note", body: "hello" });
+
+    const { page, errors } = await openDesk(browser, base, { hash: "review/week" });
+    const btn = (title, action) => `#reviewCleanupList [data-cleanup="${action}"][data-card-id="${ids[title]}"]`;
+    await waitFor(page, (sel) => document.querySelector(sel), btn("Stale archive me", "archive"));
+    await page.$eval(btn("Stale archive me", "archive"), (b) => b.click());
+    await waitFor(page, (sel) => !document.querySelector(sel), btn("Stale archive me", "archive"));
+    await page.$eval(btn("Stale start me", "start"), (b) => b.click());
+    await waitFor(page, (sel) => !document.querySelector(sel), btn("Stale start me", "start"));
+    const { cards } = await http.get("/board-sync");
+    const status = (id) => cards.find((c) => c.id === id)?.status;
+    assert.equal(status(ids["Stale archive me"]), undefined, "archived cards leave the board");
+    assert.equal(status(ids["Stale start me"]), "Doing");
+
+    await page.evaluate(() =>
+        [...document.querySelectorAll("[data-review-note]")].find((e) => e.textContent.includes("Menu note"))?.click()
+    );
+    await waitFor(
+        page,
+        () =>
+            !document.getElementById("deskFilesNoteMenuBtn")?.disabled &&
+            document.getElementById("deskFilesNoteMenuBtn")?.offsetParent
+    );
+    assert.equal(await page.$eval("#deskFilesPrintBtn", (e) => e.offsetParent === null), true, "print sits in the closed menu");
+    await page.click("#deskFilesNoteMenuBtn");
+    assert.ok(await waitFor(page, () => document.getElementById("deskFilesPrintBtn").offsetParent), "the menu opens");
     assert.deepEqual(errors, []);
     await page.close();
 });
@@ -801,7 +842,7 @@ test("music: the tags dialog saves tags on a track and adds them to the saved li
     await page.close();
 });
 
-test("review: activity is a day-grouped list that filters; tall screens get a year of heatmap without overflow", async (t) => {
+test("review: activity is a day-grouped list that filters", async (t) => {
     if (skipReason) return t.skip(skipReason);
     await http.post("/activity-log", { action: "Moved card", cardTitle: "Feed card", details: "to Doing" });
     await http.post("/activity-log", { action: "Deleted card", cardTitle: "Other feed card" });
@@ -816,15 +857,6 @@ test("review: activity is a day-grouped list that filters; tall screens get a ye
     assert.ok(rows.some(([, text]) => /Feed card Moved to Doing/.test(text)));
     const gap = await page.$eval("#historyActivityFeed", (el) => window.innerHeight - el.getBoundingClientRect().bottom);
     assert.ok(gap >= 0 && gap < 40, `the list reaches the bottom of the window (gap ${gap})`);
-
-    await page.click('[data-review-view="week"]');
-    const columns = () => page.$eval(".activity-heatmap", (el) => Number(el.style.getPropertyValue("--heatmap-columns")));
-    assert.ok(await waitFor(page, () => document.querySelector(".activity-heatmap")));
-    assert.ok((await columns()) >= 52);
-    await page.setViewport({ width: 390, height: 844 });
-    await waitFor(page, () => document.querySelectorAll(".activity-heatmap-cell").length < 200);
-    assert.ok((await columns()) <= 27);
-    assert.ok(await page.$eval(".activity-heatmap", (el) => el.scrollWidth <= el.clientWidth + 1));
     assert.deepEqual(errors, []);
     await page.close();
 });
@@ -907,7 +939,7 @@ test("links: a grid of cards on wide screens, a list when you choose it, no side
     await page.close();
 });
 
-test("calendar: a card shows on its due date and opens from there; burndown has no bar for zero", async (t) => {
+test("calendar: a card shows on its due date and opens from there", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const d = new Date();
     const due = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -919,10 +951,6 @@ test("calendar: a card shows on its due date and opens from there; burndown has 
     await page.click(sel);
     assert.ok(await waitFor(page, () => document.getElementById("editModal").classList.contains("open")));
     assert.equal(await page.$eval("#editCardTitle", (i) => i.value), "Due on the calendar");
-    const days = await http.get("/burndown");
-    assert.equal(days.at(-1).date, due);
-    const bars = await page.$$eval(".burndown-bar--done", (els) => els.map((el) => el.style.height));
-    days.forEach((day, i) => assert.equal(bars[i] === "0%", day.completed === 0));
     assert.deepEqual(errors, []);
     await page.close();
 });

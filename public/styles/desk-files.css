@@ -870,7 +870,10 @@
     color: var(--accent-warning);
 }
 
-.desk-files-title-actions .desk-files-delete-note-btn:hover:not(:disabled) {
+.desk-files-note-menu .drop-menu-panel {
+    min-width: 220px;
+}
+.desk-files-note-menu .desk-files-delete-note-btn:hover:not(:disabled) {
     color: var(--accent-danger);
 }
 
