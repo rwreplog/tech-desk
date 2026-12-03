@@ -2,6 +2,12 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.9.1 — 2026-12-03
+
+### Changed
+
+- The numbers at the top of the board (active, done, done this week, average days) each have their own color. Wide screens add an icon and a tinted background.
+
 ## 3.9.0 — 2026-12-03
 
 ### Added
