@@ -1039,64 +1039,6 @@
     border-bottom: 1px solid var(--border-default);
 }
 
-/* Insert strip: emoji cluster (after format bar on the same row) */
-.desk-files-body-insert-bar {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    flex-wrap: nowrap;
-    gap: 0.2rem;
-    flex: 0 0 auto;
-    width: auto;
-    padding: 0;
-    margin: 0;
-}
-
-.desk-files-insert-btn {
-    margin: 0;
-    padding: 0.2rem 0.35rem;
-    min-width: 1.85rem;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    font-size: var(--fs-lg);
-    line-height: 1;
-    cursor: pointer;
-    transition:
-        background 0.12s ease,
-        border-color 0.12s ease,
-        transform 0.12s ease;
-}
-
-.desk-files-insert-btn:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-elevated));
-    border-color: color-mix(in srgb, var(--accent-primary) 22%, transparent);
-}
-
-.desk-files-insert-btn:focus-visible {
-    outline: 2px solid var(--border-focus, var(--accent-primary));
-    outline-offset: 1px;
-}
-
-.desk-files-insert-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.desk-files-insert-btn--icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2rem;
-    padding: 0.25rem 0.4rem;
-    color: var(--text-secondary);
-}
-
-.desk-files-insert-btn--icon .lucide {
-    width: 1rem;
-    height: 1rem;
-}
-
 /* Rich mode only — compact formatting bar (TipTap), same row as emoji insert */
 .desk-files-rich-toolbar {
     display: none;
@@ -1113,13 +1055,6 @@
 
 .desk-files-editor-frame.desk-files--rich-on .desk-files-rich-toolbar {
     display: flex;
-}
-
-/* Separator between format strip and emoji strip (rich mode only) */
-.desk-files-editor-frame.desk-files--rich-on .desk-files-body-insert-bar {
-    padding-left: 0.55rem;
-    margin-left: 0.15rem;
-    border-left: 1px solid color-mix(in srgb, var(--border-default) 82%, transparent);
 }
 
 .desk-files-rich-toolbar-sep {

@@ -41,13 +41,16 @@
     --stat-color: var(--priority-low);
 }
 .board-stat--week {
-    --stat-color: #b9a2fb;
-}
-.board-stat--avg {
     --stat-color: var(--priority-medium);
 }
-[data-theme="dawn"] .board-stat--week {
-    --stat-color: #6b46c1;
+.board-stat--avg {
+    --stat-color: var(--stat-violet);
+}
+:root {
+    --stat-violet: #b9a2fb;
+}
+[data-theme="dawn"] {
+    --stat-violet: #6b46c1;
 }
 .board-stats-extra {
     display: none;
@@ -74,6 +77,22 @@
 .filter-btn[data-filter="overdue"]:not(.active) .filter-count {
     background: var(--accent-danger-subtle);
     color: var(--priority-high);
+}
+
+/* Counts in the color of what they count */
+.filter-btn[data-filter="planned"] {
+    --count-color: var(--priority-medium);
+}
+.filter-btn[data-filter="high"],
+.filter-btn[data-filter="doing-aging"] {
+    --count-color: var(--accent-orange);
+}
+.filter-btn[data-filter="due-week"] {
+    --count-color: var(--accent-info);
+}
+.filter-btn[data-filter]:not(.active, [data-filter="overdue"]) .filter-count {
+    color: var(--count-color, var(--accent-primary-text));
+    background: color-mix(in srgb, var(--count-color, var(--accent-primary-text)) 13%, transparent);
 }
 
 /* Legacy stat cards (history workspace, etc.) */

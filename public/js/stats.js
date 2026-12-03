@@ -1,3 +1,4 @@
+import { fitBoardFilters } from "./filter-overflow.js";
 import { parseDateLocal } from "./utils.js";
 import { openEditModal, openDeleteModal } from "./cards.js";
 import { buildCardLabelsHtml, escapeAttr, escapeHtml } from "./labels.js";
@@ -450,6 +451,7 @@ export function updateFilterCounts() {
             countEl.remove();
         }
     });
+    fitBoardFilters();
 }
 
 function clearHighlights() {
@@ -600,6 +602,7 @@ function setFilter(filter) {
     }
     applyFilters();
     persistBoardFilter();
+    fitBoardFilters();
 }
 
 /** Apply a board filter from outside the filter bar (e.g. WIP banner). */
@@ -615,6 +618,7 @@ export function setBoardFilter(filter) {
     });
     applyFilters();
     persistBoardFilter();
+    fitBoardFilters();
 }
 
 export function updateCardCounts() {

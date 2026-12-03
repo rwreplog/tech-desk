@@ -56,6 +56,13 @@
                             <option value="150">150% — larger</option>
                         </select>
                     </div>
+                    <div class="profile-font-scale-row">
+                        <label for="cardSizeSelect" class="profile-font-scale-label">Cards on this device</label>
+                        <select id="cardSizeSelect" class="profile-font-scale-select">
+                            <option value="roomy">Roomy</option>
+                            <option value="compact">Compact — more cards on screen</option>
+                        </select>
+                    </div>
                     <div class="theme-select-grid" id="themeSelectGrid">
                     <button type="button" class="theme-select-option active" data-theme="midnight">
                         <div class="theme-mini-board" style="background:#0a0e17">
@@ -114,10 +121,23 @@
                     </button>
                 </div>
                     <div class="toggle-group profile-toggle-grid settings-after-themes">
+                        <label class="toggle-item" title="Dawn when your computer is set to light, a dark theme when it's set to dark">
+                            <input type="checkbox" id="themeAutoToggle" />
+                            <span><i data-lucide="sun-moon" class="icon-sm"></i> Match my computer</span>
+                        </label>
                         <label class="toggle-item">
                             <input type="checkbox" id="toggleThemeMoments" checked />
                             <span><i data-lucide="sparkles" class="icon-sm"></i> Theme moments (warm mornings)</span>
                         </label>
+                    </div>
+                    <div class="profile-font-scale-row" id="themeAutoDarkRow" hidden>
+                        <label for="themeAutoDark" class="profile-font-scale-label">Dark theme (Dawn is used when your computer is light)</label>
+                        <select id="themeAutoDark" class="profile-font-scale-select">
+                            <option value="midnight">Midnight</option>
+                            <option value="slate">Slate</option>
+                            <option value="evergreen">Evergreen</option>
+                            <option value="ember">Ember</option>
+                        </select>
                     </div>
                     </div>
                 </details>

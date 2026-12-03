@@ -400,6 +400,10 @@
     flex-shrink: 0;
 }
 
+.board-lens-sep[hidden] {
+    display: none;
+}
+
 .board-lens-chips.hidden {
     display: none !important;
 }
@@ -862,7 +866,19 @@ body:not([data-primary-view="board"]) .board-lens {
     flex-shrink: 0;
 }
 
-/* Week summary: one line of numbers like the board's dashboard (no tiles, no per-stat colours) */
+/* Week summary: one line of numbers in the same colors as the board's */
+.review-stat-card--completed {
+    --stat-color: var(--priority-low);
+}
+.review-stat-card--wins {
+    --stat-color: var(--priority-medium);
+}
+.review-stat-card--created {
+    --stat-color: var(--column-todo-text);
+}
+.review-stat-card--avg {
+    --stat-color: var(--stat-violet);
+}
 .review-summary--cards {
     display: flex;
     flex-wrap: wrap;
@@ -899,7 +915,7 @@ body:not([data-primary-view="board"]) .board-lens {
     font-weight: 650;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
-    color: var(--text-primary);
+    color: var(--stat-color, var(--text-primary));
 }
 
 .review-stat-card__label {
@@ -909,16 +925,57 @@ body:not([data-primary-view="board"]) .board-lens {
     text-transform: lowercase;
 }
 
+/* Sections share each row's width; the empty ones are one line each, below the others */
 .review-sections {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     align-items: stretch;
     min-height: 0;
 }
+.review-sections > .review-section {
+    flex: 1 1 calc(50% - 5px);
+    box-sizing: border-box;
+}
+.review-modal .review-sections > .review-section:has(.productivity-empty) {
+    flex: 1 1 100%;
+    order: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding-block: 6px;
+}
+.review-section:has(.productivity-empty) .productivity-section-head {
+    margin: 0;
+}
+.review-section:has(.productivity-empty) .productivity-item-list {
+    min-height: 0;
+}
+.review-section .productivity-empty__icon {
+    display: none;
+}
+.review-section .productivity-empty {
+    padding: 0;
+}
 
-.review-section--overdue {
-    grid-column: 1 / -1;
+/* Section icons say what kind of list it is */
+.review-section--wins h4 .lucide,
+#standupPlannedHeading .lucide {
+    color: var(--priority-medium) !important;
+}
+.review-section--completed h4 .lucide,
+#standupYesterdayHeading .lucide {
+    color: var(--priority-low) !important;
+}
+.review-section--doing h4 .lucide {
+    color: var(--column-doing) !important;
+}
+.review-section--aging h4 .lucide {
+    color: var(--accent-orange) !important;
+}
+.review-section--overdue h4 .lucide,
+#standupBlockersHeading .lucide {
+    color: var(--priority-high) !important;
 }
 
 .review-modal .review-section {
@@ -966,12 +1023,8 @@ body:not([data-primary-view="board"]) .board-lens {
 }
 
 @media (max-width: 860px) {
-    .review-sections {
-        grid-template-columns: 1fr;
-    }
-
-    .review-section--overdue {
-        grid-column: auto;
+    .review-sections > .review-section {
+        flex-basis: 100%;
     }
 }
 

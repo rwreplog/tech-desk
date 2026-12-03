@@ -143,8 +143,8 @@
         grid-column: 1 / -1;
     }
 
-    .review-sections {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+    .review-sections > .review-section {
+        flex-basis: 18%;
     }
 
     /* ---- Focus Timer: use the width, with a roomier side column ---- */
