@@ -3,12 +3,10 @@ const log = require("./log");
 const path = require("path");
 const fs = require("fs");
 const cron = require("node-cron");
-const { ROOT } = require("../paths");
+const { EXPORTS_DIR } = require("../paths");
 const { cardOps, startOfWorkWeekLocal, quickWinOps, profileOps } = require("../db");
 const { clampWeeklyCsvExportHour, clampWeeklyCsvExportMinute } = require("./settings");
 const { getAppTimeZone, zonedDateString } = require("./time-zone");
-
-const EXPORTS_DIR = path.join(ROOT, "exports");
 
 const WEEKLY_EXPORT_COLUMNS = [
     "ID",

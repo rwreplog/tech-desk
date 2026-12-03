@@ -1,3 +1,5 @@
+import { maybeRunSetup } from "./setup.js";
+import { initWhatsNew } from "./whats-new.js";
 import { initSession } from "./session.js";
 import { initCardLinkFavicons } from "./card-link-favicons.js";
 import { initFocusTrapping, initMarkdown, initModalPriorityDropdowns } from "./utils.js";
@@ -98,6 +100,7 @@ initReviewWorkspace();
 initNewMenu();
 initSettingsData();
 initSession();
+initWhatsNew();
 initCardLinkFavicons();
 initDueReminders();
 initPeopleWorkspace();
@@ -114,7 +117,7 @@ void (async () => {
     } finally {
         setStatsPanelLoading(false);
     }
-    void runMorningRoutine();
+    if (!(await maybeRunSetup())) void runMorningRoutine();
 })();
 loadTemplates();
 

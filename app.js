@@ -51,7 +51,8 @@ for (const name of [
     "week-plan",
     "day-plan",
     "meeting-notes",
-    "note-images"
+    "note-images",
+    "setup"
 ]) {
     app.use(require(`./server/routes/${name}`));
 }

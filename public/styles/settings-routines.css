@@ -1,0 +1,455 @@
+/* Card label palette editor (Settings) */
+.label-palette-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.label-palette-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.label-palette-row .label-palette-name {
+    flex: 1;
+    min-width: 140px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: var(--fs-base);
+}
+.label-palette-row input[type="color"] {
+    width: 40px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    cursor: pointer;
+}
+.label-palette-remove {
+    flex-shrink: 0;
+}
+.label-palette-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: var(--fs-sm);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+}
+.label-palette-add-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+/* Recurring checklist (Settings + popup) */
+.profile-text-input,
+.profile-select-input {
+    width: 100%;
+    max-width: 320px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: var(--fs-base);
+    font-family: inherit;
+}
+.profile-text-input--wide {
+    max-width: 100%;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    resize: vertical;
+}
+.profile-text-input:focus,
+.profile-select-input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+}
+.recurring-checklist-settings-panel {
+    margin-top: 10px;
+    padding: 14px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--bg-surface) 88%, var(--bg-elevated));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.recurring-checklist-title-input {
+    max-width: none;
+    margin-bottom: 8px;
+}
+.recurring-checklist-schedule-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    margin: 8px 0 10px;
+}
+@media (max-width: 520px) {
+    .recurring-checklist-schedule-row {
+        grid-template-columns: 1fr;
+    }
+}
+.recurring-checklist-schedule-block .profile-field-label {
+    display: block;
+    margin-bottom: 6px;
+}
+.recurring-schedule-segment {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    gap: 2px;
+}
+.recurring-schedule-segment-btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+.recurring-schedule-segment-btn:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: var(--bg-surface-hover);
+}
+.recurring-schedule-segment-btn.active {
+    background: color-mix(in srgb, var(--accent-primary) 20%, var(--bg-surface));
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+}
+.recurring-schedule-segment-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.recurring-checklist-days-wrap {
+    margin: 4px 0 12px;
+}
+.recurring-checklist-days-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+.profile-day-presets {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.profile-day-preset {
+    padding: 3px 8px;
+    border: 1px solid var(--border-default);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+        border-color 0.15s,
+        color 0.15s;
+}
+.profile-day-preset:hover:not(:disabled) {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+.profile-day-preset:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.profile-day-picker {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    width: 100%;
+}
+.profile-day-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 2rem;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-transform: none;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        color 0.15s;
+}
+.profile-day-chip:hover:not(:disabled) {
+    border-color: var(--border-hover);
+}
+.profile-day-chip[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-surface));
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+.profile-day-chip:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+}
+.profile-day-chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.profile-day-chip--today::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent-primary-fill, var(--accent-primary));
+    transform: translateX(-50%);
+    opacity: 0.85;
+    pointer-events: none;
+}
+.recurring-checklist-items-block {
+    margin-top: 4px;
+}
+.recurring-checklist-items-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.recurring-checklist-items-head .profile-field-label {
+    margin: 0;
+}
+.recurring-checklist-editor-panel {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    padding: 8px;
+    min-height: 52px;
+}
+.recurring-checklist-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.recurring-checklist-editor-empty {
+    margin: 0;
+    padding: 8px 6px;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    text-align: center;
+}
+.recurring-checklist-editor-panel:has(.recurring-checklist-editor-row) .recurring-checklist-editor-empty {
+    display: none;
+}
+.recurring-checklist-editor-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.recurring-checklist-editor-index {
+    flex-shrink: 0;
+    width: 1.35rem;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: center;
+}
+.recurring-checklist-editor-grip {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    opacity: 0.55;
+    display: inline-flex;
+}
+.recurring-checklist-editor-text {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: var(--fs-base);
+}
+.recurring-checklist-editor-text:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+}
+.recurring-checklist-editor-remove {
+    flex-shrink: 0;
+}
+.recurring-checklist-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 12px;
+    font-size: var(--fs-sm);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+}
+.recurring-checklist-add-btn:hover:not(:disabled) {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+.recurring-checklist-add-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Recurring checklist popup */
+.recurring-checklist-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.recurring-checklist-list[hidden] {
+    display: none !important;
+}
+.recurring-checklist-item {
+    animation: recurring-item-in 0.28s ease both;
+}
+.recurring-checklist-item:nth-child(2) {
+    animation-delay: 0.03s;
+}
+.recurring-checklist-item:nth-child(3) {
+    animation-delay: 0.06s;
+}
+.recurring-checklist-item:nth-child(4) {
+    animation-delay: 0.09s;
+}
+.recurring-checklist-item:nth-child(5) {
+    animation-delay: 0.12s;
+}
+@keyframes recurring-item-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .recurring-checklist-item {
+        animation: none;
+    }
+    .progress-bar-fill {
+        transition: none;
+    }
+}
+.recurring-checklist-item-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition:
+        border-color 0.15s,
+        background 0.15s,
+        box-shadow 0.15s;
+}
+.recurring-checklist-item-label:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+.recurring-checklist-check {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+.recurring-checklist-check-box {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 1px;
+    border: 2px solid var(--border-hover);
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    color: transparent;
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        color 0.15s,
+        transform 0.12s;
+}
+.recurring-checklist-check-box .icon-sm {
+    width: 0.85rem;
+    height: 0.85rem;
+    stroke-width: 3;
+}
+.recurring-checklist-item-label:has(input:checked) .recurring-checklist-check-box {
+    background: var(--accent-primary-fill, var(--accent-primary));
+    border-color: var(--accent-primary);
+    color: #fff;
+    transform: scale(1.04);
+}
+.recurring-checklist-item-label:has(input:checked) {
+    border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 7%, var(--bg-surface));
+}
+.recurring-checklist-item-label:has(input:focus-visible) .recurring-checklist-check-box {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+.recurring-checklist-item-text {
+    flex: 1;
+    line-height: 1.45;
+    font-size: var(--fs-md);
+    transition:
+        color 0.15s,
+        opacity 0.15s;
+}
+.recurring-checklist-item-label:has(input:checked) .recurring-checklist-item-text {
+    color: var(--text-secondary);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--text-secondary) 55%, transparent);
+}

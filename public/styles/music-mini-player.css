@@ -1,0 +1,402 @@
+/* --- Mini player: side rail (desktop) or filter row (mobile) --- */
+.music-mini-mobile-host {
+    flex-shrink: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: min(240px, 42vw);
+}
+
+.music-mini-dock {
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.music-mini-dock--rail {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    align-self: stretch;
+    box-sizing: border-box;
+    width: calc(100% - 28px);
+    max-width: none;
+    margin: 0 14px 10px;
+    padding: 0;
+    z-index: auto;
+    pointer-events: auto;
+}
+
+.side-nav.collapsed .music-mini-dock--rail {
+    width: calc(100% - 14px);
+    margin: 0 7px 10px;
+}
+
+.side-nav.collapsed .music-mini-dock--rail .music-mini-dock-top,
+.side-nav.collapsed .music-mini-dock--rail .music-mini-dock-volume,
+.side-nav.collapsed .music-mini-dock--rail #musicMiniPrevBtn,
+.side-nav.collapsed .music-mini-dock--rail #musicMiniNextBtn,
+.side-nav.collapsed .music-mini-dock--rail #musicMiniExpandBtn {
+    display: none !important;
+}
+
+.side-nav.collapsed .music-mini-dock--rail .music-mini-dock-inner {
+    padding: 0.35rem;
+    align-items: center;
+}
+
+.side-nav.collapsed .music-mini-dock--rail .music-mini-dock-controls {
+    justify-content: center;
+    width: 100%;
+    gap: 0;
+}
+
+.side-nav.collapsed .music-mini-dock--rail .music-mini-btn {
+    width: 40px;
+    height: 40px;
+}
+
+/* One transport button — visibility follows .music-mini-dock--playing (JS uses miniUserThinksPlaying). */
+.music-mini-dock--playing #musicMiniPlayBtn {
+    display: none !important;
+}
+
+.music-mini-dock:not(.music-mini-dock--playing) #musicMiniPauseBtn {
+    display: none !important;
+}
+
+.side-nav.collapsed .music-mini-dock-inner {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.music-mini-dock--navbar {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    max-width: min(240px, 42vw);
+    margin: 0;
+    padding: 0;
+    z-index: auto;
+    pointer-events: auto;
+}
+
+.music-mini-dock-inner {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    padding: 0.3rem 0.32rem 0.32rem;
+    border-radius: 0;
+    border: 1px solid color-mix(in srgb, var(--border-default) 88%, transparent);
+    background: color-mix(in srgb, var(--bg-elevated) 92%, var(--bg-primary));
+    box-shadow:
+        0 1px 0 color-mix(in srgb, var(--text-primary) 5%, transparent) inset,
+        0 1px 6px rgba(0, 0, 0, 0.08);
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.music-mini-dock--playing .music-mini-dock-inner {
+    border-color: color-mix(in srgb, var(--accent-primary) 38%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 5%, var(--bg-elevated));
+    box-shadow:
+        0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent) inset,
+        0 0 0 1px color-mix(in srgb, var(--accent-primary) 14%, transparent),
+        0 2px 10px color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+
+.music-mini-dock--navbar .music-mini-dock-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.28rem;
+    padding: 0.28rem 0.4rem 0.32rem;
+}
+
+.music-mini-dock-top {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    padding-bottom: 0.22rem;
+    margin-bottom: 0.06rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 65%, transparent);
+}
+
+.music-mini-dock--navbar .music-mini-dock-top {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+    padding-right: 0;
+    margin-right: 0;
+    border-right: none;
+}
+
+.music-mini-title-wrap {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0.2rem 0.45rem 0.22rem;
+    box-sizing: border-box;
+    opacity: 1;
+    transition: opacity 0.12s ease;
+    mask-image: linear-gradient(90deg, transparent 0, #000 6px, #000 calc(100% - 6px), transparent 100%);
+    mask-size: 100% 100%;
+}
+
+.music-mini-title-wrap--xfout {
+    opacity: 0;
+}
+
+.music-mini-title {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.music-mini-title--scroll {
+    animation: music-mini-title-marquee var(--marquee-dur, 10s) linear infinite alternate;
+}
+
+@keyframes music-mini-title-marquee {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(calc(-1 * var(--marquee-dist, 0px)));
+    }
+}
+
+.music-mini-visual {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    height: 15px;
+    flex-shrink: 0;
+    padding: 0.32rem 0.45rem 0.28rem;
+    box-sizing: content-box;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--bg-inset) 75%, transparent);
+    border: 1px solid color-mix(in srgb, var(--border-default) 72%, transparent);
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.music-mini-dock--playing .music-mini-visual {
+    border-color: color-mix(in srgb, var(--accent-primary) 32%, var(--border-default));
+    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-inset));
+}
+
+.music-mini-bar {
+    width: 3px;
+    height: 5px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+    transform-origin: center bottom;
+    opacity: 0.45;
+    transition:
+        opacity 0.18s ease,
+        background 0.18s ease;
+}
+
+.music-mini-dock--playing .music-mini-bar {
+    opacity: 1;
+    background: color-mix(in srgb, var(--accent-primary) 92%, var(--text-muted));
+    animation: music-mini-bar-bounce 0.45s ease-in-out infinite alternate;
+}
+
+.music-mini-dock--playing .music-mini-bar:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.music-mini-dock--playing .music-mini-bar:nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+@keyframes music-mini-bar-bounce {
+    0% {
+        transform: scaleY(0.35);
+    }
+    100% {
+        transform: scaleY(1.15);
+    }
+}
+
+.music-mini-dock-controls {
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 0.28rem;
+    flex-wrap: nowrap;
+    width: 100%;
+    box-sizing: border-box;
+    padding-top: 0.08rem;
+}
+
+.music-mini-dock-volume {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding-top: 0.2rem;
+    margin-top: 0.12rem;
+    border-top: 1px solid color-mix(in srgb, var(--border-default) 55%, transparent);
+}
+
+.music-mini-dock--navbar .music-mini-dock-volume {
+    flex: none;
+    width: 100%;
+    margin-top: 0;
+    padding-top: 0.18rem;
+    border-top: 1px solid color-mix(in srgb, var(--border-default) 50%, transparent);
+}
+
+.music-mini-volume-range {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    accent-color: var(--accent-primary);
+}
+
+.music-mini-mute-btn {
+    flex: 0 0 28px;
+    width: 28px;
+    min-width: 28px;
+}
+
+.music-mini-dock--navbar .music-mini-dock-controls {
+    flex: none;
+    width: 100%;
+}
+
+.music-mini-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--bg-inset) 80%, transparent);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+        background 0.12s ease,
+        color 0.12s ease;
+}
+
+.music-mini-btn .music-mini-icon,
+.music-mini-btn .music-mini-icon svg,
+.music-mini-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .music-player-iframe-wrap.is-embed-loading::after {
+        animation: none;
+        opacity: 0.4;
+    }
+
+    .music-mini-dock-inner,
+    .music-mini-visual,
+    .music-mini-bar {
+        transition: none;
+    }
+
+    .music-mini-title-wrap {
+        transition: none;
+        mask-image: none;
+    }
+
+    .music-mini-dock--playing .music-mini-bar {
+        animation: none;
+        opacity: 0.9;
+    }
+
+    .music-mini-title--scroll {
+        animation: none;
+    }
+
+    .music-mini-title {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.music-mini-btn:hover:not(:disabled) {
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-inset));
+}
+
+.music-mini-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 45%, transparent);
+}
+
+.music-mini-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Emphasize play vs pause according to actual playback (dock class from JS). */
+.music-mini-dock--playing #musicMiniPauseBtn:not(:disabled),
+.music-mini-dock:not(.music-mini-dock--playing) #musicMiniPlayBtn:not(:disabled) {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--accent-primary) 22%, var(--bg-inset));
+}
+
+.music-mini-dock--playing #musicMiniPauseBtn:not(:disabled):hover,
+.music-mini-dock:not(.music-mini-dock--playing) #musicMiniPlayBtn:not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent-primary) 30%, var(--bg-inset));
+}
+
+.music-mini-expand {
+    color: var(--text-muted);
+}
+
+/* Settings → Music player off */
+body.music-disabled #musicMiniDock,
+body.music-disabled #musicMiniRailHint,
+body.music-disabled #musicMiniMobileHost,
+body.music-disabled #musicPlayerBtn,
+body.music-disabled #musicPlayerMobileBtn,
+body.music-disabled #focusTimerOpenMusicBtn {
+    display: none !important;
+}
+
+/* Player spacing: text stands clear of the artwork; phones keep room for the library */
+.music-player-hero .music-player-hero-inner {
+    gap: 20px;
+}
+@media (max-width: 640px) {
+    .music-player-hero .music-player-hero-inner {
+        gap: 8px;
+    }
+    .music-player-hero .music-player-hero-art-col {
+        max-width: 200px;
+    }
+}

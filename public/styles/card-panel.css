@@ -1,0 +1,129 @@
+/* New / Edit card open as a panel from the right on desktop, so the board stays in view */
+@media (min-width: 900px) {
+    #editModal.open,
+    #addModal.open {
+        justify-content: flex-end;
+        align-items: stretch;
+        padding: 0;
+        background: rgba(0, 0, 0, 0.22);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    #editModal .modal.modal--board,
+    #addModal .modal.modal--board {
+        width: min(600px, 46vw);
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        border-left: 1px solid var(--border-default);
+        animation: cardPanelIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+}
+@keyframes cardPanelIn {
+    from {
+        transform: translateX(32px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* Edit card → History: a compact timeline, newest first */
+.card-history {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.card-history-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-default) 60%, transparent);
+    font-size: var(--fs-base);
+}
+.card-history-item:last-child {
+    border-bottom: none;
+}
+.card-history-icon {
+    display: inline-flex;
+    justify-content: center;
+    color: var(--text-muted);
+}
+.card-history-icon .lucide {
+    width: 14px;
+    height: 14px;
+}
+.card-history-text {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+.card-history-when {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.card-history-empty {
+    padding: 6px 0;
+    font-size: var(--fs-base);
+    color: var(--text-muted);
+}
+
+/* Edit card → Linked notes (notes that [[link]] to this card) */
+.edit-linked-notes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px 0 4px;
+}
+.edit-linked-notes[hidden] {
+    display: none;
+}
+.edit-linked-notes-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.edit-linked-notes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.edit-linked-note {
+    padding: 2px 9px;
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    background: var(--bg-inset);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+}
+.edit-linked-note:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+/* The template picker comes after the task fields, smaller than they are */
+#addModal .template-row select {
+    margin: 0;
+    padding: 6px 8px;
+    font-size: var(--fs-sm);
+}
+#addModal .template-row .template-btn {
+    width: 32px;
+    min-width: 32px;
+    padding: 0;
+}

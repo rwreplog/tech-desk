@@ -731,6 +731,7 @@ test("settings: set a password, sign out, sign back in", async (t) => {
     const { page, errors } = await openDesk(browser, own.base);
     await page.click("#profileBtn");
     await page.click("#settingsTab-data");
+    assert.equal(await page.$eval("#deskSignOut", (el) => el.offsetParent), null, "no Sign out without a password");
     await page.type("#deskPasswordNext", "correct horse");
     await page.click("#deskPasswordSave");
     await waitFor(page, () => !document.getElementById("deskSignOut").hidden);
@@ -740,6 +741,56 @@ test("settings: set a password, sign out, sign back in", async (t) => {
     await Promise.all([page.waitForNavigation(), page.click(".login-card button")]);
     assert.equal(new URL(page.url()).pathname, "/");
     assert.ok(await page.$("#boardWorkspace"));
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("first run: setup saves the name and adds examples once; What's new lists this version", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const own = await startServer();
+    t.after(own.stop);
+    const context = await browser.createBrowserContext();
+    t.after(() => context.close());
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto(own.base, { waitUntil: "networkidle0" });
+    assert.ok(await waitFor(page, () => document.getElementById("setupModal").classList.contains("open")));
+    await page.type("#setupName", "Sam");
+    await page.click("#setupSample");
+    await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.click("#setupForm .save-btn")]);
+    assert.equal(await page.$eval("#deskTitle", (el) => el.textContent), "Sam's Desk");
+    assert.equal(await page.$$eval(".board .card", (c) => c.length), 8);
+    assert.equal(await page.$eval("#setupModal", (m) => m.classList.contains("open")), false);
+    assert.equal((await fetch(own.base + "/setup/sample", { method: "POST" })).status, 409, "never added to a desk in use");
+    await page.evaluate(() => document.getElementById("whatsNewBtn").click());
+    const { version } = require("../package.json");
+    assert.ok(await waitFor(page, (v) => document.querySelector("#whatsNewBody h4")?.textContent.startsWith(v), version));
+    assert.deepEqual(errors, []);
+});
+
+test("music: the tags dialog saves tags on a track and adds them to the saved list", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openDesk(browser, base, { hash: "music" });
+    const id = await page.evaluate(async () => {
+        const data = await (await fetch("/music")).json();
+        const tracks = data.tracks || data;
+        const { openMusicTagsModal } = await import("/js/music-tags.js");
+        await openMusicTagsModal(tracks[0].id);
+        return tracks[0].id;
+    });
+    await page.$eval("#musicTagsModalInput", (el) => (el.value = ""));
+    await page.type("#musicTagsModalInput", "focus, Focus, calm");
+    await page.click("#musicTagsModalSave");
+    assert.ok(await waitFor(page, () => !document.getElementById("musicTagsModal").classList.contains("open")));
+    const saved = await page.evaluate(async (i) => {
+        const data = await (await fetch("/music")).json();
+        const tracks = data.tracks || data;
+        return [tracks.find((x) => x.id === i).tags, (await (await fetch("/music/tag-catalog")).json()).tags];
+    }, id);
+    assert.equal(saved[0], "focus, calm");
+    assert.deepEqual([...saved[1]].sort(), ["calm", "focus"]);
     assert.deepEqual(errors, []);
     await page.close();
 });

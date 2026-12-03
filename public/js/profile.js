@@ -330,10 +330,10 @@ export async function loadProfile({ keepForm = false } = {}) {
 function applyProfileSettings({ keepForm = false } = {}) {
     const deskTitle = document.getElementById("deskTitle");
     if (deskTitle) {
-        deskTitle.textContent = userProfile.name ? `${userProfile.name}'s Desk` : "My Desk";
+        deskTitle.textContent = userProfile.name ? `${userProfile.name}'s Desk` : "Tech Desk";
     }
 
-    document.title = userProfile.name ? `${userProfile.name}'s Desk` : "My Desk";
+    document.title = userProfile.name ? `${userProfile.name}'s Desk` : "Tech Desk";
 
     const savedTheme = localStorage.getItem("kanban-theme") || userProfile.theme || "midnight";
     applyTheme(savedTheme);

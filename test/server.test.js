@@ -524,3 +524,16 @@ test("card-done lists finished cards, archived ones included", async () => {
     const done = await make("Done");
     assert.deepEqual((await api("GET", `/card-done?ids=${open},${done},junk`)).json.done, [done]);
 });
+
+test("a card due today isn't overdue; one due earlier is", async () => {
+    const { zonedDateString } = require("../server/lib/time-zone");
+    const count = async () => (await api("GET", "/stats")).json.overdue;
+    const day = (n) => zonedDateString(new Date(Date.now() + n * 86400000), "America/New_York");
+    const zone = (await api("GET", "/profile")).json;
+    await api("POST", "/profile", { ...zone, timeZone: "America/New_York" });
+    const before = await count();
+    await api("POST", "/create", { title: "Due now", status: "To Do", dueDate: day(0) });
+    assert.equal(await count(), before);
+    await api("POST", "/create", { title: "Due before", status: "To Do", dueDate: day(-1) });
+    assert.equal(await count(), before + 1);
+});

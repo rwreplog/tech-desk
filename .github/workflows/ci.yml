@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx puppeteer browsers install chrome-headless-shell
+      - run: npm run lint
+      - run: npm run format:check
+      - name: Check that the committed editor bundle is up to date
+        run: npm run build:desk-editor && git diff --exit-code public/js/desk-wysiwyg-editor.bundle.js
+      - run: npm test
+        env:
+          REQUIRE_BROWSER: "1" # fail instead of skipping the browser tests
+      - run: npm audit --audit-level=high

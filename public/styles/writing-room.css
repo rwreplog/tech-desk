@@ -1,0 +1,218 @@
+/* ---- Writing room (distraction-free editor) ---- */
+
+/* Writing room control inset on the field (add / edit / slideout card forms) */
+.modal-writing-field {
+    position: relative;
+    display: block;
+}
+.modal-form .modal-writing-field > input[type="text"],
+.modal-form .modal-writing-field > input[type="url"],
+.modal-form .modal-writing-field > textarea {
+    padding-right: 2.75rem;
+}
+.modal-writing-field .writing-room-trigger--infield {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    margin: 0;
+    padding: 5px 8px;
+    gap: 0;
+    line-height: 1;
+    background: color-mix(in srgb, var(--bg-inset) 70%, var(--bg-surface));
+    border-color: var(--border-hover);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.modal-writing-field--multiline .writing-room-trigger--infield {
+    top: 7px;
+    transform: none;
+}
+.modal-writing-field .writing-room-trigger--infield .lucide {
+    width: 16px;
+    height: 16px;
+}
+
+.writing-room-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition:
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        background var(--transition-fast);
+}
+.writing-room-trigger:hover {
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    background: var(--accent-primary-subtle);
+}
+.writing-room-trigger:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+.writing-room-trigger .lucide {
+    width: 14px;
+    height: 14px;
+}
+
+body.writing-room-active {
+    overflow: hidden;
+}
+
+.writing-room-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--bg-elevated) 97%, black);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.writing-room-overlay.open {
+    display: flex;
+}
+.writing-room-shell {
+    display: flex;
+    flex-direction: column;
+    width: min(820px, 100%);
+    height: min(92vh, 880px);
+    max-height: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+}
+.writing-room-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border-default);
+    flex-shrink: 0;
+}
+.writing-room-kicker {
+    margin: 0 0 4px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--text-muted);
+}
+.writing-room-title {
+    margin: 0;
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    max-width: min(560px, 75vw);
+}
+.writing-room-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+.writing-room-hint {
+    font-size: var(--fs-2xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.writing-room-done {
+    padding: 8px 18px;
+    font-size: var(--fs-base);
+}
+.writing-room-editor {
+    flex: 1;
+    min-height: 200px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 20px 24px 16px;
+    border: none;
+    border-radius: 0;
+    resize: none;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: var(--fs-xl);
+    line-height: 1.7;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    white-space: pre-wrap;
+    tab-size: 4;
+}
+.writing-room-editor:focus {
+    outline: none;
+}
+.writing-room-footer {
+    flex-shrink: 0;
+    padding: 10px 20px 14px;
+    border-top: 1px solid var(--border-default);
+    background: var(--bg-inset);
+}
+.writing-room-count {
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+    .writing-room-shell {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+    }
+    .writing-room-hint {
+        display: none;
+    }
+}
+
+/* Slate theme — flat modals (Trackline-style, no heavy elevation) */
+[data-theme="slate"] .modal-overlay.open {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+[data-theme="slate"] .modal {
+    box-shadow: none;
+    border-color: var(--border-hover);
+}
+
+[data-theme="slate"] .modal.modal--board .modal-header {
+    background: var(--bg-inset);
+    border-bottom-color: var(--border-default);
+}
+
+[data-theme="slate"] .confirm-dialog,
+[data-theme="slate"] .review-modal,
+[data-theme="slate"] .profile-modal,
+[data-theme="slate"] .standup-modal,
+[data-theme="slate"] .end-of-day-modal {
+    box-shadow: none;
+}
+
+[data-theme="slate"] .quick-capture-drawer,
+[data-theme="slate"] .writing-room-shell {
+    box-shadow: none;
+    border-color: var(--border-hover);
+}

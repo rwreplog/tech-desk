@@ -23,6 +23,8 @@ const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo");
 const { normalizeRuleInput, ruleToJson, runRecurringCards } = require("../lib/recurring");
 const { zonedDateString } = require("../lib/time-zone");
 
+const { version } = require("../../package.json");
+
 const router = express.Router();
 
 /** Resolve the target card: prefer `id` (titles are not unique), fall back to a title field for older clients. */
@@ -75,7 +77,8 @@ router.get("/", async (req, res) => {
     cardLinks.setLinkRules(linkRules);
     const name = String(profile.Name || "").trim();
     res.render("board", {
-        deskTitle: name ? `${name}'s Desk` : "My Desk",
+        appVersion: version,
+        deskTitle: name ? `${name}'s Desk` : "Tech Desk",
         columns,
         columnLabels: columnLabels(columns),
         linkRules,

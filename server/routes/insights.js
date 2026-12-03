@@ -68,7 +68,7 @@ router.get("/stats", (req, res) => {
         overdue: rows.filter((r) => {
             const st = normalizeCardStatus(r.Status);
             if (!r.DueDate || st === "Done" || st === "Archive") return false;
-            return new Date(r.DueDate) < now;
+            return String(r.DueDate).slice(0, 10) < deskToday(); // due today isn't overdue yet
         }).length
     };
 
@@ -197,7 +197,7 @@ router.get("/weekly-review", (req, res) => {
     const overdue = rows
         .filter((r) => {
             if (!r.DueDate || r.Status === "Done" || r.Status === "Archive") return false;
-            return new Date(r.DueDate) < now;
+            return String(r.DueDate).slice(0, 10) < deskToday(); // due today isn't overdue yet
         })
         .map((r) => ({ id: openId(r), title: r.Title, dueDate: r.DueDate, status: r.Status }));
 

@@ -17,6 +17,8 @@ module.exports = {
     DATA_FILE,
     LEGACY_XLSX: LEGACY_XLSX === DATA_FILE ? null : LEGACY_XLSX,
     DATA_DIR,
+    // Weekly CSV exports.
+    EXPORTS_DIR: process.env.KANBAN_EXPORTS_DIR ? path.resolve(process.env.KANBAN_EXPORTS_DIR) : path.join(ROOT, "exports"),
     // Images in notes, stored next to the database.
     NOTE_IMAGES_DIR: path.join(DATA_DIR, "note-images"),
     // Backups sit next to the database unless KANBAN_BACKUP_DIR says otherwise.

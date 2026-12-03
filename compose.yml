@@ -1,0 +1,14 @@
+# DESK_PASSWORD="something long" docker compose up -d
+services:
+  desk:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DESK_PASSWORD: ${DESK_PASSWORD:?Set DESK_PASSWORD first}
+    volumes:
+      - desk-data:/data
+    restart: unless-stopped
+
+volumes:
+  desk-data:

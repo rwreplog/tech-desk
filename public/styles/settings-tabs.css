@@ -1,0 +1,326 @@
+/* Settings → Recurring cards / Backup & restore */
+.recurring-cards-list,
+.backup-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.recurring-cards-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "title pause del" "meta pause del";
+    align-items: center;
+    column-gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--bg-inset) 45%, var(--bg-surface));
+}
+
+.recurring-cards-row__title {
+    grid-area: title;
+    font-size: var(--fs-base);
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recurring-cards-row__meta {
+    grid-area: meta;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+
+.recurring-cards-row [data-rule-action="pause"] {
+    grid-area: pause;
+}
+.recurring-cards-row [data-rule-action="delete"] {
+    grid-area: del;
+}
+
+.recurring-cards-row.is-paused .recurring-cards-row__title {
+    color: var(--text-muted);
+}
+
+.backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.backup-actions a.desk-files-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.backup-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 10px;
+    font-size: var(--fs-sm);
+}
+
+.backup-list a {
+    color: var(--accent-primary);
+    word-break: break-all;
+}
+
+.backup-list__meta {
+    color: var(--text-muted);
+}
+
+/* ==========================================
+   Settings: tabs (left rail on desktop, dropdown on phones) + autosave footer
+   ========================================== */
+.modal.modal--board.profile-modal {
+    max-width: 920px;
+    width: min(920px, 96vw);
+}
+
+.profile-settings-body--tabbed {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.settings-tabs {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.settings-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-base);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.settings-tab .lucide {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+}
+
+.settings-tab:hover {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+.settings-tab.is-active {
+    background: var(--accent-primary-subtle);
+    border-left-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.settings-tab.is-active .lucide {
+    color: var(--accent-primary);
+}
+
+.settings-tab:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+}
+
+.settings-tab-select {
+    display: none;
+}
+
+.settings-panel {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+
+.settings-panel[hidden] {
+    display: none;
+}
+
+/* Inside a tab every section is shown; headings are titles, not toggles */
+#profileModal .settings-panel details.profile-settings-section > summary.profile-card-summary {
+    cursor: default;
+    pointer-events: none;
+}
+
+#profileModal .settings-panel details.profile-settings-section > summary.profile-card-summary::before {
+    display: none;
+}
+
+/* Footer: save status on the left, Done on the right */
+.profile-modal-actions {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.settings-save-status {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+
+.settings-save-status[data-state="saved"] {
+    color: var(--accent-success);
+}
+
+.settings-save-status[data-state="error"] {
+    color: var(--accent-danger);
+}
+
+@media (max-width: 768px) {
+    .profile-settings-body--tabbed {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .settings-tabs {
+        display: none;
+    }
+
+    .settings-tab-select {
+        display: block;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        background: var(--bg-inset);
+        color: var(--text-primary);
+        font: inherit;
+        font-size: var(--fs-md);
+        font-weight: 600;
+    }
+
+    .profile-modal-actions {
+        flex-direction: row !important;
+    }
+}
+
+/* Settings → Board → Columns editor */
+.columns-editor {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.columns-editor-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--bg-inset) 45%, var(--bg-surface));
+}
+
+.columns-editor-row--doing {
+    margin-left: 16px;
+    border-left: 3px solid var(--accent-warning, #e8a33e);
+}
+
+.columns-editor-row .profile-text-input {
+    margin: 0;
+}
+
+.columns-editor-note {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.columns-editor-actions {
+    display: inline-flex;
+    gap: 2px;
+}
+
+@media (max-width: 600px) {
+    .columns-editor-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .columns-editor-note {
+        grid-column: 1 / -1;
+        order: 3;
+    }
+}
+
+/* Settings selects match the text inputs: same surface, border and radius, with a quiet chevron
+   instead of the browser's own arrow */
+#profileModal .profile-card select:not([multiple]) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 9px 34px 9px 11px;
+    background: var(--bg-surface)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b93a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        no-repeat right 11px center;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--fs-base);
+    font-family: inherit;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: border-color var(--transition-fast);
+}
+#profileModal .profile-card select:not([multiple]):hover {
+    border-color: var(--border-hover);
+}
+#profileModal .profile-card select:not([multiple]):focus-visible {
+    outline: none;
+    border-color: var(--accent-primary);
+}
+
+/* Every dialog select gets the same chevron instead of the browser's arrow (sizing stays per dialog) */
+.modal-overlay[id] select:not([multiple]):not([size]),
+.workspace-focus-timer select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b93a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    padding-right: 34px;
+    cursor: pointer;
+}
+
+/* Settings → Data → Password */
+.desk-password-fields {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    max-width: 320px;
+}
+.desk-password-fields > div {
+    width: 100%;
+}
+.desk-password-fields[hidden] {
+    display: none;
+}
+#deskSignOut {
+    margin-top: 12px;
+}
+#deskSignOut[hidden] {
+    display: none;
+}

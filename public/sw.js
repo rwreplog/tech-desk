@@ -1,5 +1,5 @@
 // Service Worker for the Desk PWA
-const CACHE_NAME = "desk-v9";
+const CACHE_NAME = "desk-v10";
 
 /**
  * Only same-origin static files are ever cached. Data routes (cards, notes, music, …) have no file
@@ -84,13 +84,13 @@ self.addEventListener("push", (event) => {
     try {
         data = event.data ? event.data.json() : {};
     } catch {
-        data = { title: "Desk", body: event.data ? event.data.text() : "" };
+        data = { title: "Tech Desk", body: event.data ? event.data.text() : "" };
     }
     event.waitUntil(
-        self.registration.showNotification(data.title || "Desk", {
+        self.registration.showNotification(data.title || "Tech Desk", {
             body: data.body || "",
             tag: data.tag,
-            icon: "/icon.svg",
+            icon: "/icons/icon-192.png",
             data: { cardId: data.cardId }
         })
     );

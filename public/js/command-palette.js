@@ -58,7 +58,7 @@ function staticCommands() {
         {
             id: "ws-board",
             label: "Board",
-            hint: "Kanban board",
+            hint: "Cards in columns",
             keywords: "home kanban columns",
             icon: "layout-dashboard",
             group: "Workspaces",

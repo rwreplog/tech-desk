@@ -1,21 +1,23 @@
 {
-  "name": "kanban",
-  "version": "2.1.0",
-  "description": "Personal Kanban board with Excel backend",
+  "name": "tech-desk",
+  "version": "3.0.0",
+  "description": "A personal desk: board, notes, calendar and day plan, stored on your own computer",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "dev": "node --watch-path=app.js --watch-path=server app.js",
     "test": "node --test \"test/*.test.js\"",
     "build:desk-editor": "esbuild public/js/desk-wysiwyg-editor.js --bundle --format=esm --outfile=public/js/desk-wysiwyg-editor.bundle.js --platform=browser --legal-comments=none",
-    "postinstall": "npm run build:desk-editor",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "demo": "node scripts/demo.js",
+    "build:icons": "node scripts/build-icons.js",
+    "reset-password": "node scripts/reset-password.js",
+    "service:install": "node scripts/install-service.js",
+    "service:remove": "node scripts/install-service.js remove"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@tiptap/core": "^3.35.1",
     "@tiptap/extension-image": "^3.35.1",
@@ -42,5 +44,9 @@
     "prettier": "^3.10.1",
     "puppeteer": "^26.0.0",
     "yauzl": "^3.4.0"
-  }
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "private": true
 }

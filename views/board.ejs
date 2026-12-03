@@ -11,10 +11,10 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if
     <meta name="theme-color" content="#0a0e17" id="metaThemeColor">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title><%= locals.deskTitle || 'My Desk' %></title>
+    <title><%= locals.deskTitle || 'Tech Desk' %></title>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
-    <link rel="apple-touch-icon" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link href="/vendor/fonts/fonts.css" rel="stylesheet">
     <script src="/vendor/sortable-1.15.0.min.js"></script>
     <script src="/vendor/lucide-1.85.0.min.js"></script>
@@ -96,7 +96,10 @@ var fp=localStorage.getItem('kanban-ui-font-scale-pct');var p=parseInt(fp,10);if
 
 <%- include('partials/dialogs/help') %>
 
-<script nonce="<%= locals.cspNonce %>">window.__labelPalette = <%- JSON.stringify(locals.labelPalette || []).replace(/</g, '\\u003c') %>;
+<%- include('partials/dialogs/setup') %>
+
+<script nonce="<%= locals.cspNonce %>">window.__appVersion = <%- JSON.stringify(locals.appVersion || "") %>;
+window.__labelPalette = <%- JSON.stringify(locals.labelPalette || []).replace(/</g, '\\u003c') %>;
 window.__columnLabels = <%- JSON.stringify(locals.columnLabels || {}).replace(/</g, '\\u003c') %>;
 window.__columns = <%- JSON.stringify(locals.columns || []).replace(/</g, '\\u003c') %>;
 window.__linkRules = <%- JSON.stringify(locals.linkRules || []).replace(/</g, '\\u003c') %>;</script>

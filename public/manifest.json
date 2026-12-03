@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "My Desk",
+  "name": "Tech Desk",
   "short_name": "Desk",
-  "description": "Personal Kanban board for productivity",
+  "description": "Your board, notes, calendar and day plan in one place",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -18,9 +18,21 @@
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ],
@@ -28,7 +40,7 @@
     {
       "name": "Board",
       "short_name": "Board",
-      "description": "Open the Kanban board",
+      "description": "Open the board",
       "url": "/#board",
       "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
