@@ -3,6 +3,8 @@ import { initWhatsNew } from "./whats-new.js";
 import { initSession } from "./session.js";
 import { initCardLinkFavicons } from "./card-link-favicons.js";
 import { initFocusTrapping, initMarkdown } from "./utils.js";
+import { initAskDialog } from "./ask-dialog.js";
+import { initPrint } from "./print.js";
 import { initCardForms } from "./card-form.js";
 import { initLabelsFromPage, setLinkRules } from "./labels.js";
 import { loadProfile, initProfile } from "./profile.js";
@@ -66,6 +68,8 @@ initStatusBanners();
 // Initialize all modules
 initFocusTrapping();
 initMarkdown();
+initAskDialog();
+initPrint();
 initLabelsFromPage();
 setLinkRules(window.__linkRules);
 initProfile();

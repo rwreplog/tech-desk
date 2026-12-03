@@ -1,4 +1,5 @@
 /** Settings sections backed by their own endpoints: recurring cards, and backup / restore. */
+import { askConfirm } from "./ask-dialog.js";
 import { showToast } from "./ui.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
 
@@ -60,9 +61,12 @@ export function refreshSettingsData() {
 
 async function restoreFromFile(file) {
     if (!file) return;
-    const ok = window.confirm(
-        `Replace everything on this desk with "${file.name}"?\n\nThe current desk is saved to backups/ first, and the page reloads afterwards.`
-    );
+    const ok = await askConfirm({
+        title: "Replace everything on this desk?",
+        message: `With: ${file.name}\n\nThe current desk is saved to backups/ first, and the page reloads afterwards.`,
+        confirmLabel: "Replace",
+        danger: true
+    });
     if (!ok) return;
     try {
         const res = await fetch("/backups/restore", {
@@ -109,11 +113,14 @@ async function importCardsFromFile(file) {
         const cols = Object.entries(preview.byStatus || {})
             .map(([k, v]) => `${v} → ${(window.__columnLabels || {})[k] || k}`)
             .join(", ");
-        const ok = window.confirm(
-            `Import ${preview.count} card(s) from ${preview.source}?\n\n${cols}` +
+        const ok = await askConfirm({
+            title: `Import ${preview.count} card(s) from ${preview.source}?`,
+            message:
+                cols +
                 (preview.skipped ? `\n(${preview.skipped} archived or empty row(s) skipped)` : "") +
-                `\n\nFirst few: ${preview.sample.join("; ")}`
-        );
+                `\n\nFirst few: ${preview.sample.join("; ")}`,
+            confirmLabel: "Import"
+        });
         if (!ok) return;
         const done = await post(false);
         const result = await done.json();

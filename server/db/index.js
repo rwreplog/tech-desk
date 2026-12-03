@@ -14,5 +14,6 @@ module.exports = {
     ...require("./activity-log"),
     ...require("./profile"),
     ...require("./recurring"),
-    ...require("./week-plans")
+    ...require("./week-plans"),
+    ...require("./undo-delete")
 };

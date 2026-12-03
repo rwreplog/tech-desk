@@ -215,7 +215,46 @@ export function recordDeskFileDeleteUndo(snapshot) {
     });
 }
 
+async function restoreDeleted({ token, onRestored }) {
+    const res = await fetch("/undo-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token })
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Could not undo");
+    await onRestored?.();
+}
+
+/**
+ * Undo (toast and Ctrl/Cmd+Z) for a delete whose route answered with an `undo` token.
+ * @param {{ message: string, token: string | null, onRestored?: () => unknown }} p
+ */
+export function recordServerDeleteUndo({ message, token, onRestored }) {
+    if (!token) return showToast(message, "success");
+    const action = { type: "serverDelete", token, onRestored };
+    pushUndo(action);
+    showToastWithAction(message, "success", {
+        actionLabel: "Undo",
+        duration: 10000,
+        onAction: async () => {
+            const at = undoStack.indexOf(action);
+            if (at >= 0) undoStack.splice(at, 1);
+            try {
+                await restoreDeleted(action);
+                showToast("Restored", "success");
+            } catch (e) {
+                showToast(e.message, "error");
+            }
+        }
+    });
+}
+
 async function applyUndoAction(action) {
+    if (action.type === "serverDelete") {
+        await restoreDeleted(action);
+        showToast("Restored", "success");
+        return;
+    }
     if (action.type === "move") {
         await undoMoveInPlace(action.title, action.fromStatus);
         showToast(`Undid move — back to ${action.fromStatus}`, "success");

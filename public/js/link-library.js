@@ -1,6 +1,8 @@
 import { setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
 import { linkFaviconAndHost, matchLinkRule } from "./card-links.js";
+import { askConfirm } from "./ask-dialog.js";
+import { recordServerDeleteUndo } from "./destructive-undo.js";
 import { showToast, workspaceEmptyStateHtml, tableLoadingSkeletonHtml } from "./ui.js";
 
 const LS_ACTIVE_LIST = "kanban-link-library-active-list-id";
@@ -543,7 +545,7 @@ async function togglePin(id, nextPinned) {
 }
 
 async function deleteLink(id) {
-    if (!window.confirm("Delete this link from your library?")) return;
+    const link = linkRows.find((r) => r.id === id);
     try {
         const res = await fetch("/saved-links/delete", {
             method: "POST",
@@ -551,7 +553,12 @@ async function deleteLink(id) {
             body: JSON.stringify({ id })
         });
         if (!res.ok) throw new Error("delete failed");
-        showToast("Link deleted", "success");
+        const { undo } = await res.json();
+        recordServerDeleteUndo({
+            message: `Link deleted: ${link?.title || link?.url || ""}`,
+            token: undo,
+            onRestored: loadLinkLibraryContent
+        });
         await loadLinkLibraryContent();
     } catch {
         showToast("Could not delete link", "error");
@@ -613,7 +620,13 @@ async function deleteCurrentList() {
     if (activeListId === 1) return;
     const list = linkLists.find((l) => l.id === activeListId);
     const label = list?.name || "this list";
-    if (!window.confirm(`Delete list “${label}”? Links in it move to General.`)) return;
+    const ok = await askConfirm({
+        title: `Delete list “${label}”?`,
+        message: "The links in it move to General.",
+        confirmLabel: "Delete list",
+        danger: true
+    });
+    if (!ok) return;
     try {
         const res = await fetch("/saved-link-lists/delete", {
             method: "POST",

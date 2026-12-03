@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
+import { recordServerDeleteUndo } from "./destructive-undo.js";
 import { showToast, workspaceEmptyStateHtml } from "./ui.js";
 import { initMusicTags, openMusicTagsModal, closeMusicTagsModal } from "./music-tags.js";
 import { formatMusicTime, splitTrackDisplayTitle, parseTagsFromTrack, fetchYoutubeTitleInBrowser } from "./music-text.js";
@@ -1405,7 +1406,6 @@ async function deleteBulkSelected() {
         .map((el) => Number(el.getAttribute("data-music-select")))
         .filter((n) => Number.isFinite(n));
     if (ids.length === 0) return;
-    if (!window.confirm(`Remove ${ids.length} track(s) from Library?`)) return;
     const prevCurrentId = currentIndex >= 0 && tracks[currentIndex] ? tracks[currentIndex].id : null;
     try {
         const res = await fetch("/music/delete-bulk", {
@@ -1425,7 +1425,17 @@ async function deleteBulkSelected() {
             else if (tracks.length > 0) playAt(0);
             else playAt(-1);
         }
-        showToast(`Removed ${data.deleted ?? ids.length} track(s)`, "success");
+        const n = data.deleted ?? ids.length;
+        recordServerDeleteUndo({
+            message: `Removed ${n} ${n === 1 ? "track" : "tracks"}`,
+            token: data.undo,
+            onRestored: async () => {
+                const playing = tracks[currentIndex]?.id;
+                await loadTracks();
+                currentIndex = tracks.findIndex((x) => x.id === playing); // same track, new position
+                syncTrackListSelectionOnly();
+            }
+        });
     } catch {
         showToast("Could not delete tracks", "error");
     }

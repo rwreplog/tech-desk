@@ -1,0 +1,148 @@
+/* ==========================================
+   PRINT
+   Ctrl+P on any page, and the Print buttons on notes and the weekly review.
+   js/print.js switches to the light theme while printing.
+   ========================================== */
+@media print {
+    @page {
+        margin: 16mm;
+    }
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    html,
+    body,
+    .app-shell,
+    .main-content,
+    .main-content > [id$="Workspace"]:not([hidden]) {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+    }
+
+    /* The page only, without the app around it */
+    body > *:not(.app-shell),
+    .app-shell > *:not(.main-content),
+    .page-head-actions,
+    .review-head-actions,
+    .review-workspace-tabs,
+    .review-focus-actions,
+    .productivity-section-link,
+    .chart-detail-popover {
+        display: none !important;
+    }
+
+    /* Notes: title and text */
+    .desk-files-studio,
+    .desk-files-studio-split,
+    .desk-files-split-cell--editor-column,
+    .desk-files-editor-panel,
+    .desk-files-editor-frame,
+    .desk-files-body-area,
+    .desk-files-rich-root,
+    .desk-files-rich-root .ProseMirror {
+        display: block !important;
+        width: auto !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: none !important;
+    }
+    .desk-files-rich-root[hidden],
+    .desk-files-split-cell--sidebar-top,
+    .desk-files-split-cell--sidebar-main,
+    .desk-files-title-input,
+    .desk-files-title-actions,
+    .desk-files-folder-assign,
+    .desk-files-body-toolbars,
+    .desk-files-body-input--sync,
+    .desk-files-editor-footer {
+        display: none !important;
+    }
+    .desk-files-editor-header {
+        border: none !important;
+        padding: 0 !important;
+        background: none !important;
+    }
+    .desk-files-title-row::before {
+        content: attr(data-print-title);
+        font-size: 18pt;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 6mm;
+    }
+
+    /* Weekly review: everything in full, nothing cut in half */
+    .review-workspace-main,
+    .review-view:not([hidden]),
+    .review-section,
+    .productivity-section,
+    .productivity-item-list {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+    .review-view:not([hidden]) {
+        display: block !important;
+    }
+    .review-workspace-main,
+    .review-view:not([hidden]) {
+        padding: 0 !important;
+    }
+    .review-page-head {
+        display: block !important;
+        min-height: 0 !important;
+        margin: 0 0 3mm !important;
+        padding: 0 !important;
+        border: none !important;
+    }
+    .review-page-head h2 {
+        display: block !important;
+        margin: 0 !important;
+        font-size: 18pt;
+    }
+    .review-sections,
+    .review-week-charts {
+        margin-top: 4mm;
+    }
+    .review-section,
+    .productivity-section,
+    .stats-dash-card,
+    .review-focus,
+    .card,
+    img,
+    pre,
+    blockquote {
+        break-inside: avoid;
+    }
+    h1,
+    h2,
+    h3,
+    h4 {
+        break-after: avoid;
+    }
+    /* Chart bars and tags are backgrounds, which browsers leave out by default */
+    .burndown-chart *,
+    .burndown-legend *,
+    .activity-heatmap-chart *,
+    .priority-badge,
+    .card-label {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

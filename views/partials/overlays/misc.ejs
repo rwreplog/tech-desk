@@ -87,3 +87,22 @@
         </div>
     </form>
 </div>
+
+<!-- Questions asked by js/ask-dialog.js. Last in the page, so it opens above any other dialog. -->
+<div class="modal-overlay ask-dialog" id="askDialog" role="alertdialog" aria-modal="true" aria-labelledby="askDialogTitle" aria-describedby="askDialogMessage">
+    <form class="modal modal--board confirm-dialog" id="askDialogForm" novalidate>
+        <div class="modal-body confirm-dialog-body">
+            <div class="confirm-icon" id="askDialogIcon"><i data-lucide="alert-triangle" class="icon-lg"></i></div>
+            <h3 class="confirm-dialog-title" id="askDialogTitle" aria-level="2">Are you sure?</h3>
+            <p class="ask-dialog-message" id="askDialogMessage"></p>
+            <div class="ask-dialog-field" id="askDialogField" hidden>
+                <label for="askDialogInput" id="askDialogLabel">Address</label>
+                <input type="text" id="askDialogInput" autocomplete="off" spellcheck="false" />
+            </div>
+        </div>
+        <div class="confirm-buttons">
+            <button type="button" class="cancel-btn" id="askDialogCancel">Cancel</button>
+            <button type="submit" class="save-btn" id="askDialogConfirm">OK</button>
+        </div>
+    </form>
+</div>

@@ -1,7 +1,7 @@
 /** Board page and card CRUD / state changes. */
 const log = require("../lib/log");
 const express = require("express");
-const { mergeCardLinkFields, cardOps, profileOps, recurringOps } = require("../db");
+const { mergeCardLinkFields, cardOps, profileOps, recurringOps, withUndo } = require("../db");
 const { runAutoArchiveStaleDone } = require("../lib/auto-archive");
 const {
     getCardLinksModule,
@@ -361,8 +361,8 @@ router.post("/delete", (req, res) => {
         if (!row) {
             return res.status(404).json({ error: "Card not found" });
         }
-        cardOps.delete(numId);
-        return res.sendStatus(200);
+        const { undo } = withUndo("Cards", () => cardOps.delete(numId));
+        return res.json({ success: true, undo });
     }
 
     if (!title) {

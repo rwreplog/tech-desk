@@ -560,11 +560,19 @@ body {
 /* Switching views: the incoming workspace fades in (opacity only, so sticky/fixed children are unaffected;
    reduced-motion users get none of this via the global rule) */
 .main-content > [id$="Workspace"]:not([hidden]) {
-    animation: viewFadeIn 0.16s ease-out;
+    animation: viewFadeIn 0.22s ease-out;
+}
+/* Tabs inside a page or dialog */
+.review-view:not([hidden]),
+.history-panel--active,
+.settings-panel:not([hidden]),
+.kbd-modal-overlay [role="tabpanel"]:not([hidden]) {
+    animation: viewFadeIn 0.18s ease-out;
 }
 @keyframes viewFadeIn {
     from {
         opacity: 0;
+        transform: translateY(4px);
     }
     to {
         opacity: 1;

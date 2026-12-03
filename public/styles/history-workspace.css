@@ -735,10 +735,11 @@
 /* The tab's main action sits beside the tabs, which stay put */
 .review-head-actions {
     display: flex;
+    gap: 8px;
     margin-left: auto;
 }
 .review-head-actions [hidden] {
-    display: none;
+    display: none !important;
 }
 
 .review-workspace-tabs .review-tab {

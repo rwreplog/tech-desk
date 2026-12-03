@@ -1,6 +1,6 @@
 /** Music library (saved YouTube tracks) and tag catalog. */
 const express = require("express");
-const { musicOps, musicTagCatalogOps, extractYoutubeVideoId } = require("../db");
+const { musicOps, musicTagCatalogOps, extractYoutubeVideoId, withUndo } = require("../db");
 
 const router = express.Router();
 
@@ -275,11 +275,11 @@ router.post("/music/delete-bulk", (req, res) => {
     if (!Array.isArray(ids) || ids.length === 0) {
         return res.status(400).json({ error: "Missing ids" });
     }
-    const r = musicOps.deleteMany(ids);
-    if (!r.changes) {
+    const { result, undo } = withUndo("MusicTracks", () => musicOps.deleteMany(ids));
+    if (!result.changes) {
         return res.status(404).json({ error: "Nothing deleted" });
     }
-    res.json({ success: true, deleted: r.changes });
+    res.json({ success: true, deleted: result.changes, undo });
 });
 
 module.exports = router;

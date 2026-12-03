@@ -1,5 +1,6 @@
 import { setPrimaryView } from "./desk-files.js";
 import { escapeHtml } from "./labels.js";
+import { recordServerDeleteUndo } from "./destructive-undo.js";
 import { showToast, workspaceEmptyStateHtml } from "./ui.js";
 
 /** @type {{ id: number, name: string, role: string, notes: string, birthday: string }[]} */
@@ -155,7 +156,6 @@ async function savePerson(e) {
 }
 
 async function deletePerson(id) {
-    if (!confirm("Remove this person from the roster?")) return;
     try {
         const res = await fetch("/calendar-team/delete", {
             method: "POST",
@@ -166,8 +166,9 @@ async function deletePerson(id) {
             showToast("Could not remove", "error");
             return;
         }
+        const { undo } = await res.json();
         await refresh();
-        showToast("Removed", "success");
+        recordServerDeleteUndo({ message: "Removed from the roster", token: undo, onRestored: refresh });
     } catch {
         showToast("Could not remove", "error");
     }
