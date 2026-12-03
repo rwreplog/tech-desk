@@ -68,6 +68,105 @@
         display: inline-block;
     }
 }
+/* Saved views: a menu at the start of the filters */
+.board-views {
+    flex-shrink: 0;
+}
+.board-views-btn #boardViewsName {
+    max-width: 14ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.drop-menu-panel.board-views-panel {
+    right: auto;
+    left: 0;
+    min-width: 260px;
+    padding: 4px;
+}
+.board-views-row {
+    display: flex;
+    align-items: center;
+}
+.board-views-item,
+.board-views-new {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: left;
+    cursor: pointer;
+}
+.board-views-new {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+}
+.board-views-item:hover,
+.board-views-new:hover {
+    background: var(--bg-surface-hover);
+}
+.board-views-item[aria-pressed="true"] .board-views-item-name {
+    color: var(--accent-primary-text, var(--accent-primary));
+}
+.board-views-item-name {
+    font-weight: 600;
+}
+.board-views-item-desc {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+.board-views-delete {
+    opacity: 0;
+}
+.board-views-row:is(:hover, :focus-within) .board-views-delete {
+    opacity: 1;
+}
+.board-views-sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--border-default);
+}
+.board-view-modal {
+    max-width: 420px;
+}
+.board-view-form {
+    display: grid;
+    gap: 14px;
+}
+.board-view-field {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+}
+.board-view-field legend {
+    margin-bottom: 6px;
+    padding: 0;
+}
+.board-view-field small {
+    color: var(--text-muted);
+}
+.board-view-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+}
+
 .board-toolbar .navbar-board-view-tools {
     margin-left: auto;
 }

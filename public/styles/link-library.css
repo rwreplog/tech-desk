@@ -563,19 +563,19 @@
 }
 .link-library--cards .link-library-title-link {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    gap: 0 10px;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0 12px;
     align-items: center;
     padding-right: 34px;
 }
 .link-library--cards .link-library-title-link :is(.card-link-favicon, .card-link-favicon-fallback) {
     grid-row: 1 / span 2;
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
 }
 .link-library--cards .link-library-title-link .card-link-favicon {
-    padding: 3px;
-    border-radius: 6px;
+    padding: 5px;
+    border-radius: var(--radius-sm);
 }
 .link-library--cards .link-library-title-link > :not(.card-link-favicon, .card-link-favicon-fallback) {
     grid-column: 2;

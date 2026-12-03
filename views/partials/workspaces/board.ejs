@@ -12,6 +12,10 @@
         <span class="board-stat board-stat--avg board-stats-extra" title="Average days from creation to completion (completed cards only)."><i data-lucide="timer" class="icon-sm" aria-hidden="true"></i><b id="statAvg">-</b> avg days to done</span>
     </p>
     <div class="board-lens" id="boardLens" role="toolbar" aria-label="Board filters and modes">
+        <div class="drop-menu board-views" id="boardViews">
+            <button type="button" class="filter-btn board-views-btn" id="boardViewsBtn" aria-expanded="false" aria-controls="boardViewsPanel" title="Saved views"><i data-lucide="layers" class="icon-sm"></i> <span id="boardViewsName">All cards</span> <i data-lucide="chevron-down" class="icon-sm"></i></button>
+            <div class="drop-menu-panel board-views-panel" id="boardViewsPanel" role="group" aria-label="Saved views"></div>
+        </div>
         <div class="board-lens-scroll">
             <div class="board-lens-chips" role="group" aria-label="Filters">
                 <button type="button" class="filter-btn" data-filter="planned" title="Cards planned for today (sun button on a card)"><i data-lucide="sun" class="icon-sm"></i> Today</button>
@@ -135,3 +139,34 @@
 </div>
 
 </div><!-- /.workspace-board -->
+
+<!-- New saved view -->
+<div class="modal-overlay" id="boardViewModal" role="dialog" aria-modal="true" aria-labelledby="boardViewTitle">
+    <div class="modal modal--board board-view-modal">
+        <div class="modal-header">
+            <h3 id="boardViewTitle" aria-level="2"><i data-lucide="layers" class="icon-md"></i> New view</h3>
+            <button type="button" class="modal-close" id="boardViewCloseX" title="Close" aria-label="Close"><i data-lucide="x" class="icon-sm"></i></button>
+        </div>
+        <form id="boardViewForm" class="modal-body modal-form board-view-form" autocomplete="off">
+            <label class="board-view-field">
+                <span>Name</span>
+                <input type="text" name="name" maxlength="40" required placeholder="e.g. Release week" />
+            </label>
+            <fieldset class="board-view-field">
+                <legend>Show cards that are any of</legend>
+                <% [["planned","Planned for today"],["overdue","Overdue"],["high","High priority"],["due-today","Due today"],["due-week","Due this week"],["doing-aging","Aging in Doing"]].forEach(([value, text]) => { %>
+                <label class="board-view-check"><input type="checkbox" name="any" value="<%= value %>" /> <%= text %></label>
+                <% }) %>
+            </fieldset>
+            <label class="board-view-field">
+                <span>Only with this label <small>(optional)</small></span>
+                <input type="text" name="label" list="boardViewLabels" maxlength="40" />
+                <datalist id="boardViewLabels"></datalist>
+            </label>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="boardViewCancel">Cancel</button>
+                <button type="submit" class="save-btn">Save view</button>
+            </div>
+        </form>
+    </div>
+</div>

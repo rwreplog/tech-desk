@@ -303,8 +303,8 @@ function renderLinkLibrary() {
             const safeTitle = escapeHtml(r.title || "Untitled");
             const safeUrl = escapeAttr(r.url);
             const notesRaw = truncateNotes(r.notes);
-            const notesCell = notesRaw ? escapeHtml(notesRaw) : `<span class="link-library-notes-empty">—</span>`;
-            const tags = escapeHtml(r.tags || "—");
+            const notesCell = notesRaw ? escapeHtml(notesRaw) : `<span class="link-library-notes-empty"></span>`;
+            const tags = escapeHtml(r.tags || "");
             const { faviconHtml, host } = linkFaviconAndHost(r.url || "");
             const openAria = `Open in browser (${r.title || "Untitled"})`;
             const editAria = `Edit (${r.title || "Untitled"})`;

@@ -355,6 +355,29 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     background: var(--border-default);
     margin: 4px 8px;
 }
+/* Small quiet labels over the groups; a short line in the collapsed rail */
+.side-nav-group {
+    margin: 10px 10px 4px;
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.side-nav-items > .side-nav-group:first-child {
+    margin-top: 2px;
+}
+.side-nav.collapsed .side-nav-group {
+    height: 1px;
+    margin: 8px 10px;
+    overflow: hidden;
+    color: transparent;
+    background: var(--border-default);
+}
+.side-nav.collapsed .side-nav-items > .side-nav-group:first-child {
+    display: none;
+}
 .side-nav.collapsed .side-nav-divider {
     margin: 4px 4px;
 }

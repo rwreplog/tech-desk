@@ -2,9 +2,12 @@
     <div class="people-main">
         <header class="page-head">
             <h2>People</h2>
+            <nav class="page-switch" aria-label="Calendar or People">
+                <button type="button" class="page-switch-btn" data-page-switch="calendar">Calendar</button>
+                <button type="button" class="page-switch-btn" data-page-switch="people" aria-current="page">People</button>
+            </nav>
             <p class="page-head-meta"><span id="peopleStatTotal">0</span> on the roster · <span id="peopleStatOut">0</span> out today</p>
             <div class="page-head-actions">
-                <button type="button" class="workspace-toolbar-btn" id="peopleOpenCalendarBtn"><i data-lucide="calendar" class="icon-sm"></i> Calendar</button>
                 <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="peopleAddBtn"><i data-lucide="user-plus" class="icon-sm"></i> Add person</button>
             </div>
         </header>

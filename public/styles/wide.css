@@ -158,7 +158,7 @@
     }
 
     .review-sections > .review-section {
-        flex-basis: 18%;
+        flex-basis: calc(33.3% - 7px);
     }
 
     /* ---- Focus Timer: use the width, with a roomier side column ---- */
@@ -175,13 +175,13 @@
     }
 }
 
-/* ---- Review → This week on tall monitors: charts stack full width (a year of activity, see stats.js)
-   and the burndown takes the height that's left ---- */
+/* ---- Review → This week on big monitors: the charts sit side by side (a year of activity, see stats.js) and
+   take the height that's left ---- */
 @media (min-width: 1700px) and (min-height: 1200px) {
     .workspace-review .review-view#reviewViewWeek > .review-week-charts {
         flex: 1 0 auto;
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(180px, 1fr);
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-rows: minmax(260px, 1fr);
     }
     .review-week-charts .stats-dash-card--activity {
         order: -1;

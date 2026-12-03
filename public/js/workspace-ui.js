@@ -42,6 +42,14 @@ function syncMobileBackButton(view) {
     label.textContent = VIEW_LABELS[view] || "Board";
 }
 
+/** Calendar and People are one place: the switch in their headers moves between them */
+document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-page-switch]");
+    if (!btn || btn.getAttribute("aria-current") === "page") return;
+    if (btn.dataset.pageSwitch === "people") void import("./people-workspace.js").then((m) => m.openPeopleWorkspace());
+    else void import("./calendar-workspace.js").then((m) => m.openCalendarWorkspace());
+});
+
 /** Phones: highlight the bottom tab for the current workspace (People counts as Calendar, Compare as Notebook). */
 function syncMobileTabBar(view) {
     const owner = { people: "calendar", "note-compare": "desk-files" }[view] || view;
