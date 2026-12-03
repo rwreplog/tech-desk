@@ -263,7 +263,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         </div>
         <div class="card-header">
             <div class="card-title-row">
-                ${isFocus ? `<span class="card-focus-mark" title="In this week's focus" aria-label="In this week's focus"><i data-lucide="target" class="icon-sm" aria-hidden="true"></i></span>` : ""}${isToday ? `<span class="card-today-mark" title="Planned for today" aria-label="Planned for today"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></span>` : ""}<strong class="card-title-text"${card.CreatedAt ? ` title="Added ${esc(longDate(card.CreatedAt))}"` : ""}>${esc(card.Title)}</strong>
+                ${isFocus ? `<span class="card-focus-mark" role="img" title="In this week's focus" aria-label="In this week's focus"><i data-lucide="target" class="icon-sm" aria-hidden="true"></i></span>` : ""}${isToday ? `<span class="card-today-mark" role="img" title="Planned for today" aria-label="Planned for today"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></span>` : ""}<strong class="card-title-text"${card.CreatedAt ? ` title="Added ${esc(longDate(card.CreatedAt))}"` : ""}>${esc(card.Title)}</strong>
                 ${subtasks.length && !done ? subtaskRingHtml(completed, subtasks.length) : ""}
                 <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}" title="${priority} priority"><span class="priority-badge__text">${priority} priority</span></span></div>
             </div>

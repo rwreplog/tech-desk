@@ -382,3 +382,27 @@ test("note images are backed up, and a restore puts back missing or cut-off ones
     assert.deepEqual(fs.readFileSync(live), png);
     assert.deepEqual(fs.readFileSync(copy), png, "the good copy is never replaced by a shorter one");
 });
+
+test("day plan: placing a card plans it for today; bad times are refused; leaving Today clears the slot", async () => {
+    const { json } = await api("POST", "/create", { title: "Day plan card", status: "To Do" });
+    const id = json.card.ID;
+    const slotOf = async () => (await api("GET", "/day-plan")).json.cards.find((c) => c.id === id)?.slot;
+    assert.equal((await api("POST", "/day-plan", { id, start: 600, minutes: 45 })).status, 200);
+    assert.deepEqual(await slotOf(), { start: 600, minutes: 45 });
+    for (const bad of [{ start: -15, minutes: 30 }, { start: 1430, minutes: 30 }, { start: 600, minutes: 5 }, { start: "600", minutes: 30 }]) {
+        assert.equal((await api("POST", "/day-plan", { id, ...bad })).status, 400);
+    }
+    await api("POST", "/day-plan", { id, start: null });
+    assert.equal(await slotOf(), null); // off the timeline, still on the Today list
+    await api("POST", "/day-plan", { id, start: 600, minutes: 45 });
+    await api("POST", "/today", { id, today: false });
+    await api("POST", "/today", { id, today: true });
+    assert.equal(await slotOf(), null);
+});
+
+test("card-done lists finished cards, archived ones included", async () => {
+    const make = async (status) => (await api("POST", "/create", { title: `Done check ${status}`, status })).json.card.ID;
+    const open = await make("To Do");
+    const done = await make("Done");
+    assert.deepEqual((await api("GET", `/card-done?ids=${open},${done},junk`)).json.done, [done]);
+});

@@ -1,6 +1,7 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
 import { showToast, workspaceEmptyStateHtml, listLoadingSkeletonHtml } from "./ui.js";
 import { attachNoteLinkPicker, parseInternalHref } from "./note-links.js";
+import { attachCardDoneMarks, makeCardsFromSelection } from "./note-cards.js";
 import { attachImagePaste, insertImages } from "./note-images.js";
 import { recordDeskFileDeleteUndo } from "./destructive-undo.js";
 
@@ -233,7 +234,8 @@ async function fetchDeskNoteSnapshotForUndo(numId) {
         title: j.title != null ? String(j.title) : "Untitled",
         body: j.body != null ? String(j.body) : "",
         folder: j.folder != null ? String(j.folder).trim() : "",
-        pinned: Boolean(j.pinned)
+        pinned: Boolean(j.pinned),
+        meeting: j.meeting || null
     };
 }
 
@@ -385,6 +387,9 @@ function runDeskRichCmd(editor, cmd) {
             else chain.extendMarkRange("link").setLink({ href: t }).run();
             break;
         }
+        case "makeCards":
+            void makeCardsFromSelection(editor);
+            break;
         default:
             break;
     }
@@ -429,11 +434,16 @@ function bindDeskRichToolbar(editor) {
 
 let noteLinkCleanup = null;
 let imagePasteCleanup = null;
+let cardDoneCleanup = null;
 
 function destroyRichEditor() {
     if (typeof noteLinkCleanup === "function") {
         noteLinkCleanup();
         noteLinkCleanup = null;
+    }
+    if (typeof cardDoneCleanup === "function") {
+        cardDoneCleanup();
+        cardDoneCleanup = null;
     }
     if (typeof imagePasteCleanup === "function") {
         imagePasteCleanup();
@@ -488,6 +498,7 @@ async function mountOrRefreshRichEditor() {
     if (richEditorHandle?.getEditor) {
         bindDeskRichToolbar(richEditorHandle.getEditor());
         imagePasteCleanup = attachImagePaste(richEditorHandle.getEditor());
+        cardDoneCleanup = attachCardDoneMarks(richEditorHandle.getEditor());
         noteLinkCleanup = attachNoteLinkPicker(richEditorHandle.getEditor(), {
             getNotes: () => fileSummaries,
             currentNoteId: () => currentId

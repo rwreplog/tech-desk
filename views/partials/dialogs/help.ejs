@@ -6,7 +6,7 @@
             <button class="modal-close" id="kbdModalClose" type="button" aria-label="Close help"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
         <div class="kbd-modal-body">
-            <p class="help-modal-lead">Keyboard shortcuts and what card colors, borders, and icons mean on the board.</p>
+            <p class="help-modal-lead">Keyboard shortcuts, how notes, meetings and your day plan connect to cards, and what card markers mean.</p>
             <div class="kbd-section">
                 <div class="kbd-section-title">Keyboard shortcuts</div>
                 <div class="kbd-row"><span class="kbd-row-label">New card</span><div class="kbd-row-keys"><kbd>N</kbd></div></div>
@@ -16,6 +16,16 @@
                 <div class="kbd-row"><span class="kbd-row-label">Close, deselect, or exit writing room</span><div class="kbd-row-keys"><kbd>Esc</kbd></div></div>
                 <div class="kbd-row"><span class="kbd-row-label">Open this help screen</span><div class="kbd-row-keys"><kbd>?</kbd></div></div>
                 <div class="kbd-row"><span class="kbd-row-label">Undo last move or delete (not while typing)</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></div></div>
+            </div>
+            <div class="kbd-section" id="helpHowTo">
+                <div class="kbd-section-title">Today, notes &amp; meetings</div>
+                <ul class="help-howto">
+                    <li><strong>Plan your day</strong> — use the sun button on a card, then open Review → Today and drag it into a gap between meetings (or use the button beside it). On a placed card, <kbd>↑</kbd> <kbd>↓</kbd> move it, <kbd>Shift</kbd> with them changes its length, <kbd>Del</kbd> takes it off.</li>
+                    <li><strong>Meeting notes</strong> — select a meeting in Review → Today, or use Take notes on a Calendar day. Repeating meetings link to last time's note.</li>
+                    <li><strong>Make cards</strong> — in a note, select lines and choose Make cards. Each line links to its card and is struck through when the card is done.</li>
+                    <li><strong>Links</strong> — type <kbd>[[</kbd> in a note to link a card or another note.</li>
+                    <li><strong>Checklists</strong> — select the <em>0/3</em> ring on a card to open its checklist.</li>
+                </ul>
             </div>
             <div class="kbd-section kbd-section--legend">
                 <div class="kbd-section-title">Card colors &amp; borders</div>
@@ -71,8 +81,16 @@
 
                 <div class="kbd-legend-group">
                     <div class="kbd-legend-group-title">Status icons</div>
-                    <p class="kbd-legend-note">Shown in the meta strip when expanded (title row when minimized).</p>
+                    <p class="kbd-legend-note">Today and This week's focus sit before the title; the rest are at the bottom of the card.</p>
                     <ul class="kbd-legend-signals">
+                        <li class="kbd-legend-signal">
+                            <span class="card-today-mark" aria-hidden="true"><i data-lucide="sun" class="icon-sm"></i></span>
+                            <span>Planned for today</span>
+                        </li>
+                        <li class="kbd-legend-signal">
+                            <span class="card-focus-mark" aria-hidden="true"><i data-lucide="target" class="icon-sm"></i></span>
+                            <span>This week's focus</span>
+                        </li>
                         <li class="kbd-legend-signal">
                             <span class="card-signal card-signal--blocker" aria-hidden="true"><i data-lucide="construction" class="icon-sm"></i></span>
                             <span>Blocker</span>

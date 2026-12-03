@@ -1,3 +1,4 @@
+import { meetingNoteButtonHtml } from "./meeting-notes.js";
 import { setPrimaryView } from "./desk-files.js";
 import { escapeHtml, escapeAttr } from "./labels.js";
 import { showToast } from "./ui.js";
@@ -1162,6 +1163,7 @@ function openDayDetailModal(ymd) {
                         <span class="calendar-list-badge">${escapeHtml(m.feed || "Meeting")}</span>
                         <div class="calendar-list-meta">${escapeHtml(m.allDay ? "All day" : m.time || "")}${m.location ? ` · ${escapeHtml(m.location)}` : ""}</div>
                     </div>
+                    ${meetingNoteButtonHtml(m)}
                 </div>`
         )
         .join("");

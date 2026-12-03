@@ -173,12 +173,24 @@ const cardOps = {
         setSheet(wb, 'Cards', cards);
         saveWorkbook(wb);
     },
+    /** TodaySlot = "start+length" in minutes (Review → Today's timeline); it only counts together with TodayDate. */
+    updateTodaySlot(id, dateStr, slot) {
+        const wb = loadWorkbook();
+        const cards = getSheet(wb, 'Cards');
+        const idx = cards.findIndex(c => c.ID === id);
+        if (idx === -1) return;
+        cards[idx].TodayDate = dateStr;
+        cards[idx].TodaySlot = slot || "";
+        setSheet(wb, 'Cards', cards);
+        saveWorkbook(wb);
+    },
     /** TodayDate = the YYYY-MM-DD the card was planned for (it counts only on that day); "" clears it. */
     updateToday(id, dateStr) {
         const wb = loadWorkbook();
         const cards = getSheet(wb, 'Cards');
         const idx = cards.findIndex(c => c.ID === id);
         if (idx === -1) return;
+        if (cards[idx].TodayDate !== dateStr) cards[idx].TodaySlot = "";
         cards[idx].TodayDate = dateStr || "";
         setSheet(wb, 'Cards', cards);
         saveWorkbook(wb);

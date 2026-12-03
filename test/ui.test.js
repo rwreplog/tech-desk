@@ -188,7 +188,7 @@ test("settings: interface size Auto grows text on wide screens; a fixed size sti
 test("wide screens: Review Today lists sit side by side; the calendar month fills the panel", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const { page, errors } = await openDesk(browser, base, { hash: "review/today", width: 2560, height: 1440 });
-    const cols = await page.$eval("#reviewViewToday", (v) => getComputedStyle(v).gridTemplateColumns.split(" ").length);
+    const cols = await page.$eval(".standup-lists", (v) => getComputedStyle(v).gridTemplateColumns.split(" ").length);
     assert.ok(cols >= 3, `expected 3+ columns, got ${cols}`);
     await page.goto(base + "/#calendar", { waitUntil: "networkidle0" });
     await waitFor(page, () => document.querySelector(".calendar-weeks"));
@@ -519,6 +519,77 @@ test("card hover buttons stay inside the card and don't overlap, even on a title
         };
     });
     assert.deepEqual(r, { inside: true, apart: true });
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("day plan: drag a planned card onto the timeline, move it with the keyboard, take it off", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const http = api(base);
+    const { card } = await http.post("/create", { title: "Timeline card", status: "To Do" });
+    await http.post("/today", { id: card.ID, today: true });
+    const slot = async () => (await http.get("/day-plan")).cards.find((c) => c.id === card.ID)?.slot;
+    const { page, errors } = await openDesk(browser, base, { hash: "review/today" });
+    await waitFor(page, (id) => document.querySelector(`[data-plan-schedule="${id}"]`) && document.getElementById("dayPlanTrack"), card.ID);
+    const at = await page.evaluate((id) => {
+        const row = document.querySelector(`[data-plan-schedule="${id}"]`).closest("li").getBoundingClientRect();
+        const track = document.getElementById("dayPlanTrack").getBoundingClientRect();
+        // The timeline is beside the lists; aim 2 hours below its start
+        return { x: row.left + 60, y: row.top + row.height / 2, tx: track.left + 80, ty: track.top + 122, beside: track.left > row.right };
+    }, card.ID);
+    assert.ok(at.beside, "the timeline should sit beside the lists");
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.mouse.move(at.tx, at.ty, { steps: 6 });
+    await page.mouse.up();
+    await waitFor(page, (id) => document.querySelector(`[data-plan-card="${id}"]`), card.ID);
+    const placed = await slot();
+    assert.deepEqual(placed, { start: 600, minutes: 30 });
+    assert.equal(await page.evaluate(() => document.body.dataset.primaryView), "review"); // the drop didn't open the card
+
+    await page.focus(`[data-plan-card="${card.ID}"]`);
+    await page.keyboard.press("ArrowDown");
+    await waitFor(page, (id) => document.activeElement?.dataset.planCard === String(id) && /10:15/.test(document.activeElement.textContent), card.ID);
+    assert.equal((await slot()).start, 615);
+    await page.keyboard.press("Delete");
+    await waitFor(page, (id) => !document.querySelector(`[data-plan-card="${id}"]`), card.ID);
+    assert.equal(await slot(), null);
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("notes: Make cards turns lines into linked cards; links to finished cards are struck through without editing the note", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const http = api(base);
+    const note = await http.post("/desk-files/create", { title: "Make cards note", body: "## Actions\n\n- Send the deck\n- Check https://ci.example.com today\n- [x] Already done" });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    const open = (p) => p.evaluate(async (id) => (await import("/js/desk-files.js")).openDeskFileById(id), note.id);
+    await open(page);
+    await waitFor(page, () => document.querySelector(".desk-files-tiptap li"));
+    await page.focus(".desk-files-tiptap");
+    await page.keyboard.down("Control");
+    await page.keyboard.press("a");
+    await page.keyboard.up("Control");
+    await page.click('[data-rich-cmd="makeCards"]');
+    assert.equal(await waitFor(page, () => document.querySelectorAll('.desk-files-tiptap a[href^="card:"]').length), 2);
+    // Pressing it again makes no duplicates: those lines already link to cards
+    await page.click('[data-rich-cmd="makeCards"]');
+    await sleep(300);
+    const { cards } = await http.get("/board-sync");
+    const mine = cards.filter((c) => /^(Send the deck|Check https:\/\/ci\.example\.com today)$/.test(c.title));
+    assert.equal(mine.length, 2);
+    await waitFor(page, () => document.getElementById("deskFilesSaveState").textContent === "Saved", null, { timeout: 15000 });
+    const { body, updatedAt } = await http.get(`/desk-files/${note.id}`);
+    const deck = mine.find((c) => c.title === "Send the deck").id;
+    assert.ok(body.includes(`[Send the deck](card:${deck})`), body);
+    assert.ok(body.includes("https://ci.example.com"), body);
+
+    await http.post("/move", { id: deck, title: "Send the deck", newStatus: "Done" });
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    const struck = await waitFor(page, (id) => getComputedStyle(document.querySelector(`.desk-files-tiptap a[href="card:${id}"]`)).textDecorationLine === "line-through", deck);
+    assert.ok(struck);
+    assert.equal(await page.$eval("#deskFilesSaveState", (e) => e.textContent), "Saved");
+    assert.equal((await http.get(`/desk-files/${note.id}`)).updatedAt, updatedAt);
     assert.deepEqual(errors, []);
     await page.close();
 });

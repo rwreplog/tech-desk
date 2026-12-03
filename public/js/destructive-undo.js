@@ -170,7 +170,8 @@ async function restoreDeskNoteFromSnapshot(snap) {
         body: JSON.stringify({
             title: snap.title != null ? String(snap.title) : "Untitled",
             body: snap.body != null ? String(snap.body) : "",
-            folder: snap.folder != null ? String(snap.folder) : ""
+            folder: snap.folder != null ? String(snap.folder) : "",
+            meeting: snap.meeting || undefined
         })
     });
     if (!res.ok) throw new Error();

@@ -4,6 +4,8 @@ import { ensureBoardPrimaryView, openCardById } from './desk-files.js';
 import { initDestructiveUndo } from './destructive-undo.js';
 import { setBoardFilter, getActiveFilter } from './stats.js';
 import { escapeHtml } from './labels.js';
+import { meetingNoteButtonHtml } from './meeting-notes.js';
+import { loadDayPlan, initDayPlan, scheduleButtonHtml, slotLabel } from './day-plan.js';
 
 function formatShortDate(value) {
     if (!value) return "";
@@ -120,6 +122,8 @@ export function initProductivity() {
         if (btn) void openCardById(btn.dataset.reviewCard);
     });
 
+    initDayPlan({ onChanged: () => loadStandup() });
+
     // --- Daily Standup (Review → Today) ---
     const standupPanel = document.getElementById("reviewViewToday");
     const standupCopy = document.getElementById("standupCopy");
@@ -151,7 +155,8 @@ export function initProductivity() {
                     text: m.title,
                     meta: [m.allDay ? "All day" : m.time, m.location].filter(Boolean).join(" · "),
                     variant: "doing",
-                    icon: "calendar-clock"
+                    icon: "calendar-clock",
+                    trailing: meetingNoteButtonHtml(m)
                 })
             )
             .join("");
@@ -173,9 +178,10 @@ export function initProductivity() {
                         productivityItemHtml({
                             id: t.id,
                             text: t.title,
-                            meta: t.done ? "Done" : t.status === "To Do" ? "To Do" : `In ${t.status}`,
+                            meta: t.done ? "Done" : t.slot ? slotLabel(t.slot) : t.status === "To Do" ? "To Do" : `In ${t.status}`,
                             variant: t.done ? "done" : "planned",
-                            icon: t.done ? "check-circle-2" : "sun"
+                            icon: t.done ? "check-circle-2" : "sun",
+                            trailing: t.done ? "" : scheduleButtonHtml(t)
                         })
                 }
             );
@@ -236,7 +242,7 @@ export function initProductivity() {
                 }
             );
 
-            await renderStandupMeetings();
+            await Promise.all([renderStandupMeetings(), loadDayPlan()]);
             refreshProductivityIcons(standupPanel);
         } catch (error) {
             console.error("Failed to load standup:", error);
