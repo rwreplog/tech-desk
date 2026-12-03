@@ -1,4 +1,9 @@
-/* New / Edit card: title as the heading, option chips, then the content (card-form.ejs) */
+/* New / Edit card: a dialog with the writing on the left and labelled details on the right (card-form.ejs) */
+#addModal .modal.modal--board,
+#editModal .modal.modal--board {
+    width: min(920px, 94vw);
+    max-width: none;
+}
 .modal.modal--board .modal-form--card {
     padding: 0;
     gap: 0;
@@ -7,30 +12,33 @@
 .card-form-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 14px 16px 10px;
+    gap: 12px;
+    padding: 18px 20px 14px 24px;
+    border-bottom: 1px solid var(--border-default);
     flex-shrink: 0;
 }
 .modal.modal--board .modal-form--card input.card-form-title {
     flex: 1;
     min-width: 0;
-    padding: 6px 8px;
-    border-color: transparent;
+    padding: 4px 0;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
     background: transparent;
-    font-size: 1.2rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 650;
 }
 .modal.modal--board .modal-form--card input.card-form-title:hover {
-    border-color: var(--border-default);
+    border-bottom-color: var(--border-hover);
 }
 .modal.modal--board .modal-form--card input.card-form-title:focus {
-    border-color: var(--accent-primary);
+    outline: none;
+    border-bottom-color: var(--accent-primary);
 }
 .card-form-body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 0 24px 20px;
 }
 .modal-form--card .modal-buttons {
     position: static;
@@ -38,80 +46,76 @@
     padding: 12px 24px;
 }
 
-/* Options */
+/* Details */
 .card-props {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 16px;
+    background: var(--bg-inset);
     border-bottom: 1px solid var(--border-default);
 }
 .card-prop {
     min-width: 0;
-    max-width: 100%;
 }
+/* Label above, value below, so every detail says what it is */
 .card-prop-btn {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
     align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    min-height: 32px;
-    padding: 4px 10px;
-    border: 1px dashed var(--border-default);
+    gap: 4px 7px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-muted);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
     font: inherit;
-    font-size: var(--fs-sm);
-    font-weight: 500;
     text-align: left;
     cursor: pointer;
 }
 .card-prop-btn .lucide {
-    flex-shrink: 0;
     width: 14px;
     height: 14px;
-}
-.card-prop.is-set .card-prop-btn {
-    border-style: solid;
-    background: var(--bg-inset);
-    color: var(--text-primary);
 }
 .card-prop-btn:hover,
 .card-prop-btn[aria-expanded="true"] {
     border-color: var(--accent-primary);
-    color: var(--text-primary);
 }
 .card-prop-btn:focus-visible,
 .card-prop-option:focus-visible,
-.card-form-more button:focus-visible,
 .card-checklist-add:focus-visible,
 .card-checklist-remove:focus-visible {
     outline: 2px solid var(--border-focus, var(--accent-primary));
     outline-offset: 1px;
 }
-/* A set chip says its value; the icon says which option it is (the name stays for screen readers) */
-.card-prop.is-set .card-prop-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+.card-prop-name {
+    font-size: var(--fs-xs);
+    font-weight: 500;
 }
-.card-prop:not(.is-set) .card-prop-value {
-    display: none;
+.card-prop-value {
+    grid-column: 1 / -1;
+    min-height: 1.4em;
+    color: var(--text-primary);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.card-prop-value:empty::before {
+    content: attr(data-empty);
+    color: var(--text-muted);
+    font-weight: 400;
 }
 .card-prop-value .card-labels {
     margin: 0;
 }
-.card-prop[data-value="High"] .card-prop-btn .lucide {
+.card-prop[data-prop="priority"][data-value="High"] :is(.card-prop-value, .lucide) {
     color: var(--priority-high);
 }
-.card-prop[data-value="Medium"] .card-prop-btn .lucide {
+.card-prop[data-prop="priority"][data-value="Medium"] :is(.card-prop-value, .lucide) {
     color: var(--priority-medium);
 }
-.card-prop[data-value="Low"] .card-prop-btn .lucide {
+.card-prop[data-prop="priority"][data-value="Low"] :is(.card-prop-value, .lucide) {
     color: var(--priority-low);
 }
 
@@ -175,19 +179,15 @@
 .card-form-content {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
     min-width: 0;
-    padding-top: 16px;
-}
-.card-form-section[hidden],
-.card-form-more button[hidden] {
-    display: none;
+    padding: 20px 24px;
 }
 .modal.modal--board .modal-form--card .card-form-section > label,
 .card-form-label {
     display: block;
     margin: 0 0 6px;
-    color: var(--text-secondary);
+    color: var(--text-primary);
     font-size: var(--fs-sm);
     font-weight: 600;
 }
@@ -196,9 +196,20 @@
     color: var(--text-muted);
     font-weight: 500;
 }
-.modal-form--card textarea {
-    field-sizing: content;
-    max-height: 60vh;
+.modal.modal--board .modal-form--card textarea {
+    display: block;
+    min-height: 0;
+    max-height: 40vh;
+}
+.modal.modal--board .modal-form--card .modal-writing-field textarea {
+    min-height: 5.5rem;
+}
+/* Boxes grow with the text where the browser can do it; elsewhere they keep the resize handle */
+@supports (field-sizing: content) {
+    .modal.modal--board .modal-form--card textarea {
+        field-sizing: content;
+        resize: none;
+    }
 }
 .card-checklist {
     margin: 0;
@@ -256,35 +267,28 @@
 .card-checklist-remove:hover {
     color: var(--accent-danger);
 }
-.card-checklist-add,
-.card-form-more button {
+.card-checklist-add {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    min-height: 32px;
+    gap: 6px;
+    width: 100%;
+    min-height: 34px;
     padding: 4px 10px;
-    border: none;
+    border: 1px dashed var(--border-default);
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
     font-size: var(--fs-sm);
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
 }
-.card-checklist-add:hover,
-.card-form-more button:hover {
-    background: var(--bg-inset);
+.card-checklist:not(:empty) + .card-checklist-add {
+    margin-top: 6px;
+}
+.card-checklist-add:hover {
+    border-color: var(--accent-primary);
     color: var(--text-primary);
-}
-.card-form-more {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-left: -10px;
-}
-.card-form-more:not(:has(button:not([hidden]))) {
-    display: none;
 }
 .card-form-history > summary {
     display: inline-flex;
@@ -296,10 +300,10 @@
     cursor: pointer;
 }
 
-/* New card: templates */
-#addModal .template-row {
-    max-width: 280px;
-    margin: 0;
+/* New card: templates sit at the left of the footer */
+#addModal .modal-form .template-row {
+    flex: 0 1 260px;
+    margin: 0 auto 0 0;
     padding: 0;
     border: none;
     background: none;
@@ -308,99 +312,81 @@
     padding: 6px 8px;
     font-size: var(--fs-sm);
 }
-#addModal .template-btn {
+#addModal .template-row .template-btn {
     display: inline-flex;
+    flex: 0 0 32px;
     align-items: center;
     justify-content: center;
-    width: 32px;
+    min-width: 0;
     height: 32px;
     padding: 0;
+    border: 1px solid var(--border-default);
     color: var(--text-secondary);
 }
 
-/* Big screens: a wider panel with the options in their own column */
-@media (min-width: 1700px) {
-    #editModal .modal.modal--board,
-    #addModal .modal.modal--board {
-        width: 860px;
-    }
+@media (min-width: 900px) {
     .card-form-body {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 260px;
-        align-items: start;
-        gap: 28px;
-        padding-top: 8px;
     }
     .card-form-content {
         grid-column: 1;
         grid-row: 1;
-        padding-top: 0;
     }
     .card-props {
         grid-column: 2;
         grid-row: 1;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        gap: 4px;
-        padding: 0 0 0 20px;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
         border-bottom: none;
         border-left: 1px solid var(--border-default);
     }
-    .card-prop-btn,
-    .card-prop.is-set .card-prop-btn {
-        width: 100%;
-        min-height: 38px;
-        border: 1px solid transparent;
-        background: transparent;
+}
+@media (min-width: 1700px) {
+    .modal.modal--board .modal-form--card .modal-writing-field textarea {
+        min-height: 8rem;
     }
-    .card-prop-btn:hover,
-    .card-prop-btn[aria-expanded="true"],
-    .card-prop.is-set .card-prop-btn:hover {
-        background: var(--bg-inset);
+    #addModal .modal.modal--board,
+    #editModal .modal.modal--board {
+        width: 1080px;
     }
-    /* Room for the name as well as the value */
-    .card-prop.is-set .card-prop-name {
-        position: static;
-        width: auto;
-        height: auto;
-        clip-path: none;
-        color: var(--text-secondary);
-    }
-    .card-prop-value {
-        flex: 1;
-        min-width: 0;
-        text-align: right;
-    }
-    .card-prop-value .card-labels {
-        justify-content: flex-end;
+    .card-form-body {
+        grid-template-columns: minmax(0, 1fr) 300px;
     }
 }
 
 @media (max-width: 768px) {
-    .card-form-body {
-        padding: 0 16px 16px;
+    #addModal .modal.modal--board,
+    #editModal .modal.modal--board {
+        width: 100%;
     }
     .card-form-head {
-        padding: 12px 8px 8px;
+        padding: 14px 12px 10px 16px;
     }
-    .card-prop-btn,
-    .card-checklist-add,
-    .card-form-more button {
+    .card-form-content {
+        padding: 16px;
+    }
+    .card-checklist-add {
         min-height: 40px;
     }
     .modal-form--card .modal-buttons {
-        flex-direction: row;
+        flex-flow: row wrap;
         padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
     }
-    .modal-form--card .modal-buttons button {
+    .modal-form--card .modal-buttons > button {
         flex: 1;
         width: auto;
     }
+    #addModal .modal-form .template-row {
+        flex: 1 0 100%;
+    }
 }
 
-/* Toasts stay clear of the panel's Save button */
+/* Toasts move to the left, clear of the dialog's Save button */
 @media (min-width: 769px) {
     body:has(:is(#editModal, #addModal).open) .toast-container {
-        bottom: 76px;
+        right: auto;
+        left: 24px;
+        align-items: flex-start;
     }
 }

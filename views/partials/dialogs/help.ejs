@@ -6,8 +6,12 @@
             <button class="modal-close" id="kbdModalClose" type="button" aria-label="Close help"><i data-lucide="x" class="icon-sm"></i></button>
         </div>
         <div class="kbd-modal-body">
-            <p class="help-modal-lead">Keyboard shortcuts, how notes, meetings and your day plan connect to cards, and what card markers mean.</p>
-            <div class="kbd-section">
+            <div class="review-modal-tabs help-tabs" role="tablist" aria-label="Help topics">
+                <button type="button" class="review-tab is-active" role="tab" id="helpTab-keys" aria-controls="helpPanel-keys" aria-selected="true" tabindex="0"><i data-lucide="keyboard" class="icon-sm" aria-hidden="true"></i> Shortcuts</button>
+                <button type="button" class="review-tab" role="tab" id="helpTab-howto" aria-controls="helpPanel-howto" aria-selected="false" tabindex="-1"><i data-lucide="lightbulb" class="icon-sm" aria-hidden="true"></i> How to</button>
+                <button type="button" class="review-tab" role="tab" id="helpTab-cards" aria-controls="helpPanel-cards" aria-selected="false" tabindex="-1"><i data-lucide="palette" class="icon-sm" aria-hidden="true"></i> Card colors</button>
+            </div>
+            <div class="kbd-section" id="helpPanel-keys" role="tabpanel" aria-labelledby="helpTab-keys">
                 <div class="kbd-section-title">Keyboard shortcuts</div>
                 <div class="kbd-row"><span class="kbd-row-label">New card</span><div class="kbd-row-keys"><kbd>N</kbd></div></div>
                 <div class="kbd-row"><span class="kbd-row-label">Search everything / command palette</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>K</kbd></div></div>
@@ -17,7 +21,7 @@
                 <div class="kbd-row"><span class="kbd-row-label">Open this help screen</span><div class="kbd-row-keys"><kbd>?</kbd></div></div>
                 <div class="kbd-row"><span class="kbd-row-label">Undo last move or delete (not while typing)</span><div class="kbd-row-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></div></div>
             </div>
-            <div class="kbd-section" id="helpHowTo">
+            <div class="kbd-section" id="helpPanel-howto" role="tabpanel" aria-labelledby="helpTab-howto" hidden>
                 <div class="kbd-section-title">Today, notes &amp; meetings</div>
                 <ul class="help-howto">
                     <li><strong>Plan your day</strong> — use the sun button on a card, then open Review → Today and drag it into a gap between meetings (or use the button beside it). On a placed card, <kbd>↑</kbd> <kbd>↓</kbd> move it, <kbd>Shift</kbd> with them changes its length, <kbd>Del</kbd> takes it off.</li>
@@ -25,9 +29,10 @@
                     <li><strong>Make cards</strong> — in a note, select lines and choose Make cards. Each line links to its card and is struck through when the card is done.</li>
                     <li><strong>Links</strong> — type <kbd>[[</kbd> in a note to link a card or another note.</li>
                     <li><strong>Checklists</strong> — select the <em>0/3</em> ring on a card to open its checklist. When editing a card, <kbd>Enter</kbd> adds an item, <kbd>Alt</kbd> with <kbd>↑</kbd> <kbd>↓</kbd> moves it, and pasting several lines adds one item each.</li>
+                    <li><strong>Save a card</strong> — <kbd>Ctrl</kbd> <kbd>Enter</kbd> saves from any field.</li>
                 </ul>
             </div>
-            <div class="kbd-section kbd-section--legend">
+            <div class="kbd-section kbd-section--legend" id="helpPanel-cards" role="tabpanel" aria-labelledby="helpTab-cards" hidden>
                 <div class="kbd-section-title">Card colors &amp; borders</div>
                 <p class="kbd-legend-lead">Visual cues on board cards. Cards are neutral by default; a coloured or patterned left edge and tinted fill flag cards that need attention.</p>
 

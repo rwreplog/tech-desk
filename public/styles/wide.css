@@ -133,17 +133,13 @@
     .standup-lists {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        /* two rows of lists (three when there are meetings), then the button */
-        grid-template-rows: repeat(2, minmax(min-content, 1fr)) auto;
+        /* two rows of lists, three when there are meetings */
+        grid-template-rows: repeat(2, minmax(min-content, 1fr));
     }
     .standup-lists:has(> #standupMeetingsSection:not([hidden])) {
-        grid-template-rows: repeat(3, minmax(min-content, 1fr)) auto;
+        grid-template-rows: repeat(3, minmax(min-content, 1fr));
     }
-    .standup-lists:has(> #standupMeetingsSection:not([hidden])) > :nth-last-child(2) {
-        grid-column: 1 / -1;
-    }
-    .standup-lists > .standup-modal__footer {
-        align-self: end;
+    .standup-lists:has(> #standupMeetingsSection:not([hidden])) > :last-child {
         grid-column: 1 / -1;
     }
 
@@ -151,22 +147,13 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    /* ---- Focus Timer: a big, centred timer ---- */
+    /* ---- Focus Timer: use the width, with a roomier side column ---- */
     .focus-timer-main {
-        max-width: 960px;
-        padding-top: 48px;
+        max-width: 1800px;
+        grid-template-columns: minmax(0, 1fr) 440px;
     }
     .focus-timer-room {
         gap: 28px;
-        padding: 48px 32px;
-    }
-    .focus-timer-ring-wrap,
-    .focus-timer-ring {
-        width: 300px;
-        height: 300px;
-    }
-    .focus-timer-clock {
-        font-size: 3.75rem;
     }
 
     /* ---- Calendar: a roomier side panel ---- */

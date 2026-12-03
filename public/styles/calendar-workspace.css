@@ -623,6 +623,11 @@
     margin-bottom: 8px;
 }
 
+/* Team member only shows for PTO, Title for everything else */
+.calendar-field[hidden] {
+    display: none;
+}
+
 .calendar-field--full {
     grid-column: 1 / -1;
 }
@@ -1747,4 +1752,25 @@
 
 .modal.calendar-day-detail-modal .calendar-day-detail-body {
     padding: 14px 20px 18px;
+}
+
+/* Phones: Add event is a sheet over the page instead of a form below the calendar */
+@media (max-width: 768px) {
+    #calendarEventForm:not([hidden]) {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1200;
+        max-height: 88vh;
+        margin: 0;
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+        overflow-y: auto;
+        border-width: 1px 0 0;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        box-shadow: 0 0 0 100vmax var(--overlay-bg);
+    }
+    body[data-primary-view="calendar"]:has(#calendarEventForm:not([hidden])) :is(.new-fab, .mobile-tab-bar) {
+        display: none;
+    }
 }

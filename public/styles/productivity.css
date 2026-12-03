@@ -1,18 +1,27 @@
-/* Fixed status banner stack — overlays app shell without changing layout height */
+/* Notices above the board's header; they take their own space and never cover anything */
 .status-banner-dock {
-    position: fixed;
-    left: 0;
-    right: 0;
-    z-index: 95;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    pointer-events: none;
+    gap: 8px;
 }
 
-.status-banner-dock > .status-banner,
-.status-banner-dock > .wip-limit-banner,
-.status-banner-dock > .snoozed-banner {
-    pointer-events: auto;
+.status-banner-dock:has(> :not([hidden], .snoozed-banner--collapsed)) {
+    margin: 12px 16px 0;
+}
+@media (max-width: 768px) {
+    .status-banner-dock:has(> :not([hidden], .snoozed-banner--collapsed)) {
+        margin: 8px 10px;
+    }
+}
+
+.status-banner-dock > .status-banner {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+}
+
+.status-banner-dock > [hidden] {
+    display: none;
 }
 
 .status-banner {
@@ -75,7 +84,7 @@
     height: 24px;
 }
 
-/* WIP + aging hint banner (overlay below main nav) */
+/* WIP + aging hint banner (above the board) */
 .wip-limit-banner {
     margin: 0;
     padding: 0.5rem 2.25rem 0.5rem 1rem;
@@ -311,23 +320,52 @@
 }
 
 /* Snooze picker modal */
-.snooze-quick-row {
+.snooze-options {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.65rem 0 1rem;
+    flex-direction: column;
+    gap: 2px;
+    margin: 10px 0 14px;
+    padding: 6px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
 }
-
-.snooze-chip {
-    font-size: var(--fs-base);
+.snooze-options .card-prop-option:hover {
+    background: var(--bg-surface-hover);
 }
-
-.snooze-modal-actions {
+.snooze-date-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+.snooze-date-row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: flex-end;
-    margin-top: 1rem;
+    gap: 8px;
+}
+.snooze-date-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+}
+.snooze-date-row .save-btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--accent-primary-fill, var(--accent-primary));
+    color: var(--text-on-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.modal.modal--board.snooze-modal {
+    width: min(420px, 94vw);
 }
 
 /* --- Unified board lens (filters + modes + context) --- */
@@ -820,20 +858,8 @@ body:not([data-primary-view="board"]) .board-lens {
     padding-top: 14px !important;
 }
 
-.standup-modal__footer {
-    border-top: 1px solid var(--border-default);
-    background: color-mix(in srgb, var(--bg-inset) 45%, var(--bg-surface));
-}
-
 .productivity-modal .modal-buttons {
     flex-shrink: 0;
-}
-
-.review-modal__footer {
-    border-top: 1px solid var(--border-default);
-    padding: 12px 20px !important;
-    margin: 0;
-    background: color-mix(in srgb, var(--bg-inset) 45%, var(--bg-surface));
 }
 
 /* Week summary: one line of numbers like the board's dashboard (no tiles, no per-stat colours) */

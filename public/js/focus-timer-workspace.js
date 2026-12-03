@@ -97,6 +97,23 @@ function syncCardSelect() {
     }
 }
 
+/** The pinned card's checklist, read from the card on the board. */
+function renderChecklist() {
+    const panel = document.getElementById("focusTimerChecklistPanel");
+    const list = document.getElementById("focusTimerChecklist");
+    if (!panel || !list) return;
+    const boxes = [
+        ...(findBoardCardByTitle(pinnedCardTitle)?.querySelectorAll('.subtask input[type="checkbox"][data-subtask-idx]') || [])
+    ];
+    panel.hidden = !boxes.length;
+    list.innerHTML = boxes
+        .map((box) => {
+            const text = box.closest(".subtask").querySelector("span")?.textContent || "";
+            return `<li><label><input type="checkbox" data-focus-subtask="${escapeAttr(box.dataset.subtaskIdx)}"${box.checked ? " checked" : ""} /><span>${escapeHtml(text)}</span></label></li>`;
+        })
+        .join("");
+}
+
 function syncPresetButtons() {
     const mins = Math.round(durationSec / 60);
     document.querySelectorAll("[data-focus-mins]").forEach((btn) => {
@@ -328,6 +345,7 @@ function setDurationMinutes(mins) {
 export function openFocusTimerWorkspace() {
     setPrimaryView("focus-timer");
     syncCardSelect();
+    renderChecklist();
     syncDisplay();
     renderSessions();
     const ws = document.getElementById("focusTimerWorkspace");
@@ -370,7 +388,14 @@ export function initFocusTimerWorkspace() {
     });
     document.getElementById("focusTimerCardSelect")?.addEventListener("change", (e) => {
         pinnedCardTitle = e.target instanceof HTMLSelectElement ? e.target.value : "";
+        renderChecklist();
         syncDisplay();
+    });
+    // Ticking here ticks the card's own checkbox, which saves it
+    document.getElementById("focusTimerChecklist")?.addEventListener("change", (e) => {
+        const idx = e.target.dataset.focusSubtask;
+        const box = findBoardCardByTitle(pinnedCardTitle)?.querySelector(`.subtask input[data-subtask-idx="${idx}"]`);
+        if (box && box.checked !== e.target.checked) box.click();
     });
     document.querySelectorAll("[data-focus-mins]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -396,6 +421,7 @@ export function initFocusTimerWorkspace() {
     window.addEventListener("kanban:primary-view-changed", (e) => {
         if (e.detail?.view === "focus-timer") {
             syncCardSelect();
+            renderChecklist();
             syncDisplay();
             renderSessions();
         }

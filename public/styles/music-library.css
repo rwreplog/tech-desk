@@ -1016,3 +1016,8 @@ tr.music-library-track-row:has(.music-player-track-btn.is-active) .music-player-
         display: none !important;
     }
 }
+
+/* Nothing to search or sort yet */
+.music-player-sidebar:has([data-music-empty-add]) .music-player-library-tools {
+    display: none;
+}

@@ -1,6 +1,6 @@
 /**
- * The New card and Edit card form (views/partials/dialogs/card-form.ejs): option chips with small
- * pickers, the checklist editor, and sections that stay out of the way until they hold something.
+ * The New card and Edit card form (views/partials/dialogs/card-form.ejs): the details column with
+ * small pickers, and the checklist editor.
  * The form's named fields hold the values; everything else on screen is drawn from them.
  */
 import { getBoardColumns, columnLabel, formatDisplayDate } from "./utils.js";
@@ -15,7 +15,6 @@ const REPEATS = [
     ["weekly", "Every week"],
     ["monthly", "Every month"]
 ];
-const SECTIONS = ["subtasks", "notes", "links"];
 const FIELDS = ["title", "description", "dueDate", "notes", "snoozeUntil"];
 
 const inDays = (n) => {
@@ -89,7 +88,12 @@ function drawProp(form, el) {
         return;
     }
     const list = el.querySelector(".card-prop-options") || el.querySelector(".card-prop-pop");
-    list.innerHTML = optionsFor(prop, value)
+    list.innerHTML = optionsHtml(prop, value);
+}
+
+/** The picker's buttons (also used by the Snooze dialog). */
+export function optionsHtml(prop, value) {
+    return optionsFor(prop, value)
         .map(
             ([v, label, hint]) =>
                 `<button type="button" class="card-prop-option" data-option="${escapeAttr(v)}" aria-pressed="${v === value}"><span>${escapeHtml(label)}</span>${hint ? `<span class="card-prop-option-hint">${escapeHtml(hint)}</span>` : ""}</button>`
@@ -226,15 +230,9 @@ function onChecklistPaste(form, e) {
     syncChecklist(form);
 }
 
-// --- Sections ---
-function showSection(form, name, show) {
-    form.querySelector(`[data-section="${name}"]`).hidden = !show;
-    form.querySelector(`[data-reveal="${name}"]`).hidden = show;
-}
-
 // --- Public ---
 
-/** Redraws the option chips from the form's fields. */
+/** Redraws the details from the form's fields. */
 export function refreshCardForm(form) {
     if (!form.elements.status.value) form.elements.status.value = getBoardColumns()[0].key;
     if (!form.elements.priority.value) form.elements.priority.value = "Medium";
@@ -252,7 +250,6 @@ export function fillCardForm(form, card) {
     checklistOf(form).replaceChildren(...parseSubtaskListFromStored(card.subtasks).map(checklistRow));
     syncChecklist(form);
     form.dataset.initialSubtasks = form.elements.subtasks.value;
-    SECTIONS.forEach((name) => showSection(form, name, Boolean(form.elements[name].value.trim())));
     refreshCardForm(form);
     if (typeof lucide !== "undefined") lucide.createIcons({ node: form });
 }
@@ -296,17 +293,15 @@ function wireCardForm(form) {
             drawProp(form, prop);
             return;
         }
-        const reveal = e.target.closest("[data-reveal]");
-        if (reveal) {
-            const name = reveal.dataset.reveal;
-            showSection(form, name, true);
-            if (name === "subtasks") addChecklistRow(form);
-            else form.elements[name].focus();
-            return;
-        }
         if (e.target.closest(".card-checklist-add")) addChecklistRow(form);
         const remove = e.target.closest(".card-checklist-remove");
         if (remove) removeChecklistRow(form, remove.closest(".card-checklist-item"));
+    });
+    form.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            form.requestSubmit();
+        }
     });
     form.addEventListener("change", (e) => {
         if (e.target.matches('.card-prop input[type="date"]')) drawProp(form, e.target.closest(".card-prop"));

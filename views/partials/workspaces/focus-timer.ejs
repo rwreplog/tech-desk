@@ -26,9 +26,15 @@
                 <button type="button" class="desk-files-action-btn" id="focusTimerOpenMusicBtn"><i data-lucide="headphones" class="icon-sm"></i> Music</button>
             </div>
         </div>
-        <div class="focus-timer-sessions-wrap">
-            <h3 aria-level="2">Recent sessions</h3>
-            <div id="focusTimerSessions"></div>
+        <div class="focus-timer-side">
+            <section class="focus-timer-panel" id="focusTimerChecklistPanel" aria-labelledby="focusTimerChecklistTitle" hidden>
+                <h3 aria-level="2" id="focusTimerChecklistTitle">Checklist</h3>
+                <ul class="focus-timer-checklist" id="focusTimerChecklist"></ul>
+            </section>
+            <section class="focus-timer-panel" aria-labelledby="focusTimerSessionsTitle">
+                <h3 aria-level="2" id="focusTimerSessionsTitle">Recent sessions</h3>
+                <div id="focusTimerSessions"></div>
+            </section>
         </div>
     </div>
 </div>

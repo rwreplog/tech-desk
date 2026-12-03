@@ -2,6 +2,36 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.5.0 — 2026-12-03
+
+### Added
+
+- Focus Timer shows the pinned card's checklist, so you can tick items off as you work.
+- Add link fills in the title from the address. Type your own and it stays.
+
+### Changed
+
+- Focus Timer is larger, with your sessions beside it on big screens.
+- Help has tabs for Shortcuts, How to and Card colors.
+- Snooze lists the days to choose from; one click snoozes the card.
+- Review's Copy to Clipboard and Export summary are at the top of the page.
+- Add event asks for a team member only for PTO, and opens from the bottom on phones.
+- History on phones lists archived cards instead of a table that was cut off.
+- Music and People say what to do first when they are empty.
+
+### Fixed
+
+- Dark site icons, such as GitHub's, are visible in Links on dark themes.
+- The "snoozed" and Doing-limit notices sit above the board and no longer cover the New button or other pages' buttons.
+- Dialog headers on phones line up with their close button.
+
+## 3.4.0 — 2026-12-03
+
+### Changed
+
+- New card and Edit card are a centered dialog: description, checklist, notes and links on the left, and labelled details (column, priority, due date, labels, repeat, snooze) on the right. Nothing is hidden behind "+" buttons.
+- Ctrl+Enter saves the card. Clicking outside the New card dialog no longer throws away what you typed.
+
 ## 3.3.0 — 2026-12-03
 
 ### Added

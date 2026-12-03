@@ -38,16 +38,22 @@
         </div>
         <form class="modal-form" id="linkLibraryEditForm">
             <input type="hidden" id="linkLibraryEditId" value="" />
-            <label for="linkLibraryEditTitle">Title</label>
-            <input type="text" id="linkLibraryEditTitle" maxlength="200" placeholder="Short label" autocomplete="off" />
             <label for="linkLibraryEditUrl">URL</label>
-            <input type="text" id="linkLibraryEditUrl" inputmode="url" placeholder="https://…" autocomplete="off" required />
-            <label for="linkLibraryEditNotes">Notes <span class="edit-form-label-hint">(optional)</span></label>
+            <input type="text" id="linkLibraryEditUrl" inputmode="url" placeholder="Paste a link" autocomplete="off" required />
+            <label for="linkLibraryEditTitle">Title</label>
+            <input type="text" id="linkLibraryEditTitle" maxlength="200" placeholder="Filled in from the URL" autocomplete="off" />
+            <label for="linkLibraryEditNotes">Notes</label>
             <textarea id="linkLibraryEditNotes" rows="2" placeholder="Why this is useful…"></textarea>
-            <label for="linkLibraryEditTags">Tags <span class="edit-form-label-hint">(optional, comma-separated)</span></label>
-            <input type="text" id="linkLibraryEditTags" placeholder="docs, client-a" autocomplete="off" />
-            <label for="linkLibraryEditListId">List</label>
-            <select id="linkLibraryEditListId" aria-label="Save link to list"></select>
+            <div class="link-library-edit-row">
+                <div class="form-group">
+                    <label for="linkLibraryEditListId">List</label>
+                    <select id="linkLibraryEditListId" aria-label="Save link to list"></select>
+                </div>
+                <div class="form-group">
+                    <label for="linkLibraryEditTags">Tags</label>
+                    <input type="text" id="linkLibraryEditTags" placeholder="docs, client-a" autocomplete="off" />
+                </div>
+            </div>
             <label class="link-library-pin-check">
                 <input type="checkbox" id="linkLibraryEditPinned" />
                 <span>Pin to top of the list</span>

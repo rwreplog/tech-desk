@@ -5,7 +5,7 @@ import { getBoardColumns } from "./utils.js";
 import { onCardCountsUpdated, setBoardFilter } from "./stats.js";
 import { scrollToDoingAndHighlight } from "./board-move-dom.js";
 import { activeDaysFromCardDataset } from "./utils.js";
-import { shouldShowStatusBanner, registerStatusBannerFingerprint, syncStatusBannerDockLayout } from "./status-banners.js";
+import { shouldShowStatusBanner, registerStatusBannerFingerprint } from "./status-banners.js";
 
 const LS_EOD_DISMISS = "kanban-eod-dismissed-date";
 
@@ -182,7 +182,6 @@ export function refreshDeskProductivityHints() {
         banner.hidden = true;
         content.replaceChildren();
         banner.className = "wip-limit-banner wip-limit-banner--interactive status-banner";
-        syncStatusBannerDockLayout();
         return;
     }
 
@@ -200,7 +199,6 @@ export function refreshDeskProductivityHints() {
     );
 
     banner.hidden = !shouldShowStatusBanner("wip", fingerprint);
-    syncStatusBannerDockLayout();
 }
 
 function localDateKey() {

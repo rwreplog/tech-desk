@@ -68,11 +68,14 @@ function renderGrid() {
     const el = document.getElementById("peopleGrid");
     if (!el) return;
     if (!people.length) {
-        el.innerHTML = workspaceEmptyStateHtml({
+        el.innerHTML = `<div class="page-empty">${workspaceEmptyStateHtml({
             icon: "users",
-            messageHtml: "No one on the roster yet.",
-            hintHtml: "Add teammates to use them for PTO and calendar events."
-        });
+            messageHtml: "No one on the roster yet",
+            hintHtml: "Add teammates to track their PTO and birthdays on the calendar.",
+            ctaHtml:
+                '<button type="button" class="workspace-empty-cta" data-people-empty-add><i data-lucide="user-plus" class="icon-sm"></i> Add person</button>'
+        })}</div>`;
+        if (typeof lucide !== "undefined") lucide.createIcons({ node: el });
         return;
     }
     el.innerHTML = people
@@ -201,6 +204,7 @@ export function initPeopleWorkspace() {
     document.getElementById("peopleEditCancel")?.addEventListener("click", closeEditor);
     document.getElementById("peopleEditCloseX")?.addEventListener("click", closeEditor);
     document.getElementById("peopleGrid")?.addEventListener("click", (e) => {
+        if (e.target.closest("[data-people-empty-add]")) return openEditor(null);
         const editBtn = e.target.closest("[data-people-edit]");
         if (editBtn) {
             const id = Number(editBtn.getAttribute("data-people-edit"));

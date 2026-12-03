@@ -1,37 +1,3 @@
-/* New / Edit card open as a panel from the right on desktop, so the board stays in view */
-@media (min-width: 900px) {
-    #editModal.open,
-    #addModal.open {
-        justify-content: flex-end;
-        align-items: stretch;
-        padding: 0;
-        background: rgba(0, 0, 0, 0.22);
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-    }
-    #editModal .modal.modal--board,
-    #addModal .modal.modal--board {
-        width: min(600px, 46vw);
-        max-width: none;
-        height: 100%;
-        max-height: none;
-        border-radius: 0;
-        border: none;
-        border-left: 1px solid var(--border-default);
-        animation: cardPanelIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-}
-@keyframes cardPanelIn {
-    from {
-        transform: translateX(32px);
-        opacity: 0;
-    }
-    to {
-        transform: none;
-        opacity: 1;
-    }
-}
-
 /* Edit card → History: a compact timeline, newest first */
 .card-history {
     list-style: none;
