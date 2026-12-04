@@ -938,3 +938,32 @@ html[data-theme-moment="dawn"] body {
         width: auto;
     }
 }
+
+/* Moving to another workspace: a short fade (opacity only, so fixed menus inside aren't shifted) */
+.workspace-enter {
+    animation: workspaceIn 0.16s ease-out;
+}
+@keyframes workspaceIn {
+    from {
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .workspace-enter {
+        animation: none;
+    }
+}
+
+/* Counts and stats use even-width digits so they don't jiggle as they change */
+.board-stat,
+.board-stats-extra,
+.filter-count,
+.side-nav-badge,
+.history-tab-count,
+.week-plan-count,
+.column-snoozed-badge,
+.time-in-column,
+.calendar-list-badge,
+.command-palette-item__kbd {
+    font-variant-numeric: tabular-nums;
+}

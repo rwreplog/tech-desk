@@ -1914,3 +1914,8 @@ body.day-plan-dragging * {
 .review-all-clear .lucide {
     color: var(--accent-success);
 }
+
+/* Next week's focus list only shows once cards are chosen (it otherwise drew a stray line) */
+.review-section .review-next-focus[hidden] {
+    display: none;
+}

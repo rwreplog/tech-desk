@@ -7,6 +7,7 @@ import { attachNoteLinkPicker, parseInternalHref } from "./note-links.js";
 import { attachCardDoneMarks, makeCardsFromSelection } from "./note-cards.js";
 import { attachImagePaste, insertImages } from "./note-images.js";
 import { recordDeskFileDeleteUndo } from "./destructive-undo.js";
+import { NOTE_TEMPLATES, buildNoteTemplate } from "./note-templates.js";
 
 export const PRIMARY_VIEW_KEY = "kanban-primary-view";
 
@@ -1021,6 +1022,26 @@ export function setPrimaryView(view) {
     if (peopleEl) peopleEl.hidden = !isPeople;
     const focusTimerEl = document.getElementById("focusTimerWorkspace");
     if (focusTimerEl) focusTimerEl.hidden = !isFocusTimer;
+    // A short fade when you move to another workspace (not on reloads or re-renders of the same one)
+    if (prevView && prevView !== view) {
+        const shown = {
+            board: boardWorkspace,
+            "desk-files": deskWorkspace,
+            "note-compare": noteCompareEl,
+            music: musicEl,
+            "link-library": linkLibEl,
+            calendar: calendarEl,
+            review: reviewEl,
+            people: peopleEl,
+            "focus-timer": focusTimerEl
+        }[view];
+        if (shown) {
+            shown.classList.remove("workspace-enter");
+            void shown.offsetWidth;
+            shown.classList.add("workspace-enter");
+            shown.addEventListener("animationend", () => shown.classList.remove("workspace-enter"), { once: true });
+        }
+    }
     try {
         /* After hidden flags so music embed layout sees the correct workspace visibility. */
         window.dispatchEvent(new CustomEvent("kanban:music-view-visibility", { detail: { visible: isMusic } }));
@@ -1541,20 +1562,21 @@ async function selectFile(id) {
 /**
  * @param {{ kind?: "note" | "sheet"; file?: File }} [opts] a spreadsheet note, optionally filled from an .xlsx / .ods / .csv file
  */
-async function createNew({ kind = "note", file } = {}) {
+async function createNew({ kind = "note", file, template } = {}) {
     clearAutoSaveTimer();
     if (dirty && currentId != null) {
         const ok = await saveCurrent();
         if (!ok) return;
     }
     const folder = newFileFolderFromFilter();
+    const start = template ? buildNoteTemplate(template) : null;
     try {
         const res = await fetch("/desk-files/create", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                title: file ? file.name.replace(/\.[^.]+$/, "") || "Untitled" : "Untitled",
-                body: "",
+                title: start ? start.title : file ? file.name.replace(/\.[^.]+$/, "") || "Untitled" : "Untitled",
+                body: start ? start.body : "",
                 folder,
                 kind: kind === "sheet" ? "sheet" : undefined
             })
@@ -1564,6 +1586,16 @@ async function createNew({ kind = "note", file } = {}) {
         const merged = mergeSummaryFromData(data);
         fileSummaries.push(merged);
         sortSummariesInPlace();
+        if (start) {
+            // A template: open it like any note, with the cursor at the end of the title
+            currentId = null;
+            await selectFile(Number(data.id));
+            renderList();
+            titleInput?.focus();
+            titleInput?.setSelectionRange(titleInput.value.length, titleInput.value.length);
+            showToast(`New ${NOTE_TEMPLATES[template].label.toLowerCase()}`, "success");
+            return;
+        }
         currentId = data.id;
         if (titleInput) titleInput.value = data.title || "";
         if (bodyInput) bodyInput.value = "";
@@ -1777,6 +1809,8 @@ export function initDeskFiles() {
     if (newMenuBtn) initDropMenu(newMenuBtn, document.getElementById("deskFilesNewMenu"));
     const sheetFileInput = document.getElementById("deskFilesSheetFileInput");
     document.getElementById("deskFilesNewSheetBtn")?.addEventListener("click", () => void createNew({ kind: "sheet" }));
+    for (const btn of document.querySelectorAll("[data-note-template]"))
+        btn.addEventListener("click", () => void createNew({ template: btn.dataset.noteTemplate }));
     document.getElementById("deskFilesOpenSheetBtn")?.addEventListener("click", () => {
         if (!sheetFileInput) return;
         sheetFileInput.dataset.mode = "new";

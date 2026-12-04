@@ -179,7 +179,7 @@ function cardSignalMarkup(type, { title, ariaLabel, icon }) {
     return `<span class="card-signal card-signal--${type}" title="${escapeAttr(title)}" aria-label="${escapeAttr(ariaLabel)}"><i data-lucide="${icon}" class="icon-sm" aria-hidden="true"></i></span>`;
 }
 
-/** Icon-only status signals (blocker → parked → pin → snooze → notes). */
+/** Icon-only status signals (blocker → parked → pin → snooze → notes → linked from notes); card-render.js draws the same. */
 export function buildCardSignalsHtml(flags = {}) {
     const parts = [];
     if (flags.isBlocker) {
@@ -218,6 +218,16 @@ export function buildCardSignalsHtml(flags = {}) {
                 title: "Has private notes — open card to read",
                 ariaLabel: "Has notes",
                 icon: "sticky-note"
+            })
+        );
+    }
+    const mentions = Math.max(0, Number(flags.noteMentions) || 0);
+    if (mentions) {
+        parts.push(
+            cardSignalMarkup("mentions", {
+                title: `${mentions === 1 ? "A note links here" : `${mentions} notes link here`} — open the card to see them`,
+                ariaLabel: mentions === 1 ? "Linked from a note" : `Linked from ${mentions} notes`,
+                icon: "file-text"
             })
         );
     }
@@ -325,7 +335,8 @@ export function syncCardStatusBadges(card) {
         isParked: card.dataset.parked === "1",
         hasNotes,
         isSnoozed: card.classList.contains("card--snoozed"),
-        isPinned: card.dataset.pinned === "1"
+        isPinned: card.dataset.pinned === "1",
+        noteMentions: card.dataset.noteMentions
     });
     card.querySelector(".card-status-badges")?.remove();
     if (!html) {

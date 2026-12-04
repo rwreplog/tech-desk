@@ -22,6 +22,7 @@ const { recordCardEvent, cardHistory } = require("../lib/card-history");
 const { DAILY_TODO_TITLE, createDailyTodoCard } = require("../lib/daily-todo");
 const { normalizeRuleInput, ruleToJson, runRecurringCards } = require("../lib/recurring");
 const { zonedDateString } = require("../lib/time-zone");
+const { noteMentionCounts } = require("../lib/card-mentions");
 
 const { version } = require("../../package.json");
 
@@ -50,8 +51,10 @@ router.get("/", async (req, res) => {
     columns.forEach((c) => (board[c.key] = []));
 
     const rows = cardOps.getAll();
+    const mentions = noteMentionCounts();
     rows.forEach((row) => {
         const card = cardToFrontend(row);
+        card.NoteMentions = mentions.get(Number(card.ID)) || 0;
         if (board[card.Status]) {
             board[card.Status].push(card);
         }
@@ -380,6 +383,7 @@ router.post("/delete", (req, res) => {
 // Lightweight board snapshot for removing stale cached cards from the DOM after load.
 router.get("/board-sync", (req, res) => {
     res.setHeader("Cache-Control", "no-store");
+    const mentions = req.query.full === "1" ? noteMentionCounts() : null;
     const cards = cardOps
         .getAll()
         .filter(isBoardKanbanRow) // every card the board renders (To Do, Doing, Done) — the client drops ids not listed
@@ -390,7 +394,7 @@ router.get("/board-sync", (req, res) => {
             dueDate: row.DueDate ? String(row.DueDate) : "",
             snoozed: isSnoozeActiveOnCard(row),
             // ?full=1: the whole row, for live board updates (card-render.js draws it)
-            ...(req.query.full === "1" ? { row: cardToFrontend(row) } : {})
+            ...(mentions ? { row: { ...cardToFrontend(row), NoteMentions: mentions.get(Number(row.ID)) || 0 } } : {})
         }));
     res.json({ cards });
 });

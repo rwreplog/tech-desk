@@ -495,12 +495,13 @@ export function initBoard() {
 
     // Quick move buttons
     document.addEventListener("click", async (e) => {
-        if (!e.target.classList.contains("move-btn")) return;
+        const moveBtn = e.target.closest?.(".move-btn");
+        if (!moveBtn || moveBtn.disabled) return;
 
-        const card = e.target.closest(".card");
+        const card = moveBtn.closest(".card");
         const sourceCardsContainer = card.closest(".cards");
         const currentColumn = card.closest(".column").dataset.column;
-        const direction = e.target.dataset.direction;
+        const direction = moveBtn.dataset.direction;
         const columnOrder = columnKeys();
         const currentIndex = columnOrder.indexOf(currentColumn);
 

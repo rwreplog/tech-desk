@@ -38,15 +38,25 @@ test("every page has the same header: title first, actions last", async (t) => {
     }
 });
 
-test("empty pages show a drawing that exists", async (t) => {
+test("empty pages show a drawing that exists; empty board columns are a quiet line instead", async (t) => {
     if (!browser) return t.skip("no browser");
-    for (const hash of ["", "desk-files", "link-library", "people", "music"]) {
+    {
+        const { page, errors } = await openDesk(browser, srv.base);
+        const art = await page.$$eval(
+            ".board .empty-state .empty-art",
+            (els) => els.filter((el) => el.getBoundingClientRect().width > 0).length
+        );
+        assert.equal(art, 0, "board columns have no drawing");
+        assert.deepEqual(errors, []);
+        await page.close();
+    }
+    for (const hash of ["desk-files", "link-library", "people", "music"]) {
         const { page, errors } = await openDesk(browser, srv.base, { hash });
         const drawn = await waitFor(page, () => {
             const all = [...document.querySelectorAll(".empty-art")].filter((el) => el.getBoundingClientRect().width > 0);
             return all.length && all.every((el) => document.querySelector(el.querySelector("use").getAttribute("href")));
         });
-        assert.ok(drawn, hash || "board");
+        assert.ok(drawn, hash);
         assert.deepEqual(errors, []);
         await page.close();
     }
