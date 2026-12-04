@@ -14,6 +14,8 @@ function deskFileToJson(row) {
         updatedAt: row.UpdatedAt || "",
         pinned: row.Pinned === 1 || row.Pinned === "1",
         folder: String(row.Folder != null ? row.Folder : "").trim(),
+        // "sheet": a spreadsheet note (body is CSV); otherwise a text note (body is markdown)
+        kind: row.Kind === "sheet" ? "sheet" : "note",
         meeting: row.MeetingKey
             ? { key: String(row.MeetingKey), uid: String(row.MeetingUid || ""), start: String(row.MeetingStart || "") }
             : null
@@ -78,8 +80,9 @@ router.get("/desk-files/:id", (req, res) => {
 });
 
 router.post("/desk-files/create", (req, res) => {
-    const { title, body, folder, meeting } = req.body;
+    const { title, body, folder, meeting, kind } = req.body;
     const result = deskFileOps.create({
+        kind: kind === "sheet" ? "sheet" : undefined,
         title: title != null ? String(title) : "Untitled",
         body: body != null ? String(body) : "",
         folder: folder != null ? String(folder) : "",

@@ -25,6 +25,8 @@ app.set("views", VIEWS_DIR);
 
 app.use(checkHost, checkOrigin);
 app.use(express.static(PUBLIC_DIR)); // styles, scripts and icons hold no desk data, and the sign-in page needs them
+// Mermaid (diagrams in notes) loads its prebuilt files on demand, only when a note has a diagram
+app.use("/vendor/mermaid", express.static(require("node:path").join(__dirname, "node_modules/mermaid/dist"), { index: false }));
 app.use(headers, requireAuth);
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 // 20mb: Trello board exports (POST /import) can be large; everything else is small.

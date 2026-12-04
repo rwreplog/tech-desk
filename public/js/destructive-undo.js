@@ -171,7 +171,8 @@ async function restoreDeskNoteFromSnapshot(snap) {
             title: snap.title != null ? String(snap.title) : "Untitled",
             body: snap.body != null ? String(snap.body) : "",
             folder: snap.folder != null ? String(snap.folder) : "",
-            meeting: snap.meeting || undefined
+            meeting: snap.meeting || undefined,
+            kind: snap.kind
         })
     });
     if (!res.ok) throw new Error();

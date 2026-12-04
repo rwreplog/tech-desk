@@ -3,6 +3,8 @@ import { openEditModal } from "./cards.js";
 import { openForm } from "./board.js";
 import { escapeHtml } from "./labels.js";
 import { userProfile } from "./profile.js";
+import { toolResults } from "./desk-tools.js";
+import { showToast } from "./ui.js";
 
 /** @typedef {{ id: string, label: string, hint?: string, keywords?: string, icon: string, group: string, run: () => void | Promise<void> }} PaletteCommand */
 
@@ -278,7 +280,101 @@ async function loadDynamicCommands() {
 }
 
 function allCommands(dynamic) {
-    return [...staticCommands(), ...dynamic];
+    return [...staticCommands(), ...toolStarters(), ...dynamic];
+}
+
+// --- Tools: timestamps, Base64, JSON, UUIDs (desk-tools.js), answered as you type ---
+const TOOL_ICON = { timestamp: "clock", base64: "binary", json: "braces", uuid: "fingerprint" };
+
+/** Puts a tool's keyword in the box, so its answers appear as you finish typing. */
+function fillPalette(text) {
+    const input = inputEl();
+    if (!input) return;
+    input.value = text;
+    input.focus();
+    applyFilter(text);
+}
+
+/** @returns {PaletteCommand[]} */
+function toolStarters() {
+    const starter = (id, label, hint, keywords, icon, text) => ({
+        id,
+        label,
+        hint,
+        keywords,
+        icon,
+        group: "Tools",
+        run: () => fillPalette(text)
+    });
+    return [
+        starter(
+            "tool-ts",
+            "Timestamp converter",
+            "Type ts and a Unix time or a date",
+            "unix epoch time date convert",
+            "clock",
+            "ts "
+        ),
+        starter("tool-b64", "Base64 encode or decode", "Type b64 and the text", "base64 encode decode", "binary", "b64 "),
+        starter("tool-json", "Format JSON", "Type json and paste it", "json pretty format minify validate", "braces", "json "),
+        starter("tool-uuid", "New UUID", "Type uuid (or uuid 5 for five)", "uuid guid generate random id", "fingerprint", "uuid")
+    ];
+}
+
+async function copyToolValue(value, what) {
+    try {
+        await navigator.clipboard.writeText(value);
+        showToast(`Copied ${what}`, "success");
+        closeCommandPalette();
+    } catch {
+        showToast("Couldn't copy: the browser blocked the clipboard", "error");
+    }
+}
+
+async function jsonToNote(pretty) {
+    closeCommandPalette();
+    const res = await fetch("/desk-files/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "JSON", body: "```json\n" + pretty + "\n```\n" })
+    });
+    if (!res.ok) return showToast("Could not create the note", "error");
+    const note = await res.json();
+    const m = await import("./desk-files.js");
+    await m.openDeskFileById(note.id);
+}
+
+/** @returns {PaletteCommand[]} */
+function toolCommands(raw) {
+    const preview = (v) => (v.length > 90 ? v.slice(0, 90) + "…" : v).replace(/\s*\n\s*/g, " ");
+    const out = [];
+    toolResults(raw).forEach((r, i) => {
+        const icon = TOOL_ICON[r.kind] || "wrench";
+        if (r.error) {
+            out.push({ id: `tool-${i}`, label: r.label, hint: r.value, icon: "circle-alert", group: "Tools", run: () => {} });
+            return;
+        }
+        const what = r.label.toLowerCase();
+        out.push({
+            id: `tool-${i}`,
+            label: r.multiline ? r.label : r.value,
+            hint: r.multiline ? `${preview(r.value)} · Enter copies` : `${r.label} · Enter copies`,
+            icon,
+            group: "Tools",
+            run: () => copyToolValue(r.value, what)
+        });
+        if (r.kind === "json" && r.multiline) {
+            out.push({
+                id: `tool-${i}-note`,
+                label: "Open formatted JSON as a note",
+                hint: "A new note with the JSON in a code block",
+                icon: "file-plus",
+                group: "Tools",
+                run: () => jsonToNote(r.value)
+            });
+        }
+    });
+    return out;
 }
 
 // --- Search across the whole desk (cards incl. archived, notes, links) via /search ---
@@ -431,7 +527,9 @@ function renderList() {
 function applyFilter(query, { keepActive = false } = {}) {
     const q = normalize(query);
     const dynamic = cachedDynamic.length ? cachedDynamic : cardCommands();
-    filtered = allCommands(dynamic).filter((c) => matches(c, q));
+    // Tool answers come first; with answers showing, the tool starters would only repeat them
+    const tools = toolCommands(String(query || ""));
+    filtered = [...tools, ...allCommands(dynamic).filter((c) => matches(c, q) && !(tools.length && c.id.startsWith("tool-")))];
     if (q && q === searchQuery) filtered = filtered.concat(searchResults);
     if (!keepActive || activeIndex < 0 || activeIndex >= filtered.length) activeIndex = filtered.length ? 0 : -1;
     renderList();

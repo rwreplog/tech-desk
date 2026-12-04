@@ -297,6 +297,97 @@ test("today: the sun plans a card, it moves up, the Today filter and Review list
     await page.close();
 });
 
+test("notebook: Insert adds a table, a code block and a diagram; a spreadsheet note works out formulas; the palette converts Base64", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const note = await http.post("/desk-files/create", { title: "Blocks note", body: "Intro" });
+    const { page, errors } = await openDesk(browser, base, { hash: "desk-files" });
+    const consoleErrors = [];
+    page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
+    await page.evaluate((id) => import("/js/desk-files.js").then((m) => m.openDeskFileById(id)), note.id);
+    await waitFor(page, () => !!document.querySelector(".desk-files-tiptap"));
+    const insert = async (kind) => {
+        await page.click("#deskFilesInsertMenuBtn");
+        await page.click(`[data-desk-block="${kind}"]`);
+    };
+    await page.click(".desk-files-tiptap p");
+    await page.keyboard.press("End");
+    await insert("table");
+    assert.ok(await waitFor(page, () => !!document.querySelector(".desk-files-tiptap table th")), "a table with a header row");
+    assert.equal(await page.$eval("#deskFilesTableTools", (e) => e.hidden), false, "table tools show inside a table");
+    await page.keyboard.type("Site");
+    await insert("code"); // from inside the table: goes after it, not into the cell
+    await page.keyboard.type("echo hi");
+    await insert("diagram");
+    assert.ok(
+        await waitFor(page, () => !!document.querySelector(".desk-mermaid-preview svg"), null, { timeout: 15000 }),
+        "the diagram is drawn"
+    );
+    const saved = await waitFor(
+        page,
+        async (id) => {
+            const n = await (await fetch(`/desk-files/${id}`)).json();
+            return n.body.includes("```mermaid") && n.body;
+        },
+        note.id,
+        { timeout: 8000 }
+    );
+    assert.match(saved, /\| Site\s*\|/);
+    assert.match(saved, /```\necho hi\n```/);
+    assert.match(saved, /```mermaid\nflowchart LR/);
+
+    await page.click("#deskFilesNewMenuBtn");
+    await page.click("#deskFilesNewSheetBtn");
+    await waitFor(page, () => !!document.querySelector(".desk-files-sheet-root .jss_worksheet"), null, { timeout: 10000 });
+    const cell = (ref) => `.desk-files-sheet-root td[data-x="${ref[0]}"][data-y="${ref[1]}"]`;
+    await page.click(cell([0, 0]));
+    await page.keyboard.type("2");
+    await page.keyboard.press("Enter");
+    await page.click(cell([0, 1]));
+    await page.keyboard.type("=A1*21");
+    await page.keyboard.press("Enter");
+    assert.equal(await waitFor(page, (sel) => document.querySelector(sel)?.textContent === "42" && "42", cell([0, 1])), "42");
+    const sheetId = await page.evaluate(() =>
+        Number(document.querySelector(".desk-files-list-item-wrap.is-active .desk-files-list-item")?.dataset.id)
+    );
+    const csv = await waitFor(
+        page,
+        async (id) => {
+            const n = await (await fetch(`/desk-files/${id}`)).json();
+            return n.kind === "sheet" && n.body.includes("=A1*21") && n.body;
+        },
+        sheetId,
+        { timeout: 8000 }
+    );
+    assert.equal(csv, "2\n=A1*21");
+    // Keys typed into the grid are cell text, not the desk's shortcuts (N = new card, Escape = back to the board)
+    await page.click(cell([0, 2]));
+    await page.keyboard.type("note");
+    await page.keyboard.press("Enter");
+    await page.click(cell([1, 2]));
+    await page.keyboard.press("Escape");
+    assert.equal(await page.$eval(cell([0, 2]), (e) => e.textContent), "note");
+    assert.equal(await page.evaluate(() => document.body.dataset.primaryView), "desk-files", "still in the Notebook");
+    // With a cell selected, typing elsewhere still goes where you're typing
+    await page.click("#deskFilesTitleInput");
+    await page.$eval("#deskFilesTitleInput", (e) => e.select());
+    await page.keyboard.type("Budget");
+    assert.equal(await page.$eval("#deskFilesTitleInput", (e) => e.value), "Budget");
+    assert.equal(await page.$eval(cell([0, 0]), (e) => e.textContent), "2", "the sheet didn't take the keys");
+
+    await page.keyboard.down("Control");
+    await page.keyboard.press("k");
+    await page.keyboard.up("Control");
+    await page.type("#commandPaletteInput", "b64 hello");
+    const first = await waitFor(
+        page,
+        () => document.querySelector(".command-palette-item .command-palette-item__label")?.textContent
+    );
+    assert.equal(first, "aGVsbG8=");
+    assert.deepEqual(errors, []);
+    assert.deepEqual(consoleErrors, [], "nothing blocked by the CSP");
+    await page.close();
+});
+
 test("review clean-up: old To Do cards can be archived or moved from Review; the note menu holds copy, print and delete", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const ids = {};

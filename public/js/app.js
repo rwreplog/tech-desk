@@ -30,7 +30,7 @@ import {
 } from "./desk-productivity.js";
 import { userProfile } from "./profile.js";
 import { initSnooze } from "./snooze.js";
-import { initDeskFiles, ensureBoardPrimaryView } from "./desk-files.js";
+import { initDeskFiles, ensureBoardPrimaryView, sheetHasKeyboard } from "./desk-files.js";
 import { initMusicPlayer } from "./music-player.js";
 import { initNoteCompare } from "./note-compare.js";
 import { initWeeklyExports } from "./weekly-exports.js";
@@ -276,6 +276,9 @@ document.addEventListener("keydown", (e) => {
         }
         return;
     }
+
+    // A spreadsheet note's grid gets every key (N, /, ? and Escape are cell typing and editing there)
+    if (sheetHasKeyboard()) return;
 
     const kbTarget = e.target instanceof Element ? e.target : e.target?.parentElement;
     const inNativeField =
