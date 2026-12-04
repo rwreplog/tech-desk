@@ -407,6 +407,12 @@
     background: color-mix(in srgb, var(--accent-warning) 14%, var(--bg-inset));
     border: 1px solid color-mix(in srgb, var(--accent-warning) 28%, transparent);
 }
+/* A note links to this card (Edit card → Linked notes lists them) */
+.card-signal--mentions {
+    color: var(--accent-primary-text, var(--accent-primary));
+    background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-inset));
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 26%, transparent);
+}
 
 .card-signal--pinned {
     color: var(--accent-primary-text);
@@ -844,6 +850,10 @@
 }
 .move-btn {
     flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     padding: 3px 6px;
     background: transparent;
     border: 1px solid var(--border-default);
@@ -884,9 +894,42 @@
         opacity: 1;
         pointer-events: auto;
     }
+    /* Two small arrows in a pill, not two worded buttons */
+    .card-move-btns {
+        gap: 0;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background: var(--bg-elevated);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
     .move-btn {
         flex: none;
-        background: var(--bg-elevated);
+        width: 26px;
+        height: 18px;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+    }
+    .move-btn + .move-btn {
+        border-left: 1px solid var(--border-default);
+    }
+    .move-btn:hover:not(:disabled) {
+        background: var(--bg-surface-hover);
+    }
+    .move-btn:disabled {
+        display: none;
+    }
+    .move-btn + .move-btn:disabled,
+    .move-btn:disabled + .move-btn {
+        border-left: none;
+    }
+    .move-btn__label {
+        display: none;
+    }
+    .move-btn:focus-visible {
+        outline-offset: -2px;
     }
 }
 

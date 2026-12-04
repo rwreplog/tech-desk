@@ -85,9 +85,9 @@
                 <div class="empty-state">
                     <span class="empty-icon"><svg class="empty-art" aria-hidden="true"><use href="#art-<%= kind %>"></use></svg></span>
                     <span class="empty-text">
-                        <% if (kind === "todo") { %>Your board is clear — add something to get started.<% } %>
+                        <% if (kind === "todo") { %>Nothing to do yet.<% } %>
                         <% if (kind === "doing") { %>Nothing in progress yet.<% } %>
-                        <% if (kind === "done") { %>No wins yet — finish a card to see it here.<% } %>
+                        <% if (kind === "done") { %>Nothing finished yet.<% } %>
                     </span>
                     <span class="empty-hint">
                         <% if (kind === "todo") { %>Capture ideas, tasks, or links as cards.<% } %>
@@ -128,7 +128,7 @@
                 <th class="table-sort" data-sort="title">Title</th>
                 <th class="table-sort" data-sort="status">Status</th>
                 <th class="table-sort" data-sort="priority">Priority</th>
-                <th class="table-sort" data-sort="due">Due Date</th>
+                <th class="table-sort" data-sort="due">Due date</th>
                 <th class="table-sort" data-sort="labels">Labels</th>
                 <th class="table-sort" data-sort="created">Created</th>
                 <th>Actions</th>

@@ -10,7 +10,7 @@ import { animateCardMove } from "./card-dom.js";
 export const EMPTY_CONFIG = {
     "To Do": {
         art: "todo",
-        text: "Your board is clear — add something to get started.",
+        text: "Nothing to do yet.",
         hint: "Capture ideas, tasks, or links as cards.",
         addBtn: true
     },
@@ -22,7 +22,7 @@ export const EMPTY_CONFIG = {
     },
     Done: {
         art: "done",
-        text: "No wins yet — finish a card to see it here.",
+        text: "Nothing finished yet.",
         hint: "Small tasks count. Try a quick win.",
         quickWin: true
     }

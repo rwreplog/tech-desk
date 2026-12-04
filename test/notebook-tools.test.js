@@ -109,3 +109,15 @@ test("palette tools: UUIDs, timestamps both ways, Base64 both ways, JSON formatt
     for (const q of ["board", "time off", "password", "passwordpassword1", "12345", "printer runbook"])
         assert.deepEqual(t(q), [], q);
 });
+
+test("note templates: meeting, runbook and incident start with a title and headings", async () => {
+    const { NOTE_TEMPLATES, buildNoteTemplate } = await load("note-templates.js");
+    const now = new Date(2026, 11, 4, 9, 30);
+    assert.deepEqual(Object.keys(NOTE_TEMPLATES), ["meeting", "runbook", "incident"]);
+    const meeting = buildNoteTemplate("meeting", now);
+    assert.match(meeting.title, /^Meeting — Dec 4$/);
+    assert.match(meeting.body, /^## Action items\n\n- \[ \] $/m);
+    assert.match(buildNoteTemplate("runbook", now).body, /^## Roll back$/m);
+    assert.match(buildNoteTemplate("incident", now).body, /^## Timeline$/m);
+    assert.equal(buildNoteTemplate("nope"), null);
+});

@@ -35,6 +35,9 @@ export function createCardElement(row, column) {
  * focus bookkeeping and Sortable stay valid) and its per-session UI state.
  */
 export function rerenderCardInPlace(card, row, column) {
+    // Saves answer with the card alone; keep the count of notes that link to it
+    if (row && row.NoteMentions == null && card.dataset.noteMentions)
+        row = { ...row, NoteMentions: Number(card.dataset.noteMentions) };
     const fresh = createCardElement(row, column);
     const kept = KEEP_CLASSES.filter((c) => card.classList.contains(c));
     for (const attr of [...card.attributes]) if (attr.name !== "class") card.removeAttribute(attr.name);

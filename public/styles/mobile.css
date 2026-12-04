@@ -353,10 +353,7 @@
 
     /* Empty state */
     .empty-state {
-        padding: 30px 16px;
-    }
-    .empty-icon {
-        font-size: 2.5rem;
+        padding: 20px 16px;
     }
     .empty-text {
         font-size: var(--fs-base);

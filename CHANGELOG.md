@@ -2,6 +2,25 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.16.0 — 2026-12-04
+
+### Added
+
+- Note templates: the arrow beside New note starts Meeting notes, a Runbook or an Incident with its headings and a checklist ready.
+- Cards that a note links to show a small note mark on the board; Edit card → Linked notes lists the notes.
+
+### Changed
+
+- A card's move buttons are two small arrows that show on hover (phones keep the worded buttons).
+- Empty board columns are one quiet line with a small action, not a large picture.
+- Labels use sentence case everywhere ("Focus timer", "Quick win", "Weekly review").
+- Moving between workspaces fades in briefly.
+- Counts and stats keep their width as the numbers change.
+
+### Fixed
+
+- Review → This week no longer draws a stray line in Next week when no focus is chosen.
+
 ## 3.15.0 — 2026-12-04
 
 ### Changed

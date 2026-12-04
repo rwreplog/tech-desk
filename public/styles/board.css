@@ -283,40 +283,31 @@ body.kanban-dragging .empty-state {
     background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-inset));
 }
 
-/* Empty state for columns */
+/* Empty columns: one quiet line and a small action; the outline doubles as the drop target */
 .empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 32px 20px;
+    gap: 8px;
+    padding: 16px 14px;
     border: 1px dashed var(--border-default);
     border-radius: var(--radius-md);
     text-align: center;
-    background: repeating-linear-gradient(-45deg, transparent, transparent 8px, var(--empty-stripe) 8px, var(--empty-stripe) 9px);
+    background: transparent;
 }
-.empty-state .empty-icon {
-    font-size: 2rem;
-    margin-bottom: 10px;
+.empty-state .empty-icon,
+.empty-state .empty-hint {
+    display: none;
 }
 .empty-state .empty-text {
     color: var(--text-muted);
     font-size: var(--fs-sm);
-    margin-bottom: 6px;
-    max-width: 220px;
-    line-height: 1.35;
-}
-.empty-state .empty-hint {
-    display: block;
-    color: var(--text-muted);
-    font-size: var(--fs-xs);
-    opacity: 0.85;
-    margin-bottom: 12px;
-    max-width: 220px;
+    max-width: 240px;
     line-height: 1.35;
 }
 .empty-state .empty-cta-btn {
-    padding: 5px 14px;
+    padding: 4px 12px;
     background: var(--accent-primary-subtle);
     border: 1px solid var(--accent-primary);
     border-radius: var(--radius-sm);
@@ -608,9 +599,6 @@ body.kanban-dragging .board .card-drag-handle:hover {
     }
     .cards-drop-hint {
         transition: none;
-    }
-    .empty-state {
-        background: var(--bg-inset);
     }
 }
 

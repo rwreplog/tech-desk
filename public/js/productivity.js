@@ -536,7 +536,7 @@ export function initProductivity() {
                           })
                       )
                       .join("")
-                : productivityEmptyHtml("No quick wins this week — add some from the Quick Win tool.");
+                : productivityEmptyHtml("No quick wins this week.");
 
         renderDoneByLabel(data.completedThisWeek);
         const delta = document.getElementById("reviewCompletedDelta");
@@ -640,7 +640,7 @@ export function initProductivity() {
         text += `SUMMARY\n`;
         text += `-`.repeat(30) + `\n`;
         text += `Tasks Completed: ${currentReviewData.completedThisWeek.length}\n`;
-        text += `Quick Wins: ${currentReviewData.quickWinsThisWeek.length}\n`;
+        text += `Quick wins: ${currentReviewData.quickWinsThisWeek.length}\n`;
         text += `Tasks Created: ${currentReviewData.createdCount}\n`;
         text += `Avg Days to Complete: ${currentReviewData.avgDays}\n\n`;
 

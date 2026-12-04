@@ -103,6 +103,7 @@ export function cardSignature(card, column) {
         card.Priority,
         card.DueDate,
         card.Notes,
+        card.NoteMentions,
         card.Subtasks,
         card.Labels,
         card.Links,
@@ -146,6 +147,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
     const isAging = daysInColumn >= 7 && !done && !isParked;
     const isStale = daysInColumn >= 14 && !done && !isParked;
     const hasNotes = Boolean(card.Notes && String(card.Notes).trim());
+    const noteMentions = Math.max(0, Number(card.NoteMentions) || 0);
 
     const due = card.DueDate ? localDay(card.DueDate) : null;
     const tomorrow = new Date(today.getTime() + DAY_MS);
@@ -189,6 +191,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         priority: card.Priority || "Medium",
         "due-date": card.DueDate || "",
         notes: card.Notes || "",
+        "note-mentions": noteMentions || "",
         subtasks: card.Subtasks || "",
         labels: card.Labels || "",
         links: card.Links || "",
@@ -220,7 +223,9 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         snoozeActive &&
             `<span class="card-signal card-signal--snooze" title="Snoozed until wake date" aria-label="Snoozed"><i data-lucide="moon" class="icon-sm" aria-hidden="true"></i></span>`,
         hasNotes &&
-            `<span class="card-signal card-signal--notes" title="Has private notes — open card to read" aria-label="Has notes"><i data-lucide="sticky-note" class="icon-sm" aria-hidden="true"></i></span>`
+            `<span class="card-signal card-signal--notes" title="Has private notes — open card to read" aria-label="Has notes"><i data-lucide="sticky-note" class="icon-sm" aria-hidden="true"></i></span>`,
+        noteMentions > 0 &&
+            `<span class="card-signal card-signal--mentions" title="${noteMentions === 1 ? "A note links here" : `${noteMentions} notes link here`} — open the card to see them" aria-label="${noteMentions === 1 ? "Linked from a note" : `Linked from ${noteMentions} notes`}"><i data-lucide="file-text" class="icon-sm" aria-hidden="true"></i></span>`
     ].filter(Boolean);
 
     const meta = [];
@@ -307,8 +312,8 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
             ${meta.length ? `<div class="card-meta-strip">${meta.join("")}</div>` : ""}
         </div>
         <div class="card-move-btns">
-            <button class="move-btn" data-direction="prev" ${column === "To Do" ? "disabled" : ""}>← Previous</button>
-            <button class="move-btn" data-direction="next" ${done ? "disabled" : ""}>Next →</button>
+            <button type="button" class="move-btn" data-direction="prev" title="Move to the previous column" aria-label="Move to the previous column" ${column === "To Do" ? "disabled" : ""}><i data-lucide="chevron-left" class="icon-sm" aria-hidden="true"></i><span class="move-btn__label">Previous</span></button>
+            <button type="button" class="move-btn" data-direction="next" title="Move to the next column" aria-label="Move to the next column" ${done ? "disabled" : ""}><span class="move-btn__label">Next</span><i data-lucide="chevron-right" class="icon-sm" aria-hidden="true"></i></button>
         </div>
     </div>`;
 }

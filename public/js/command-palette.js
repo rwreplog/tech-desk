@@ -150,7 +150,7 @@ function staticCommands() {
         },
         {
             id: "ws-timer",
-            label: "Focus Timer",
+            label: "Focus timer",
             hint: "Timed work session",
             keywords: "pomodoro timer focus",
             icon: "timer",
@@ -159,7 +159,7 @@ function staticCommands() {
         },
         {
             id: "act-standup",
-            label: "Daily Standup",
+            label: "Daily standup",
             hint: "Review · Today",
             keywords: "standup morning today",
             icon: "sun",
@@ -168,7 +168,7 @@ function staticCommands() {
         },
         {
             id: "act-quickwin",
-            label: "Quick Win",
+            label: "Quick win",
             hint: "Log a win",
             keywords: "trophy",
             icon: "trophy",
@@ -177,7 +177,7 @@ function staticCommands() {
         },
         {
             id: "act-review",
-            label: "Weekly Review",
+            label: "Weekly review",
             hint: "Review · This week",
             keywords: "review friday week",
             icon: "bar-chart-3",

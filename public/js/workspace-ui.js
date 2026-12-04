@@ -11,7 +11,7 @@ const VIEW_LABELS = {
     calendar: "Calendar",
     review: "Review",
     people: "People",
-    "focus-timer": "Focus Timer"
+    "focus-timer": "Focus timer"
 };
 
 function syncNavbarWorkspaceLabel(view) {

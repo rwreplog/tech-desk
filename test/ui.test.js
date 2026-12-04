@@ -1585,3 +1585,42 @@ test("palette before typing: recent notes, actions with their keys and workspace
     assert.deepEqual(errors, []);
     await page.close();
 });
+
+test("board: cards a note links to show a mark; templates start new notes; cards move with small arrows", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { card } = await http.post("/create", { title: "Linked from a note", status: "To Do" });
+    await http.post("/desk-files/create", { title: "Mentions it", body: `See [the card](card:${card.ID})`, folder: "Work" });
+    const { page, errors } = await openDesk(browser, base);
+    const linked = cardSel("Linked from a note");
+    assert.ok(await page.$(`${linked} .card-signal--mentions`), "the card shows that a note links to it");
+    assert.equal(await page.$(`${cardSel("Pairing session")} .card-signal--mentions`), null);
+
+    // Move arrows: icons on desktop; the worded labels are for phones
+    await page.hover(linked);
+    const arrows = await page.$eval(`${linked} .card-move-btns`, (el) => ({
+        labels: [...el.querySelectorAll(".move-btn__label")].map((l) => getComputedStyle(l).display),
+        width: Math.round(el.getBoundingClientRect().width)
+    }));
+    assert.deepEqual(arrows.labels, ["none", "none"]);
+    assert.ok(arrows.width < 60, `arrows are small (${arrows.width}px)`);
+    await page.click(`${linked} .move-btn[data-direction="next"]`);
+    await waitFor(page, (sel) => document.querySelector(sel)?.closest(".column")?.dataset.column === "Doing", `${linked}`);
+    assert.ok(await page.$(`${linked} .card-signal--mentions`), "the mark survives the move");
+
+    // Templates from the arrow beside New note
+    await page.goto(`${base}/#desk-files`, { waitUntil: "networkidle0" });
+    await page.click("#deskFilesNewMenuBtn");
+    await page.click('[data-note-template="meeting"]');
+    await waitFor(page, () => /^Meeting — /.test(document.getElementById("deskFilesTitleInput")?.value || ""));
+    await waitFor(page, () =>
+        [...document.querySelectorAll(".desk-files-tiptap h2")].some((h) => h.textContent === "Action items")
+    );
+    assert.ok(await page.$(".desk-files-tiptap ul[data-type='taskList']"), "action items are a checklist");
+
+    // Review: next week's focus list doesn't draw a line until cards are chosen
+    await page.goto(`${base}/#review/week`, { waitUntil: "networkidle0" });
+    await waitFor(page, () => !!document.querySelector("#reviewNextFocus"));
+    assert.equal(await page.$eval("#reviewNextFocus", (el) => el.hidden && getComputedStyle(el).display), "none");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
