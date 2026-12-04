@@ -22,117 +22,6 @@ export function parseMarkdown(text) {
 }
 
 /**
- * Notebook notes / longer text: headings (#–###), bullets (-/*), task lists (- [ ] / - [x]), numbered (1.), paragraphs.
- */
-export function parseMarkdownDocument(text) {
-    if (!text) return "";
-    const lines = text.split("\n");
-    let html = "";
-    let ulOpen = false;
-    let taskUlOpen = false;
-    let olOpen = false;
-
-    function closeRegularUl() {
-        if (ulOpen) {
-            html += "</ul>";
-            ulOpen = false;
-        }
-    }
-
-    function closeTaskUl() {
-        if (taskUlOpen) {
-            html += "</ul>";
-            taskUlOpen = false;
-        }
-    }
-
-    function closeOl() {
-        if (olOpen) {
-            html += "</ol>";
-            olOpen = false;
-        }
-    }
-
-    function closeLists() {
-        closeRegularUl();
-        closeTaskUl();
-        closeOl();
-    }
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trim();
-        if (!trimmed) {
-            closeLists();
-            continue;
-        }
-
-        if (/^###\s+/.test(trimmed)) {
-            closeLists();
-            html += `<h3>${parseInlineMarkdown(trimmed.replace(/^###\s+/, ""))}</h3>`;
-            continue;
-        }
-        if (/^##\s+/.test(trimmed)) {
-            closeLists();
-            html += `<h2>${parseInlineMarkdown(trimmed.replace(/^##\s+/, ""))}</h2>`;
-            continue;
-        }
-        if (/^#\s+/.test(trimmed)) {
-            closeLists();
-            html += `<h1>${parseInlineMarkdown(trimmed.replace(/^#\s+/, ""))}</h1>`;
-            continue;
-        }
-
-        const task = /^(\s*)[-*]\s+\[([ xX])\]\s*(.*)$/.exec(line);
-        if (task) {
-            closeOl();
-            closeRegularUl();
-            if (!taskUlOpen) {
-                html += '<ul class="desk-md-task-list">';
-                taskUlOpen = true;
-            }
-            const checked = task[2].toLowerCase() === "x";
-            const itemRaw = task[3] ?? "";
-            const itemHtml = itemRaw.trim() ? parseInlineMarkdown(itemRaw) : "";
-            const idAttr = `desk-md-task-line-${i}`;
-            html += `<li class="desk-md-task-li"><label class="desk-md-task-label" for="${idAttr}"><input type="checkbox" class="desk-md-task-cb" id="${idAttr}" data-desk-line="${i}"${checked ? " checked" : ""} /><span class="desk-md-task-text">${itemHtml}</span></label></li>`;
-            continue;
-        }
-
-        closeTaskUl();
-
-        const ul = /^[-*]\s+(.+)$/.exec(trimmed);
-        if (ul) {
-            closeOl();
-            if (!ulOpen) {
-                html += "<ul>";
-                ulOpen = true;
-            }
-            html += `<li>${parseInlineMarkdown(ul[1])}</li>`;
-            continue;
-        }
-
-        const olm = /^(\d+)\.\s+(.+)$/.exec(trimmed);
-        if (olm) {
-            closeRegularUl();
-            closeTaskUl();
-            if (!olOpen) {
-                html += "<ol>";
-                olOpen = true;
-            }
-            html += `<li>${parseInlineMarkdown(olm[2])}</li>`;
-            continue;
-        }
-
-        closeLists();
-        html += `<p>${parseInlineMarkdown(trimmed)}</p>`;
-    }
-
-    closeLists();
-    return html;
-}
-
-/**
  * Line-level diff (LCS). For comparing note bodies or any newline-delimited text.
  * @returns {{ type: "equal" | "insert" | "delete", line: string }[]}
  */
@@ -208,13 +97,6 @@ export function formatDisplayDate(raw) {
     const opts = { month: "short", day: "numeric" };
     if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
     return d.toLocaleDateString(undefined, opts);
-}
-
-export function formatTime(seconds) {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 }
 
 const FOCUSABLE =
@@ -323,15 +205,6 @@ export function initMarkdown() {
             p.innerHTML = parseMarkdown(original);
         }
     });
-}
-
-const KNOWN_CARD_PRIORITIES = new Set(["High", "Medium", "Low"]);
-
-/** Card title strip: colored priority badge (always shown; unknown → Medium). */
-export function priorityBadgeHtml(raw) {
-    const p = KNOWN_CARD_PRIORITIES.has(String(raw || "").trim()) ? String(raw).trim() : "Medium";
-    const slug = p.toLowerCase();
-    return `<span class="priority-badge priority-${slug}">${p}</span>`;
 }
 
 /**

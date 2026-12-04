@@ -361,8 +361,7 @@ SLATE_ORIGINAL — near-black slate:
     border-color: color-mix(in srgb, var(--border-default) 75%, transparent);
     box-shadow: var(--shadow-lg);
 }
-[data-theme="midnight"] .save-btn,
-[data-theme="midnight"] .inline-add-btn {
+[data-theme="midnight"] .save-btn {
     box-shadow: var(--shadow-accent-glow);
 }
 
@@ -602,8 +601,7 @@ body {
     .card.success-flash {
         animation: none !important;
     }
-    .card.stale,
-    .card.pulse-border {
+    .card.stale {
         animation: none !important;
     }
 }
@@ -845,14 +843,14 @@ p {
     font-size: var(--fs-base);
 }
 
-/* Context Menu */
+/* Card right-click menu: the same look as the other menus (utilities.css .drop-menu-panel) */
 .context-menu {
     position: fixed;
-    background: var(--bg-surface);
+    background: var(--bg-elevated);
     border: 1px solid var(--border-hover);
-    border-radius: 2px;
-    padding: 4px;
-    min-width: 190px;
+    border-radius: var(--radius-md);
+    padding: 6px;
+    min-width: 200px;
     box-shadow: var(--shadow-lg);
     z-index: 3000;
     display: none;
@@ -861,23 +859,18 @@ p {
     display: block;
     max-height: calc(100vh - 16px);
     overflow-y: auto;
-    animation: contextFadeIn 0.12s ease-out;
+    animation: menuIn 0.14s ease-out;
+    transform-origin: top left;
 }
-@keyframes contextFadeIn {
-    from {
-        opacity: 0;
-        transform: scale(0.96) translateY(-4px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
+@media (prefers-reduced-motion: reduce) {
+    .context-menu.visible {
+        animation: none;
     }
 }
 .context-group-label {
     padding: 6px 10px 3px;
     font-size: var(--fs-xs);
     font-weight: 600;
-    letter-spacing: 0;
     color: var(--text-muted);
 }
 .context-item {
@@ -885,39 +878,36 @@ p {
     align-items: center;
     gap: 8px;
     width: 100%;
-    padding: 7px 10px;
+    padding: 6px 10px;
     background: transparent;
     border: none;
-    border-radius: 2px;
+    border-radius: calc(var(--radius-sm) - 2px);
     color: var(--text-primary);
     font-size: var(--fs-sm);
     font-family: inherit;
     cursor: pointer;
     text-align: left;
-    transition:
-        background var(--transition-fast),
-        color var(--transition-fast);
+    white-space: nowrap;
+}
+.context-item[hidden] {
+    display: none;
 }
 .context-item .lucide,
 .context-item [data-lucide] {
     color: var(--text-muted);
-    transition: color var(--transition-fast);
 }
-.context-item:hover {
-    background: var(--accent-primary-subtle);
+.context-item:hover,
+.context-item:focus-visible {
+    background: var(--bg-surface-hover);
+    outline: none;
 }
-.context-item:hover .lucide,
-.context-item:hover [data-lucide] {
-    color: var(--accent-primary);
-}
-.context-item.danger {
-    color: var(--accent-danger);
-}
+.context-item.danger,
 .context-item.danger .lucide,
 .context-item.danger [data-lucide] {
     color: var(--accent-danger);
 }
-.context-item.danger:hover {
+.context-item.danger:hover,
+.context-item.danger:focus-visible {
     background: var(--accent-danger-subtle);
 }
 .context-divider {
@@ -926,22 +916,7 @@ p {
     margin: 4px 6px;
 }
 
-/* Loading Overlay */
-.loading-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--overlay-bg);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 5000;
-}
-.loading-overlay.visible {
-    display: flex;
-}
+/* Spinner (the notebook shows it while a note opens) */
 .loading-spinner {
     width: 40px;
     height: 40px;
@@ -960,11 +935,6 @@ p {
 .sortable-drag {
     box-shadow: var(--shadow-lg) !important;
     transform: rotate(1deg);
-}
-
-/* Utility classes for JS-generated content */
-.text-muted {
-    color: var(--text-muted) !important;
 }
 
 /* High Contrast Mode */

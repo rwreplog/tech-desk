@@ -1,45 +1,5 @@
 import { escapeHtml } from "./labels.js";
 
-/** @param {{ holidayToday?: { title: string } | null, outToday?: { personName: string }[], returningTomorrow?: { personName: string }[], upcomingPto?: { personName: string, startDate: string }[], eventsToday?: { title: string, eventType: string }[], upcomingEvents?: { title: string, eventType: string, startDate: string }[] }} summary */
-export function formatCalendarBriefingLine(summary) {
-    if (!summary) return "";
-    const parts = [];
-    if (summary.holidayToday?.title) {
-        parts.push(`Holiday: ${summary.holidayToday.title}`);
-    }
-    if (Array.isArray(summary.outToday) && summary.outToday.length > 0) {
-        const names = summary.outToday
-            .map((o) => o.personName)
-            .filter(Boolean)
-            .join(", ");
-        if (names) parts.push(`Out today: ${names}`);
-    }
-    const tomorrowYmd = (() => {
-        const d = new Date();
-        d.setDate(d.getDate() + 1);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    })();
-    if (Array.isArray(summary.upcomingPto) && summary.upcomingPto.length > 0) {
-        const names = [
-            ...new Set(
-                summary.upcomingPto
-                    .filter((o) => o.startDate === tomorrowYmd)
-                    .map((o) => String(o.personName || "").trim())
-                    .filter(Boolean)
-            )
-        ];
-        if (names.length) parts.push(`Out tomorrow: ${names.join(", ")}`);
-    }
-    if (Array.isArray(summary.returningTomorrow) && summary.returningTomorrow.length > 0) {
-        const names = summary.returningTomorrow
-            .map((o) => o.personName)
-            .filter(Boolean)
-            .join(", ");
-        if (names) parts.push(`Back tomorrow: ${names}`);
-    }
-    return parts.join(" · ");
-}
-
 export async function fetchCalendarSummary() {
     try {
         const res = await fetch("/calendar-summary", { cache: "no-store" });
@@ -48,10 +8,6 @@ export async function fetchCalendarSummary() {
     } catch {
         return null;
     }
-}
-
-export async function fetchCalendarBriefingLine() {
-    return formatCalendarBriefingLine(await fetchCalendarSummary());
 }
 
 const CALENDAR_NAV_TITLE = "Team calendar — PTO and events";
@@ -267,11 +223,6 @@ export async function syncCalendarPresenceUi() {
     const data = await fetchCalendarSummary();
     applyCalendarNavBadge(data);
     applyWorkspacePtoStrip(data);
-}
-
-/** @deprecated alias — use syncCalendarPresenceUi */
-export async function syncCalendarNavBadge() {
-    return syncCalendarPresenceUi();
 }
 
 export function initWorkspaceOutTodayBar() {

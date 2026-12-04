@@ -206,7 +206,6 @@ body.writing-room-active {
 [data-theme="slate"] .confirm-dialog,
 [data-theme="slate"] .review-modal,
 [data-theme="slate"] .profile-modal,
-[data-theme="slate"] .standup-modal,
 [data-theme="slate"] .end-of-day-modal {
     box-shadow: none;
 }

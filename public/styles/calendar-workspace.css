@@ -27,6 +27,10 @@
 .calendar-grid-toolbar {
     padding: 10px 16px;
 }
+/* When the header wraps (laptops), ⋯ and Add event stay at the right */
+.calendar-grid-toolbar .page-head-views + .page-head-actions {
+    margin-left: auto;
+}
 
 .calendar-filter-bar {
     display: inline-flex;
@@ -329,31 +333,10 @@
     z-index: 2;
 }
 
-/* Quiet day lines; weekends a shade darker, past days fainter, today clear */
+/* Quiet day lines; past days fainter, today clear. Weekends are shaded by .calendar-week, one even
+   shade through the date row and the events */
 .calendar-grid-host {
     --cal-line: color-mix(in srgb, var(--border-default) 45%, transparent);
-    --cal-weekend: color-mix(in srgb, var(--bg-inset) 28%, transparent);
-}
-/* Weekend columns run down through the events too */
-.calendar-week-bars {
-    position: relative;
-    isolation: isolate;
-}
-.calendar-week-bars::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(
-        to right,
-        var(--cal-weekend) 0 calc(100% / 7),
-        transparent calc(100% / 7) calc(600% / 7),
-        var(--cal-weekend) calc(600% / 7)
-    );
-}
-.calendar-day--weekend {
-    background: var(--cal-weekend);
 }
 .calendar-day--past .calendar-day-num {
     color: var(--text-muted);
@@ -1629,8 +1612,7 @@
 }
 
 .calendar-event-edit-modal .calendar-form-grid,
-.calendar-day-detail-modal .modal,
-.calendar-team-modal .modal {
+.calendar-day-detail-modal .modal {
     max-width: 440px;
 }
 

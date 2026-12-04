@@ -1424,10 +1424,20 @@ function renderList() {
 /** Autosave retries on its own after a failure; only the first failure shows a toast. */
 let saveFailing = false;
 
+/** The saved title: a template's "Runbook — " left as it was is saved as "Runbook". */
+function cleanNoteTitle(raw) {
+    return (
+        String(raw || "")
+            .trim()
+            .replace(/\s+—$/, "")
+            .trim() || "Untitled"
+    );
+}
+
 async function saveCurrent() {
     if (!currentId) return false;
     clearAutoSaveTimer();
-    const title = titleInput?.value?.trim() || "Untitled";
+    const title = cleanNoteTitle(titleInput?.value);
     if (sheetHandle && bodyInput) bodyInput.value = sheetHandle.getCsv(); // a cell edit may still be on its way
     const body = bodyInput?.value ?? "";
     const folder = folderInput?.value != null ? String(folderInput.value).trim() : "";
@@ -1575,7 +1585,7 @@ async function createNew({ kind = "note", file, template } = {}) {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                title: start ? start.title : file ? file.name.replace(/\.[^.]+$/, "") || "Untitled" : "Untitled",
+                title: start ? cleanNoteTitle(start.title) : file ? file.name.replace(/\.[^.]+$/, "") || "Untitled" : "Untitled",
                 body: start ? start.body : "",
                 folder,
                 kind: kind === "sheet" ? "sheet" : undefined
@@ -1591,6 +1601,8 @@ async function createNew({ kind = "note", file, template } = {}) {
             currentId = null;
             await selectFile(Number(data.id));
             renderList();
+            // Show the dash so the name can be typed straight after it
+            if (titleInput) titleInput.value = start.title;
             titleInput?.focus();
             titleInput?.setSelectionRange(titleInput.value.length, titleInput.value.length);
             showToast(`New ${NOTE_TEMPLATES[template].label.toLowerCase()}`, "success");

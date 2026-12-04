@@ -154,8 +154,6 @@
     vertical-align: middle;
 }
 
-/* Quick capture FAB — pill with label on wider viewports */
-
 /* Notebook / compare / music workspaces: avoid stacking over focused UI */
 
 .quick-capture-backdrop {
@@ -463,7 +461,6 @@
     display: none !important;
 }
 
-.board-lens--today .filter-btn--today.active,
 .board-lens--planning .board-mode-btn[data-board-mode="planning"].active {
     box-shadow: var(--shadow-accent-glow);
 }
@@ -502,8 +499,7 @@
     flex-shrink: 0;
 }
 
-.filter-btn--today.active,
-#todayViewBtn.side-nav-tool--on {
+.filter-btn--today.active {
     border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
     background: var(--accent-primary-subtle);
     color: var(--accent-primary-text);
@@ -1313,10 +1309,6 @@ body:not([data-primary-view="board"]) .board-lens {
     border-top: 1px solid var(--border-default);
     background: color-mix(in srgb, var(--bg-inset) 45%, var(--bg-surface));
 }
-
-/* Off the board the Capture button shrinks to an icon so it covers less of the workspace */
-
-/* Phones: the board already has the "+" button; three floating buttons was too many */
 
 /* Quick capture: what the shorthand understood */
 .quick-capture-hint code {

@@ -81,10 +81,6 @@ async function showTab(tab, { historyTab } = {}) {
     if (typeof lucide !== "undefined" && panel) lucide.createIcons({ node: panel });
 }
 
-export function isReviewTabOpen(tab) {
-    return document.body?.dataset?.primaryView === "review" && activeTab === tab;
-}
-
 /** @param {"today"|"week"|"history"|"exports"} [tab] */
 export async function openReviewWorkspace(tab, { historyTab } = {}) {
     let next = tab;

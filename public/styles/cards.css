@@ -493,7 +493,6 @@
     display: none;
 }
 .card-meta-strip .due-date,
-.card-meta-strip .notes-indicator,
 .card-meta-strip .time-in-column,
 .card-meta-strip .card-date,
 .card-meta-strip .card-signals {
@@ -552,7 +551,7 @@
 }
 .card.minimized .card-header {
     display: block;
-    padding-right: 24px;
+    padding-right: 0;
     margin-bottom: 0;
     padding-bottom: 0;
     border-bottom: none;
@@ -585,9 +584,6 @@
 .card.minimized .card-signals {
     flex-shrink: 0;
 }
-.card.minimized .minimize-btn {
-    opacity: 1;
-}
 .card.minimized .card-move-btns {
     display: none;
 }
@@ -595,50 +591,11 @@
     display: flex;
 }
 
-/* Minimize button */
-.minimize-btn {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 13px;
-    cursor: pointer;
-    padding: 3px;
-    border-radius: var(--radius-sm);
-    opacity: 0;
-    transition:
-        opacity 0.15s,
-        background var(--transition-fast);
-    z-index: 10;
-    width: 22px;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.card:hover .minimize-btn {
-    opacity: 1;
-}
-.minimize-btn:focus-visible {
-    opacity: 1;
-    background: var(--bg-surface-hover);
-    color: var(--text-primary);
-}
-.minimize-btn:hover {
-    background: var(--bg-surface-hover);
-    color: var(--text-primary);
-}
-.minimize-btn:active {
-    transform: scale(0.95);
-}
-
 /* Focus timer — opens Focus Timer workspace with this card pinned */
 .focus-timer-btn {
     position: absolute;
     top: 6px;
-    right: 30px;
+    right: 6px;
     background: transparent;
     border: none;
     color: var(--text-muted);
@@ -1296,8 +1253,6 @@
     color: var(--accent-success);
 }
 
-/* Notes: indicator only; full text in card detail */
-
 /* Checklists are collapsed to the n/m ring in the title row; the ring toggles them (card-ui.js) */
 .board .card:not(.card--checklist-open) .subtasks {
     display: none;
@@ -1321,12 +1276,12 @@
     background: var(--accent-primary-subtle);
 }
 
-/* Plan for today: a sun in the top corner on hover (left of minimize / focus timer); a planned card
-   shows a small amber sun before its title */
+/* Plan for today: a sun in the top corner on hover (left of the focus timer on Doing cards); a planned
+   card shows a small amber sun before its title */
 .today-btn {
     position: absolute;
     top: 6px;
-    right: 30px;
+    right: 6px;
     z-index: 10;
     display: flex;
     align-items: center;
@@ -1346,7 +1301,7 @@
         color var(--transition-fast);
 }
 .card--doing .today-btn {
-    right: 54px;
+    right: 30px;
 }
 .card:hover .today-btn,
 .today-btn:focus-visible {
@@ -1416,7 +1371,7 @@
     .card:not(.minimized):hover .card-title-row :is(.card-title-badges, .subtask-progress-ring) {
         opacity: 0;
     }
-    .card:not(.minimized) :is(.minimize-btn, .today-btn, .focus-timer-btn) {
+    .card:not(.minimized) :is(.today-btn, .focus-timer-btn) {
         top: 6px;
         width: 24px;
         height: 24px;
@@ -1424,19 +1379,16 @@
         background: var(--bg-elevated);
         box-shadow: var(--shadow-sm);
     }
-    .card:not(.minimized) .minimize-btn {
+    .card:not(.minimized) .today-btn {
         right: 8px;
     }
-    .card:not(.minimized) .today-btn {
-        right: 35px;
-    }
     .card--doing:not(.minimized) .focus-timer-btn {
-        right: 35px;
+        right: 8px;
     }
     .card--doing:not(.minimized) .today-btn {
-        right: 62px;
+        right: 35px;
     }
-    .card:not(.minimized) :is(.minimize-btn, .today-btn, .focus-timer-btn):hover {
+    .card:not(.minimized) :is(.today-btn, .focus-timer-btn):hover {
         background: var(--bg-surface-hover);
     }
 }

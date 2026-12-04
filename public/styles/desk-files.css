@@ -95,14 +95,6 @@
     overflow: hidden;
 }
 
-/* Shared workspace toolbar (calendar, etc.) */
-.workspace-toolbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex-shrink: 0;
-}
-
 .workspace-toolbar-btn {
     display: inline-flex;
     align-items: center;

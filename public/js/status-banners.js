@@ -46,7 +46,3 @@ export function initStatusBanners() {
         dismissStatusBanner(id, getStatusBannerFingerprint(id));
     });
 }
-
-export function statusBannerDismissButtonHtml(id, label) {
-    return `<button type="button" class="status-banner__dismiss" data-dismiss-banner="${id}" aria-label="${label}" title="Dismiss"><i data-lucide="x" class="icon-sm" aria-hidden="true"></i></button>`;
-}

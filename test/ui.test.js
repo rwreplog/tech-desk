@@ -751,6 +751,28 @@ test("music: one Play/Pause button, and Up next lists the following tracks", asy
     await http.post("/profile", before);
 });
 
+test("card right-click menu: the other columns only, Focus timer only in Doing, Escape closes it", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/create", { title: "Menu in To Do", status: "To Do" });
+    await http.post("/create", { title: "Menu in Doing", status: "Doing" });
+    const { page, errors } = await openDesk(browser, base);
+    const shown = () =>
+        page.$$eval("#contextMenu .context-item", (items) =>
+            items.filter((i) => i.getClientRects().length).map((i) => i.textContent.trim())
+        );
+    await page.click(`${cardSel("Menu in To Do")} .card-title-text`, { button: "right" });
+    const todo = await shown();
+    assert.ok(!todo.includes("Move to To Do") && todo.includes("Move to Doing") && todo.includes("Move to Done"), todo.join("|"));
+    assert.ok(!todo.includes("Focus timer"));
+    await page.keyboard.press("Escape");
+    assert.equal(await page.$eval("#contextMenu", (m) => m.classList.contains("visible")), false);
+    await page.click(`${cardSel("Menu in Doing")} .card-title-text`, { button: "right" });
+    assert.ok((await shown()).includes("Focus timer"));
+    await page.keyboard.press("Escape");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
 test("card hover buttons stay inside the card and don't overlap, even on a title-only card", async (t) => {
     if (skipReason) return t.skip(skipReason);
     await http.post("/create", { title: "Title only", status: "Doing", priority: "Medium" });
@@ -759,16 +781,19 @@ test("card hover buttons stay inside the card and don't overlap, even on a title
     const r = await page.$eval(cardSel("Title only"), (c) => {
         const box = (e) => e.getBoundingClientRect();
         const card = box(c);
-        const top = [...c.querySelectorAll(".minimize-btn, .today-btn, .focus-timer-btn")].map(box);
+        const top = [...c.querySelectorAll(".today-btn, .focus-timer-btn")].map(box);
         const move = box(c.querySelector(".card-move-btns"));
         return {
             inside: [...top, move].every(
                 (b) => b.top >= card.top && b.bottom <= card.bottom && b.left >= card.left && b.right <= card.right
             ),
-            apart: top.length === 3 && top.every((b) => b.bottom <= move.top)
+            apart: top.length === 2 && top.every((b) => b.bottom <= move.top)
         };
     });
     assert.deepEqual(r, { inside: true, apart: true });
+    // Cards aren't minimized one at a time any more: Done cards are titles only, and Collapse all does the rest
+    assert.equal(await page.$(".board .minimize-btn, #contextMenu [data-action='minimize']"), null);
+    assert.equal(await page.$eval(".cards[data-status='Done'] .card", (c) => c.classList.contains("minimized")), true);
     assert.deepEqual(errors, []);
     await page.close();
 });
@@ -1621,6 +1646,17 @@ test("board: cards a note links to show a mark; templates start new notes; cards
         [...document.querySelectorAll(".desk-files-tiptap h2")].some((h) => h.textContent === "Action items")
     );
     assert.ok(await page.$(".desk-files-tiptap ul[data-type='taskList']"), "action items are a checklist");
+
+    // A template's title left as it was ("Runbook — ") is saved without the dash
+    await page.click("#deskFilesNewMenuBtn");
+    await page.click('[data-note-template="runbook"]');
+    await waitFor(page, () => document.getElementById("deskFilesTitleInput")?.value === "Runbook — ");
+    const notes = await http.get("/desk-files");
+    assert.ok(
+        notes.some((n) => n.title === "Runbook"),
+        "saved as Runbook"
+    );
+    assert.ok(!notes.some((n) => /—\s*$/.test(n.title)));
 
     // Review: next week's focus list doesn't draw a line until cards are chosen
     await page.goto(`${base}/#review/week`, { waitUntil: "networkidle0" });

@@ -194,8 +194,7 @@
     flex-shrink: 0;
 }
 /* Board display toggles only make sense on the board */
-body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tools,
-body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tools-divider {
+body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tools {
     display: none !important;
 }
 
@@ -248,10 +247,8 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 .workspace-music-player[hidden],
 .workspace-history[hidden],
 .workspace-review[hidden],
-.workspace-snippets[hidden],
 .workspace-people[hidden],
-.workspace-focus-timer[hidden],
-.workspace-scratchpad[hidden] {
+.workspace-focus-timer[hidden] {
     display: none !important;
 }
 
@@ -597,8 +594,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     margin-top: 0;
 }
 
-/* Navbar action buttons */
-
 /* Friday review reminder (legacy top-nav action; side rail uses .side-nav-item.friday-reminder) */
 
 /* ---- Secondary navbar ---- */
@@ -753,22 +748,6 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
 .filter-count.count-bump {
     animation: countBump 0.45s ease-out;
 }
-.filter-btn--today.count-pulse {
-    animation: todayFilterPulse 0.55s ease-out;
-}
-@keyframes todayFilterPulse {
-    0% {
-        box-shadow: none;
-    }
-    40% {
-        box-shadow:
-            0 0 0 2px color-mix(in srgb, var(--accent-primary) 35%, transparent),
-            0 0 12px color-mix(in srgb, var(--accent-primary) 25%, transparent);
-    }
-    100% {
-        box-shadow: none;
-    }
-}
 .filter-btn.active .filter-count {
     background: color-mix(in srgb, var(--accent-primary) 22%, var(--bg-surface));
     color: var(--accent-primary-text);
@@ -851,5 +830,3 @@ body.board-mode-planning .column[data-kind="todo"] {
     box-shadow: var(--shadow-md);
     border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
 }
-
-/* Search input (legacy) */

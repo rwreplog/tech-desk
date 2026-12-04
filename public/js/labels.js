@@ -157,19 +157,6 @@ export function buildCardLabelsHtml(labelsCsv) {
     return `<div class="card-labels">${chips}</div>`;
 }
 
-/** Label chips for add/edit card modals — does not attach listeners (use existing picker delegation). */
-export function fillDetailLabelPicker(container, selectedNames = []) {
-    if (!container) return;
-    const pal = getLabelPalette();
-    const sel = new Set(selectedNames.map((s) => String(s).trim()).filter(Boolean));
-    container.innerHTML = pal
-        .map((def) => {
-            const selected = [...sel].some((s) => s.toLowerCase() === String(def.name).trim().toLowerCase());
-            return `<button type="button" class="label-chip ${selected ? "selected" : ""}" data-label="${escapeAttr(def.name)}" style="${labelChipButtonStyle(def)}">${escapeHtml(def.name)}</button>`;
-        })
-        .join("");
-}
-
 /** True when the card has non-empty private notes (trimmed). */
 export function cardHasNotes(notes) {
     return String(notes ?? "").trim().length > 0;
@@ -232,52 +219,6 @@ export function buildCardSignalsHtml(flags = {}) {
         );
     }
     return parts.join("");
-}
-
-/** Wrapper for status signals (meta strip when expanded, title row when minimized). */
-export function buildCardSignalsBlockHtml(flags = {}) {
-    const inner = buildCardSignalsHtml(flags);
-    if (!inner) return "";
-    return `<div class="card-signals" aria-label="Card status">${inner}</div>`;
-}
-
-/** @deprecated Use buildCardSignalsHtml — kept for callers. */
-export function buildCardStatusBadgesHtml(flags = {}) {
-    return buildCardSignalsHtml(flags);
-}
-
-/** @deprecated Use buildCardSignalsHtml. */
-export function blockerBadgeCompactMarkup() {
-    return cardSignalMarkup("blocker", { title: "Blocker", ariaLabel: "Blocker", icon: "construction" });
-}
-
-/** @deprecated Use buildCardSignalsHtml. */
-export function parkedBadgeCompactMarkup() {
-    return cardSignalMarkup("parked", { title: "Parked — aging paused", ariaLabel: "Parked", icon: "pause-circle" });
-}
-
-/** @deprecated Use buildCardSignalsHtml. */
-export function notesBadgeCompactMarkup() {
-    return cardSignalMarkup("notes", {
-        title: "Has private notes — open card to read",
-        ariaLabel: "Has notes",
-        icon: "sticky-note"
-    });
-}
-
-/** @deprecated Use buildCardSignalsHtml. */
-export function pinnedBadgeCompactMarkup() {
-    return cardSignalMarkup("pinned", { title: "Pinned to top of column", ariaLabel: "Pinned", icon: "pin" });
-}
-
-/** @deprecated Use buildCardSignalsHtml. */
-export function snoozeBadgeCompactMarkup() {
-    return cardSignalMarkup("snooze", { title: "Snoozed until wake date", ariaLabel: "Snoozed", icon: "moon" });
-}
-
-/** @deprecated Use buildCardSignalsBlockHtml. */
-export function notesIndicatorMarkup() {
-    return notesBadgeCompactMarkup();
 }
 
 function removeCardSignals(card) {
@@ -347,11 +288,6 @@ export function syncCardStatusBadges(card) {
     if (!el) return;
     el.innerHTML = html;
     if (typeof lucide !== "undefined") lucide.createIcons({ node: el });
-}
-
-/** @deprecated Use syncCardStatusBadges. */
-export function syncCardNotesBadge(card) {
-    syncCardStatusBadges(card);
 }
 
 export function fillLabelPickers() {

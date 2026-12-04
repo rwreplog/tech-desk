@@ -123,8 +123,7 @@
     color: var(--accent-warning, #f97316);
 }
 
-.column-meta-hint--aging,
-.column-aging-hint--aging {
+.column-meta-hint--aging {
     border-color: color-mix(in srgb, var(--accent-orange) 35%, transparent);
     background: color-mix(in srgb, var(--accent-orange) 12%, var(--bg-inset));
     color: var(--accent-orange);

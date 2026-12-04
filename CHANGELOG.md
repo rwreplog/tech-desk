@@ -2,6 +2,20 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.17.0 — 2026-12-04
+
+### Changed
+
+- Cards are no longer minimized one at a time. Done cards show their title only, and Collapse all (the board's view buttons) shrinks every card; the − button and Minimize are gone.
+- The card right-click menu matches the other menus. It offers only the columns a card can move to, shows Focus timer only for cards in progress, and closes with Escape or when you switch workspace.
+- Phones: the board's filters are in the Filter menu, and the header shows two stats on one line.
+- A template note's title left as it was ("Runbook — ") is saved without the dash.
+- Calendar: weekends are one even shade, and on laptops ⋯ and Add event stay at the right when the header wraps.
+
+### Removed
+
+- Unused code: old helpers, the full-page loading overlay and unused styles.
+
 ## 3.16.0 — 2026-12-04
 
 ### Added

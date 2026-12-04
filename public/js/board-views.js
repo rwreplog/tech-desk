@@ -55,10 +55,6 @@ function applyBoardModeClasses() {
     void import("./theme-moments.js").then((m) => m.syncThemeMoments()).catch(() => {});
 }
 
-export function getBoardMode() {
-    return boardMode;
-}
-
 /** @param {"standard" | "deep-work" | "planning"} mode */
 export function setBoardMode(mode) {
     if (!userProfile.enableFocus && mode !== "standard") return;

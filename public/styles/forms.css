@@ -82,14 +82,6 @@
     outline-offset: 2px;
 }
 
-.form-row {
-    display: flex;
-    gap: 6px;
-}
-.form-row > * {
-    flex: 1;
-}
-
 .add-card button {
     flex: 1;
     padding: 8px 14px;
@@ -138,21 +130,6 @@
     border-color: var(--accent-primary);
 }
 
-/* Template list in modal */
-.template-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    margin-bottom: 6px;
-    transition: border-color var(--transition-fast);
-}
-.template-item:hover {
-    border-color: var(--border-hover);
-}
 .template-item-delete {
     padding: 4px 8px;
     background: var(--accent-danger);
