@@ -216,7 +216,7 @@ async function togglePin(card) {
     }
 }
 
-// --- Minimize / collapse all ---
+// --- Title-only cards: Done cards, and every card while "Collapse all" is on ---
 const BOARD_COLLAPSE_ALL_KEY = "boardCollapseAll";
 
 function isDoneColumnCard(card) {
@@ -224,30 +224,11 @@ function isDoneColumnCard(card) {
 }
 
 function shouldCardBeMinimized(card) {
-    if (localStorage.getItem(BOARD_COLLAPSE_ALL_KEY) === "true") return true;
-    const title = card.dataset.title;
-    if (!title) return isDoneColumnCard(card);
-    const stored = localStorage.getItem(`card_minimized_${title}`);
-    if (stored === "true") return true;
-    if (stored === "false") return false;
-    return isDoneColumnCard(card);
+    return localStorage.getItem(BOARD_COLLAPSE_ALL_KEY) === "true" || isDoneColumnCard(card);
 }
 
 function applyCardMinimizedUI(card, minimized) {
-    const minimizeBtn = card.querySelector(".minimize-btn");
-    if (minimized) {
-        card.classList.add("minimized");
-        if (minimizeBtn) {
-            minimizeBtn.textContent = "+";
-            minimizeBtn.title = "Maximize";
-        }
-    } else {
-        card.classList.remove("minimized");
-        if (minimizeBtn) {
-            minimizeBtn.textContent = "−";
-            minimizeBtn.title = "Minimize";
-        }
-    }
+    card.classList.toggle("minimized", minimized);
     syncCardStatusBadges(card);
 }
 
@@ -259,7 +240,8 @@ export function syncCollapseAllButton() {
     btn.title = active ? "Expand all cards" : "Collapse all cards";
 }
 
-function clearAllPerCardMinimizedKeys() {
+/** Cards could once be minimized one at a time; forget what that saved (by title) in this browser. */
+function clearOldPerCardMinimizedKeys() {
     Object.keys(localStorage)
         .filter((k) => k.startsWith("card_minimized_"))
         .forEach((k) => localStorage.removeItem(k));
@@ -267,27 +249,11 @@ function clearAllPerCardMinimizedKeys() {
 
 /** Collapse or expand every card; clears per-card minimized keys so state stays consistent. */
 export function setBoardCollapseAll(collapsed) {
-    document.querySelectorAll(".card").forEach((card) => applyCardMinimizedUI(card, collapsed));
-    clearAllPerCardMinimizedKeys();
+    document.querySelectorAll(".card").forEach((card) => applyCardMinimizedUI(card, collapsed || isDoneColumnCard(card)));
     if (collapsed) {
         localStorage.setItem(BOARD_COLLAPSE_ALL_KEY, "true");
     } else {
         localStorage.removeItem(BOARD_COLLAPSE_ALL_KEY);
-    }
-    syncCollapseAllButton();
-}
-
-function toggleMinimize(card) {
-    localStorage.removeItem(BOARD_COLLAPSE_ALL_KEY);
-    const title = card.dataset.title;
-    const isMinimized = card.classList.contains("minimized");
-
-    if (isMinimized) {
-        applyCardMinimizedUI(card, false);
-        localStorage.setItem(`card_minimized_${title}`, "false");
-    } else {
-        applyCardMinimizedUI(card, true);
-        localStorage.setItem(`card_minimized_${title}`, "true");
     }
     syncCollapseAllButton();
 }
@@ -297,6 +263,7 @@ export function restoreMinimizedState(card) {
 }
 
 function initBoardCollapseMode() {
+    clearOldPerCardMinimizedKeys();
     if (localStorage.getItem(BOARD_COLLAPSE_ALL_KEY) === "true") {
         document.querySelectorAll(".card").forEach((card) => applyCardMinimizedUI(card, true));
         syncCollapseAllButton();
@@ -312,14 +279,7 @@ export function applyInitialMinimizedForCard(card) {
 
 /** Collapse Done cards when moved; expand when moved out (unless collapse-all). */
 export function syncCardMinimizedForStatus(card, newStatus) {
-    const title = card.dataset.title;
-    if (newStatus === "Done") {
-        if (title) localStorage.removeItem(`card_minimized_${title}`);
-        applyCardMinimizedUI(card, true);
-        return;
-    }
-    if (title) localStorage.removeItem(`card_minimized_${title}`);
-    applyCardMinimizedUI(card, localStorage.getItem(BOARD_COLLAPSE_ALL_KEY) === "true");
+    applyCardMinimizedUI(card, newStatus === "Done" || localStorage.getItem(BOARD_COLLAPSE_ALL_KEY) === "true");
 }
 
 // --- Blocker ---
@@ -590,12 +550,9 @@ export function initCards() {
                     ? '<i data-lucide="check" class="icon-sm"></i> Unpark'
                     : '<i data-lucide="pause-circle" class="icon-sm"></i> Mark as parked';
 
-            const isMinimized = card.classList.contains("minimized");
-            const minimizeItem = contextMenu.querySelector('[data-action="minimize"]');
-            if (minimizeItem)
-                minimizeItem.innerHTML = isMinimized
-                    ? '<i data-lucide="maximize-2" class="icon-sm"></i> Maximize'
-                    : '<i data-lucide="minus" class="icon-sm"></i> Minimize';
+            // Move offers the other columns only
+            const here = card.closest(".column")?.dataset.column;
+            contextMenu.querySelectorAll('[data-action="move"]').forEach((b) => (b.hidden = b.dataset.moveTo === here));
 
             const focusItem = contextMenu.querySelector('[data-action="focus-timer"]');
             if (focusItem) {
@@ -614,6 +571,13 @@ export function initCards() {
             contextMenu?.classList.remove("visible");
         }
     });
+    // Escape, switching workspace or leaving the window closes it too
+    const hideContextMenu = () => contextMenu?.classList.remove("visible");
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && contextMenu?.classList.contains("visible")) hideContextMenu();
+    });
+    window.addEventListener("kanban:primary-view-changed", hideContextMenu);
+    window.addEventListener("blur", hideContextMenu);
 
     contextMenu?.addEventListener("click", async (e) => {
         const item = e.target.closest("[data-action]");
@@ -632,9 +596,6 @@ export function initCards() {
                 if (card.closest('.cards[data-kind="doing"]')) {
                     void import("./focus-timer-workspace.js").then((m) => m.openFocusTimerForCard(card));
                 }
-                break;
-            case "minimize":
-                toggleMinimize(card);
                 break;
             case "pin":
                 togglePin(card);
@@ -769,12 +730,6 @@ export function initCards() {
     document.addEventListener("click", async (e) => {
         if (!e.target.classList.contains("blocker-btn")) return;
         toggleBlocker(e.target.closest(".card"));
-    });
-
-    // Minimize button clicks
-    document.addEventListener("click", (e) => {
-        if (!e.target.classList.contains("minimize-btn")) return;
-        toggleMinimize(e.target.closest(".card"));
     });
 
     // Focus timer button — pin card and open Focus Timer ready to start (Doing only)

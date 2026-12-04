@@ -32,28 +32,3 @@ export function bumpCountIfChanged(el, nextValue, key) {
         { once: true }
     );
 }
-
-/**
- * Soft pulse on the Today filter chip when its total changes.
- * @param {HTMLElement|null|undefined} btn
- * @param {number} nextTotal
- */
-export function pulseTodayFilterIfChanged(btn, nextTotal) {
-    if (!btn) return;
-    const key = "today-filter-total";
-    const next = String(nextTotal);
-    const prev = lastCounts.get(key);
-    lastCounts.set(key, next);
-    if (prev === undefined || prev === next || prefersReducedMotion()) return;
-
-    btn.classList.remove("count-pulse");
-    void btn.offsetWidth;
-    btn.classList.add("count-pulse");
-    btn.addEventListener(
-        "animationend",
-        () => {
-            btn.classList.remove("count-pulse");
-        },
-        { once: true }
-    );
-}

@@ -598,37 +598,3 @@ export function initBoard() {
         });
     });
 }
-
-/** Drop board cards that are not on the server (stale service-worker HTML). */
-export async function reconcileBoardWithServer() {
-    try {
-        const res = await fetch("/board-sync", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        const cards = Array.isArray(data?.cards) ? data.cards : [];
-        const validIds = new Set(cards.map((c) => String(c.id)));
-        let removed = 0;
-
-        document.querySelectorAll(".board .cards .card").forEach((card) => {
-            const id = card.dataset.id;
-            if (id && !validIds.has(String(id))) {
-                card.remove();
-                removed += 1;
-            }
-        });
-
-        if (removed === 0) return;
-
-        document.querySelectorAll(".board .cards").forEach((col) => {
-            if (col.querySelectorAll(".card").length > 0) return;
-            if (col.querySelector(".empty-state")) return;
-            appendEmptyState(col, col.dataset.status);
-        });
-
-        if (typeof lucide !== "undefined") lucide.createIcons();
-        updateCardCounts();
-        loadStats();
-    } catch {
-        /* offline — keep SSR/cached DOM */
-    }
-}

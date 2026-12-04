@@ -201,3 +201,27 @@ test("a failed swipe-move leaves the card visible in place", async (t) => {
     assert.equal(await cardStatus("Pairing session"), "To Do");
     await page.close();
 });
+
+test("phones: filters are in the Filter menu, which opens in full; one line of stats", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    const { page, errors } = await openPhonePage();
+    const row = await page.evaluate(() => ({
+        inline: document.querySelectorAll(".board-lens-scroll [data-filter]").length,
+        extraStats: [...document.querySelectorAll(".board-stats-extra")].filter((el) => el.getClientRects().length).length
+    }));
+    assert.deepEqual(row, { inline: 0, extraStats: 0 });
+    await page.tap("#boardFiltersMoreBtn");
+    await sleep(300);
+    const shown = await page.evaluate(() => {
+        const panel = document.getElementById("boardFiltersMorePanel");
+        const last = [...panel.querySelectorAll("button")].filter((b) => b.getClientRects().length).pop();
+        const r = last.getBoundingClientRect();
+        // the last item is what's drawn at its centre, not clipped away
+        return (
+            panel.classList.contains("is-open") && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === last
+        );
+    });
+    assert.equal(shown, true);
+    assert.deepEqual(errors, []);
+    await page.close();
+});

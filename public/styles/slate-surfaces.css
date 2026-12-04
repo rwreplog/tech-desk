@@ -14,14 +14,12 @@
     box-shadow: none;
 }
 
-[data-theme="slate"] .music-player-workspace,
 [data-theme="slate"] .music-mini-dock {
     box-shadow: none;
     border-color: var(--border-hover);
 }
 
 [data-theme="slate"] .end-of-day-modal,
-[data-theme="slate"] .review-modal,
-[data-theme="slate"] .recurring-checklist-modal {
+[data-theme="slate"] .review-modal {
     box-shadow: none;
 }

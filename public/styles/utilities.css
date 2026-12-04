@@ -143,18 +143,9 @@
     }
 
     .card-count.count-bump,
-    .filter-count.count-bump,
-    .filter-btn--today.count-pulse,
-    .today-panel-chips .today-chip strong.count-bump {
+    .filter-count.count-bump {
         animation: none !important;
     }
-}
-
-/* ---- Shared workspace summary stats ---- */
-.workspace-dash {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
 }
 
 /* Summary numbers: one quiet line (value + label), matching the board's dashboard */
@@ -192,13 +183,6 @@
     text-transform: lowercase;
 }
 
-.workspace-dash-lead {
-    margin: 0;
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-    line-height: 1.4;
-}
-
 /* Navbar workspace breadcrumb */
 .navbar-workspace-label {
     display: inline-flex;
@@ -233,7 +217,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
 /* Focus-visible polish */
 .filter-btn:focus-visible,
 .board-mode-btn:focus-visible,
-.today-panel-action:focus-visible,
 .calendar-dd-trigger:focus-visible,
 .calendar-range-trigger:focus-visible,
 .history-tab:focus-visible,
@@ -243,19 +226,12 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     outline-offset: 2px;
 }
 
-/* Dawn / light theme contrast on inset surfaces */
-[data-theme="dawn"] .today-panel-popover {
-    background: color-mix(in srgb, var(--bg-inset) 88%, #fff);
-}
-
-[data-theme="dawn"] .workspace-dash-lead,
 [data-theme="dawn"] .history-dash-lead,
 [data-theme="dawn"] .productivity-empty__text,
 [data-theme="dawn"] .workspace-empty-state-hint {
     color: var(--text-secondary);
 }
 
-[data-theme="evergreen"] .workspace-dash-lead,
 [data-theme="evergreen"] .history-dash-lead,
 [data-theme="evergreen"] .productivity-empty__text {
     color: color-mix(in srgb, var(--text-muted) 88%, var(--text-secondary));
@@ -551,9 +527,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .board-lens {
     .column {
         min-width: 220px;
         max-width: none;
-    }
-    .stat-card {
-        padding: 8px;
     }
     .navbar-main {
         flex-wrap: wrap;

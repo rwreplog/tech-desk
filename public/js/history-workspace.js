@@ -624,10 +624,6 @@ export function showHistoryPanel(tab) {
     void loadHistoryContent();
 }
 
-export function openHistoryWorkspace(tab) {
-    void import("./review-workspace.js").then((m) => m.openReviewWorkspace("history", { historyTab: tab }));
-}
-
 export function initHistoryWorkspace() {
     try {
         const saved = localStorage.getItem(LS_TAB_KEY);

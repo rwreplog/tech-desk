@@ -64,12 +64,6 @@
     font-size: var(--fs-base);
     font-family: inherit;
 }
-.profile-text-input--wide {
-    max-width: 100%;
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    resize: vertical;
-}
 .profile-text-input:focus,
 .profile-select-input:focus {
     outline: none;
@@ -373,9 +367,6 @@
 @media (prefers-reduced-motion: reduce) {
     .recurring-checklist-item {
         animation: none;
-    }
-    .progress-bar-fill {
-        transition: none;
     }
 }
 .recurring-checklist-item-label {

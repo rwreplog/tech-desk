@@ -5,8 +5,6 @@
 
 /* Hide mobile elements by default (shown via JS) */
 .mobile-column-tabs,
-.fab-add,
-.mobile-board-tools-fab,
 .mobile-board-tools-sheet {
     display: none;
 }
@@ -202,12 +200,6 @@
     .navbar-secondary {
         padding: 6px 8px;
         gap: 6px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-    .navbar-secondary:has(.board-lens--today),
-    .navbar-secondary:has(.board-lens--planning) {
-        overflow: visible;
     }
     .board-lens-scroll {
         flex-wrap: nowrap;
@@ -322,8 +314,9 @@
     .board-stats {
         flex: 1 0 100%;
     }
+    /* Phones: two stats on one line; this week and average days are in Review */
     .board-stats-extra {
-        display: inline;
+        display: none;
     }
     .board-toolbar .workspace-pto-strip--dashboard {
         display: none !important;
@@ -336,14 +329,8 @@
     .table-view-container {
         margin: 6px 10px;
     }
-    .stat-card {
-        padding: 8px 4px;
-    }
-
-    /* Floating add button */
 
     /* Hide inline add button on mobile (use FAB instead) */
-    .inline-add-btn,
     .inline-secondary-btn {
         display: none;
     }
@@ -518,10 +505,6 @@
         overflow: hidden;
     }
 
-    .workspace-toolbar-actions {
-        display: none;
-    }
-
     .navbar-mobile-back:not([hidden]) ~ .navbar-brand {
         display: none;
     }
@@ -652,8 +635,7 @@
    ========================================== */
 @media (prefers-reduced-motion: reduce) {
     .card,
-    .modal,
-    .fab-add {
+    .modal {
         transition: none !important;
         animation: none !important;
     }
@@ -663,19 +645,15 @@
    UI polish (phones)
    ========================================== */
 @media (max-width: 768px) {
-    /* Capture is hidden on the phone board (productivity.css), so "+" and board tools drop to the corner */
-
-    /* Filter chips scroll inside their own lane instead of running under the shortcut icons */
+    /* The filters are in the Filter menu, so the row doesn't scroll (a scrolling row would clip the menu) */
+    .navbar-secondary,
     .navbar-secondary-left {
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-    .navbar-secondary-left::-webkit-scrollbar {
-        display: none;
-    }
-    .navbar-secondary:has(.board-lens--today) .navbar-secondary-left,
-    .navbar-secondary:has(.board-lens--planning) .navbar-secondary-left {
         overflow: visible;
+    }
+    /* The page scrolls on phones, so the board needn't: clip sideways only, or the Filter menu is cut off */
+    .workspace-board:not([hidden]) {
+        overflow-x: clip;
+        overflow-y: visible;
     }
 }
 

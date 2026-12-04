@@ -61,16 +61,6 @@
     font-size: var(--fs-md);
     line-height: 1.5;
 }
-.modal.modal--board .modal-lead {
-    margin: 14px 22px 0;
-    padding: 12px 14px;
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
-    line-height: 1.45;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-}
 .modal.modal--board .modal-form {
     padding: 18px 22px 16px;
 }
@@ -117,10 +107,6 @@
 .modal.modal--board.profile-modal {
     max-width: 720px;
     width: min(720px, 94vw);
-}
-.modal.modal--board.standup-modal {
-    max-width: 620px;
-    width: min(620px, 94vw);
 }
 .modal.modal--board .profile-field-name-label {
     font-size: var(--fs-xs);
@@ -222,9 +208,7 @@
 .modal > .review-summary,
 .modal > .review-section,
 .modal > .confirm-dialog,
-.modal > p,
-.modal > .template-list,
-.modal > .activity-list {
+.modal > p {
     padding-left: 22px;
     padding-right: 22px;
 }
@@ -398,13 +382,6 @@
 .label-chip[data-label="Debt" i] {
     background: rgba(224, 80, 80, 0.15);
     color: #e05050;
-}
-
-/* Two-column form row */
-.modal-form .form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
 }
 
 /* Modal footer / buttons — primary on the right, fixed min widths */
@@ -913,12 +890,6 @@
         border-right: none;
     }
 }
-
-/* Standup Modal */
-
-/* Activity Sidebar */
-
-/* Theme Switcher */
 
 /* Break Reminder */
 /* Hidden by translating fully off-screen (a fixed -100px offset leaks when the box wraps tall on phones). */

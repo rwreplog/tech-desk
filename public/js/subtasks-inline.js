@@ -6,29 +6,8 @@ const SUBTASK_ADD_ROW_INNER = `<input type="text" class="subtask-add-input" plac
 
 export const SUBTASK_TRIGGER_HTML = `<button type="button" class="subtask-add-trigger" title="Add a subtask" aria-label="Add subtask" aria-expanded="false"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i><span>Add subtask</span></button>`;
 
-export const SUBTASK_ADD_ROW_HTML = `<div class="subtask-add-row">${SUBTASK_ADD_ROW_INNER}</div>`;
-
 function emptySubtasksShellHtml() {
     return `${SUBTASK_TRIGGER_HTML}<div class="subtask-add-row" hidden>${SUBTASK_ADD_ROW_INNER}</div>`;
-}
-
-export function buildSubtasksBlockHtml(subtaskList, { includeAddRow = true } = {}) {
-    const items = subtaskList || [];
-    const completedCount = items.filter((s) => s.done).length;
-    const rows = items
-        .map(
-            (s) =>
-                `<div class="subtask ${s.done ? "completed" : ""}"><input type="checkbox" ${s.done ? "checked" : ""} data-subtask-idx="${s.idx}" /><span>${s.text}</span></div>`
-        )
-        .join("");
-    const progress = items.length > 0 ? `<div class="subtask-progress">✓ ${completedCount}/${items.length} complete</div>` : "";
-    const isEmpty = items.length === 0;
-    const emptyClass = isEmpty ? " subtasks--empty" : "";
-    let addUi = "";
-    if (includeAddRow) {
-        addUi = isEmpty ? emptySubtasksShellHtml() : SUBTASK_ADD_ROW_HTML;
-    }
-    return `<div class="subtasks${emptyClass}" role="group" aria-label="Subtasks">${rows}${progress}${addUi}</div>`;
 }
 
 export function parseSubtaskListFromStored(raw) {

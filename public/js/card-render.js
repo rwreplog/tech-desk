@@ -290,7 +290,6 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         <span class="card-drag-handle" data-drag-handle aria-hidden="true" title="Drag to move"><i data-lucide="grip-vertical" class="icon-sm" aria-hidden="true"></i></span>
         ${doing ? `<button type="button" class="focus-timer-btn" title="Focus timer" aria-label="Open focus timer for this card"><i data-lucide="timer" class="icon-sm" aria-hidden="true"></i></button>` : ""}
         ${done ? "" : `<button type="button" class="today-btn" aria-pressed="${isToday ? "true" : "false"}" title="${isToday ? "Remove from today" : "Plan for today"}" aria-label="${isToday ? "Remove from today" : "Plan for today"}"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></button>`}
-        <button class="minimize-btn" title="${done ? "Maximize" : "Minimize"}">${done ? "+" : "−"}</button>
         <div class="card-actions">
             <button class="hidden card-action-btn blocker-btn" title="${isBlocker ? "Remove blocker" : "Mark as blocker"}">B</button>
             <button class="hidden card-action-btn pin-btn" title="${isPinned ? "Unpin" : "Pin to top"}">P</button>

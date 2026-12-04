@@ -195,16 +195,6 @@ export function dismissSaveIndicator() {
     saveIndicator.classList.remove("visible", "saving");
 }
 
-const loadingOverlay = document.getElementById("loadingOverlay");
-
-export function showLoading() {
-    loadingOverlay?.classList.add("visible");
-}
-
-export function hideLoading() {
-    loadingOverlay?.classList.remove("visible");
-}
-
 export function flashSuccess(element) {
     element.classList.add("success-flash");
     setTimeout(() => element.classList.remove("success-flash"), 600);
