@@ -334,6 +334,21 @@ test("notebook: Insert adds a table, a code block and a diagram; a spreadsheet n
     assert.match(saved, /\| Site\s*\|/);
     assert.match(saved, /```\necho hi\n```/);
     assert.match(saved, /```mermaid\nflowchart LR/);
+    // Each block deletes from its own button
+    await page.hover(".desk-files-tiptap .desk-table");
+    await page.click(".desk-table-delete");
+    await page.click(".desk-code-block--diagram .desk-block-delete");
+    const trimmed = await waitFor(
+        page,
+        async (id) => {
+            const n = await (await fetch(`/desk-files/${id}`)).json();
+            return !n.body.includes("```mermaid") && !n.body.includes("| Site") && n.body;
+        },
+        note.id,
+        { timeout: 8000 }
+    );
+    assert.match(trimmed, /```\necho hi\n```/, "the code block stays");
+    assert.equal(await page.$$eval(".desk-files-tiptap .desk-table, .desk-code-block--diagram", (els) => els.length), 0);
 
     await page.click("#deskFilesNewMenuBtn");
     await page.click("#deskFilesNewSheetBtn");

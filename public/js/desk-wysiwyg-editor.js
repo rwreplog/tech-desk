@@ -13,6 +13,7 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { Markdown } from "@tiptap/markdown";
 import { TableKit } from "@tiptap/extension-table";
 import { DeskCodeBlock } from "./desk-code-block.js";
+import { DeskTableView } from "./desk-table-view.js";
 
 /**
  * @param {{
@@ -39,8 +40,9 @@ export function mountDeskRichEditor(opts) {
             }),
             // Code blocks: highlighted, with a language picker and Copy; "mermaid" blocks draw a diagram
             DeskCodeBlock,
-            // Tables are saved as markdown tables, so column widths aren't kept (no resizing)
-            TableKit.configure({ table: { resizable: false } }),
+            // Tables are saved as markdown tables, so column widths aren't kept (no resizing);
+            // the view adds a Delete table button
+            TableKit.configure({ table: { resizable: false, View: DeskTableView } }),
             Markdown,
             TaskList,
             TaskItem.configure({ nested: true }),

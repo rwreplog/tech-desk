@@ -37951,7 +37951,11 @@ var DeskCodeBlock = CodeBlockLowlight.extend({
       copy2.type = "button";
       copy2.className = "desk-code-btn";
       copy2.textContent = "Copy";
-      bar.append(select, toggle, copy2);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "desk-code-btn desk-block-delete";
+      remove.title = "Ctrl+Z brings it back";
+      bar.append(select, toggle, copy2, remove);
       const pre = document.createElement("pre");
       const code = document.createElement("code");
       pre.appendChild(code);
@@ -37974,6 +37978,8 @@ var DeskCodeBlock = CodeBlockLowlight.extend({
         toggle.hidden = !isDiagram();
         pre.hidden = isDiagram() && !showCode && Boolean(current.textContent.trim());
         toggle.textContent = pre.hidden ? "Edit diagram" : "Hide code";
+        remove.textContent = isDiagram() ? "Delete diagram" : "Delete";
+        remove.setAttribute("aria-label", isDiagram() ? "Delete this diagram" : "Delete this code block");
         if (!isDiagram()) {
           preview.hidden = true;
           lastSource = null;
@@ -38014,6 +38020,11 @@ var DeskCodeBlock = CodeBlockLowlight.extend({
         }
         setTimeout(() => copy2.textContent = "Copy", 1500);
       });
+      remove.addEventListener("click", () => {
+        const pos = getPos();
+        if (typeof pos !== "number") return;
+        editor.chain().focus().deleteRange({ from: pos, to: pos + current.nodeSize }).run();
+      });
       preview.addEventListener("dblclick", () => {
         showCode = true;
         sync();
@@ -38051,6 +38062,48 @@ var DeskCodeBlock = CodeBlockLowlight.extend({
   }
 }).configure({ lowlight, defaultLanguage: null });
 
+// public/js/desk-table-view.js
+function findNodePos(doc3, node) {
+  let found2 = null;
+  doc3.descendants((n, pos) => {
+    if (found2 != null) return false;
+    if (n === node) {
+      found2 = pos;
+      return false;
+    }
+    return true;
+  });
+  return found2;
+}
+var DeskTableView = class extends TableView2 {
+  constructor(node, cellMinWidth, view, HTMLAttributes) {
+    super(node, cellMinWidth, view, HTMLAttributes);
+    this.dom.classList.add("desk-table");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "desk-block-delete desk-table-delete";
+    remove.contentEditable = "false";
+    remove.textContent = "Delete table";
+    remove.title = "Delete this table (Ctrl+Z brings it back)";
+    remove.addEventListener("mousedown", (e) => e.preventDefault());
+    remove.addEventListener("click", () => {
+      const pos = findNodePos(view.state.doc, this.node);
+      if (pos == null) return;
+      view.dispatch(view.state.tr.delete(pos, pos + this.node.nodeSize).scrollIntoView());
+      view.focus();
+    });
+    this.dom.insertBefore(remove, this.table);
+    this.removeButton = remove;
+  }
+  ignoreMutation(mutation) {
+    if (this.removeButton.contains(mutation.target)) return true;
+    return super.ignoreMutation(mutation);
+  }
+  stopEvent(event) {
+    return this.removeButton.contains(event.target);
+  }
+};
+
 // public/js/desk-wysiwyg-editor.js
 function mountDeskRichEditor(opts) {
   const { root, textarea, initialMarkdown, placeholder, onMarkdownChange } = opts;
@@ -38066,8 +38119,9 @@ function mountDeskRichEditor(opts) {
       }),
       // Code blocks: highlighted, with a language picker and Copy; "mermaid" blocks draw a diagram
       DeskCodeBlock,
-      // Tables are saved as markdown tables, so column widths aren't kept (no resizing)
-      TableKit.configure({ table: { resizable: false } }),
+      // Tables are saved as markdown tables, so column widths aren't kept (no resizing);
+      // the view adds a Delete table button
+      TableKit.configure({ table: { resizable: false, View: DeskTableView } }),
       Markdown,
       src_default2,
       src_default3.configure({ nested: true }),

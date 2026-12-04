@@ -191,7 +191,11 @@ export const DeskCodeBlock = CodeBlockLowlight.extend({
             copy.type = "button";
             copy.className = "desk-code-btn";
             copy.textContent = "Copy";
-            bar.append(select, toggle, copy);
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "desk-code-btn desk-block-delete";
+            remove.title = "Ctrl+Z brings it back";
+            bar.append(select, toggle, copy, remove);
 
             const pre = document.createElement("pre");
             const code = document.createElement("code");
@@ -217,6 +221,8 @@ export const DeskCodeBlock = CodeBlockLowlight.extend({
                 toggle.hidden = !isDiagram();
                 pre.hidden = isDiagram() && !showCode && Boolean(current.textContent.trim());
                 toggle.textContent = pre.hidden ? "Edit diagram" : "Hide code";
+                remove.textContent = isDiagram() ? "Delete diagram" : "Delete";
+                remove.setAttribute("aria-label", isDiagram() ? "Delete this diagram" : "Delete this code block");
                 if (!isDiagram()) {
                     preview.hidden = true;
                     lastSource = null;
@@ -260,6 +266,15 @@ export const DeskCodeBlock = CodeBlockLowlight.extend({
                     copy.textContent = "Couldn't copy";
                 }
                 setTimeout(() => (copy.textContent = "Copy"), 1500);
+            });
+            remove.addEventListener("click", () => {
+                const pos = getPos();
+                if (typeof pos !== "number") return;
+                editor
+                    .chain()
+                    .focus()
+                    .deleteRange({ from: pos, to: pos + current.nodeSize })
+                    .run();
             });
             preview.addEventListener("dblclick", () => {
                 showCode = true;

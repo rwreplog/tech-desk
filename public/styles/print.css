@@ -73,7 +73,8 @@
     .desk-files-body-input--sync,
     .desk-files-editor-footer,
     .desk-files-sheet-root[hidden],
-    .desk-code-bar {
+    .desk-code-bar,
+    .desk-table-delete {
         display: none !important;
     }
     /* Code, diagrams and spreadsheets print whole, on white */
@@ -85,6 +86,9 @@
     }
     .desk-files-sheet-root {
         overflow: visible !important;
+    }
+    .desk-files-rich-root .tiptap .desk-table {
+        padding-top: 0 !important;
     }
     .desk-files-editor-header {
         border: none !important;
