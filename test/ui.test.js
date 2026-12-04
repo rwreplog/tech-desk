@@ -1106,6 +1106,11 @@ test("edit card: options, checklist and column save together", async (t) => {
     const stored = async () => (await http.get("/board-sync")).cards.find((c) => String(c.id) === String(card.ID));
     const { page, errors } = await openDesk(browser, base);
     const open = async () => {
+        // A card whose column changed glides to its new place; click it once it has landed
+        await waitFor(
+            page,
+            () => !document.getAnimations().some((a) => a.playState === "running" && a.effect?.target?.closest?.(".card"))
+        );
         await page.click(`${cardSel("Panel card")} .card-title-text`);
         await waitFor(page, () => document.getElementById("editModal").classList.contains("open"));
     };
