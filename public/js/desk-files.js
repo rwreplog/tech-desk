@@ -1657,7 +1657,7 @@ export function initDeskFiles() {
     const imageInput = document.getElementById("deskFilesImageInput");
     const insertMenuBtn = document.getElementById("deskFilesInsertMenuBtn");
     if (insertMenuBtn) initDropMenu(insertMenuBtn, document.getElementById("deskFilesInsertMenu"));
-    // Copy, compare, print and delete live in the ⋯ menu beside the star
+    // Copy, compare and print live in the ⋯ menu; delete has its own button beside the star
     const noteMenuBtn = document.getElementById("deskFilesNoteMenuBtn");
     if (noteMenuBtn) initDropMenu(noteMenuBtn, document.getElementById("deskFilesNoteMenu"));
     document.getElementById("deskFilesImageBtn")?.addEventListener("click", () => imageInput?.click());

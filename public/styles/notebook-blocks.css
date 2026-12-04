@@ -379,3 +379,42 @@ body .jcontextmenu hr {
     background: none;
     font-size: inherit;
 }
+
+/* ---- Deleting a table, code block or diagram ---- */
+.desk-files-rich-root .tiptap .desk-table {
+    position: relative;
+    padding-top: 1.6rem;
+}
+
+.desk-table-delete {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.1rem 0.5rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--fs-xs);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--transition-fast, 0.15s);
+}
+
+.desk-table:hover .desk-table-delete,
+.desk-table-delete:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .desk-table-delete {
+        opacity: 1;
+    }
+}
+
+.desk-block-delete:hover,
+.desk-block-delete:focus-visible {
+    background: var(--accent-danger-subtle);
+    color: var(--accent-danger);
+}

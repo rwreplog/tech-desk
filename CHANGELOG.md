@@ -2,6 +2,13 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.14.1 — 2026-12-04
+
+### Added
+
+- Delete note is its own trash button beside the star again, not in the ⋯ menu.
+- Delete a table from the Delete table button at its top right (shown when you point at it), and a code block or diagram from Delete in its top bar. Ctrl+Z brings it back.
+
 ## 3.14.0 — 2026-12-04
 
 ### Added

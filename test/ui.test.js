@@ -334,6 +334,21 @@ test("notebook: Insert adds a table, a code block and a diagram; a spreadsheet n
     assert.match(saved, /\| Site\s*\|/);
     assert.match(saved, /```\necho hi\n```/);
     assert.match(saved, /```mermaid\nflowchart LR/);
+    // Each block deletes from its own button
+    await page.hover(".desk-files-tiptap .desk-table");
+    await page.click(".desk-table-delete");
+    await page.click(".desk-code-block--diagram .desk-block-delete");
+    const trimmed = await waitFor(
+        page,
+        async (id) => {
+            const n = await (await fetch(`/desk-files/${id}`)).json();
+            return !n.body.includes("```mermaid") && !n.body.includes("| Site") && n.body;
+        },
+        note.id,
+        { timeout: 8000 }
+    );
+    assert.match(trimmed, /```\necho hi\n```/, "the code block stays");
+    assert.equal(await page.$$eval(".desk-files-tiptap .desk-table, .desk-code-block--diagram", (els) => els.length), 0);
 
     await page.click("#deskFilesNewMenuBtn");
     await page.click("#deskFilesNewSheetBtn");
@@ -388,7 +403,7 @@ test("notebook: Insert adds a table, a code block and a diagram; a spreadsheet n
     await page.close();
 });
 
-test("review clean-up: old To Do cards can be archived or moved from Review; the note menu holds copy, print and delete", async (t) => {
+test("review clean-up: old To Do cards can be archived or moved from Review; the note menu holds copy, compare and print", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const ids = {};
     for (const title of ["Stale archive me", "Stale start me"])
@@ -422,6 +437,10 @@ test("review clean-up: old To Do cards can be archived or moved from Review; the
             document.getElementById("deskFilesNoteMenuBtn")?.offsetParent
     );
     assert.equal(await page.$eval("#deskFilesPrintBtn", (e) => e.offsetParent === null), true, "print sits in the closed menu");
+    assert.ok(
+        await page.$eval("#deskFilesDeleteBtn", (e) => e.offsetParent !== null && !e.closest(".drop-menu")),
+        "delete is its own button"
+    );
     await page.click("#deskFilesNoteMenuBtn");
     assert.ok(await waitFor(page, () => document.getElementById("deskFilesPrintBtn").offsetParent), "the menu opens");
     assert.deepEqual(errors, []);

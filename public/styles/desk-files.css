@@ -873,7 +873,8 @@
 .desk-files-note-menu .drop-menu-panel {
     min-width: 220px;
 }
-.desk-files-note-menu .desk-files-delete-note-btn:hover:not(:disabled) {
+.desk-files-delete-note-btn:hover:not(:disabled),
+.desk-files-delete-note-btn:focus-visible {
     color: var(--accent-danger);
 }
 
