@@ -1032,6 +1032,10 @@
     flex-shrink: 0;
 }
 
+.desk-files-rich-tool[hidden] {
+    display: none;
+}
+
 .desk-files-rich-tool {
     display: inline-flex;
     align-items: center;
@@ -1066,54 +1070,6 @@
 .desk-files-rich-tool:focus-visible {
     outline: 2px solid var(--border-focus, var(--accent-primary));
     outline-offset: 1px;
-}
-
-.desk-files-rich-font-size {
-    display: inline-flex;
-    align-items: center;
-    margin: 0;
-    padding: 0;
-}
-
-.desk-files-rich-font-size-select {
-    height: 2rem;
-    max-width: 7.5rem;
-    padding: 0 1.65rem 0 0.45rem;
-    margin: 0;
-    border: 1px solid color-mix(in srgb, var(--border-default) 75%, transparent);
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
-    color: var(--text-primary);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    line-height: 1.2;
-    cursor: pointer;
-    appearance: none;
-    background-image:
-        linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
-        linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-    background-position:
-        calc(100% - 0.65rem) 0.62rem,
-        calc(100% - 0.45rem) 0.62rem;
-    background-size:
-        5px 5px,
-        5px 5px;
-    background-repeat: no-repeat;
-}
-
-.desk-files-rich-font-size-select:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-default));
-    background-color: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-elevated));
-}
-
-.desk-files-rich-font-size-select:focus-visible {
-    outline: 2px solid var(--border-focus, var(--accent-primary));
-    outline-offset: 1px;
-}
-
-.desk-files-rich-font-size-select:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
 }
 
 .desk-files-rich-tool:disabled {
@@ -1727,14 +1683,14 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
     gap: 10px;
     width: 100%;
     box-sizing: border-box;
-    margin: 0.35rem 0 0.55rem;
-    padding: 10px 12px;
-    border: 1px solid color-mix(in srgb, var(--scratch-tint) 30%, var(--border-default));
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--scratch-tint) 10%, var(--bg-surface));
-    box-shadow:
-        0 1px 0 color-mix(in srgb, var(--bg-primary) 60%, transparent),
-        0 6px 12px -8px rgba(0, 0, 0, 0.35);
+    /* A quiet pinned row: a line under it, the sticky-note icon its only color; opaque because it sticks */
+    margin: 0.25rem 0 0.4rem;
+    padding: 8px 10px 9px;
+    border: none;
+    border-bottom: 1px solid var(--border-default);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--bg-surface) 92%, var(--bg-elevated));
+    box-shadow: none;
     color: var(--text-primary);
     font: inherit;
     text-align: left;
@@ -1745,21 +1701,21 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
 }
 .desk-files-scratchpad:hover,
 .desk-files-list-item.desk-files-scratchpad:hover {
-    border-color: color-mix(in srgb, var(--scratch-tint) 50%, var(--border-default));
-    background: color-mix(in srgb, var(--scratch-tint) 14%, var(--bg-surface));
+    background: color-mix(in srgb, var(--bg-surface-hover) 100%, var(--bg-surface));
 }
 .desk-files-scratchpad.is-active,
 .desk-files-list-item.desk-files-scratchpad.is-active {
-    border-color: color-mix(in srgb, var(--scratch-tint) 70%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--scratch-tint) 45%, transparent);
+    border-radius: var(--radius-sm);
+    border-bottom-color: transparent;
+    background: color-mix(in srgb, var(--accent-primary-subtle) 100%, var(--bg-surface));
 }
 .desk-files-scratchpad:focus-visible {
     outline: 2px solid var(--border-focus, var(--accent-primary));
     outline-offset: 2px;
 }
-.desk-files-scratchpad--new {
-    border-style: dashed;
-    background: color-mix(in srgb, var(--scratch-tint) 5%, var(--bg-surface));
+.desk-files-scratchpad--new .desk-files-scratchpad-title {
+    color: var(--text-secondary);
+    font-weight: 500;
 }
 .desk-files-scratchpad-icon {
     display: inline-flex;
@@ -1779,7 +1735,7 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    font-size: var(--fs-base);
+    font-size: var(--fs-sm);
     font-weight: 600;
 }
 .desk-files-scratchpad-date {
@@ -1789,7 +1745,7 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
     color: var(--text-secondary);
 }
 .desk-files-scratchpad-preview {
-    font-size: var(--fs-sm);
+    font-size: var(--fs-xs);
     color: var(--text-secondary);
     overflow: hidden;
     text-overflow: ellipsis;

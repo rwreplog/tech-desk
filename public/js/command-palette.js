@@ -6,11 +6,13 @@ import { userProfile } from "./profile.js";
 import { toolResults } from "./desk-tools.js";
 import { showToast } from "./ui.js";
 
-/** @typedef {{ id: string, label: string, hint?: string, keywords?: string, icon: string, group: string, run: () => void | Promise<void> }} PaletteCommand */
+/** @typedef {{ id: string, label: string, hint?: string, keywords?: string, icon: string, group: string, kbd?: string, run: () => void | Promise<void> }} PaletteCommand */
 
 /** @type {PaletteCommand[]} */
 let cachedDynamic = [];
 let cacheAt = 0;
+/** @type {PaletteCommand[]} */
+let cachedRecent = [];
 const CACHE_MS = 15_000;
 
 let open = false;
@@ -189,6 +191,7 @@ function staticCommands() {
             keywords: "create add task",
             icon: "plus",
             group: "Actions",
+            kbd: "N",
             run: async () => {
                 closeCommandPalette();
                 await ensureBoardPrimaryView();
@@ -203,6 +206,7 @@ function staticCommands() {
             keywords: "keyboard ?",
             icon: "circle-help",
             group: "Actions",
+            kbd: "?",
             run: () => clickNav("kbdHintBtn")
         },
         {
@@ -242,12 +246,51 @@ function cardCommands() {
     });
 }
 
+/** The notes changed most recently, for the palette before anything is typed. @returns {Promise<PaletteCommand[]>} */
+async function loadRecentNotes() {
+    try {
+        const res = await fetch("/desk-files", { cache: "no-store" });
+        if (!res.ok) return [];
+        const notes = await res.json();
+        if (!Array.isArray(notes)) return [];
+        return (
+            notes
+                // Scratchpad has its own row in the Notebook
+                .filter(
+                    (n) =>
+                        n &&
+                        n.id &&
+                        String(n.title || "")
+                            .trim()
+                            .toLowerCase() !== "scratchpad"
+                )
+                .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+                .slice(0, 4)
+                .map((n) => ({
+                    id: `recent-${n.id}`,
+                    label: n.title || "Untitled",
+                    hint: [n.kind === "sheet" ? "Spreadsheet" : "Note", n.folder].filter(Boolean).join(" · "),
+                    icon: n.kind === "sheet" ? "sheet" : "file-text",
+                    group: "Recent",
+                    run: async () => {
+                        closeCommandPalette();
+                        const m = await import("./desk-files.js");
+                        await m.openDeskFileById(n.id);
+                    }
+                }))
+        );
+    } catch {
+        return [];
+    }
+}
+
 async function loadDynamicCommands() {
     const now = Date.now();
     if (cachedDynamic.length && now - cacheAt < CACHE_MS) return cachedDynamic;
 
     /** @type {PaletteCommand[]} */
     const list = [...cardCommands()];
+    cachedRecent = await loadRecentNotes();
 
     try {
         const peopleRes = await fetch("/calendar-team", { cache: "no-store" });
@@ -517,6 +560,7 @@ function renderList() {
                 <span class="command-palette-item__label">${escapeHtml(cmd.label)}</span>
                 ${cmd.hint ? `<span class="command-palette-item__hint">${escapeHtml(cmd.hint)}</span>` : ""}
             </span>
+            ${cmd.kbd ? `<kbd class="command-palette-item__kbd">${escapeHtml(cmd.kbd)}</kbd>` : ""}
         </button>`);
     });
     el.innerHTML = parts.join("");
@@ -529,6 +573,16 @@ function applyFilter(query, { keepActive = false } = {}) {
     const dynamic = cachedDynamic.length ? cachedDynamic : cardCommands();
     // Tool answers come first; with answers showing, the tool starters would only repeat them
     const tools = toolCommands(String(query || ""));
+    if (!q) {
+        // Before typing: recent notes, then actions and places; cards and people wait for a search
+        const groupOrder = ["Actions", "Workspaces", "Tools"];
+        const rest = allCommands([]).sort((a, b) => groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group));
+        filtered = [...cachedRecent, ...rest];
+        if (!keepActive || activeIndex < 0 || activeIndex >= filtered.length) activeIndex = filtered.length ? 0 : -1;
+        renderList();
+        if (!keepActive) scheduleSearch(q);
+        return;
+    }
     filtered = [...tools, ...allCommands(dynamic).filter((c) => matches(c, q) && !(tools.length && c.id.startsWith("tool-")))];
     if (q && q === searchQuery) filtered = filtered.concat(searchResults);
     if (!keepActive || activeIndex < 0 || activeIndex >= filtered.length) activeIndex = filtered.length ? 0 : -1;

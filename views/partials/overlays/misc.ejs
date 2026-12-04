@@ -7,22 +7,22 @@
 <!-- Context Menu -->
 <div class="context-menu" id="contextMenu">
     <div class="context-group-label">Actions</div>
-    <button class="context-item" data-action="edit"><i data-lucide="pencil" class="icon-sm"></i> Edit</button>
-    <button class="context-item" data-action="focus-timer"><i data-lucide="timer" class="icon-sm"></i> Focus timer</button>
-    <button class="context-item" data-action="minimize"><i data-lucide="minus" class="icon-sm"></i> Minimize</button>
-    <button class="context-item" data-action="today"><i data-lucide="sun" class="icon-sm"></i> Plan for today</button>
-    <button class="context-item" data-action="pin"><i data-lucide="pin" class="icon-sm"></i> Pin to Top</button>
-    <button class="context-item" data-action="blocker"><i data-lucide="construction" class="icon-sm"></i> Mark as Blocker</button>
-    <button class="context-item" data-action="parked"><i data-lucide="pause-circle" class="icon-sm"></i> Mark as Parked</button>
-    <button class="context-item" data-action="snooze"><i data-lucide="moon" class="icon-sm"></i> Snooze…</button>
+    <button type="button" class="context-item" data-action="edit"><i data-lucide="pencil" class="icon-sm"></i> Edit</button>
+    <button type="button" class="context-item" data-action="focus-timer"><i data-lucide="timer" class="icon-sm"></i> Focus timer</button>
+    <button type="button" class="context-item" data-action="minimize"><i data-lucide="minus" class="icon-sm"></i> Minimize</button>
+    <button type="button" class="context-item" data-action="today"><i data-lucide="sun" class="icon-sm"></i> Plan for today</button>
+    <button type="button" class="context-item" data-action="pin"><i data-lucide="pin" class="icon-sm"></i> Pin to top</button>
+    <button type="button" class="context-item" data-action="blocker"><i data-lucide="construction" class="icon-sm"></i> Mark as blocker</button>
+    <button type="button" class="context-item" data-action="parked"><i data-lucide="pause-circle" class="icon-sm"></i> Mark as parked</button>
+    <button type="button" class="context-item" data-action="snooze"><i data-lucide="moon" class="icon-sm"></i> Snooze…</button>
     <div class="context-divider"></div>
     <div class="context-group-label">Move</div>
     <% (locals.columns || []).forEach((c) => { %>
-    <button class="context-item" data-action="move" data-move-to="<%= c.key %>"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="<%= c.key %>"><%= c.label %></span></button>
+    <button type="button" class="context-item" data-action="move" data-move-to="<%= c.key %>"><i data-lucide="arrow-right" class="icon-sm"></i> Move to <span data-column-label="<%= c.key %>"><%= c.label %></span></button>
     <% }) %>
     <div class="context-divider"></div>
-    <button class="context-item" data-action="archive"><i data-lucide="archive" class="icon-sm"></i> Archive</button>
-    <button class="context-item danger" data-action="delete"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
+    <button type="button" class="context-item" data-action="archive"><i data-lucide="archive" class="icon-sm"></i> Archive</button>
+    <button type="button" class="context-item danger" data-action="delete"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
 </div>
 
 <!-- Loading Overlay -->

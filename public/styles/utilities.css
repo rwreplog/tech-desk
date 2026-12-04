@@ -822,6 +822,24 @@ html[data-theme-moment="dawn"] body {
 }
 .drop-menu-panel.is-open {
     display: flex;
+    animation: menuIn 0.14s ease-out;
+    transform-origin: top right;
+}
+.drop-menu-panel--left.is-open {
+    transform-origin: top left;
+}
+/* Menus open with a short fade and settle (none when motion is reduced) */
+@keyframes menuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .drop-menu-panel.is-open,
+    .new-menu-panel {
+        animation: none;
+    }
 }
 /* A plain menu row: icon and words */
 .drop-menu-item {
@@ -898,10 +916,6 @@ html[data-theme-moment="dawn"] body {
     }
     #deskFilesInsertMenuBtn span {
         display: none;
-    }
-    .desk-files-rich-font-size-select {
-        max-width: 5.2rem;
-        min-width: 0;
     }
 }
 @media (max-width: 768px) {

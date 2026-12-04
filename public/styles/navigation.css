@@ -58,17 +58,6 @@
     padding: 8px 0;
 }
 
-/* --- Sidebar tools row (Focus Timer, Music) above Help / Settings --- */
-.side-nav-tools {
-    flex-shrink: 0;
-    padding: 6px 8px 0;
-    border-top: 1px solid var(--border-default);
-}
-
-.side-nav-tools ~ .side-nav-bottom > .side-nav-divider:first-child {
-    display: none;
-}
-
 /* --- New menu --- */
 .new-menu[hidden] {
     display: none !important;
@@ -92,10 +81,12 @@
     position: absolute;
     min-width: 260px;
     padding: 6px;
-    border: 1px solid var(--border-default);
+    border: 1px solid var(--border-hover);
     border-radius: var(--radius-md);
     background: var(--bg-elevated);
-    box-shadow: var(--shadow-xl, 0 12px 32px rgba(0, 0, 0, 0.35));
+    box-shadow: var(--shadow-lg);
+    animation: menuIn 0.14s ease-out;
+    transform-origin: top left;
     display: flex;
     flex-direction: column;
     gap: 2px;

@@ -42,7 +42,8 @@ test("saved views: a starter view, a new one with a label, kept after a reload, 
     assert.equal(await page.$eval("#boardViewsName", (el) => el.textContent), "Infra work");
     assert.deepEqual(await shown(page), ["Late one", "Quiet one"]);
 
-    await page.click('.board-lens-scroll [data-filter="high"]');
+    await page.click("#boardFiltersMoreBtn");
+    await page.click('#boardFiltersMorePanel [data-filter="high"]');
     assert.equal(await page.$eval("#boardViewsName", (el) => el.textContent), "All cards");
     assert.deepEqual(await shown(page), ["Hot one"]);
     assert.deepEqual(errors, []);

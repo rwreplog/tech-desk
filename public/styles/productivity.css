@@ -374,6 +374,20 @@
     min-width: 0;
     display: flex;
     align-items: stretch;
+    gap: 0.35rem;
+}
+
+/* Filter ▾: the filters and modes, counts on the right */
+.board-filter-menu .drop-menu-panel {
+    min-width: 13.5rem;
+}
+.board-filter-menu .drop-menu-panel .filter-count {
+    margin-left: auto;
+}
+.board-filter-menu .drop-menu-panel .board-lens-chips--modes {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border-default);
 }
 
 .board-lens-scroll {
@@ -1877,4 +1891,26 @@ body.day-plan-dragging * {
     .standup-lists > .productivity-section--planned + .productivity-section {
         margin-top: 24px;
     }
+}
+
+/* Review → This week: empty sections fold into one quiet line at the end of their column */
+.review-sections > .review-section.review-section--folded,
+.review-columns .review-sections > .review-section.review-section--folded {
+    display: none;
+}
+
+.review-all-clear {
+    order: 2;
+    flex: 1 1 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.15rem 0 0;
+    padding: 0.4rem 0.75rem;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+
+.review-all-clear .lucide {
+    color: var(--accent-success);
 }
