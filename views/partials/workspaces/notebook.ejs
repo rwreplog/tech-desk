@@ -4,7 +4,17 @@
             <h2>Notebook</h2>
             <span class="page-head-meta" id="deskFilesSidebarCount" aria-live="polite"></span>
             <div class="page-head-actions">
-                <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="deskFilesNewBtn"><i data-lucide="plus" class="icon-sm"></i> New note</button>
+                <div class="desk-files-new-split">
+                    <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="deskFilesNewBtn"><i data-lucide="plus" class="icon-sm"></i> New note</button>
+                    <div class="drop-menu desk-files-new-menu">
+                        <button type="button" class="desk-files-action-btn desk-files-action-btn--primary desk-files-new-more" id="deskFilesNewMenuBtn" title="More kinds of note" aria-label="More kinds of note" aria-expanded="false" aria-controls="deskFilesNewMenu"><i data-lucide="chevron-down" class="icon-sm" aria-hidden="true"></i></button>
+                        <div class="drop-menu-panel" id="deskFilesNewMenu" role="group" aria-label="New">
+                            <button type="button" class="drop-menu-item" id="deskFilesNewSheetBtn"><i data-lucide="sheet" class="icon-sm" aria-hidden="true"></i> New spreadsheet</button>
+                            <button type="button" class="drop-menu-item" id="deskFilesOpenSheetBtn"><i data-lucide="file-up" class="icon-sm" aria-hidden="true"></i> Open a spreadsheet file…</button>
+                        </div>
+                    </div>
+                    <input type="file" id="deskFilesSheetFileInput" accept=".xlsx,.xls,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet,text/csv" hidden />
+                </div>
             </div>
         </header>
         <div class="desk-files-studio-split">
@@ -86,6 +96,14 @@
                         <span class="desk-files-rich-toolbar-sep" aria-hidden="true"></span>
                         <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="link" title="Link"><i data-lucide="link" class="icon-sm" aria-hidden="true"></i></button>
                         <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" disabled data-rich-cmd="makeCards" title="Turn the selected lines into To Do cards"><i data-lucide="square-kanban" class="icon-sm" aria-hidden="true"></i> Make cards</button>
+                        <span class="desk-files-table-tools" id="deskFilesTableTools" role="group" aria-label="Table" hidden>
+                            <span class="desk-files-rich-toolbar-sep" aria-hidden="true"></span>
+                            <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="addRowAfter" title="Add a row below"><i data-lucide="between-horizontal-end" class="icon-sm" aria-hidden="true"></i></button>
+                            <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="addColumnAfter" title="Add a column to the right"><i data-lucide="between-vertical-end" class="icon-sm" aria-hidden="true"></i></button>
+                            <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="deleteRow" title="Delete this row"><i data-lucide="rows-3" class="icon-sm" aria-hidden="true"></i></button>
+                            <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="deleteColumn" title="Delete this column"><i data-lucide="columns-3" class="icon-sm" aria-hidden="true"></i></button>
+                            <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="deleteTable" title="Delete the table"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button>
+                        </span>
                         <span class="desk-files-rich-toolbar-sep" aria-hidden="true"></span>
                         <label class="desk-files-rich-font-size">
                             <span class="visually-hidden">Rich editor text size</span>
@@ -100,6 +118,10 @@
                     <div class="drop-menu desk-files-insert-menu">
                         <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" id="deskFilesInsertMenuBtn" disabled aria-expanded="false" aria-controls="deskFilesInsertMenu" title="Insert an image or symbol" aria-label="Insert"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i> <span>Insert</span></button>
                         <div class="drop-menu-panel" id="deskFilesInsertMenu" role="group" aria-label="Insert into note">
+                            <button type="button" class="desk-files-insert-btn" disabled data-desk-block="table" title="Insert a table" aria-label="Table"><i data-lucide="table" class="icon-sm" aria-hidden="true"></i> <span>Table</span></button>
+                            <button type="button" class="desk-files-insert-btn" disabled data-desk-block="code" title="Insert a code block" aria-label="Code block"><i data-lucide="code-xml" class="icon-sm" aria-hidden="true"></i> <span>Code block</span></button>
+                            <button type="button" class="desk-files-insert-btn" disabled data-desk-block="diagram" title="Insert a diagram (Mermaid)" aria-label="Diagram"><i data-lucide="workflow" class="icon-sm" aria-hidden="true"></i> <span>Diagram</span></button>
+                            <div class="drop-menu-sep" role="separator"></div>
                             <button type="button" class="desk-files-insert-btn" id="deskFilesImageBtn" disabled title="Insert image (or paste / drop one into the note)" aria-label="Image"><i data-lucide="image-plus" class="icon-sm" aria-hidden="true"></i> <span>Image</span></button>
                             <button type="button" class="desk-files-insert-btn" disabled data-desk-insert="✅" title="Insert ✅" aria-label="Check mark"><i data-lucide="circle-check" class="icon-sm" aria-hidden="true"></i> <span>Check mark</span></button>
                             <button type="button" class="desk-files-insert-btn" disabled data-desk-insert="⚠️" title="Insert ⚠️" aria-label="Warning sign"><i data-lucide="triangle-alert" class="icon-sm" aria-hidden="true"></i> <span>Warning sign</span></button>
@@ -107,9 +129,26 @@
                         </div>
                         <input type="file" id="deskFilesImageInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
                     </div>
+                    <div class="desk-files-sheet-toolbar" id="deskFilesSheetToolbar" role="toolbar" aria-label="Spreadsheet" hidden>
+                        <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" data-sheet-cmd="addRow" title="Add a row at the end"><i data-lucide="between-horizontal-end" class="icon-sm" aria-hidden="true"></i> Row</button>
+                        <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" data-sheet-cmd="addColumn" title="Add a column at the end"><i data-lucide="between-vertical-end" class="icon-sm" aria-hidden="true"></i> Column</button>
+                        <span class="desk-files-rich-toolbar-sep" aria-hidden="true"></span>
+                        <div class="drop-menu desk-files-sheet-file-menu">
+                            <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" id="deskFilesSheetFileBtn" aria-expanded="false" aria-controls="deskFilesSheetFileMenu"><i data-lucide="download" class="icon-sm" aria-hidden="true"></i> File</button>
+                            <div class="drop-menu-panel" id="deskFilesSheetFileMenu" role="group" aria-label="Spreadsheet file">
+                                <button type="button" class="drop-menu-item" data-sheet-cmd="xlsx"><i data-lucide="download" class="icon-sm" aria-hidden="true"></i> Download for Excel (.xlsx)</button>
+                                <button type="button" class="drop-menu-item" data-sheet-cmd="ods"><i data-lucide="download" class="icon-sm" aria-hidden="true"></i> Download for LibreOffice (.ods)</button>
+                                <button type="button" class="drop-menu-item" data-sheet-cmd="csv"><i data-lucide="download" class="icon-sm" aria-hidden="true"></i> Download as CSV</button>
+                                <div class="drop-menu-sep" role="separator"></div>
+                                <button type="button" class="drop-menu-item" data-sheet-cmd="replace"><i data-lucide="file-up" class="icon-sm" aria-hidden="true"></i> Replace with a file…</button>
+                            </div>
+                        </div>
+                        <span class="desk-files-sheet-hint">Start a cell with = for a formula, like =SUM(A1:A5)</span>
+                    </div>
                     </div><!-- /.desk-files-body-toolbars -->
                     <textarea class="desk-files-body-input desk-files-body-input--sync" id="deskFilesBodyInput" placeholder="Select a note to edit, or choose New note…" spellcheck="true" aria-hidden="true" tabindex="-1" disabled></textarea>
                     <div class="desk-files-rich-root" id="deskFilesRichRoot" hidden aria-label="Rich text editor"></div>
+                    <div class="desk-files-sheet-root" id="deskFilesSheetRoot" hidden aria-label="Spreadsheet"></div>
                 </div>
                 <footer class="desk-files-editor-footer">
                     <div class="desk-files-footer-save" role="status" aria-live="polite">

@@ -589,3 +589,19 @@ test("weekly review looks ahead: next week's due cards and calendar, cards to cl
     assert.equal(typeof r.completedLastWeek, "number");
     assert.ok(r.cleanup.every((c) => c.days >= 14 && (c.reason === "parked" || c.status === "To Do")));
 });
+
+test("spreadsheet notes: kind is kept through create, update and the list; text notes stay notes", async () => {
+    const csv = 'Item,Qty\nDock,"3"\nTotal,=SUM(B2:B2)';
+    const sheet = (await api("POST", "/desk-files/create", { title: "Budget", body: csv, kind: "sheet" })).json;
+    assert.equal(sheet.kind, "sheet");
+    assert.equal(sheet.body, csv);
+    const text = (await api("POST", "/desk-files/create", { title: "Plain", body: "x", kind: "bogus" })).json;
+    assert.equal(text.kind, "note");
+    await api("POST", "/desk-files/update", { id: sheet.id, body: csv + "\nMore,1" });
+    const again = (await api("GET", `/desk-files/${sheet.id}`)).json;
+    assert.equal(again.kind, "sheet");
+    assert.ok(again.body.endsWith("More,1"));
+    const list = (await api("GET", "/desk-files")).json;
+    assert.equal(list.find((n) => n.id === sheet.id).kind, "sheet");
+    assert.equal(list.find((n) => n.id === text.id).kind, "note");
+});

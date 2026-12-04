@@ -2,6 +2,16 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.14.0 — 2026-12-04
+
+### Added
+
+- Tables in notes: Insert → Table. Inside a table, the toolbar adds and deletes rows and columns.
+- Code blocks with highlighting: Insert → Code block. Pick the language (PowerShell, Bash, JSON, YAML, SQL, Python and more) from the block's top bar, and Copy copies the code.
+- Diagrams: Insert → Diagram draws a flowchart from text in Mermaid. Edit diagram (or a double-click) shows the text; the drawing follows your theme.
+- Spreadsheet notes: the arrow beside New note makes one, or opens an .xlsx, .ods or .csv file as one. Formulas start with = (SUM, AVERAGE, MIN, MAX, COUNT, COUNTIF, IF, IFERROR, ROUND and more). File downloads it for Excel, LibreOffice or as CSV.
+- Tools in the command palette: type a Unix time or `ts` and a date to convert it, `now` for the time now, `b64` and some text to encode or decode Base64, `json` and some JSON to format it (or open it as a note), and `uuid` for a new UUID. Enter copies the answer.
+
 ## 3.13.0 — 2026-12-03
 
 ### Added

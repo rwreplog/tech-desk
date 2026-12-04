@@ -71,8 +71,20 @@
     .desk-files-folder-assign,
     .desk-files-body-toolbars,
     .desk-files-body-input--sync,
-    .desk-files-editor-footer {
+    .desk-files-editor-footer,
+    .desk-files-sheet-root[hidden],
+    .desk-code-bar {
         display: none !important;
+    }
+    /* Code, diagrams and spreadsheets print whole, on white */
+    .desk-code-block,
+    .desk-mermaid-preview,
+    .desk-files-sheet-root .jss_worksheet > tbody > tr > td {
+        background: #fff !important;
+        break-inside: avoid;
+    }
+    .desk-files-sheet-root {
+        overflow: visible !important;
     }
     .desk-files-editor-header {
         border: none !important;

@@ -13,7 +13,7 @@ const deskFileOps = {
         return this.getAll().find((r) => Number(r.ID) === n) || null;
     },
     /** `meeting` ({ key, uid, start }) ties the note to a calendar feed occurrence. */
-    create({ title, body, folder, meeting }) {
+    create({ title, body, folder, meeting, kind }) {
         const store = loadStore();
         const rows = getRows(store, "DeskFiles");
         const id = nextId(rows);
@@ -28,7 +28,8 @@ const deskFileOps = {
             Folder: folder != null ? String(folder).trim() : "",
             MeetingKey: meeting?.key || "",
             MeetingUid: meeting?.uid || "",
-            MeetingStart: meeting?.start || ""
+            MeetingStart: meeting?.start || "",
+            ...(kind === "sheet" ? { Kind: "sheet" } : {})
         });
         setRows(store, "DeskFiles", rows);
         saveStore(store);

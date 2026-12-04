@@ -161,6 +161,9 @@ let noteFolderDdValueEl;
 
 let fileSummaries = [];
 let currentId = null;
+/** "sheet" while a spreadsheet note is open, else "note". */
+let currentKind = "note";
+let sheetHandle = null;
 let dirty = false;
 let pendingDeskDeleteId = null;
 let autoSaveTimer = null;
@@ -179,6 +182,7 @@ function normalizeSummary(s) {
         body: s.body != null ? String(s.body) : "",
         pinned: Boolean(s.pinned),
         folder: String(s.folder || "").trim(),
+        kind: s.kind === "sheet" ? "sheet" : "note",
         createdAt: s.createdAt || "",
         updatedAt: s.updatedAt || ""
     };
@@ -191,6 +195,7 @@ function mergeSummaryFromData(data) {
         body: data.body,
         pinned: data.pinned,
         folder: data.folder,
+        kind: data.kind,
         createdAt: data.createdAt,
         updatedAt: data.updatedAt
     });
@@ -237,7 +242,8 @@ async function fetchDeskNoteSnapshotForUndo(numId) {
         body: j.body != null ? String(j.body) : "",
         folder: j.folder != null ? String(j.folder).trim() : "",
         pinned: Boolean(j.pinned),
-        meeting: j.meeting || null
+        meeting: j.meeting || null,
+        kind: j.kind === "sheet" ? "sheet" : undefined
     };
 }
 
@@ -347,6 +353,8 @@ function updateDeskRichToolbarState(editor, toolbar) {
         const b = toolbar.querySelector(`[data-rich-cmd="${cmd}"]`);
         if (b) b.classList.toggle("is-active", active());
     }
+    const tableTools = document.getElementById("deskFilesTableTools");
+    if (tableTools) tableTools.hidden = !editor.isActive("table");
 }
 
 async function editNoteLink(editor) {
@@ -401,6 +409,21 @@ function runDeskRichCmd(editor, cmd) {
             break;
         case "makeCards":
             void makeCardsFromSelection(editor);
+            break;
+        case "addRowAfter":
+            chain.addRowAfter().run();
+            break;
+        case "addColumnAfter":
+            chain.addColumnAfter().run();
+            break;
+        case "deleteRow":
+            chain.deleteRow().run();
+            break;
+        case "deleteColumn":
+            chain.deleteColumn().run();
+            break;
+        case "deleteTable":
+            chain.deleteTable().run();
             break;
         default:
             break;
@@ -530,6 +553,134 @@ async function setDeskRichMode(on) {
     }
 }
 
+const DIAGRAM_STARTER = `flowchart LR
+    A[Request] --> B{Approved?}
+    B -->|Yes| C[Do the work]
+    B -->|No| D[Close it]`;
+
+/** Position just after the outermost table or code block holding `$pos`, or null when it's in neither. */
+function blockEndAround($pos) {
+    let end = null;
+    for (let d = $pos.depth; d > 0; d--) {
+        const name = $pos.node(d).type.name;
+        if (name === "table" || name === "codeBlock") end = $pos.after(d);
+    }
+    return end;
+}
+
+/** Insert menu → Table, Code block or Diagram (a code block in Mermaid). */
+async function insertDeskBlock(kind) {
+    if (!currentId || currentKind === "sheet") return;
+    if (!richEditorHandle) await mountOrRefreshRichEditor();
+    const editor = richEditorHandle?.getEditor?.();
+    if (!editor) return;
+    const chain = editor.chain().focus();
+    // Markdown can't keep a table or code block inside a table cell or a code block (it would flatten to
+    // text on save), so from inside one, the new block goes on a fresh line after it
+    const after = blockEndAround(editor.state.selection.$from);
+    if (after != null) chain.insertContentAt(after, { type: "paragraph" }).setTextSelection(after + 1);
+    if (kind === "table") {
+        chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+        return;
+    }
+    // A new block opens with its code showing (a saved diagram opens as just the drawing)
+    if (editor.storage.codeBlock) editor.storage.codeBlock.openNext = true;
+    const diagram = kind === "diagram";
+    chain
+        .insertContent({
+            type: "codeBlock",
+            attrs: { language: diagram ? "mermaid" : null },
+            content: diagram ? [{ type: "text", text: DIAGRAM_STARTER }] : undefined
+        })
+        .run();
+}
+
+/** Spreadsheet notes: Jspreadsheet + SheetJS, loaded the first time one opens. */
+function loadDeskSheetModule() {
+    if (!document.getElementById("deskSheetCss")) {
+        const link = document.createElement("link");
+        link.id = "deskSheetCss";
+        link.rel = "stylesheet";
+        link.href = "/js/desk-sheet.bundle.css";
+        document.head.appendChild(link);
+    }
+    return import("./desk-sheet.bundle.js");
+}
+
+function setSheetChrome(on) {
+    editorFrame?.classList.toggle("desk-files--sheet-on", on);
+    const toolbar = document.getElementById("deskFilesSheetToolbar");
+    if (toolbar) toolbar.hidden = !on;
+    const root = document.getElementById("deskFilesSheetRoot");
+    if (root) root.hidden = !on;
+}
+
+function unmountSheet() {
+    if (sheetHandle) {
+        sheetHandle.destroy();
+        sheetHandle = null;
+    }
+    setSheetChrome(false);
+}
+
+async function mountSheet() {
+    unmountSheet();
+    await setDeskRichMode(false);
+    setSheetChrome(true);
+    const root = document.getElementById("deskFilesSheetRoot");
+    let mountDeskSheet;
+    try {
+        ({ mountDeskSheet } = await loadDeskSheetModule());
+    } catch (err) {
+        console.error("[desk-files] Spreadsheet bundle failed to load", err);
+        showToast("The spreadsheet could not load. Try refreshing the page.", "error");
+        return;
+    }
+    if (!root || currentKind !== "sheet") return;
+    sheetHandle = mountDeskSheet({
+        root,
+        csv: bodyInput?.value || "",
+        onChange: (csv) => {
+            if (!currentId || !bodyInput || csv === bodyInput.value) return;
+            bodyInput.value = csv;
+            dirty = true;
+            setSaveState("dirty");
+            updateFooterStats();
+            scheduleAutoSave();
+        }
+    });
+    if (typeof lucide !== "undefined") lucide.createIcons({ node: document.getElementById("deskFilesSheetToolbar") });
+}
+
+/** True while a spreadsheet note's grid takes the keyboard: the desk's one-key shortcuts stand aside. */
+export function sheetHasKeyboard() {
+    return Boolean(sheetHandle?.hasKeyboard());
+}
+
+/** Opens the note in the editor that suits it: the grid for spreadsheets, the rich editor otherwise. */
+async function showNoteEditor(kind) {
+    currentKind = kind === "sheet" ? "sheet" : "note";
+    updateFooterStats();
+    if (currentKind === "sheet") {
+        await mountSheet();
+    } else {
+        unmountSheet();
+        await setDeskRichMode(true);
+    }
+}
+
+async function runSheetCmd(cmd) {
+    if (!sheetHandle) return;
+    if (cmd === "addRow") sheetHandle.addRow();
+    else if (cmd === "addColumn") sheetHandle.addColumn();
+    else if (cmd === "replace") {
+        const input = document.getElementById("deskFilesSheetFileInput");
+        if (!input) return;
+        input.dataset.mode = "replace";
+        input.click();
+    } else sheetHandle.download(cmd, titleInput?.value);
+}
+
 /** True when `text` is a task-list markdown starter (use markdown insert so it parses as a task). */
 function deskInsertPrefersMarkdown(text) {
     return /^\s*-\s*\[/.test(String(text));
@@ -539,6 +690,10 @@ function deskInsertPrefersMarkdown(text) {
 async function insertIntoDeskNoteBody(text) {
     if (!bodyInput || text == null || text === "") return;
     if (!currentId) return;
+    if (currentKind === "sheet") {
+        showToast("That goes in a text note, not a spreadsheet.", "info");
+        return;
+    }
     if (!richEditorHandle) await mountOrRefreshRichEditor();
     if (richEditorHandle) {
         const s = String(text);
@@ -556,6 +711,12 @@ function updateFooterStats() {
         return;
     }
     const text = bodyInput?.value ?? "";
+    if (currentKind === "sheet") {
+        const rows = text === "" ? 0 : text.split(/\n/).length;
+        statsEl.textContent = `${rows} row${rows === 1 ? "" : "s"} filled`;
+        statsEl.title = "";
+        return;
+    }
     const lines = text === "" ? 0 : text.split(/\n/).length;
     const chars = text.length;
     const words = text.trim() === "" ? 0 : text.trim().split(/\s+/).filter(Boolean).length;
@@ -742,6 +903,8 @@ function syncEditorEnabled() {
     document.getElementById("deskFilesWorkspace")?.classList.toggle("desk-files--note-open", on);
     if (!on) {
         destroyRichEditor();
+        unmountSheet();
+        currentKind = "note";
         if (richRootEl) richRootEl.setAttribute("hidden", "");
         editorFrame?.classList.remove("desk-files--rich-on");
     }
@@ -765,9 +928,11 @@ function syncEditorEnabled() {
     document.querySelectorAll(".desk-files-insert-btn, #deskFilesInsertMenuBtn").forEach((b) => {
         b.disabled = !on;
     });
-    document.querySelectorAll("#deskFilesRichToolbar .desk-files-rich-tool").forEach((b) => {
-        b.disabled = !on;
-    });
+    document
+        .querySelectorAll("#deskFilesRichToolbar .desk-files-rich-tool, #deskFilesSheetToolbar .desk-files-rich-tool")
+        .forEach((b) => {
+            b.disabled = !on;
+        });
     if (richFontSizeEl) richFontSizeEl.disabled = !on;
     syncDeskEditorEmptyOverlay();
 }
@@ -821,6 +986,8 @@ async function clearDeskEditorSelection() {
     setSaveState("ready");
     if (statsEl) statsEl.textContent = "";
     applyPinUI(false);
+    unmountSheet();
+    currentKind = "note";
     await setDeskRichMode(false);
     syncEditorEnabled();
     setDeskEditorBusy(false);
@@ -1052,6 +1219,7 @@ function deskNoteRowHtml(f) {
             <div class="desk-files-list-item-wrap${active ? " is-active" : ""}">
                 <button type="button" class="desk-files-list-item" data-id="${f.id}" title="${escapeAttr(title)}"${active ? ' aria-current="true"' : ""}>
                     ${pinIcon ? `<span class="desk-files-list-pin-slot">${pinIcon}</span>` : ""}
+                    ${f.kind === "sheet" ? '<span class="desk-files-list-kind" title="Spreadsheet"><i data-lucide="sheet" class="icon-sm" aria-hidden="true"></i></span>' : ""}
                     <span class="desk-files-list-title">${safeTitle}</span>
                     <span class="desk-files-list-date">${dateStr}</span>
                 </button>
@@ -1235,6 +1403,7 @@ async function saveCurrent() {
     if (!currentId) return false;
     clearAutoSaveTimer();
     const title = titleInput?.value?.trim() || "Untitled";
+    if (sheetHandle && bodyInput) bodyInput.value = sheetHandle.getCsv(); // a cell edit may still be on its way
     const body = bodyInput?.value ?? "";
     const folder = folderInput?.value != null ? String(folderInput.value).trim() : "";
     setSaveState("saving");
@@ -1354,7 +1523,7 @@ async function selectFile(id) {
 
         renderList();
         syncEditorEnabled();
-        await setDeskRichMode(true);
+        await showNoteEditor(data.kind);
         richEditorHandle?.focus();
     } catch {
         showToast("Could not load file", "error");
@@ -1365,7 +1534,10 @@ async function selectFile(id) {
     }
 }
 
-async function createNew() {
+/**
+ * @param {{ kind?: "note" | "sheet"; file?: File }} [opts] a spreadsheet note, optionally filled from an .xlsx / .ods / .csv file
+ */
+async function createNew({ kind = "note", file } = {}) {
     clearAutoSaveTimer();
     if (dirty && currentId != null) {
         const ok = await saveCurrent();
@@ -1376,7 +1548,12 @@ async function createNew() {
         const res = await fetch("/desk-files/create", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title: "Untitled", body: "", folder })
+            body: JSON.stringify({
+                title: file ? file.name.replace(/\.[^.]+$/, "") || "Untitled" : "Untitled",
+                body: "",
+                folder,
+                kind: kind === "sheet" ? "sheet" : undefined
+            })
         });
         if (!res.ok) throw new Error();
         const data = await res.json();
@@ -1397,8 +1574,18 @@ async function createNew() {
         titleInput?.focus();
         titleInput?.select();
         syncEditorEnabled();
-        await setDeskRichMode(true);
-        showToast("New note created", "success");
+        await showNoteEditor(data.kind);
+        if (file && sheetHandle) {
+            try {
+                const rows = await sheetHandle.importFile(file);
+                await saveCurrent();
+                showToast(`Opened ${file.name}: ${rows} row${rows === 1 ? "" : "s"}`, "success");
+            } catch {
+                showToast("That file couldn't be read as a spreadsheet.", "error");
+            }
+            return;
+        }
+        showToast(data.kind === "sheet" ? "New spreadsheet created" : "New note created", "success");
     } catch {
         showToast("Could not create file", "error");
     }
@@ -1594,6 +1781,35 @@ export function initDeskFiles() {
 
     document.getElementById("deskFilesNewBtn")?.addEventListener("click", () => void createNew());
     document.getElementById("deskFilesEmptyNewBtn")?.addEventListener("click", () => void createNew());
+    const newMenuBtn = document.getElementById("deskFilesNewMenuBtn");
+    if (newMenuBtn) initDropMenu(newMenuBtn, document.getElementById("deskFilesNewMenu"));
+    const sheetFileInput = document.getElementById("deskFilesSheetFileInput");
+    document.getElementById("deskFilesNewSheetBtn")?.addEventListener("click", () => void createNew({ kind: "sheet" }));
+    document.getElementById("deskFilesOpenSheetBtn")?.addEventListener("click", () => {
+        if (!sheetFileInput) return;
+        sheetFileInput.dataset.mode = "new";
+        sheetFileInput.click();
+    });
+    sheetFileInput?.addEventListener("change", async () => {
+        const file = sheetFileInput.files?.[0];
+        const mode = sheetFileInput.dataset.mode;
+        sheetFileInput.value = "";
+        if (!file) return;
+        if (mode === "replace" && sheetHandle) {
+            try {
+                await sheetHandle.importFile(file);
+                showToast(`Replaced with ${file.name}`, "success");
+            } catch {
+                showToast("That file couldn't be read as a spreadsheet.", "error");
+            }
+        } else await createNew({ kind: "sheet", file });
+    });
+    const sheetFileBtn = document.getElementById("deskFilesSheetFileBtn");
+    if (sheetFileBtn) initDropMenu(sheetFileBtn, document.getElementById("deskFilesSheetFileMenu"));
+    document.getElementById("deskFilesSheetToolbar")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-sheet-cmd]");
+        if (btn && !btn.disabled) void runSheetCmd(btn.dataset.sheetCmd);
+    });
     document.getElementById("deskFilesRecent")?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-id]");
         if (btn) void selectFile(btn.dataset.id);
@@ -1635,6 +1851,8 @@ export function initDeskFiles() {
     deskWorkspace?.addEventListener("click", (e) => {
         const btn = e.target.closest(".desk-files-insert-btn");
         if (!btn || !deskWorkspace.contains(btn) || btn.disabled) return;
+        const block = btn.getAttribute("data-desk-block");
+        if (block) return void insertDeskBlock(block);
         const ins = btn.getAttribute("data-desk-insert");
         if (ins != null) void insertIntoDeskNoteBody(ins);
     });

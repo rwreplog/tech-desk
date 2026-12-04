@@ -1,6 +1,7 @@
 node_modules
 public/vendor
 public/js/*.bundle.js
+public/js/*.bundle.css
 package-lock.json
 backups
 exports

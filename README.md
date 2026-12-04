@@ -68,12 +68,12 @@ Everything is in **`tech-desk.db`** (SQLite) in the project folder, with `note-i
 - **Settings** in tabs (General, Board, Daily routine, Calendar & links, Data); changes save as you make them
 - **Review** workspace: *Today* (standup — yesterday, today, blockers), *This week* (what got done, notes, next week, clean-up list, text export), *History* (archive and activity log) and *Saved CSVs*
 - **Day plan** (Review → Today): a timeline of today's meetings; drag cards planned for today into the gaps, resize them, or use the buttons / arrow keys. Times apply to that day only
-- **Notebook** for all text: notes with folders (drag notes between them, rename in place) and pinning, a *Snippets* folder with one-click Copy, a pinned *Scratchpad* note, and Compare (line diff against the open note). Type `[[` to link a card or note; **Make cards** turns selected lines into To Do cards linked from the note, struck through once done
+- **Notebook** for all text: notes with folders (drag notes between them, rename in place) and pinning, a *Snippets* folder with one-click Copy, a pinned *Scratchpad* note, and Compare (line diff against the open note). Type `[[` to link a card or note; **Make cards** turns selected lines into To Do cards linked from the note, struck through once done. Insert tables, highlighted code blocks and [Mermaid](https://mermaid.js.org/) diagrams; make **spreadsheet notes** (formulas, open and download `.xlsx` / `.ods` / `.csv`)
 - **Meeting notes**: *Take notes* on a feed meeting opens a note with its time, place and attendees filled in (if the feed includes them) and a link to the previous note of a repeating meeting; they live in the *Meetings* folder
 - **Calendar** with PTO, holidays, team roster (People) and read-only **calendar feeds** — subscribe to Outlook/Google `.ics` links in **Settings → Calendar feeds**; meetings appear on each day and in the morning briefing
 - **Recurring cards**: choose *Repeat* when adding a card (daily, weekdays, weekly, monthly); manage them in **Settings → Recurring cards**. A new card isn't added while the previous one is still open
 - **Due-date reminders**: notifications for cards due today or overdue, even with the desk closed (Web Push; needs `localhost` or HTTPS — elsewhere they work while the desk is open). Keys and subscriptions live in `push.json` next to the database
-- **Search everything** from the command palette (`Ctrl/⌘+K`): cards including archived ones, notes, links, calendar events and people; tolerant of small typos
+- **Search everything** from the command palette (`Ctrl/⌘+K`): cards including archived ones, notes, links, calendar events and people; tolerant of small typos. It's also a toolbox: Unix timestamps both ways, Base64, JSON formatting and UUIDs
 - **Live board**: changes made elsewhere (another tab, your phone, recurring cards) appear within about 20 seconds without reloading
 - **Import & export** (Settings → Data): import cards from a Trello board export or a CSV; export everything as JSON or Excel
 - No third-party requests on page load: fonts are self-hosted and link icons are fetched from each site by the server (cached in `.favicon-cache/`)
@@ -90,7 +90,8 @@ Everything is in **`tech-desk.db`** (SQLite) in the project folder, with `note-i
 | `npm run dev` | Run with auto-restart on server changes |
 | `npm test` | API and browser tests against temporary desks; never your own data |
 | `npm run lint` / `npm run format` | ESLint / Prettier |
-| `npm run build:desk-editor` | Rebuild the note editor bundle (committed) after changing `desk-wysiwyg-editor.js` or TipTap |
+| `npm run build:desk-editor` | Rebuild the note editor bundle (committed) after changing `desk-wysiwyg-editor.js`, `desk-code-block.js` or TipTap |
+| `npm run build:desk-sheet` | Rebuild the spreadsheet bundle (committed) after changing `desk-sheet.js`, `sheet-formula.js`, `sheet-csv.js` or Jspreadsheet; it swaps in the CSP-safe formula engine |
 | `npm run build:icons` | Rebuild the PNG icons from `public/icon.svg` |
 
 Browser tests are skipped if Puppeteer has no browser: `npx puppeteer browsers install chrome-headless-shell`. Set `REQUIRE_BROWSER=1` to fail instead, as CI does.
