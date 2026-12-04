@@ -17,23 +17,24 @@ test.after(async () => {
 });
 const theme = (page) => page.evaluate(() => document.documentElement.dataset.theme);
 
-test("board filters that don't fit are in More; using one brings it back to the line", async (t) => {
+test("board filters live in one Filter menu; the one in use shows on the line and clears from there", async (t) => {
     if (!browser) return t.skip("no browser");
     const { page, errors } = await openDesk(browser, srv.base, { width: 1000 });
     const state = () =>
-        page.evaluate(() => {
-            const s = document.querySelector(".board-lens-scroll");
-            return {
-                fits: s.scrollWidth <= s.clientWidth + 1,
-                all: document.querySelectorAll("#boardLens [data-filter], #boardLens [data-board-mode]").length,
-                more: [...document.querySelectorAll("#boardFiltersMorePanel [data-filter]")].map((b) => b.dataset.filter)
-            };
-        });
-    const before = await state();
-    assert.ok(before.fits);
-    assert.equal(before.all, 8);
-    assert.ok(before.more.includes("doing-aging"));
-    assert.ok(!before.more.includes("high"), "filters with cards stay longest");
+        page.evaluate(() => ({
+            all: document.querySelectorAll("#boardLens [data-filter], #boardLens [data-board-mode]").length,
+            inline: [...document.querySelectorAll(".board-lens-scroll [data-filter]")].map((b) => b.dataset.filter),
+            menu: [...document.querySelectorAll("#boardFiltersMorePanel [data-filter]")].map((b) => b.dataset.filter),
+            menuShown: !document.getElementById("boardFiltersMore").hidden
+        }));
+    for (const width of [1000, 1920]) {
+        await page.setViewport({ width, height: 900 });
+        await sleep(300);
+        const s = await state();
+        assert.equal(s.all, 8);
+        assert.deepEqual(s.inline, [], `${width}px: no chips on the line until one is used`);
+        assert.ok(s.menuShown && s.menu.includes("high") && s.menu.includes("doing-aging"));
+    }
     await page.click("#boardFiltersMoreBtn");
     await page.keyboard.press("Escape");
     assert.equal(await page.evaluate(() => document.activeElement.id), "boardFiltersMoreBtn");
@@ -41,12 +42,11 @@ test("board filters that don't fit are in More; using one brings it back to the 
     await page.click('#boardFiltersMorePanel [data-filter="doing-aging"]');
     await sleep(200);
     const after = await state();
-    assert.ok(after.fits && !after.more.includes("doing-aging"));
+    assert.deepEqual(after.inline, ["doing-aging"]);
+    assert.ok(!after.menu.includes("doing-aging"));
     await page.click('.board-lens-scroll [data-filter="doing-aging"]');
-    await page.setViewport({ width: 1920, height: 900 });
-    await sleep(300);
-    assert.deepEqual((await state()).more, []);
-    assert.equal(await page.evaluate(() => document.getElementById("boardFiltersMore").hidden), true);
+    await sleep(200);
+    assert.deepEqual((await state()).inline, []);
     assert.deepEqual(errors, []);
     await page.close();
 });

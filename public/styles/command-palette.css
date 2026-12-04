@@ -168,6 +168,20 @@
 }
 
 /* Highlighted row: the hint sits on a tinted background, so use the stronger secondary text */
+.command-palette-item__kbd {
+    margin-left: auto;
+    flex-shrink: 0;
+    min-width: 1.5em;
+    padding: 1px 6px;
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    background: var(--bg-inset);
+    color: var(--text-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--fs-xs);
+    text-align: center;
+}
+
 .command-palette-item.is-active .command-palette-item__hint {
     color: var(--text-secondary);
 }

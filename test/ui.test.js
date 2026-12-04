@@ -53,6 +53,7 @@ test("board: one toolbar above the columns, no second navbar row", async (t) => 
         shellFills: Math.round(document.querySelector(".app-shell").getBoundingClientRect().bottom) === innerHeight
     }));
     assert.deepEqual(r, { toolbarAboveBoard: true, filtersInToolbar: true, secondaryHidden: true, shellFills: true });
+    await page.click("#boardFiltersMoreBtn");
     await page.click('#boardToolbar .filter-btn[data-filter="overdue"]');
     const visible = await page.$$eval(".board .card:not(.filtered-out)", (cs) => cs.map((c) => c.dataset.title));
     assert.deepEqual(visible, ["Overdue report"]);
@@ -279,6 +280,7 @@ test("today: the sun plans a card, it moves up, the Today filter and Review list
     );
     assert.equal(firstUnpinned, "Plan me", "planned cards sort to the top (after pinned)");
     assert.ok(await page.$(`${cardSel("Plan me")} .card-today-mark`));
+    await page.click("#boardFiltersMoreBtn");
     await page.click('#boardToolbar .filter-btn[data-filter="planned"]');
     const visible = await page.$$eval(".board .card:not(.filtered-out)", (cs) => cs.map((c) => c.dataset.title));
     assert.deepEqual(visible, ["Plan me"]);
@@ -833,12 +835,19 @@ test("notes: Make cards turns lines into linked cards; links to finished cards a
     await open(page);
     await waitFor(page, () => document.querySelector(".desk-files-tiptap li"));
     await page.focus(".desk-files-tiptap");
-    await page.keyboard.down("Control");
-    await page.keyboard.press("a");
-    await page.keyboard.up("Control");
+    // Make cards shows only while there is a selection
+    assert.equal(await page.$eval('[data-rich-cmd="makeCards"]', (b) => b.hidden), true);
+    const selectAll = async () => {
+        await page.focus(".desk-files-tiptap");
+        await page.keyboard.down("Control");
+        await page.keyboard.press("a");
+        await page.keyboard.up("Control");
+    };
+    await selectAll();
     await page.click('[data-rich-cmd="makeCards"]');
     assert.equal(await waitFor(page, () => document.querySelectorAll('.desk-files-tiptap a[href^="card:"]').length), 2);
     // Pressing it again makes no duplicates: those lines already link to cards
+    await selectAll();
     await page.click('[data-rich-cmd="makeCards"]');
     await sleep(300);
     const { cards } = await http.get("/board-sync");
@@ -1525,6 +1534,54 @@ test("notebook folders: drag a note to a folder and to Unfiled, undo, and rename
     const saved = await ownHttp.get(`/desk-files/${note.id}`);
     assert.ok(saved.title.includes("!"));
     assert.equal(saved.folder, "Gamma");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("palette before typing: recent notes, actions with their keys and workspaces; cards only once you type", async (t) => {
+    if (skipReason) return t.skip(skipReason);
+    await http.post("/desk-files/create", { title: "Freshly edited", body: "x", folder: "Work" });
+    const { page, errors } = await openDesk(browser, base);
+    const groups = () =>
+        page.$$eval("#commandPaletteList .command-palette-group", (gs) => [...new Set(gs.map((g) => g.textContent))]);
+    await page.keyboard.down("Control");
+    await page.keyboard.press("k");
+    await page.keyboard.up("Control");
+    await waitFor(page, () => document.querySelector("#commandPaletteList .command-palette-group")?.textContent === "Recent");
+    const empty = await groups();
+    assert.deepEqual(empty.slice(0, 3), ["Recent", "Actions", "Workspaces"]);
+    assert.ok(!empty.includes("Cards") && !empty.includes("People"), empty.join());
+    assert.equal(
+        await page.$eval("#commandPaletteList .command-palette-item__label", (el) => el.textContent),
+        "Freshly edited",
+        "the note changed last comes first"
+    );
+    const keys = await page.$$eval("#commandPaletteList .command-palette-item__kbd", (ks) => ks.map((k) => k.textContent));
+    assert.deepEqual(keys, ["N", "?"]);
+    await page.type("#commandPaletteInput", "pairing");
+    await waitFor(page, () =>
+        [...document.querySelectorAll("#commandPaletteList .command-palette-group")].some((g) => g.textContent === "Cards")
+    );
+    await page.keyboard.press("Escape");
+
+    // Review → This week: empty sections fold into one "Nothing in …" line per column
+    await page.evaluate(async () => (await import("/js/review-workspace.js")).openReviewWorkspace("week"));
+    await waitFor(page, () => !!document.querySelector("#reviewViewWeek .review-all-clear"));
+    const shownEmpty = await page.$$eval(
+        "#reviewViewWeek .review-section:not(.review-section--folded)",
+        (ss) =>
+            ss
+                .filter((s) => !s.matches(".review-section--completed, .review-section--next"))
+                .filter((s) => {
+                    const lists = [...s.querySelectorAll("ul.productivity-item-list:not([hidden])")];
+                    return (
+                        lists.length &&
+                        lists.every((ul) => [...ul.children].every((li) => li.classList.contains("productivity-empty")))
+                    );
+                }).length
+    );
+    assert.equal(shownEmpty, 0);
+    assert.match(await page.$eval("#reviewViewWeek .review-all-clear", (el) => el.textContent), /^\s*Nothing in \S/);
     assert.deepEqual(errors, []);
     await page.close();
 });

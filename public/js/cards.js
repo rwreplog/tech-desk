@@ -565,7 +565,7 @@ export function initCards() {
             if (pinItem)
                 pinItem.innerHTML = isPinned
                     ? '<i data-lucide="pin-off" class="icon-sm"></i> Unpin'
-                    : '<i data-lucide="pin" class="icon-sm"></i> Pin to Top';
+                    : '<i data-lucide="pin" class="icon-sm"></i> Pin to top';
 
             const todayItem = contextMenu.querySelector('[data-action="today"]');
             if (todayItem) {
@@ -580,15 +580,15 @@ export function initCards() {
             const blockerItem = contextMenu.querySelector('[data-action="blocker"]');
             if (blockerItem)
                 blockerItem.innerHTML = isBlocker
-                    ? '<i data-lucide="check" class="icon-sm"></i> Remove Blocker'
-                    : '<i data-lucide="construction" class="icon-sm"></i> Mark as Blocker';
+                    ? '<i data-lucide="check" class="icon-sm"></i> Remove blocker'
+                    : '<i data-lucide="construction" class="icon-sm"></i> Mark as blocker';
 
             const isParked = card.dataset.parked === "1";
             const parkedItem = contextMenu.querySelector('[data-action="parked"]');
             if (parkedItem)
                 parkedItem.innerHTML = isParked
-                    ? '<i data-lucide="check" class="icon-sm"></i> Remove Parked'
-                    : '<i data-lucide="pause-circle" class="icon-sm"></i> Mark as Parked';
+                    ? '<i data-lucide="check" class="icon-sm"></i> Unpark'
+                    : '<i data-lucide="pause-circle" class="icon-sm"></i> Mark as parked';
 
             const isMinimized = card.classList.contains("minimized");
             const minimizeItem = contextMenu.querySelector('[data-action="minimize"]');

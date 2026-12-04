@@ -505,9 +505,6 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 .side-nav.collapsed .side-nav-item > .lucide {
     margin: 0;
 }
-.side-nav.collapsed .side-nav-item.friday-reminder {
-    border-left: none;
-}
 .side-nav-toggle {
     color: var(--text-muted);
 }
@@ -579,13 +576,25 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
 }
 
 /* Friday review reminder — distinct from “active” workspace row */
+/* Friday: a small dot says the weekly review is due (the title says so in words) */
 .side-nav-item.friday-reminder {
-    border-left: 2px solid var(--accent-warning);
-    background: color-mix(in srgb, var(--accent-warning-subtle) 55%, transparent);
-    overflow: hidden;
+    position: relative;
 }
-.side-nav-item.friday-reminder .lucide {
-    color: var(--accent-warning);
+.side-nav-item.friday-reminder::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: var(--accent-warning);
+}
+.side-nav.collapsed .side-nav-item.friday-reminder::after {
+    top: 8px;
+    right: 8px;
+    margin-top: 0;
 }
 
 /* Navbar action buttons */
@@ -720,28 +729,13 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
     position: relative;
     box-shadow: var(--shadow-accent-glow);
 }
-.filter-btn.active::before {
-    content: "";
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent-warning);
-    animation: filterPulse 2s ease-in-out infinite;
-    box-shadow: 0 0 4px var(--accent-warning);
-}
-@keyframes filterPulse {
-    0%,
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 0.5;
-        transform: scale(0.8);
-    }
+/* The filter in use sits on the header line; the × says choosing it again clears it */
+.board-lens-scroll .filter-btn.active::after {
+    content: "×";
+    margin-left: 2px;
+    font-size: 1.15em;
+    line-height: 1;
+    opacity: 0.8;
 }
 .filter-count {
     background: var(--accent-primary-subtle);
@@ -826,10 +820,6 @@ body:not([data-primary-view="board"]) .navbar-secondary-left {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .filter-btn.active::before {
-        animation: none;
-    }
-
     .side-nav {
         transition: none;
     }

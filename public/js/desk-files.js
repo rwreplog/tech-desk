@@ -148,7 +148,6 @@ let pinBtn;
 let closeNoteBtn;
 let richRootEl;
 /** @type {HTMLSelectElement | null} */
-let richFontSizeEl;
 /** @type {null | { destroy: () => void; setMarkdown: (md: string) => void; insertMarkdown: (md: string) => void; insertText: (t: string) => void; focus: () => void; getEditor: () => import("@tiptap/core").Editor }} */
 let richEditorHandle = null;
 /** Unsubscribes rich toolbar listeners (must run before editor.destroy). */
@@ -285,12 +284,6 @@ function normalizeRichFontScale(raw) {
     return RICH_FONT_SCALE_ALLOWED.has(s) ? s : "1";
 }
 
-function applyRichEditorFontScale(scale) {
-    const s = normalizeRichFontScale(scale);
-    if (richRootEl) richRootEl.style.setProperty("--desk-tiptap-scale", s);
-    if (richFontSizeEl) richFontSizeEl.value = s;
-}
-
 function clampDeskEditorZoomPct(raw) {
     // Nothing saved yet (null / "") means the default, not Number("") === 0 clamped to the minimum
     if (raw == null || String(raw).trim() === "") return 100;
@@ -307,7 +300,7 @@ function stepDeskEditorZoom(dir) {
     applyDeskEditorZoom((dir > 0 ? Math.floor(n) + 1 : Math.ceil(n) - 1) * EDITOR_ZOOM_STEP);
 }
 
-/** Zooms the note text only, so the toolbar and these buttons stay put; separate from rich-text font size. */
+/** Zooms the note text only, so the toolbar and these buttons stay put. */
 function applyDeskEditorZoom(pct) {
     const p = clampDeskEditorZoomPct(pct);
     editorFrame?.style.setProperty("--desk-editor-zoom", String(p / 100));
@@ -355,6 +348,9 @@ function updateDeskRichToolbarState(editor, toolbar) {
     }
     const tableTools = document.getElementById("deskFilesTableTools");
     if (tableTools) tableTools.hidden = !editor.isActive("table");
+    // Make cards turns selected lines into cards, so it shows only while there is a selection
+    const makeCards = toolbar.querySelector('[data-rich-cmd="makeCards"]');
+    if (makeCards) makeCards.hidden = editor.state.selection.empty;
 }
 
 async function editNoteLink(editor) {
@@ -933,7 +929,6 @@ function syncEditorEnabled() {
         .forEach((b) => {
             b.disabled = !on;
         });
-    if (richFontSizeEl) richFontSizeEl.disabled = !on;
     syncDeskEditorEmptyOverlay();
 }
 
@@ -1172,15 +1167,24 @@ function setSaveState(mode, opts = {}) {
     }
 }
 
-function formatRelative(iso) {
+/** When a note changed, as people say it: Just now, 5m ago, 3h ago, Yesterday, Dec 1, Dec 1, 2025. */
+function formatRelative(iso, now = new Date()) {
     if (!iso) return "";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "";
-    const now = new Date();
-    const sameDay = d.toDateString() === now.toDateString();
-    return sameDay
-        ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const mins = Math.floor((now.getTime() - d.getTime()) / 60000);
+    if (d.toDateString() === now.toDateString()) {
+        if (mins < 1) return "Just now";
+        if (mins < 60) return `${mins}m ago`;
+        return `${Math.floor(mins / 60)}h ago`;
+    }
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+    return d.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" })
+    });
 }
 
 function showDeskListLoading() {
@@ -1623,29 +1627,17 @@ export function initDeskFiles() {
     pinBtn = document.getElementById("deskFilesPinBtn");
     closeNoteBtn = document.getElementById("deskFilesCloseNoteBtn");
     richRootEl = document.getElementById("deskFilesRichRoot");
-    richFontSizeEl = /** @type {HTMLSelectElement | null} */ (document.getElementById("deskFilesRichFontSize"));
     editorFrame = document.getElementById("deskFilesEditorFrame");
-
-    let savedRichScale = "1";
-    try {
-        savedRichScale = normalizeRichFontScale(localStorage.getItem(RICH_FONT_SCALE_LS_KEY));
-    } catch {
-        /* ignore */
-    }
-    applyRichEditorFontScale(savedRichScale);
-    richFontSizeEl?.addEventListener("change", () => {
-        const v = richFontSizeEl?.value ?? "1";
-        applyRichEditorFontScale(v);
-        try {
-            localStorage.setItem(RICH_FONT_SCALE_LS_KEY, normalizeRichFontScale(v));
-        } catch {
-            /* ignore */
-        }
-    });
 
     let savedZoomPct = 100;
     try {
         savedZoomPct = clampDeskEditorZoomPct(localStorage.getItem(EDITOR_ZOOM_LS_KEY));
+        // The old text-size menu (Small … Extra large) is now part of zoom: fold a saved size in once
+        const oldScale = Number(normalizeRichFontScale(localStorage.getItem(RICH_FONT_SCALE_LS_KEY)));
+        if (oldScale !== 1) {
+            savedZoomPct = clampDeskEditorZoomPct(Math.round((savedZoomPct * oldScale) / EDITOR_ZOOM_STEP) * EDITOR_ZOOM_STEP);
+        }
+        localStorage.removeItem(RICH_FONT_SCALE_LS_KEY);
     } catch {
         /* ignore */
     }

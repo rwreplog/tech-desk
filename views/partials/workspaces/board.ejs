@@ -16,6 +16,10 @@
             <button type="button" class="filter-btn board-views-btn" id="boardViewsBtn" aria-expanded="false" aria-controls="boardViewsPanel" title="Saved views"><i data-lucide="layers" class="icon-sm"></i> <span id="boardViewsName">All cards</span> <i data-lucide="chevron-down" class="icon-sm"></i></button>
             <div class="drop-menu-panel board-views-panel" id="boardViewsPanel" role="group" aria-label="Saved views"></div>
         </div>
+        <div class="drop-menu board-filter-menu" id="boardFiltersMore" hidden>
+            <button type="button" class="filter-btn" id="boardFiltersMoreBtn" aria-expanded="false" aria-controls="boardFiltersMorePanel" title="Filters and board modes"><i data-lucide="list-filter" class="icon-sm"></i> Filter <i data-lucide="chevron-down" class="icon-sm"></i></button>
+            <div class="drop-menu-panel" id="boardFiltersMorePanel" role="group" aria-label="Filters and board modes"></div>
+        </div>
         <div class="board-lens-scroll">
             <div class="board-lens-chips" role="group" aria-label="Filters">
                 <button type="button" class="filter-btn" data-filter="planned" title="Cards planned for today (sun button on a card)"><i data-lucide="sun" class="icon-sm"></i> Today</button>
@@ -39,10 +43,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="drop-menu" id="boardFiltersMore" hidden>
-            <button type="button" class="filter-btn" id="boardFiltersMoreBtn" aria-expanded="false" aria-controls="boardFiltersMorePanel">More <i data-lucide="chevron-down" class="icon-sm"></i></button>
-            <div class="drop-menu-panel" id="boardFiltersMorePanel" role="group" aria-label="More filters and modes"></div>
         </div>
     </div>
     <div class="navbar-board-view-tools" aria-label="Board display">
@@ -113,7 +113,7 @@
             </div>
             <% if (column === "To Do") { %>
             <div class="empty-cta">
-                <button class="empty-cta-btn">+ Add your first task</button>
+                <button type="button" class="empty-cta-btn">+ Add your first task</button>
             </div>
             <% } %>
         </div>

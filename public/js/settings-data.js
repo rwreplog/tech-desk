@@ -114,10 +114,12 @@ async function importCardsFromFile(file) {
             .map(([k, v]) => `${v} → ${(window.__columnLabels || {})[k] || k}`)
             .join(", ");
         const ok = await askConfirm({
-            title: `Import ${preview.count} card(s) from ${preview.source}?`,
+            title: `Import ${preview.count === 1 ? "1 card" : `${preview.count} cards`} from ${preview.source}?`,
             message:
                 cols +
-                (preview.skipped ? `\n(${preview.skipped} archived or empty row(s) skipped)` : "") +
+                (preview.skipped
+                    ? `\n(${preview.skipped} archived or empty ${preview.skipped === 1 ? "row" : "rows"} skipped)`
+                    : "") +
                 `\n\nFirst few: ${preview.sample.join("; ")}`,
             confirmLabel: "Import"
         });

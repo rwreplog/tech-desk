@@ -96,7 +96,7 @@
                         <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="taskList" title="Task list"><i data-lucide="list-checks" class="icon-sm" aria-hidden="true"></i></button>
                         <span class="desk-files-rich-toolbar-sep" aria-hidden="true"></span>
                         <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="link" title="Link"><i data-lucide="link" class="icon-sm" aria-hidden="true"></i></button>
-                        <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" disabled data-rich-cmd="makeCards" title="Turn the selected lines into To Do cards"><i data-lucide="square-kanban" class="icon-sm" aria-hidden="true"></i> Make cards</button>
+                        <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" disabled data-rich-cmd="makeCards" title="Turn the selected lines into To Do cards" hidden><i data-lucide="square-kanban" class="icon-sm" aria-hidden="true"></i> Make cards</button>
                         <span class="desk-files-table-tools" id="deskFilesTableTools" role="group" aria-label="Table" hidden>
                             <span class="desk-files-rich-toolbar-sep" aria-hidden="true"></span>
                             <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="addRowAfter" title="Add a row below"><i data-lucide="between-horizontal-end" class="icon-sm" aria-hidden="true"></i></button>
@@ -105,16 +105,6 @@
                             <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="deleteColumn" title="Delete this column"><i data-lucide="columns-3" class="icon-sm" aria-hidden="true"></i></button>
                             <button type="button" class="desk-files-rich-tool" disabled data-rich-cmd="deleteTable" title="Delete the table"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button>
                         </span>
-                        <span class="desk-files-rich-toolbar-sep" aria-hidden="true"></span>
-                        <label class="desk-files-rich-font-size">
-                            <span class="visually-hidden">Rich editor text size</span>
-                            <select id="deskFilesRichFontSize" class="desk-files-rich-font-size-select" disabled title="Text size in rich editor" aria-label="Rich editor text size">
-                                <option value="0.85">Small</option>
-                                <option value="1" selected>Default</option>
-                                <option value="1.15">Large</option>
-                                <option value="1.3">Extra large</option>
-                            </select>
-                        </label>
                     </div>
                     <div class="drop-menu desk-files-insert-menu">
                         <button type="button" class="desk-files-rich-tool desk-files-rich-tool--labelled" id="deskFilesInsertMenuBtn" disabled aria-expanded="false" aria-controls="deskFilesInsertMenu" title="Insert an image or symbol" aria-label="Insert"><i data-lucide="plus" class="icon-sm" aria-hidden="true"></i> <span>Insert</span></button>

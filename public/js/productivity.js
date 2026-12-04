@@ -95,6 +95,42 @@ export async function loadWeeklyReview() {
     await weeklyReviewLoader?.();
 }
 
+/**
+ * Sections with nothing in them fold into one quiet line at the end of their column ("Nothing in Overdue or
+ * Clean up"), so the page shows what needs you. Done this week and Next week (it has the focus button) stay.
+ */
+function foldEmptyReviewSections() {
+    for (const column of document.querySelectorAll("#reviewViewWeek .review-column")) {
+        for (const section of column.querySelectorAll(".review-section")) {
+            const lists = [...section.querySelectorAll("ul.productivity-item-list:not([hidden])")];
+            const isEmpty =
+                lists.length > 0 &&
+                lists.every((ul) => [...ul.children].every((li) => li.classList.contains("productivity-empty"))) &&
+                !section.matches(".review-section--completed, .review-section--next");
+            section.classList.toggle("review-section--folded", isEmpty);
+        }
+        const names = [...column.querySelectorAll(".review-section--folded h4")].map((h) =>
+            [...h.childNodes]
+                .filter((n) => n.nodeType === Node.TEXT_NODE)
+                .map((n) => n.textContent)
+                .join("")
+                .trim()
+        );
+        let line = column.querySelector(".review-all-clear");
+        if (!names.length) {
+            line?.remove();
+            continue;
+        }
+        if (!line) {
+            line = document.createElement("p");
+            line.className = "review-all-clear";
+            column.querySelector(".review-sections")?.append(line);
+        }
+        const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
+        line.innerHTML = `<i data-lucide="circle-check" class="icon-sm" aria-hidden="true"></i> <span>Nothing in ${escapeHtml(list)}</span>`;
+    }
+}
+
 /** Done this week, grouped by label (a card with two labels shows under both); unlabeled cards last. */
 function renderDoneByLabel(items) {
     const el = document.getElementById("reviewCompletedList");
@@ -580,6 +616,7 @@ export function initProductivity() {
                       .join("")
                 : productivityEmptyHtml("No overdue items — you're on track.");
 
+        foldEmptyReviewSections();
         refreshProductivityIcons(reviewPanel);
     };
 

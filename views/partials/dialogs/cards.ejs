@@ -21,13 +21,13 @@
     <div class="modal modal--board confirm-dialog">
         <div class="modal-body confirm-dialog-body">
             <div class="confirm-icon"><i data-lucide="alert-triangle" class="icon-lg"></i></div>
-            <h3 class="confirm-dialog-title" id="deleteModalTitle" aria-level="2">Delete Card?</h3>
-            <p>Are you sure you want to delete "<span id="deleteCardTitle"></span>"?</p>
-            <p class="confirm-dialog-sub">You can undo from the toast after deleting, or with Ctrl+Z / ⌘Z on the board.</p>
+            <h3 class="confirm-dialog-title" id="deleteModalTitle" aria-level="2">Delete card?</h3>
+            <p>"<span id="deleteCardTitle"></span>" will be deleted.</p>
+            <p class="confirm-dialog-sub">Undo from the toast, or with Ctrl+Z.</p>
         </div>
         <div class="confirm-buttons">
-            <button class="cancel-btn" id="deleteCancel">Cancel</button>
-            <button class="delete-confirm" id="deleteConfirm"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
+            <button type="button" class="cancel-btn" id="deleteCancel">Cancel</button>
+            <button type="button" class="delete-confirm" id="deleteConfirm"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
         </div>
     </div>
 </div>
@@ -38,8 +38,8 @@
         <div class="modal-body confirm-dialog-body">
             <div class="confirm-icon"><i data-lucide="alert-triangle" class="icon-lg"></i></div>
             <h3 class="confirm-dialog-title" id="deskFileDeleteModalTitle" aria-level="2">Delete note?</h3>
-            <p>Are you sure you want to delete "<span id="deskFileDeleteTitle"></span>"?</p>
-            <p class="confirm-dialog-sub">You can undo from the toast after deleting, or with Ctrl+Z / ⌘Z while not typing in a field.</p>
+            <p>"<span id="deskFileDeleteTitle"></span>" will be deleted.</p>
+            <p class="confirm-dialog-sub">Undo from the toast, or with Ctrl+Z.</p>
         </div>
         <div class="confirm-buttons">
             <button type="button" class="cancel-btn" id="deskFileDeleteCancel">Cancel</button>

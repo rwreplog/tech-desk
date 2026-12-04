@@ -1,6 +1,5 @@
-// Board filters that don't fit on the header's line move into a "More" menu: first the ones with no cards,
-// then the board modes, then the rest from the right. The filter and mode in use always stay visible.
-// Phones keep their row that scrolls sideways.
+// Board filters and modes live in one Filter menu, so the header stays calm. The filter and mode in use
+// show on the header's line (choose one again there to clear it). Phones keep their row that scrolls sideways.
 import { initDropMenu } from "./drop-menu.js";
 
 const phone = window.matchMedia("(max-width: 768px)");
@@ -18,23 +17,16 @@ export function fitBoardFilters() {
         if (parent === scroll) scroll.insertBefore(el, document.getElementById("boardLensContext"));
         else parent.append(el);
     more.hidden = true;
-    const overflows = () => scroll.scrollWidth > scroll.clientWidth + 1;
-    if (!phone.matches && overflows()) {
+    if (!phone.matches) {
         more.hidden = false;
-        const chips = home.map(([el]) => el).filter((el) => el.matches("[data-filter]:not(.active)"));
         const modes = document.getElementById("boardModeGroup");
-        const empty = chips.filter((el) => !el.querySelector(".filter-count"));
-        const order = [
-            ...empty.reverse(),
-            ...(modes.querySelector(".active") || modes.classList.contains("hidden") ? [] : [modes]),
-            ...chips.filter((el) => !empty.includes(el)).reverse()
-        ];
-        const moved = [];
-        for (const el of order) {
-            if (!overflows()) break;
-            el.remove();
-            moved.push(el);
-        }
+        const moved = home
+            .map(([el]) => el)
+            .filter((el) =>
+                el === modes ? !modes.querySelector(".active") && !modes.classList.contains("hidden") : !el.matches(".active")
+            );
+        for (const el of moved) el.remove();
+        // Menu order is the header's order
         for (const [el] of home) if (moved.includes(el)) panel.append(el);
     }
     const modes = document.getElementById("boardModeGroup");

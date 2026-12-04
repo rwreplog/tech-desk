@@ -2,6 +2,22 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.15.0 — 2026-12-04
+
+### Changed
+
+- The board's filters and modes are in one Filter menu. The filter in use shows beside it; its × clears it.
+- Review → This week folds empty sections into one line per column ("Nothing in Overdue or Clean up").
+- The command palette opens on your recent notes, actions and workspaces; New card and Help show their keys. Cards and people appear once you type.
+- The notebook's text-size menu is gone; zoom does the same job, and a size you had chosen carries over to it.
+- Make cards shows in the notebook toolbar only while text is selected.
+- The note list says when notes changed as "5m ago", "Yesterday" or "Dec 1".
+- Scratchpad is a quieter row at the top of the note list.
+- Help and Settings sit at the bottom of the side menu; Focus Timer and Music are in their own Focus group.
+- On Fridays, Review shows a small dot instead of a highlighted row.
+- Menus open with a short fade, and all share one look.
+- Delete and other confirmations use the same short wording.
+
 ## 3.14.1 — 2026-12-04
 
 ### Added
