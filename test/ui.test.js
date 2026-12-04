@@ -403,7 +403,7 @@ test("notebook: Insert adds a table, a code block and a diagram; a spreadsheet n
     await page.close();
 });
 
-test("review clean-up: old To Do cards can be archived or moved from Review; the note menu holds copy, print and delete", async (t) => {
+test("review clean-up: old To Do cards can be archived or moved from Review; the note menu holds copy, compare and print", async (t) => {
     if (skipReason) return t.skip(skipReason);
     const ids = {};
     for (const title of ["Stale archive me", "Stale start me"])
@@ -437,6 +437,10 @@ test("review clean-up: old To Do cards can be archived or moved from Review; the
             document.getElementById("deskFilesNoteMenuBtn")?.offsetParent
     );
     assert.equal(await page.$eval("#deskFilesPrintBtn", (e) => e.offsetParent === null), true, "print sits in the closed menu");
+    assert.ok(
+        await page.$eval("#deskFilesDeleteBtn", (e) => e.offsetParent !== null && !e.closest(".drop-menu")),
+        "delete is its own button"
+    );
     await page.click("#deskFilesNoteMenuBtn");
     assert.ok(await waitFor(page, () => document.getElementById("deskFilesPrintBtn").offsetParent), "the menu opens");
     assert.deepEqual(errors, []);
