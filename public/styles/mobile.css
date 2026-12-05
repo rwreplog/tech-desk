@@ -314,10 +314,6 @@
     .board-stats {
         flex: 1 0 100%;
     }
-    /* Phones: two stats on one line; this week and average days are in Review */
-    .board-stats-extra {
-        display: none;
-    }
     .board-toolbar .workspace-pto-strip--dashboard {
         display: none !important;
     }

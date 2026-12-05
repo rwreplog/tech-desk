@@ -2,6 +2,12 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.17.1 — 2026-12-05
+
+### Changed
+
+- The board header shows one quiet line at every size, such as "4 active · 33% done". Done this week and average days to done are in Review → This week.
+
 ## 3.17.0 — 2026-12-04
 
 ### Changed

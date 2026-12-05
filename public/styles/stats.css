@@ -13,6 +13,7 @@
 .board-stats {
     display: flex;
     gap: 12px;
+    font-size: var(--fs-sm);
     white-space: nowrap;
 }
 .board-stats b {
@@ -23,50 +24,14 @@
     display: inline-block;
     animation: statFlash 0.4s ease-out;
 }
-/* Each number has its own color; wide screens have room for an icon and a tinted pill too */
+/* One quiet line at every size: "4 active · 33% done" (this week's numbers are in Review) */
 .board-stat {
-    --stat-color: var(--text-secondary);
-    color: var(--stat-color);
+    color: var(--text-muted);
 }
-.board-stat b {
-    color: inherit;
-}
-.board-stat .lucide {
-    display: none;
-}
-.board-stat--active {
-    --stat-color: var(--column-todo-text);
-}
-.board-stat--done {
-    --stat-color: var(--priority-low);
-}
-.board-stat--week {
-    --stat-color: var(--priority-medium);
-}
-.board-stat--avg {
-    --stat-color: var(--stat-violet);
-}
-:root {
-    --stat-violet: #b9a2fb;
-}
-[data-theme="dawn"] {
-    --stat-violet: #6b46c1;
-}
-.board-stats-extra {
-    display: none;
-}
-@media (min-width: 1700px) {
-    .board-stat {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 2px 8px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--stat-color) 12%, transparent);
-    }
-    .board-stat .lucide {
-        display: inline-block;
-    }
+.board-stat + .board-stat::before {
+    content: "·";
+    margin-right: 12px;
+    color: var(--text-muted);
 }
 /* Saved views: a menu at the start of the filters */
 .board-views {
