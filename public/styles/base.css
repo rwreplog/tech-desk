@@ -625,17 +625,19 @@ p {
     box-shadow: none;
 }
 
-/* Toast Notifications */
+/* Toast Notifications: small, at the bottom centre, clear of side panels and footers */
 .toast-container {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 2000;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: center;
     gap: 6px;
-    max-width: min(420px, calc(100vw - 32px));
+    width: max-content;
+    max-width: min(480px, calc(100vw - 32px));
     pointer-events: none;
 }
 
@@ -649,11 +651,11 @@ p {
 }
 
 .toast-dismiss-all {
-    align-self: stretch;
-    padding: 0.35rem 0.55rem;
-    border-radius: var(--radius-sm);
+    align-self: center;
+    padding: 3px 10px;
+    border-radius: 999px;
     border: 1px solid var(--border-default);
-    background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+    background: var(--bg-elevated);
     color: var(--text-muted);
     font-size: var(--fs-2xs);
     font-weight: 600;
@@ -670,26 +672,16 @@ p {
 .toast {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-default);
+    gap: 8px;
+    padding: 7px 8px 7px 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hover);
     border-radius: var(--radius-md);
-    animation: toastSlideIn 0.25s ease-out;
-    min-width: 260px;
-    border-left: 3px solid var(--accent-primary);
+    animation: toastSlideIn 0.18s ease-out;
+    max-width: 100%;
     position: relative;
     overflow: hidden;
-    box-shadow: var(--shadow-md);
-}
-.toast.success {
-    border-left-color: var(--accent-success);
-}
-.toast.error {
-    border-left-color: var(--accent-danger);
-}
-.toast.warning {
-    border-left-color: var(--accent-warning);
+    box-shadow: var(--shadow-lg);
 }
 .toast-icon {
     width: 18px;
@@ -710,7 +702,7 @@ p {
 }
 .toast-message {
     flex: 1;
-    font-size: var(--fs-base);
+    font-size: var(--fs-sm);
     color: var(--text-primary);
     min-width: 0;
 }
@@ -747,8 +739,8 @@ p {
     border: none;
     color: var(--text-muted);
     cursor: pointer;
-    font-size: var(--fs-xl);
-    padding: 4px;
+    font-size: var(--fs-lg);
+    padding: 2px 5px;
     line-height: 1;
     border-radius: var(--radius-sm);
     display: flex;
@@ -759,7 +751,9 @@ p {
     color: var(--text-primary);
     background: var(--bg-surface-hover);
 }
+/* The time left is shown by the toast going away, not a bar */
 .toast-progress {
+    display: none;
     position: absolute;
     bottom: 0;
     left: 0;
@@ -778,24 +772,24 @@ p {
 }
 @keyframes toastSlideIn {
     from {
-        transform: translateX(100%);
+        transform: translateY(8px);
         opacity: 0;
     }
     to {
-        transform: translateX(0);
+        transform: translateY(0);
         opacity: 1;
     }
 }
 .toast.removing {
-    animation: toastSlideOut 0.25s ease-out forwards;
+    animation: toastSlideOut 0.18s ease-in forwards;
 }
 @keyframes toastSlideOut {
     from {
-        transform: translateX(0);
+        transform: translateY(0);
         opacity: 1;
     }
     to {
-        transform: translateX(100%);
+        transform: translateY(8px);
         opacity: 0;
     }
 }
@@ -1001,4 +995,9 @@ p {
 [data-theme="dawn"] .calendar-list-badge,
 [data-theme="dawn"] .people-out-badge {
     color: color-mix(in srgb, currentColor 78%, #000);
+}
+
+/* The Saved chip shares the bottom centre: it steps aside while a toast is showing */
+body:has(.toast-container .toast) .save-indicator {
+    visibility: hidden;
 }

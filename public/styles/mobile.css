@@ -399,7 +399,7 @@
 
     /* Toast notifications */
     .toast-container {
-        bottom: max(88px, calc(72px + env(safe-area-inset-bottom, 0px)));
+        bottom: calc(var(--mobile-tab-bar-h) + 76px + env(safe-area-inset-bottom, 0px));
         left: 50%;
         transform: translateX(-50%);
         right: auto;
@@ -616,9 +616,6 @@
         }
         .context-menu {
             padding-bottom: max(20px, env(safe-area-inset-bottom));
-        }
-        .toast-container {
-            bottom: max(80px, calc(60px + env(safe-area-inset-bottom)));
         }
         .save-indicator {
             bottom: max(132px, calc(100px + env(safe-area-inset-bottom)));

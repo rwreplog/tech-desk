@@ -385,8 +385,8 @@
 /* Toasts move to the left, clear of the dialog's Save button */
 @media (min-width: 769px) {
     body:has(:is(#editModal, #addModal).open) .toast-container {
-        right: auto;
         left: 24px;
+        transform: none;
         align-items: flex-start;
     }
 }

@@ -2,6 +2,17 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.18.0 — 2026-12-05
+
+### Changed
+
+- Notifications are smaller and appear at the bottom centre of the screen, with the newest nearest the edge. Confirmations clear after 3 seconds; warnings and errors stay for 5. While a card is open they move to the bottom left so they don't cover the form. On a phone they sit above the + button.
+- "Dismiss all" shows only when three or more notifications are on screen.
+
+### Fixed
+
+- The note editor's outer frame no longer carries a stray label that screen readers can't use; the editor inside keeps its own.
+
 ## 3.17.1 — 2026-12-05
 
 ### Changed
