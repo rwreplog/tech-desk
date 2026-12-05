@@ -436,7 +436,9 @@ test("review clean-up: old To Do cards can be archived or moved from Review; the
         page,
         () =>
             !document.getElementById("deskFilesNoteMenuBtn")?.disabled &&
-            document.getElementById("deskFilesNoteMenuBtn")?.offsetParent
+            document.getElementById("deskFilesNoteMenuBtn")?.offsetParent &&
+            // the notebook fades in; a click while it moves can miss the button
+            document.getAnimations().every((a) => a.playState !== "running")
     );
     assert.equal(await page.$eval("#deskFilesPrintBtn", (e) => e.offsetParent === null), true, "print sits in the closed menu");
     assert.ok(
