@@ -418,7 +418,7 @@ SLATE_ORIGINAL — near-black slate:
     --border-focus: #88b4d8;
     --text-primary: #e9edf2;
     --text-secondary: #aab4c2;
-    --text-muted: #9aa5b4;
+    --text-muted: #a6b1bf;
     --text-on-accent: #ffffff;
     --accent-primary: #7fb0d6;
     --accent-primary-fill: #46739a;
@@ -429,9 +429,9 @@ SLATE_ORIGINAL — near-black slate:
     --accent-success-subtle: rgba(152, 201, 154, 0.14);
     --accent-warning: #e5c07b;
     --accent-warning-subtle: rgba(229, 192, 123, 0.14);
-    --accent-danger: #ef8f94;
+    --accent-danger: #f4a3a7;
     --accent-danger-hover: #e0737a;
-    --accent-danger-subtle: rgba(239, 143, 148, 0.14);
+    --accent-danger-subtle: rgba(244, 163, 167, 0.14);
     --accent-info: #7cc4d8;
     --accent-info-subtle: rgba(124, 196, 216, 0.14);
     --accent-orange: #e5a46b;
@@ -448,7 +448,7 @@ SLATE_ORIGINAL — near-black slate:
     --column-done-text: #b4dbb5;
     --column-done-subtle: rgba(152, 201, 154, 0.12);
     --column-done-border: rgba(152, 201, 154, 0.24);
-    --priority-high: #ef8f94;
+    --priority-high: #f4a3a7;
     --priority-medium: #e5c07b;
     --priority-low: #98c99a;
     --card-title: #f0f3f7;
