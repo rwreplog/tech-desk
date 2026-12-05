@@ -415,6 +415,12 @@ body.kanban-dragging .empty-state {
     color: var(--text-primary);
     vertical-align: middle;
 }
+.card-table tbody tr.table-empty-row td {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
 .card-table tbody tr.table-row-card {
     background: var(--bg-surface);
     transition:

@@ -23,12 +23,27 @@ function normalizeLabelHex(raw) {
     return null;
 }
 
+/** Colors for labels not in the palette: a stable pick per name, all bright enough to read as chips on every theme. */
+const AUTO_LABEL_COLORS = [
+    "#5b8def",
+    "#34c77e",
+    "#a855f7",
+    "#e8a33e",
+    "#ec4899",
+    "#14b8a6",
+    "#f97316",
+    "#e05050",
+    "#38bdf8",
+    "#84cc16",
+    "#eab308",
+    "#818cf8"
+];
+
 function fallbackHexFromString(str) {
     let h = 2166136261;
     const s = String(str || "");
     for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-    const n = (h >>> 0) & 0xffffff;
-    return `#${n.toString(16).padStart(6, "0")}`;
+    return AUTO_LABEL_COLORS[(h >>> 0) % AUTO_LABEL_COLORS.length];
 }
 
 function parseLabelPalette(raw) {

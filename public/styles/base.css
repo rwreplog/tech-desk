@@ -343,6 +343,128 @@ SLATE_ORIGINAL — near-black slate:
     --empty-stripe: rgba(61, 46, 36, 0.2);
 }
 
+/* ---- Carbon (near-black, monochrome) theme ---- */
+/* Black surfaces and white controls; color is kept for status (columns, priority, due dates) */
+[data-theme="carbon"] {
+    --bg-primary: #09090b;
+    --bg-surface: #131316;
+    --bg-surface-hover: #1c1c20;
+    --bg-elevated: #18181b;
+    --bg-inset: #0b0b0d;
+    --sidebar-bg: #0a0a0c;
+    --border-default: #26262b;
+    --border-hover: #3a3a42;
+    --border-focus: #d4d4d8;
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #8e8e97;
+    --text-on-accent: #09090b;
+    --accent-primary: #e4e4e7;
+    --accent-primary-fill: #f4f4f5;
+    --accent-primary-text: #fafafa;
+    --accent-primary-hover: #d4d4d8;
+    --accent-primary-subtle: rgba(244, 244, 245, 0.08);
+    --accent-success: #4ade80;
+    --accent-success-subtle: rgba(74, 222, 128, 0.12);
+    --accent-warning: #fbbf24;
+    --accent-warning-subtle: rgba(251, 191, 36, 0.12);
+    --accent-danger: #f87171;
+    --accent-danger-hover: #ef4444;
+    --accent-danger-subtle: rgba(248, 113, 113, 0.12);
+    --accent-info: #60a5fa;
+    --accent-info-subtle: rgba(96, 165, 250, 0.12);
+    --accent-orange: #fb923c;
+    --accent-orange-subtle: rgba(251, 146, 60, 0.12);
+    --column-todo: #a1a1aa;
+    --column-todo-text: #d4d4d8;
+    --column-todo-subtle: rgba(161, 161, 170, 0.12);
+    --column-todo-border: rgba(161, 161, 170, 0.24);
+    --column-doing: #fbbf24;
+    --column-doing-text: #fcd34d;
+    --column-doing-subtle: rgba(251, 191, 36, 0.1);
+    --column-doing-border: rgba(251, 191, 36, 0.22);
+    --column-done: #4ade80;
+    --column-done-text: #86efac;
+    --column-done-subtle: rgba(74, 222, 128, 0.1);
+    --column-done-border: rgba(74, 222, 128, 0.22);
+    --priority-high: #f87171;
+    --priority-medium: #fbbf24;
+    --priority-low: #4ade80;
+    --card-title: #fafafa;
+    --card-body: #a1a1aa;
+    --overlay-bg: rgba(0, 0, 0, 0.8);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.6);
+    --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.65);
+    --shadow-accent-ring: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-accent-glow: 0 2px 10px rgba(255, 255, 255, 0.06);
+    --empty-stripe: rgba(255, 255, 255, 0.025);
+    --card-elevation-shadow: none;
+    --card-elevation-shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* ---- Harbor (soft blue-grey) theme ---- */
+/* A lighter, lower-contrast dark for long sessions: slate-blue surfaces and muted pastel accents */
+[data-theme="harbor"] {
+    --bg-primary: #1b2029;
+    --bg-surface: #232a35;
+    --bg-surface-hover: #2b3340;
+    --bg-elevated: #2a323e;
+    --bg-inset: #181c24;
+    --sidebar-bg: #1d222b;
+    --border-default: #333c4a;
+    --border-hover: #46505f;
+    --border-focus: #88b4d8;
+    --text-primary: #e9edf2;
+    --text-secondary: #aab4c2;
+    --text-muted: #9aa5b4;
+    --text-on-accent: #ffffff;
+    --accent-primary: #7fb0d6;
+    --accent-primary-fill: #46739a;
+    --accent-primary-text: #94c0e2;
+    --accent-primary-hover: #3d6788;
+    --accent-primary-subtle: rgba(127, 176, 214, 0.14);
+    --accent-success: #98c99a;
+    --accent-success-subtle: rgba(152, 201, 154, 0.14);
+    --accent-warning: #e5c07b;
+    --accent-warning-subtle: rgba(229, 192, 123, 0.14);
+    --accent-danger: #ef8f94;
+    --accent-danger-hover: #e0737a;
+    --accent-danger-subtle: rgba(239, 143, 148, 0.14);
+    --accent-info: #7cc4d8;
+    --accent-info-subtle: rgba(124, 196, 216, 0.14);
+    --accent-orange: #e5a46b;
+    --accent-orange-subtle: rgba(229, 164, 107, 0.14);
+    --column-todo: #7fb0d6;
+    --column-todo-text: #a5c8e4;
+    --column-todo-subtle: rgba(127, 176, 214, 0.12);
+    --column-todo-border: rgba(127, 176, 214, 0.24);
+    --column-doing: #e5c07b;
+    --column-doing-text: #ecd09a;
+    --column-doing-subtle: rgba(229, 192, 123, 0.12);
+    --column-doing-border: rgba(229, 192, 123, 0.24);
+    --column-done: #98c99a;
+    --column-done-text: #b4dbb5;
+    --column-done-subtle: rgba(152, 201, 154, 0.12);
+    --column-done-border: rgba(152, 201, 154, 0.24);
+    --priority-high: #ef8f94;
+    --priority-medium: #e5c07b;
+    --priority-low: #98c99a;
+    --card-title: #f0f3f7;
+    --card-body: #b0bac7;
+    --overlay-bg: rgba(12, 15, 20, 0.78);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.22);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.34);
+    --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.42);
+    --shadow-accent-ring: 0 0 0 1px rgba(127, 176, 214, 0.14);
+    --shadow-accent-glow: 0 2px 10px rgba(127, 176, 214, 0.18);
+    --empty-stripe: rgba(255, 255, 255, 0.025);
+    --card-elevation-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    --card-elevation-shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(127, 176, 214, 0.12);
+}
+
 /* ---- Midnight surface polish (reference dashboard) ---- */
 [data-theme="midnight"] .navbar {
     background: color-mix(in srgb, var(--sidebar-bg) 88%, transparent);

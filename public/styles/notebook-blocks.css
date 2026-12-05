@@ -291,6 +291,8 @@
 }
 
 .desk-files-sheet-root .jss_worksheet {
+    border-right-color: var(--border-default);
+    border-bottom-color: var(--border-default);
     background: transparent;
     color: var(--text-primary);
     font-size: var(--fs-sm);
@@ -298,8 +300,12 @@
 }
 
 .desk-files-sheet-root .jss_worksheet > tbody > tr > td {
-    border-right-color: var(--border-default);
-    border-bottom-color: var(--border-default);
+    /* each cell draws its top and left line (the table draws the outer right and bottom); the grid's own
+       light grey glares on dark themes */
+    border-top-color: var(--border-default);
+    border-left-color: var(--border-default);
+    border-right-color: transparent;
+    border-bottom-color: transparent;
     background-color: var(--bg-surface);
     color: var(--text-primary);
     padding: 0.2rem 0.4rem;

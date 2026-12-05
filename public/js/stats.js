@@ -205,6 +205,7 @@ export function getBoardView() {
 }
 
 export const BOARD_VIEW_EVENT = "kanban-board-view";
+const FILTERS_APPLIED_EVENT = "kanban:filters-applied";
 
 function dropBoardView() {
     if (!activeView) return;
@@ -260,6 +261,7 @@ export function applyFilters() {
     });
 
     updateCardCounts();
+    document.dispatchEvent(new CustomEvent(FILTERS_APPLIED_EVENT));
     syncTodayViewSideEffects();
     syncColumnFilterEmptyStates();
     syncColumnFilterTint();
@@ -467,6 +469,10 @@ export function initStats() {
         })();
     });
 
+    document.addEventListener(FILTERS_APPLIED_EVENT, () => {
+        if (tableContainer && tableContainer.style.display === "block") populateTable();
+    });
+
     const savedView = localStorage.getItem("viewMode");
     if (savedView === "table") setView("table");
     else if (savedView === "compact") {
@@ -510,7 +516,8 @@ export function initStats() {
         const tbody = document.getElementById("tableViewBody");
         if (!tbody) return;
 
-        const cards = Array.from(document.querySelectorAll(".card"));
+        // The table shows what the board shows: search, filters and saved views apply here too
+        const cards = Array.from(document.querySelectorAll(".board .card:not(.filtered-out)"));
         const rows = cards.map((card) => ({
             id: card.dataset.id || "",
             title: card.dataset.title || "",
@@ -557,8 +564,12 @@ export function initStats() {
             </tr>`;
             })
             .join("");
+        if (!rows.length) {
+            const filtering = document.querySelector(".board .card.filtered-out");
+            tbody.innerHTML = `<tr class="table-empty-row"><td colspan="7">${filtering ? "No cards match your search or filter." : "No cards yet."}</td></tr>`;
+        }
 
-        if (typeof lucide !== "undefined") lucide.createIcons();
+        if (typeof lucide !== "undefined") lucide.createIcons({ node: tbody });
 
         tbody.querySelectorAll(".table-edit-btn").forEach((btn) => {
             btn.addEventListener("click", () => {

@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 const css = fs.readFileSync(path.join(__dirname, "../public/styles/base.css"), "utf8");
-const THEMES = ["midnight", "slate", "dawn", "evergreen", "ember"];
+const THEMES = ["midnight", "slate", "dawn", "evergreen", "ember", "carbon", "harbor"];
 
 function tokens(theme) {
     const start = css.indexOf(`[data-theme="${theme}"] {`);

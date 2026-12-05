@@ -481,7 +481,7 @@ export function initProductivity() {
             standupCopy.innerHTML = '<i data-lucide="check" class="icon-sm"></i> Copied!';
             if (typeof lucide !== "undefined") lucide.createIcons();
             setTimeout(() => {
-                standupCopy.innerHTML = '<i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard';
+                standupCopy.innerHTML = '<i data-lucide="clipboard" class="icon-sm"></i> Copy standup';
                 if (typeof lucide !== "undefined") lucide.createIcons();
             }, 2000);
         });

@@ -183,11 +183,11 @@
 }
 
 .link-library-th-drag {
-    width: 36px;
+    width: 28px;
 }
 
 .link-library-td-drag {
-    width: 36px;
+    width: 28px;
     padding: 6px 4px !important;
     vertical-align: middle;
     text-align: center;
@@ -256,10 +256,6 @@
         inset 0 1px 0 color-mix(in srgb, var(--border-default) 50%, transparent);
 }
 
-.link-library-th-pin {
-    width: 44px;
-}
-
 .link-library-th-actions {
     width: 1%;
     white-space: nowrap;
@@ -280,11 +276,13 @@
     background: color-mix(in srgb, var(--bg-inset) 55%, transparent);
 }
 
-.link-library-td-pin {
-    width: 44px;
+.link-library-pin-btn[aria-pressed="true"] {
+    color: var(--accent-primary-text);
 }
 
-.link-library-pin-btn[aria-pressed="true"] {
+.link-library-pinned-mark {
+    margin-left: 8px;
+    vertical-align: middle;
     color: var(--accent-primary-text);
 }
 
@@ -292,6 +290,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    max-width: 100%;
+    min-width: 0;
     font-weight: 600;
     color: var(--text-primary);
     text-decoration: none;
@@ -318,9 +318,14 @@
     box-sizing: border-box;
 }
 
-.link-library-host {
+.link-library-title-text {
     flex-shrink: 0;
-    max-width: 60%;
+}
+
+/* The address takes the room left; it only shortens when the row is genuinely too narrow */
+.link-library-host {
+    flex-shrink: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -595,13 +600,15 @@
 .link-library--cards .link-library-td-tags--empty {
     display: none !important;
 }
-.link-library--cards :is(.link-library-td-pin, .link-library-td-drag, .link-library-td-actions) {
+.link-library--cards :is(.link-library-td-drag, .link-library-td-actions) {
     position: absolute;
     z-index: 1;
 }
-.link-library--cards .link-library-td-pin {
-    top: 10px;
-    right: 10px;
+.link-library--cards .link-library-pinned-mark {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    margin: 0;
 }
 .link-library--cards .link-library-td-drag {
     bottom: 10px;
@@ -633,4 +640,47 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+}
+
+/* Phones: link cards are one compact row each: icon, title and address, then the buttons at the end */
+@media (max-width: 600px) {
+    .link-library--cards tbody {
+        gap: 8px;
+    }
+    .link-library--cards .link-library-link-row {
+        flex-direction: row;
+        align-items: center;
+        min-height: 0;
+        padding: 10px 10px 10px 12px;
+    }
+    .link-library--cards .link-library-link-row .link-library-td-title {
+        flex: 1;
+        min-width: 0;
+    }
+    .link-library--cards .link-library-title-link {
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 0 10px;
+        padding-right: 0;
+    }
+    .link-library--cards .link-library-title-link :is(.card-link-favicon, .card-link-favicon-fallback) {
+        width: 28px;
+        height: 28px;
+    }
+    .link-library--cards .link-library-host {
+        max-width: 100%;
+    }
+    .link-library--cards :is(.link-library-td-drag, .link-library-td-actions) {
+        position: relative; /* in the row's flow, still above the card-wide link */
+        inset: auto;
+    }
+    .link-library--cards .link-library-td-drag:has(.link-library-drag-placeholder) {
+        display: none !important;
+    }
+    .link-library--cards .link-library-pinned-mark {
+        position: static;
+        margin-left: 4px;
+    }
+    .link-library--cards :is(.link-library-td-notes, .link-library-td-tags) {
+        display: none !important;
+    }
 }

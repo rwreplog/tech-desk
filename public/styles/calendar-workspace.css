@@ -43,7 +43,7 @@
 }
 
 .calendar-filter-chip {
-    padding: 4px 10px;
+    padding: 4px 8px; /* snug enough that the whole toolbar fits one line on a laptop */
     border: none;
     border-radius: calc(var(--radius-sm) - 2px);
     background: transparent;
@@ -502,11 +502,16 @@
 }
 
 .calendar-span-bar--continue {
-    padding: 0;
     margin: 0;
+    color: var(--text-secondary);
     background: color-mix(in srgb, var(--cal-pill-color, var(--accent-primary)) 24%, var(--bg-surface));
     box-shadow: none;
     opacity: 1;
+}
+
+.calendar-span-bar--continue::before {
+    content: "↳ ";
+    opacity: 0.7;
 }
 
 .calendar-span-bar--continue.calendar-span-bar--cap-end {

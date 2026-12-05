@@ -970,3 +970,16 @@
         padding: 0;
     }
 }
+
+/* Empty archive: the table shrinks to its one line and drops its headings */
+.history-table-wrap.history-table-wrap--empty {
+    flex: 0 0 auto;
+}
+.history-table-wrap--empty thead {
+    display: none;
+}
+.history-table-wrap--empty .history-table-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--text-muted);
+}
