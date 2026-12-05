@@ -207,9 +207,9 @@ test("phones: filters are in the Filter menu, which opens in full; one line of s
     const { page, errors } = await openPhonePage();
     const row = await page.evaluate(() => ({
         inline: document.querySelectorAll(".board-lens-scroll [data-filter]").length,
-        extraStats: [...document.querySelectorAll(".board-stats-extra")].filter((el) => el.getClientRects().length).length
+        stats: [...document.querySelectorAll(".board-stat")].filter((el) => el.getClientRects().length).length
     }));
-    assert.deepEqual(row, { inline: 0, extraStats: 0 });
+    assert.deepEqual(row, { inline: 0, stats: 2 });
     await page.tap("#boardFiltersMoreBtn");
     await sleep(300);
     const shown = await page.evaluate(() => {

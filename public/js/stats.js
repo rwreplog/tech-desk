@@ -41,8 +41,6 @@ export async function loadStats() {
     const stats = await res.json();
 
     animateStatValue(document.getElementById("statTotal"), stats.total);
-    animateStatValue(document.getElementById("statWeek"), stats.completedThisWeek);
-    animateStatValue(document.getElementById("statAvg"), stats.avgCompletionDays);
 
     const total = stats.toDo + stats.doing + stats.done;
     const progress = total > 0 ? Math.round((stats.done / total) * 100) : 0;

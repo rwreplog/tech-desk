@@ -929,7 +929,6 @@ html[data-theme-moment="dawn"] body {
 
 /* Counts and stats use even-width digits so they don't jiggle as they change */
 .board-stat,
-.board-stats-extra,
 .filter-count,
 .side-nav-badge,
 .history-tab-count,

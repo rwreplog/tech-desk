@@ -19,7 +19,7 @@ function getToastContainer() {
 function syncToastStackUi(container) {
     const toasts = container.querySelectorAll(".toast");
     const dismissAll = container.querySelector(".toast-dismiss-all");
-    if (dismissAll) dismissAll.hidden = toasts.length < 2;
+    if (dismissAll) dismissAll.hidden = toasts.length < 3;
     container.classList.toggle("toast-container--stacked", toasts.length > 1);
 
     while (container.querySelectorAll(".toast").length > MAX_TOASTS) {
@@ -27,13 +27,13 @@ function syncToastStackUi(container) {
     }
 }
 
+/** The newest toast goes at the bottom, nearest the edge of the screen; the oldest leave first. */
 function mountToast(toast, container) {
-    const liveToasts = container.querySelectorAll(".toast");
-    container.insertBefore(toast, liveToasts.length ? liveToasts[0] : container.querySelector(".toast-dismiss-all"));
+    container.insertBefore(toast, container.querySelector(".toast-dismiss-all"));
     syncToastStackUi(container);
 }
 
-export function showToast(message, type = "info", duration = 4000) {
+export function showToast(message, type = "info", duration = type === "error" || type === "warning" ? 5000 : 3000) {
     const container = getToastContainer();
     if (!container) return;
 
