@@ -722,15 +722,18 @@
 
 .music-player-library-sort {
     flex-shrink: 0;
-    padding: 0.38rem 0.45rem;
+    padding: 0.38rem 28px 0.38rem 0.6rem;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-sm);
-    background: var(--bg-inset);
+    background-color: var(--bg-inset);
     color: var(--text-primary);
     font-family: inherit;
     font-size: var(--fs-xs);
     font-weight: 600;
     cursor: pointer;
+}
+.music-player-library-tools select.music-player-library-sort {
+    background-position: right 8px center;
 }
 
 /* Tags share the filter row and scroll sideways when there are many */

@@ -2,6 +2,31 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.19.0 — 2026-12-05
+
+### Added
+
+- Two new dark themes: Carbon (near-black and monochrome, with white buttons) and Harbor (a softer, lower-contrast blue-grey for long sessions). Pick them in Settings → Appearance.
+
+### Changed
+
+- On a big monitor, board columns stop at a comfortable card width instead of stretching across the screen.
+- Checkboxes in notes, card checklists, the week planner and everywhere else match the theme.
+- Labels that aren't in your label palette get a bright, readable color instead of a random one that could be nearly invisible.
+- The command palette lists results whose title starts with what you typed first.
+- Review: "Today" is now "In progress", the copy button says "Copy standup", the Today lists are only as tall as what's in them, an empty History is one short line without paging, and Saved CSVs explains itself in plain words.
+- Calendar: the toolbar fits on one line on a laptop, and events in the side panel only carry a tag when it says something (Release, Holiday).
+- Links: no empty column before the title; pin sits with the other row buttons, and pinned links show a pin by the title. Addresses aren't cut short when there's room, and on a phone each link is one compact row.
+- Music: the library sort menu matches the rest of the desk, and the library list is only as tall as its tracks.
+- Focus timer: Start and Pause are larger.
+- Morning briefing: the buttons say what they do ("Show today's cards", "Open Review").
+
+### Fixed
+
+- The table view now shows only the cards that match the board search, filter or saved view.
+- An event that runs into a new week on the calendar is labelled there too.
+- Spreadsheet notes no longer show bright grid lines on dark themes.
+
 ## 3.18.0 — 2026-12-05
 
 ### Changed

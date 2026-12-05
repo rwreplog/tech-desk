@@ -122,6 +122,13 @@ function renderHistoryPagination(pagerEl, { page, total, onPage }) {
         return;
     }
 
+    // Nothing to page through: no pager at all
+    pagerEl.hidden = total === 0;
+    if (total === 0) {
+        pagerEl.innerHTML = "";
+        return;
+    }
+
     const start = total === 0 ? 0 : (pageClamped - 1) * pageSize + 1;
     const end = Math.min(pageClamped * pageSize, total);
     const rangeLabel = total === 0 ? "No rows" : `Showing ${start}–${end} of ${total}`;
@@ -325,6 +332,8 @@ function renderArchiveTable() {
         }
     });
 
+    // An empty archive is a short note, not a page-tall table of headings
+    tableWrap?.classList.toggle("history-table-wrap--empty", rows.length === 0);
     if (rows.length === 0) {
         const emptyMsg = query
             ? "No matching archived cards"
@@ -332,7 +341,7 @@ function renderArchiveTable() {
               ? "No auto-archived cards"
               : archiveSourceFilter === "manual"
                 ? "No manually archived cards"
-                : "No archived cards";
+                : "No archived cards yet. Cards you archive, and Done cards cleared away over time, land here.";
         tbody.innerHTML = `<tr><td colspan="8" class="history-table-empty">${escapeHtml(emptyMsg)}</td></tr>`;
         return;
     }

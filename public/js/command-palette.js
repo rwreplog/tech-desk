@@ -46,6 +46,38 @@ function matches(cmd, query) {
     return parts.every((p) => hay.includes(p));
 }
 
+/** How well a command fits: the query starting a word of the label beats it inside the label, which beats a hint or keyword match. */
+function matchScore(cmd, query) {
+    const label = normalize(cmd.label);
+    const parts = query.split(" ").filter(Boolean);
+    let score = 0;
+    for (const p of parts) {
+        if (label.startsWith(p)) score += 4;
+        else if (label.includes(` ${p}`) || label.includes(`(${p}`)) score += 3;
+        else if (label.includes(p)) score += 2;
+        else score += 1;
+    }
+    return score;
+}
+
+/** Best matches first, keeping each group together: groups go in order of their best match. */
+function rankByMatch(cmds, query) {
+    const scored = cmds.map((cmd, i) => ({ cmd, i, score: matchScore(cmd, query) }));
+    const groupBest = new Map();
+    for (const { cmd, score } of scored) groupBest.set(cmd.group, Math.max(groupBest.get(cmd.group) ?? 0, score));
+    const groupFirst = new Map();
+    scored.forEach(({ cmd, i }) => groupFirst.has(cmd.group) || groupFirst.set(cmd.group, i));
+    return scored
+        .sort(
+            (a, b) =>
+                groupBest.get(b.cmd.group) - groupBest.get(a.cmd.group) ||
+                groupFirst.get(a.cmd.group) - groupFirst.get(b.cmd.group) ||
+                b.score - a.score ||
+                a.i - b.i
+        )
+        .map((x) => x.cmd);
+}
+
 async function goWorkspace(openFn) {
     closeCommandPalette();
     await openFn();
@@ -583,7 +615,8 @@ function applyFilter(query, { keepActive = false } = {}) {
         if (!keepActive) scheduleSearch(q);
         return;
     }
-    filtered = [...tools, ...allCommands(dynamic).filter((c) => matches(c, q) && !(tools.length && c.id.startsWith("tool-")))];
+    const hits = allCommands(dynamic).filter((c) => matches(c, q) && !(tools.length && c.id.startsWith("tool-")));
+    filtered = [...tools, ...rankByMatch(hits, q)];
     if (q && q === searchQuery) filtered = filtered.concat(searchResults);
     if (!keepActive || activeIndex < 0 || activeIndex >= filtered.length) activeIndex = filtered.length ? 0 : -1;
     renderList();

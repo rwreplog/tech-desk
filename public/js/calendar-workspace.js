@@ -989,10 +989,11 @@ function renderWeek(week, today, monthCtx) {
                 roundEnd: endYmd === end
             };
             const color = pillColor(ev);
-            const showLabel = segmentShowsLabel(ev, week, seg.startCol, monthCtx);
-            const label = showLabel ? escapeHtml(eventLabel(ev)) : "";
+            // Every week's piece is labelled, so a bar that carries on from last week still says what it is
+            const continues = !segmentShowsLabel(ev, week, seg.startCol, monthCtx);
+            const label = escapeHtml(eventLabel(ev));
             let cls = spanBarClass(ev, caps);
-            if (!showLabel) cls += " calendar-span-bar--continue";
+            if (continues) cls += " calendar-span-bar--continue";
             return `<button type="button" class="${cls}" data-edit-id="${ev.id}" style="grid-column:${seg.startCol + 1} / span ${seg.span};grid-row:${lane + 1};--cal-pill-color:${color}" title="${escapeAttr(ev.title || eventLabel(ev))}">${label}</button>`;
         })
         .join("");
@@ -1139,7 +1140,11 @@ function renderListSection(listId, items, emptyMsg, isActive, emptyOpts = {}) {
                       ? "Out now"
                       : formatRangeShort(ev.startDate, ev.endDate);
             const badgeCls = calendarTypeBadgeClass(ev.eventType);
-            const typeBadge = `<span class="calendar-list-badge${badgeCls ? ` ${badgeCls}` : ""}">${escapeHtml(calendarTypeBadgeLabel(ev.eventType))}</span>`;
+            // Only types that tell you something get a tag: PTO already has its own sections, and "Other" says nothing
+            const typeBadge =
+                ev.eventType === "release" || ev.eventType === "holiday"
+                    ? `<span class="calendar-list-badge${badgeCls ? ` ${badgeCls}` : ""}">${escapeHtml(calendarTypeBadgeLabel(ev.eventType))}</span>`
+                    : "";
             return `<div class="calendar-list-item" data-event-id="${ev.id}">
                 <span class="calendar-list-swatch" style="background:${color}" aria-hidden="true"></span>
                 <div class="calendar-list-body calendar-list-body--clickable" data-edit-id="${ev.id}" role="button" tabindex="0" title="Edit">

@@ -254,7 +254,7 @@
     padding: 2px;
     overflow-x: auto;
     overflow-y: auto;
-    flex: 1;
+    flex: 0 1 auto; /* as tall as the tracks, scrolling once they fill the column */
     min-height: 0;
     border-radius: var(--radius-sm);
     border: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent);

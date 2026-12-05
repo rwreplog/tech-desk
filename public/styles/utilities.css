@@ -939,3 +939,56 @@ html[data-theme-moment="dawn"] body {
 .command-palette-item__kbd {
     font-variant-numeric: tabular-nums;
 }
+
+/* ---- Checkboxes: drawn to match the theme instead of the browser's white box (settings switches keep
+   their own look). Size comes from each place's own rule; 16px when none is set. ---- */
+:where(input[type="checkbox"]) {
+    width: 16px;
+    height: 16px;
+}
+input[type="checkbox"]:not(.toggle-item input) {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid var(--border-hover);
+    border-radius: 4px;
+    background: var(--bg-inset);
+    color: var(--text-on-accent);
+    cursor: pointer;
+    vertical-align: middle;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+input[type="checkbox"]:not(.toggle-item input):hover:not(:disabled) {
+    border-color: var(--accent-primary);
+}
+input[type="checkbox"]:not(.toggle-item input):is(:checked, :indeterminate) {
+    border-color: var(--accent-primary-fill, var(--accent-primary));
+    background: var(--accent-primary-fill, var(--accent-primary));
+}
+input[type="checkbox"]:not(.toggle-item input):is(:checked, :indeterminate)::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+}
+input[type="checkbox"]:not(.toggle-item input):indeterminate::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+}
+input[type="checkbox"]:not(.toggle-item input):focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 2px;
+}
+input[type="checkbox"]:not(.toggle-item input):disabled {
+    opacity: 0.5;
+    cursor: default;
+}

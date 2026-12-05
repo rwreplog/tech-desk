@@ -9,7 +9,7 @@
             <button type="button" class="review-tab" role="tab" aria-selected="false" data-review-view="exports" aria-controls="reviewViewExports"><i data-lucide="file-spreadsheet" class="icon-sm"></i> Saved CSVs</button>
         </div>
         <div class="page-head-actions review-head-actions">
-            <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="standupCopy" data-review-action="today" hidden><i data-lucide="clipboard" class="icon-sm"></i> Copy to Clipboard</button>
+            <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="standupCopy" data-review-action="today" hidden><i data-lucide="clipboard" class="icon-sm"></i> Copy standup</button>
             <button type="button" class="desk-files-action-btn" id="reviewPrint" data-print data-review-action="week" title="Print or save as PDF" hidden><i data-lucide="printer" class="icon-sm"></i> Print</button>
             <button type="button" class="desk-files-action-btn desk-files-action-btn--primary" id="reviewExport" data-review-action="week" hidden><i data-lucide="file-text" class="icon-sm"></i> Export summary</button>
         </div>
@@ -44,7 +44,7 @@
             </section>
             <section class="productivity-section" aria-labelledby="standupTodayHeading">
                 <div class="productivity-section-head">
-                    <h4 id="standupTodayHeading" aria-level="2"><i data-lucide="crosshair" class="icon-sm"></i> Today</h4>
+                    <h4 id="standupTodayHeading" aria-level="2"><i data-lucide="crosshair" class="icon-sm"></i> In progress</h4>
                     <button type="button" class="productivity-section-link" id="standupOpenTodayBtn" title="Show cards due today on the board"><i data-lucide="map-pin" class="icon-sm"></i> Due today</button>
                 </div>
                 <p class="productivity-section-subtitle">What you're working on</p>
@@ -260,7 +260,7 @@
 
         <section id="reviewViewExports" class="review-view review-tab-panel--exports" role="tabpanel" aria-label="Saved CSVs" hidden>
 
-                <p class="review-exports-lead">Friday snapshots from <code>exports/kanban-weekly-YYYY-MM-DD.csv</code> on the server (cards created or completed in the prior 7 days, plus quick wins from the same window). Preview shows a subset of columns; download for the full CSV.</p>
+                <p class="review-exports-lead">Every Friday the desk saves the week as a spreadsheet file: cards added or finished, and quick wins. Preview it here or download it.</p>
                 <div class="weekly-exports-files-wrap">
                     <table class="weekly-exports-files-table" aria-label="Weekly export files">
                         <thead>

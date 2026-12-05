@@ -276,7 +276,9 @@ const themeMetaColors = {
     slate: "#121212",
     dawn: "#f4f5f7",
     evergreen: "#0c1412",
-    ember: "#18120e"
+    ember: "#18120e",
+    carbon: "#09090b",
+    harbor: "#1b2029"
 };
 
 export function applyTheme(themeName) {

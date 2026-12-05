@@ -95,9 +95,10 @@
     .workspace-board:not([hidden]) {
         overflow-x: auto;
     }
+    /* ...and stop at a comfortable card width, so on a big monitor cards don't become long thin strips */
     .board .column {
         min-width: 180px;
-        max-width: none;
+        max-width: 36rem;
     }
 }
 
@@ -123,8 +124,12 @@
         flex-direction: column;
         gap: 12px;
     }
+    /* Each list is as tall as what's in it; the timeline beside them keeps the full height */
+    .standup-lists {
+        align-self: start;
+    }
     .standup-lists > .productivity-section {
-        flex: 1 0 auto;
+        flex: 0 0 auto;
     }
     #dayPlanSection {
         grid-column: 2;
@@ -147,11 +152,7 @@
     .standup-lists {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        /* two rows of lists, three when there are meetings */
-        grid-template-rows: repeat(2, minmax(min-content, 1fr));
-    }
-    .standup-lists:has(> #standupMeetingsSection:not([hidden])) {
-        grid-template-rows: repeat(3, minmax(min-content, 1fr));
+        align-items: start;
     }
     .standup-lists:has(> #standupMeetingsSection:not([hidden])) > :last-child {
         grid-column: 1 / -1;

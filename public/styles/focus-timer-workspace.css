@@ -134,8 +134,29 @@
 .focus-timer-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     justify-content: center;
+    align-items: center;
+}
+
+/* Start / Pause is the one thing to do here: sized to match the ring above it */
+.focus-timer-controls :is(#focusTimerStartBtn, #focusTimerPauseBtn) {
+    min-width: 148px;
+    min-height: 44px;
+    padding: 0 24px;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: var(--fs-md, 1rem);
+    font-weight: 600;
+}
+.focus-timer-controls :is(#focusTimerStartBtn, #focusTimerPauseBtn) .lucide {
+    width: 18px;
+    height: 18px;
+}
+.focus-timer-controls #focusTimerResetBtn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
 }
 
 .focus-timer-field {

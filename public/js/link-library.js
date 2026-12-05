@@ -253,7 +253,7 @@ async function persistLinkRowOrder(tbody) {
 
 function linkLibraryEmptyRow({ icon, art, messageHtml, hintHtml = "", ctaHtml = "" }) {
     const inner = workspaceEmptyStateHtml({ icon, art, messageHtml, hintHtml, ctaHtml });
-    return `<tr class="link-library-empty-row"><td colspan="6">${inner}</td></tr>`;
+    return `<tr class="link-library-empty-row"><td colspan="5">${inner}</td></tr>`;
 }
 
 function renderLinkLibrary() {
@@ -314,15 +314,11 @@ function renderLinkLibrary() {
                 : `<span class="link-library-drag-placeholder" aria-hidden="true"></span>`;
             return `<tr data-link-id="${r.id}" class="link-library-link-row">
                 <td class="link-library-td-drag">${dragCell}</td>
-                <td class="link-library-td-pin">
-                    <button type="button" class="icon-btn link-library-pin-btn${r.pinned ? "" : " row-action"}" data-action="pin" title="${escapeAttr(pinLabel)}" aria-label="${escapeAttr(pinLabel)}" aria-pressed="${r.pinned ? "true" : "false"}">
-                        <i data-lucide="${pinIcon}" class="icon-sm" aria-hidden="true"></i>
-                    </button>
-                </td>
-                <td class="link-library-td-title"><a class="link-library-title-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}">${faviconHtml}<span class="link-library-title-text">${safeTitle}</span>${host ? `<span class="link-library-host">${escapeHtml(host)}</span>` : ""}</a></td>
+                <td class="link-library-td-title"><a class="link-library-title-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}">${faviconHtml}<span class="link-library-title-text">${safeTitle}</span>${host ? `<span class="link-library-host">${escapeHtml(host)}</span>` : ""}</a>${r.pinned ? `<i data-lucide="pin" class="icon-sm link-library-pinned-mark" aria-hidden="true" title="Pinned"></i>` : ""}</td>
                 <td class="link-library-td-notes"><span class="link-library-notes-text">${notesCell}</span></td>
                 <td class="link-library-td-tags${r.tags ? "" : " link-library-td-tags--empty"}">${tags}</td>
                 <td class="link-library-td-actions">
+                    <button type="button" class="icon-btn link-library-pin-btn row-action" data-action="pin" title="${escapeAttr(pinLabel)}" aria-label="${escapeAttr(pinLabel)}" aria-pressed="${r.pinned ? "true" : "false"}"><i data-lucide="${pinIcon}" class="icon-sm" aria-hidden="true"></i></button>
                     <a class="icon-btn link-library-open-btn row-action" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Open in browser" aria-label="${escapeAttr(openAria)}"><i data-lucide="external-link" class="icon-sm" aria-hidden="true"></i></a>
                     <button type="button" class="icon-btn link-library-edit-btn row-action" data-action="edit" title="Edit" aria-label="${escapeAttr(editAria)}"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i></button>
                     <button type="button" class="icon-btn link-library-del-btn row-action" data-action="delete" title="Delete" aria-label="${escapeAttr(delAria)}"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button>
