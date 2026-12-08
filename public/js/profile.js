@@ -278,7 +278,8 @@ const themeMetaColors = {
     evergreen: "#0c1412",
     ember: "#18120e",
     carbon: "#09090b",
-    harbor: "#1b2029"
+    harbor: "#1b2029",
+    arcade: "#0d0817"
 };
 
 export function applyTheme(themeName) {

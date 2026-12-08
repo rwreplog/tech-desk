@@ -37,6 +37,22 @@ export function finalizeCardMove(card, newStatus, moveData = {}) {
             .catch(() => {});
     }
     syncCardDomAfterStatusChange(card, newStatus);
+    if (newStatus === "Done") markLandedInDone(card);
+}
+
+/** A quiet "done" moment: the card glows once in the Done colour and the column's tick pops. No sound, no confetti. */
+function markLandedInDone(card) {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const once = (el, cls) => {
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        el.addEventListener("animationend", () => el.classList.remove(cls), { once: true });
+        setTimeout(() => el.classList.remove(cls), 1500); // in case the animation never runs
+    };
+    once(card, "card--landed-done");
+    once(document.querySelector('.column[data-kind="done"] .column-header h2 > .lucide'), "column-icon--pop");
 }
 
 /**
@@ -71,7 +87,7 @@ export function syncCardDomAfterStatusChange(card, newStatus) {
 
     const tic = card.querySelector(".time-in-column");
     if (tic) {
-        if (newStatus === "Done") {
+        if (newStatus === "Done" || dayCount < 7) {
             tic.hidden = true;
         } else {
             tic.hidden = false;

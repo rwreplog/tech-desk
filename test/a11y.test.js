@@ -66,7 +66,7 @@ const VIEWS = [
     ]
 ];
 
-for (const theme of ["midnight", "slate", "dawn", "evergreen", "ember", "carbon", "harbor"]) {
+for (const theme of ["midnight", "slate", "dawn", "evergreen", "ember", "carbon", "harbor", "arcade"]) {
     test(`axe: no WCAG A/AA violations (${theme})`, async (t) => {
         if (skipReason) return t.skip(skipReason);
         const problems = [];

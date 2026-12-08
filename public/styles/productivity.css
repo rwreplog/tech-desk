@@ -1505,15 +1505,48 @@ body:not([data-primary-view="board"]) .board-lens {
 .week-plan-row.is-picked {
     background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
 }
-.week-plan-row input:disabled + .week-plan-row-title {
+.week-plan-row input:disabled + .week-plan-row-main .week-plan-row-title {
     color: var(--text-muted);
 }
 .week-plan-row-title {
+    min-width: 0;
     font-size: var(--fs-base);
     color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+.week-plan-row-main {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.week-plan-row-tags {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.week-plan-row-tags .card-label {
+    line-height: 1.35;
+}
+.week-plan-row-priority {
+    display: inline-flex;
+}
+.week-plan-row-priority .lucide {
+    width: 13px;
+    height: 13px;
+}
+.week-plan-row-priority--high {
+    color: var(--priority-high);
+}
+.week-plan-row-priority--low {
+    color: var(--text-muted);
+}
+.week-plan-row-more {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
 }
 .week-plan-row-meta {
     font-size: var(--fs-xs);

@@ -223,6 +223,8 @@ export async function syncCalendarPresenceUi() {
     const data = await fetchCalendarSummary();
     applyCalendarNavBadge(data);
     applyWorkspacePtoStrip(data);
+    // The board's Today rail (big monitors) shows the same meetings and who's out
+    if (data) document.dispatchEvent(new CustomEvent("kanban:calendar-summary", { detail: data }));
 }
 
 export function initWorkspaceOutTodayBar() {

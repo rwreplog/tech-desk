@@ -197,3 +197,172 @@
         max-width: none;
     }
 }
+
+/* ---- Board → Today rail (big monitors): the room right of the capped columns holds the day at a glance ---- */
+.board-today-rail[hidden] {
+    display: none !important;
+}
+@media (min-width: 1900px) {
+    .board-today-rail {
+        flex: 0 0 300px;
+        align-self: flex-start;
+        position: sticky;
+        top: 12px;
+        margin-left: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 16px 16px 18px;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+    }
+    /* The rail already says who's out, so the strip above the board steps aside */
+    body.has-today-rail:not(.board-table-mode) #workspaceOutTodayBar {
+        display: none !important;
+    }
+    body.board-table-mode .board-today-rail {
+        display: none;
+    }
+}
+.today-rail-title {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--fs-lg);
+    font-weight: 650;
+    color: var(--text-primary);
+}
+.today-rail-date {
+    font-size: var(--fs-sm);
+    font-weight: 450;
+    color: var(--text-muted);
+}
+.today-rail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.today-rail-heading {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-xs);
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+.today-rail-heading .lucide {
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+}
+.today-rail-count {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+.today-rail-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.today-rail-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 6px 8px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    font: inherit;
+    text-align: left;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.today-rail-card:hover {
+    background: var(--bg-surface-hover);
+}
+.today-rail-card:focus-visible,
+.today-rail-link:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 1px;
+}
+.today-rail-card-title {
+    max-width: 100%;
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.today-rail-card-meta {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+.today-rail-card--late .today-rail-card-meta {
+    color: var(--accent-danger);
+}
+.today-rail-quiet {
+    margin: 0;
+    padding: 2px 8px;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+.today-rail-more {
+    padding: 2px 8px;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+.today-rail-meeting {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-left: 2px solid var(--accent-primary);
+    border-radius: var(--radius-sm);
+    background: var(--accent-primary-subtle);
+}
+.today-rail-meeting-time {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--accent-primary-text);
+    font-variant-numeric: tabular-nums;
+}
+.today-rail-meeting-title {
+    font-size: var(--fs-sm);
+    color: var(--text-primary);
+}
+.today-rail-person {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    font-size: var(--fs-sm);
+    color: var(--text-primary);
+}
+.today-rail-person--soon {
+    color: var(--text-secondary);
+}
+.today-rail-link {
+    align-self: flex-start;
+    margin: 2px 0 0 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: var(--fs-xs);
+    color: var(--accent-primary-text);
+    cursor: pointer;
+}
+.today-rail-link:hover {
+    text-decoration: underline;
+}

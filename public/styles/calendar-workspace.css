@@ -433,6 +433,11 @@
     border-color: var(--border-hover);
     color: var(--text-primary);
 }
+/* Several cards due on one day, folded into one chip */
+.calendar-due-card--group {
+    font-weight: 600;
+    border-style: dashed;
+}
 .calendar-due-card--late {
     border-color: color-mix(in srgb, var(--accent-danger) 45%, transparent);
     color: var(--priority-high);

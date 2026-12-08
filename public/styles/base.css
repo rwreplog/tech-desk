@@ -179,16 +179,16 @@ SLATE_ORIGINAL — near-black slate:
     --bg-inset: #ebedf0;
     --border-default: #d8dbe2;
     --border-hover: #b8bcc8;
-    --border-focus: #5b6abf;
+    --border-focus: #4b59d0;
     --text-primary: #1a1c22;
     --text-secondary: #5a5f70;
     --text-muted: #62677a; /* 4.5:1+ on Dawn surfaces (was #8c90a0) */
     --text-on-accent: #ffffff;
-    --accent-primary: #5b6abf;
+    --accent-primary: #4b59d0; /* crisper indigo; was a dusty #5b6abf that made buttons look disabled */
     --accent-primary-fill: var(--accent-primary);
-    --accent-primary-text: #4a58a8;
-    --accent-primary-hover: #4a58a8;
-    --accent-primary-subtle: rgba(91, 106, 191, 0.09);
+    --accent-primary-text: #3f4cc0;
+    --accent-primary-hover: #3b48b4;
+    --accent-primary-subtle: rgba(75, 89, 208, 0.09);
     --accent-success: #1b7342;
     --accent-success-subtle: rgba(42, 157, 92, 0.09);
     --accent-warning: #a86a0c;
@@ -463,6 +463,88 @@ SLATE_ORIGINAL — near-black slate:
     --empty-stripe: rgba(255, 255, 255, 0.025);
     --card-elevation-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
     --card-elevation-shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(127, 176, 214, 0.12);
+}
+
+/* ---- Arcade (neon) theme ---- */
+/* Late-night arcade cabinet: deep violet surfaces, a hot magenta accent and cyan/yellow/green columns that glow a little */
+[data-theme="arcade"] {
+    --bg-primary: #0d0817;
+    --bg-surface: #160f26;
+    --bg-surface-hover: #20163a;
+    --bg-elevated: #1d1433;
+    --bg-inset: #0a0612;
+    --sidebar-bg: #0b0714;
+    --border-default: #2c2148;
+    --border-hover: #45346e;
+    --border-focus: #22d3ee;
+    --text-primary: #f5f0ff;
+    --text-secondary: #b9aee0;
+    --text-muted: #a093c9;
+    --text-on-accent: #ffffff;
+    --accent-primary: #ff2fb9;
+    --accent-primary-fill: #c8169a;
+    --accent-primary-text: #ff7ad5;
+    --accent-primary-hover: #a81282;
+    --accent-primary-subtle: rgba(255, 47, 185, 0.14);
+    --accent-success: #4dff9a;
+    --accent-success-subtle: rgba(77, 255, 154, 0.12);
+    --accent-warning: #ffd23f;
+    --accent-warning-subtle: rgba(255, 210, 63, 0.12);
+    --accent-danger: #ff5c7a;
+    --accent-danger-hover: #e03a5a;
+    --accent-danger-subtle: rgba(255, 92, 122, 0.14);
+    --accent-info: #22d3ee;
+    --accent-info-subtle: rgba(34, 211, 238, 0.12);
+    --accent-orange: #ff9a3c;
+    --accent-orange-subtle: rgba(255, 154, 60, 0.12);
+    --column-todo: #22d3ee;
+    --column-todo-text: #7ae8f7;
+    --column-todo-subtle: rgba(34, 211, 238, 0.1);
+    --column-todo-border: rgba(34, 211, 238, 0.28);
+    --column-doing: #ffd23f;
+    --column-doing-text: #ffe27a;
+    --column-doing-subtle: rgba(255, 210, 63, 0.1);
+    --column-doing-border: rgba(255, 210, 63, 0.28);
+    --column-done: #4dff9a;
+    --column-done-text: #9dffc4;
+    --column-done-subtle: rgba(77, 255, 154, 0.1);
+    --column-done-border: rgba(77, 255, 154, 0.28);
+    --priority-high: #ff6b8a;
+    --priority-medium: #ffd23f;
+    --priority-low: #4dff9a;
+    --card-title: #ffffff;
+    --card-body: #c3b8e8;
+    --overlay-bg: rgba(6, 3, 12, 0.8);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.55);
+    --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.6);
+    --shadow-accent-ring: 0 0 0 1px rgba(255, 47, 185, 0.22);
+    --shadow-accent-glow: 0 0 14px rgba(255, 47, 185, 0.35);
+    --empty-stripe: rgba(255, 47, 185, 0.03);
+    --card-elevation-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --card-elevation-shadow-hover: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 0 18px rgba(34, 211, 238, 0.15);
+}
+
+/* A few arcade touches, kept quiet: glowing column rails, a lit active nav item and a neon primary button */
+[data-theme="arcade"] .board .column[data-kind="todo"] {
+    box-shadow: 0 -6px 16px -10px var(--column-todo);
+}
+[data-theme="arcade"] .board .column[data-kind="doing"] {
+    box-shadow: 0 -6px 16px -10px var(--column-doing);
+}
+[data-theme="arcade"] .board .column[data-kind="done"] {
+    box-shadow: 0 -6px 16px -10px var(--column-done);
+}
+[data-theme="arcade"] .side-nav-item.active {
+    box-shadow: 0 0 12px rgba(255, 47, 185, 0.2);
+}
+[data-theme="arcade"] :is(.desk-files-action-btn--primary, .music-hero-btn--primary, .btn-primary):not(:disabled):hover {
+    box-shadow: 0 0 16px rgba(255, 47, 185, 0.45);
+}
+[data-theme="arcade"] body {
+    background-image: radial-gradient(rgba(185, 174, 224, 0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
 }
 
 /* ---- Midnight surface polish (reference dashboard) ---- */

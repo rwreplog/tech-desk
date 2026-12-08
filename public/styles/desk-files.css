@@ -582,7 +582,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 8px;
+    padding: 6px 8px;
     border: none;
     border-radius: var(--radius-sm);
     background: none;
@@ -602,8 +602,24 @@
     height: 14px;
 }
 
-.desk-files-list-title {
+.desk-files-list-text {
     flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.desk-files-list-preview {
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.desk-files-list-title {
     min-width: 0;
     font-size: var(--fs-base);
     font-weight: 450;

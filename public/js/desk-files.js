@@ -1239,13 +1239,18 @@ function deskNoteRowHtml(f) {
         ? '<span class="desk-files-list-pinned" title="Pinned"><i data-lucide="star" class="icon-sm" aria-hidden="true"></i></span>'
         : "";
     const dateStr = formatRelative(f.updatedAt);
+    // A line of the note under its title, so similar titles are easy to tell apart (sheets have no prose to show)
+    const preview = f.kind === "sheet" ? "" : notePreviewLine(f.body);
     return `
         <li class="desk-files-list-row" draggable="true">
             <div class="desk-files-list-item-wrap${active ? " is-active" : ""}">
                 <button type="button" class="desk-files-list-item" data-id="${f.id}" title="${escapeAttr(title)}"${active ? ' aria-current="true"' : ""}>
                     ${pinIcon ? `<span class="desk-files-list-pin-slot">${pinIcon}</span>` : ""}
                     ${f.kind === "sheet" ? '<span class="desk-files-list-kind" title="Spreadsheet"><i data-lucide="sheet" class="icon-sm" aria-hidden="true"></i></span>' : ""}
-                    <span class="desk-files-list-title">${safeTitle}</span>
+                    <span class="desk-files-list-text">
+                        <span class="desk-files-list-title">${safeTitle}</span>
+                        ${preview ? `<span class="desk-files-list-preview">${escapeHtml(preview)}</span>` : ""}
+                    </span>
                     <span class="desk-files-list-date">${dateStr}</span>
                 </button>
                 <button type="button" class="desk-files-list-delete" data-id="${f.id}" title="Delete note" aria-label="Delete ${escapeAttr(title)}"><i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i></button>
@@ -1269,6 +1274,9 @@ function notePreviewLine(body) {
         .map((l) =>
             l
                 .replace(/^\s*(#{1,6}\s+|[-*+]\s+(\[[ xX]\]\s+)?|\d+\.\s+|>\s*)/, "")
+                .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+                .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+                .replace(/<[^>]+>/g, "")
                 .replace(/[*_`~]/g, "")
                 .trim()
         )

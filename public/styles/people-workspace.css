@@ -94,13 +94,38 @@
     line-height: 1.4;
 }
 
-.people-card-bday {
+/* Next time off, cards that mention them and birthday, on one quiet line */
+.people-card-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+.people-card-facts:not(:has(*)) {
+    display: none;
+}
+.people-card-fact {
     margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    font: inherit;
     font-size: var(--fs-xs);
     color: var(--text-muted);
+}
+.people-card-fact--link {
+    color: var(--accent-primary-text);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+}
+.people-card-fact--link:hover {
+    text-decoration: underline;
+}
+.people-card-fact--link:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
 }
 
 .people-card-actions {

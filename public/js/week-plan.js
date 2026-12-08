@@ -3,7 +3,7 @@
  * how many are done, a note about next week's plan, and a picker to plan this week or next.
  * Cards in this week's focus get a target marker on the board (Focus flag from the server).
  */
-import { escapeHtml } from "./labels.js";
+import { escapeHtml, getLabelPalette, labelInlineStyle, resolveColorForLabelName } from "./labels.js";
 import { productivityItemHtml } from "./productivity.js";
 import { showToast } from "./ui.js";
 import { formatDisplayDate } from "./utils.js";
@@ -65,6 +65,26 @@ export async function loadWeekFocus() {
     }
 }
 
+/** Priority (High and Low only, as on cards) and up to two labels, so similar cards are easy to tell apart */
+function rowTagsHtml(c) {
+    const pr =
+        c.priority === "High"
+            ? '<span class="week-plan-row-priority week-plan-row-priority--high" title="High priority"><i data-lucide="flame" aria-hidden="true"></i><span class="visually-hidden">High priority</span></span>'
+            : c.priority === "Low"
+              ? '<span class="week-plan-row-priority week-plan-row-priority--low" title="Low priority"><i data-lucide="arrow-down" aria-hidden="true"></i><span class="visually-hidden">Low priority</span></span>'
+              : "";
+    const palette = getLabelPalette();
+    const labels = (c.labels || [])
+        .slice(0, 2)
+        .map(
+            (l) =>
+                `<span class="card-label" data-label="${escapeHtml(l)}" style="${labelInlineStyle(resolveColorForLabelName(palette, l), undefined, { outline: false })}">${escapeHtml(l)}</span>`
+        )
+        .join("");
+    const more = (c.labels || []).length > 2 ? `<span class="week-plan-row-more">+${c.labels.length - 2}</span>` : "";
+    return pr || labels ? `<span class="week-plan-row-tags">${pr}${labels}${more}</span>` : "";
+}
+
 function renderPicker() {
     const modal = document.getElementById("weekPlanModal");
     const list = document.getElementById("weekPlanList");
@@ -92,13 +112,14 @@ function renderPicker() {
                   return `<li class="week-plan-row${on ? " is-picked" : ""}">
             <label>
                 <input type="checkbox" value="${c.id}" ${on ? "checked" : ""} ${!on && full ? "disabled" : ""} />
-                <span class="week-plan-row-title">${escapeHtml(c.title)}</span>
+                <span class="week-plan-row-main"><span class="week-plan-row-title">${escapeHtml(c.title)}</span>${rowTagsHtml(c)}</span>
                 <span class="week-plan-row-meta">${escapeHtml(c.status)}${c.dueDate ? ` · due ${escapeHtml(formatDisplayDate(c.dueDate + "T00:00:00"))}` : ""}</span>
             </label>
         </li>`;
               })
               .join("")
         : `<li class="week-plan-empty">${q ? "No cards match." : "No open cards to choose from."}</li>`;
+    if (typeof lucide !== "undefined") lucide.createIcons({ node: list });
     const count = document.getElementById("weekPlanCount");
     if (count) count.textContent = `${picked.size} of ${plan.max} chosen`;
 }
