@@ -1483,12 +1483,15 @@ test("notebook folders: one-line notes; Delete replaces the date on hover and th
     const look = () =>
         page.$eval(row, (w) => ({
             height: w.getBoundingClientRect().height,
+            titleHeight: w.querySelector(".desk-files-list-title").getBoundingClientRect().height,
             del: getComputedStyle(w.querySelector(".desk-files-list-delete")).opacity,
             date: getComputedStyle(w.querySelector(".desk-files-list-date")).visibility
         }));
     await page.mouse.move(800, 10);
     const idle = await look();
-    assert.ok(idle.height < 40, `one line (${idle.height}px)`);
+    // The title is cut off on one line; a line of the note's text sits under it
+    assert.ok(idle.titleHeight < 24, `title on one line (${idle.titleHeight}px)`);
+    assert.ok(idle.height < 52, `title and preview only (${idle.height}px)`);
     assert.deepEqual([idle.del, idle.date], ["0", "visible"]);
     await page.hover(row);
     const hover = await look();
