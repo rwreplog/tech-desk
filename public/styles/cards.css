@@ -61,7 +61,13 @@
         opacity 0.2s;
     opacity: 0.55;
 }
-.card:hover .card-drag-handle {
+/* With a mouse the whole card drags, so the grip only appears when you point at the card */
+@media (hover: hover) and (pointer: fine) {
+    .card-drag-handle {
+        opacity: 0;
+    }
+}
+.card:is(:hover, :focus-within) .card-drag-handle {
     opacity: 1;
     color: var(--text-secondary);
 }
@@ -759,6 +765,25 @@
 .card-meta-strip .time-in-column {
     margin-top: 0;
 }
+.time-in-column--aging {
+    color: var(--accent-warning);
+}
+.time-in-column--stale {
+    color: var(--accent-danger);
+}
+
+/* Low priority is the quiet default: its arrow says enough, the word shows on hover (title) */
+.card .card-title-badges .priority-low .priority-badge__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+.card .card-title-badges .priority-low {
+    padding: 1px 4px;
+}
 
 /* Card actions - hidden but functional for context menu */
 .card-actions {
@@ -1412,5 +1437,40 @@
     [data-compact-cards] .board .card .card-labels,
     [data-compact-cards] .board .card .due-date {
         margin-block: 0;
+    }
+}
+
+/* Landing in Done: one soft ring in the Done colour that fades out, and a pop on the column's tick */
+@keyframes card-landed-done {
+    0% {
+        box-shadow:
+            0 0 0 0 color-mix(in srgb, var(--column-done) 55%, transparent),
+            var(--card-elevation-shadow);
+    }
+    100% {
+        box-shadow:
+            0 0 0 10px color-mix(in srgb, var(--column-done) 0%, transparent),
+            var(--card-elevation-shadow);
+    }
+}
+.card.card--landed-done {
+    animation: card-landed-done 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s;
+}
+@keyframes column-icon-pop {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.3);
+    }
+}
+.column-header h2 > .lucide.column-icon--pop {
+    animation: column-icon-pop 0.5s ease 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+    .card.card--landed-done,
+    .column-header h2 > .lucide.column-icon--pop {
+        animation: none;
     }
 }

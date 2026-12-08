@@ -2,6 +2,26 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.20.0 — 2026-12-08
+
+### Added
+
+- Arcade, a neon dark theme: deep violet, a hot magenta accent and cyan, yellow and green columns with a soft glow.
+- On a big monitor, a slim Today panel sits to the right of the board: cards planned for today, what's due or overdue, your next meeting and who's out. Click a card there to open it.
+- The sidebar shows how many cards are overdue (Board) and how many blockers there are (Review), next to the people out today (Calendar).
+- People cards show each person's next time off and how many open cards mention them; click the count to see those cards on the board.
+- The Notebook list shows a line of each note under its title.
+- The week planner shows each card's priority and labels.
+- A card that lands in Done gets a short, soft glow.
+
+### Changed
+
+- When three or more cards are due on the same day, the calendar shows one "3 due" chip; click it to see them.
+- Cards are calmer: the drag handle appears when you point at a card, time in a column only shows once a card has sat for a week (amber, then red after two), and Low priority is just an arrow.
+- Settings → Appearance lays the themes out in even rows.
+- Dawn: buttons and links use a crisper indigo, so they no longer look disabled.
+- People, the calendar, card history and the archive show placeholder shapes while they load, instead of a blank space or "Loading…".
+
 ## 3.19.0 — 2026-12-05
 
 ### Added

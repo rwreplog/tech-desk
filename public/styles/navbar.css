@@ -466,6 +466,18 @@ body[data-primary-view]:not([data-primary-view="board"]) .navbar-board-view-tool
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-info) 40%, transparent);
 }
 
+/* Board (overdue) and Review (blockers) counts are tinted rather than solid, so they read as a note, not an alarm */
+.side-nav-badge--danger {
+    color: var(--accent-danger);
+    background: var(--accent-danger-subtle);
+    box-shadow: none;
+}
+.side-nav-badge--warning {
+    color: var(--accent-warning);
+    background: var(--accent-warning-subtle);
+    box-shadow: none;
+}
+
 .side-nav-badge[hidden] {
     display: none !important;
 }

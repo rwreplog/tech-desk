@@ -64,7 +64,12 @@ function when(iso) {
 /** Loads and renders the history for a card id into `listEl`. */
 export async function renderCardHistory(cardId, listEl) {
     if (!listEl || !cardId) return;
-    listEl.innerHTML = `<li class="card-history-empty">Loading…</li>`;
+    listEl.innerHTML = [72, 56, 64]
+        .map(
+            (w) =>
+                `<li class="card-history-skeleton" aria-hidden="true"><span class="loading-skeleton loading-skeleton--row" style="width:${w}%"></span></li>`
+        )
+        .join("");
     try {
         const res = await fetch(`/card-history?id=${encodeURIComponent(cardId)}`, { cache: "no-store" });
         if (!res.ok) throw new Error();

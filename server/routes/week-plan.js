@@ -30,6 +30,10 @@ router.get("/week-plan", (req, res) => {
             title: r.Title,
             status: normalizeCardStatus(r.Status),
             priority: r.Priority || "Medium",
+            labels: String(r.Labels || "")
+                .split(",")
+                .map((l) => l.trim())
+                .filter(Boolean),
             dueDate: r.DueDate || ""
         }));
     res.json({

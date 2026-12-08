@@ -241,6 +241,9 @@ async function loadFeedEvents({ refresh = false } = {}) {
     }
 }
 
+/** How many cards due on one day it takes to show them as one "N due" chip */
+const DUE_GROUP_AT = 3;
+
 /** Open board cards with a due date: { id, title, dueDate } */
 let dueCards = [];
 
@@ -896,10 +899,13 @@ function weekLaneStats(week) {
     if (monthsVisible === 1 && (filterMode === "all" || filterMode === "due")) {
         week.forEach((ymd, col) => {
             if (!ymd) return;
-            for (const card of cardsDueOn(ymd)) {
+            const due = cardsDueOn(ymd);
+            // Three or more on one day fold into a single "3 due" chip that opens the day
+            const items = due.length >= DUE_GROUP_AT ? [{ dueGroup: { ymd, cards: due } }] : due.map((card) => ({ card }));
+            for (const item of items) {
                 let lane = 0;
                 while (assigned.some((a) => a.lane === lane && a.seg.startCol <= col && a.seg.endCol >= col)) lane++;
-                assigned.push({ card, seg: { startCol: col, endCol: col, span: 1 }, lane });
+                assigned.push({ ...item, seg: { startCol: col, endCol: col, span: 1 }, lane });
             }
         });
     }
@@ -976,7 +982,13 @@ function renderWeek(week, today, monthCtx) {
 
     const barsHtml = assigned
         .filter((a) => a.lane < laneCap)
-        .map(({ ev, card, seg, lane }) => {
+        .map(({ ev, card, dueGroup, seg, lane }) => {
+            if (dueGroup) {
+                const n = dueGroup.cards.length;
+                const late = dueGroup.ymd < today ? " calendar-due-card--late" : "";
+                const titles = dueGroup.cards.map((c) => c.title).join("\n");
+                return `<button type="button" class="calendar-due-card calendar-due-card--group${late}" data-due-day="${dueGroup.ymd}" style="grid-column:${seg.startCol + 1};grid-row:${lane + 1}" title="${escapeAttr(`${n} cards due:\n${titles}`)}"><i data-lucide="square-kanban" aria-hidden="true"></i><span>${n} due</span></button>`;
+            }
             if (card) {
                 const late = card.dueDate < today ? " calendar-due-card--late" : "";
                 return `<button type="button" class="calendar-due-card${late}" data-due-card="${Number(card.id)}" style="grid-column:${seg.startCol + 1};grid-row:${lane + 1}" title="${escapeAttr(`Due: ${card.title}`)}"><i data-lucide="square-kanban" aria-hidden="true"></i><span>${escapeHtml(card.title)}</span></button>`;
@@ -1288,6 +1300,10 @@ export async function loadCalendarContent() {
 
 export async function openCalendarWorkspace() {
     setPrimaryView("calendar");
+    const host = document.getElementById("calendarGridHost");
+    // First visit: a placeholder in the month's shape while events, feeds and due cards load
+    if (host && !host.children.length)
+        host.innerHTML = '<div class="loading-skeleton calendar-grid-skeleton" aria-hidden="true"></div>';
     try {
         await loadCalendarContent();
     } catch {
@@ -1544,6 +1560,11 @@ export function initCalendarWorkspace() {
         if (dueBtn) {
             closeDayDetailModal();
             void openCardById(dueBtn.dataset.dueCard);
+            return;
+        }
+        const dueDayBtn = e.target.closest("[data-due-day]");
+        if (dueDayBtn) {
+            openDayDetailModal(dueDayBtn.getAttribute("data-due-day"));
             return;
         }
         const dayBtn = e.target.closest(".calendar-day[data-date]");

@@ -243,9 +243,10 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         const text = isDueToday ? "Due today" : isDueTomorrow ? "Due tomorrow" : `Due ${shortDate(due, now)}`;
         meta.push(`<div class="due-date ${cls}" title="Due ${esc(longDate(due))}">${esc(text)}</div>`);
     }
-    if (daysInColumn > 0 && !done) {
+    // Time in a column only matters once it's long: a week turns it amber, two weeks red
+    if (isAging) {
         meta.push(
-            `<div class="time-in-column"><i data-lucide="clock" class="icon-sm"></i> ${daysInColumn}d in ${esc(columnName)}</div>`
+            `<div class="time-in-column${isStale ? " time-in-column--stale" : " time-in-column--aging"}"><i data-lucide="clock" class="icon-sm"></i> ${daysInColumn}d in ${esc(columnName)}</div>`
         );
     }
     if (card.CompletedAt) {

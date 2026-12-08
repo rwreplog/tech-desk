@@ -81,6 +81,25 @@ function restoreBoardFilter() {
     }
 }
 
+/** A quiet count on a sidebar item (overdue on Board, blockers on Review); hidden at zero. */
+function setNavBadge(id, n, describe) {
+    const badge = document.getElementById(id);
+    if (!badge) return;
+    const btn = badge.closest(".side-nav-item");
+    if (!btn.dataset.baseTitle) btn.dataset.baseTitle = btn.title;
+    badge.hidden = n === 0;
+    badge.setAttribute("aria-hidden", n === 0 ? "true" : "false");
+    btn.classList.toggle("side-nav-item--has-badge", n > 0);
+    if (n > 0) {
+        badge.textContent = n > 9 ? "9+" : String(n);
+        badge.setAttribute("aria-label", describe(n));
+        btn.title = `${btn.dataset.baseTitle} · ${describe(n)}`;
+    } else {
+        badge.removeAttribute("aria-label");
+        btn.title = btn.dataset.baseTitle;
+    }
+}
+
 export function updateFilterCounts() {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -92,7 +111,8 @@ export function updateFilterCounts() {
         weekCount = 0,
         todayDueCount = 0,
         agingDoingCount = 0,
-        plannedCount = 0;
+        plannedCount = 0,
+        blockerCount = 0;
 
     cards.forEach((card) => {
         if (card.dataset.today === "1" && card.closest(".column")?.dataset.column) plannedCount++;
@@ -102,6 +122,7 @@ export function updateFilterCounts() {
         if (!column || column === "Done") return;
 
         if (priority === "High") highCount++;
+        if (card.dataset.blocker === "1") blockerCount++;
         if (dueDateOnly && dueDateOnly < today) overdueCount++;
         if (dueDateOnly && dueDateOnly.getTime() === today.getTime()) todayDueCount++;
         if (dueDateOnly && dueDateOnly <= oneWeekFromNow && dueDateOnly >= today) weekCount++;
@@ -113,6 +134,9 @@ export function updateFilterCounts() {
             agingDoingCount++;
         }
     });
+
+    setNavBadge("boardNavBadge", overdueCount, (n) => `${n} overdue card${n === 1 ? "" : "s"}`);
+    setNavBadge("reviewNavBadge", blockerCount, (n) => `${n} blocker${n === 1 ? "" : "s"} on the board`);
 
     document.querySelectorAll(".filter-btn[data-filter]").forEach((btn) => {
         const filter = btn.dataset.filter;
@@ -446,6 +470,7 @@ export function initStats() {
         viewTable?.classList.toggle("active", mode === "table");
 
         if (board) board.style.display = mode === "table" ? "none" : "";
+        document.body.classList.toggle("board-table-mode", mode === "table");
         if (tableContainer) tableContainer.style.display = mode === "table" ? "block" : "none";
 
         if (mode === "normal") {
