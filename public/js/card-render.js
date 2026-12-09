@@ -241,7 +241,9 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
                   ? "due-soon"
                   : "on-track";
         const text = isDueToday ? "Due today" : isDueTomorrow ? "Due tomorrow" : `Due ${shortDate(due, now)}`;
-        meta.push(`<div class="due-date ${cls}" title="Due ${esc(longDate(due))}">${esc(text)}</div>`);
+        meta.push(
+            `<div class="due-date ${cls}" title="Due ${esc(longDate(due))}"><i data-lucide="calendar" class="icon-sm" aria-hidden="true"></i>${esc(text)}</div>`
+        );
     }
     // Time in a column only matters once it's long: a week turns it amber, two weeks red
     if (isAging) {

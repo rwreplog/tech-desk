@@ -1474,3 +1474,206 @@
         animation: none;
     }
 }
+
+/* ==========================================================================
+   Card look: clear edges, three levels of type, and one footer line
+   - Title, then up to two lines of description, then a footer: due date and signals, then labels
+   - Due dates are plain text with a calendar icon; colour only when it matters (overdue red, today amber)
+   - Labels are a coloured dot and a name, not a filled chip
+   - A hairline edge and a faint top highlight make each card read as its own surface
+   - Columns are quiet: no box, no coloured top line; the colour lives in the header icon
+   - Blocked, aging and stale cards keep a thin coloured edge instead of a fill
+   ========================================================================== */
+
+/* -- Surface -- */
+.card {
+    border: 1px solid color-mix(in srgb, var(--border-default) 90%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.035),
+        0 1px 2px rgba(0, 0, 0, 0.22);
+}
+.card:hover {
+    border-color: var(--border-hover);
+}
+[data-theme="dawn"] .card {
+    border-color: #e1e4ea;
+    box-shadow:
+        0 1px 2px rgba(16, 24, 40, 0.05),
+        0 1px 3px rgba(16, 24, 40, 0.04);
+}
+[data-theme="dawn"] .card:hover {
+    border-color: #cfd3dc;
+    box-shadow: 0 6px 16px rgba(16, 24, 40, 0.09);
+}
+
+/* -- Type: title, body, footer -- */
+.card:not(.minimized) .card-title-text {
+    font-weight: 600;
+    letter-spacing: -0.006em;
+}
+.card.minimized .card-title-text {
+    font-weight: 550;
+    letter-spacing: 0;
+}
+.card .card-description {
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    -webkit-line-clamp: 2;
+}
+
+/* -- One footer line: due date and signals first, then labels and links -- */
+.card:not(.minimized) .card-content {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+.card:not(.minimized) .card-content > :is(.card-description, .subtasks) {
+    flex: 1 1 100%;
+}
+.card:not(.minimized) .card-content > .card-meta-strip {
+    order: 10;
+    margin: 2px 0 0;
+    gap: 4px 12px;
+}
+.card:not(.minimized) .card-content > .card-attachments {
+    order: 11;
+    margin: 2px 0 0;
+    gap: 4px 10px;
+}
+.card .card-meta-strip > * {
+    margin-top: 0;
+}
+
+/* -- Due date: plain text with an icon; red when overdue, amber when today -- */
+.card .due-date,
+.card .due-date.overdue,
+.card .due-date.due-today {
+    margin: 0;
+    padding: 0;
+    gap: 5px;
+    border: none;
+    background: none;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+.card .due-date .lucide {
+    width: 13px;
+    height: 13px;
+    opacity: 0.85;
+}
+.card .due-date.due-tomorrow {
+    color: var(--text-secondary);
+}
+.card .due-date.due-today {
+    color: var(--accent-warning);
+    font-weight: 600;
+}
+.card .due-date.overdue {
+    color: var(--priority-high);
+    font-weight: 600;
+}
+[data-theme="dawn"] .card .due-date.due-today {
+    color: #a15c07;
+}
+
+/* -- Labels: a coloured dot and the name -- */
+:root:not([data-theme="dawn"]) .card .card-label,
+.card .card-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none !important;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--text-secondary) !important;
+}
+.card .card-label::before {
+    content: "";
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--label-color, var(--text-muted));
+}
+.card .card-labels {
+    gap: 4px 10px;
+}
+
+/* -- Columns: no box and no coloured top line; the header icon carries the colour -- */
+.board .column {
+    background: color-mix(in srgb, var(--bg-surface) 38%, transparent);
+    border-color: transparent;
+}
+.board .column[data-kind] {
+    border-top: 1px solid transparent;
+}
+.board .column .column-header {
+    border-bottom-color: transparent;
+}
+[data-theme="dawn"] .board .column {
+    background: color-mix(in srgb, var(--bg-inset) 55%, transparent);
+}
+/* Arcade keeps its neon rails: they're the theme */
+[data-theme="arcade"] .board .column[data-kind="todo"] {
+    border-top: 2px solid color-mix(in srgb, var(--column-todo) 65%, transparent);
+}
+[data-theme="arcade"] .board .column[data-kind="doing"] {
+    border-top: 2px solid color-mix(in srgb, var(--column-doing) 65%, transparent);
+}
+[data-theme="arcade"] .board .column[data-kind="done"] {
+    border-top: 2px solid color-mix(in srgb, var(--column-done) 65%, transparent);
+}
+[data-theme="arcade"] .column-header h2 > .lucide {
+    filter: drop-shadow(0 0 6px currentColor);
+}
+
+/* -- Signals (blocker, parked, pinned...) are plain coloured icons in the footer, not little boxes -- */
+.card .card-signal {
+    width: auto;
+    height: auto;
+    border: none !important;
+    background: none !important;
+}
+.card .card-signal .icon-sm {
+    width: 14px;
+    height: 14px;
+}
+.card .card-meta-strip .card-signals:not(:last-child) {
+    padding-right: 0;
+    margin-right: 0;
+    border-right: none;
+}
+.card .card-signals {
+    gap: 8px;
+}
+
+/* -- A little air between the title and the text -- */
+.card:not(.minimized) .card-header {
+    margin-bottom: 6px;
+}
+
+/* -- Blocked, aging, stale: a thin coloured edge, no fill or dashes -- */
+.card.aging,
+.card.stale,
+.card.blocker {
+    border-left-width: 2px;
+}
+.card.blocker {
+    border-left-style: solid;
+    border-left-width: 2px;
+    background: var(--bg-elevated);
+    --card-section-bg: color-mix(in srgb, var(--bg-inset) 72%, var(--bg-elevated));
+}
+
+/* Phone: labels stay above the text, and the footer line keeps room for the ‹ › pill */
+@media (max-width: 768px) {
+    .card:not(.minimized) .card-content > .card-attachments {
+        order: 0;
+        flex: 1 1 100%;
+    }
+}

@@ -2,6 +2,20 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.22.0 — 2026-12-09
+
+### Changed
+
+- A cleaner card look. Each card is a title, up to two lines of text and one footer line with the due date, signals and labels, so cards are shorter and line up.
+- Due dates are plain text with a calendar icon: red when overdue, amber when due today, grey otherwise.
+- Labels are a coloured dot and a name instead of a filled chip.
+- Cards have a crisp hairline edge; columns lose their box and coloured top line (Arcade keeps its neon rails).
+- Blocked cards have a thin orange edge and a plain blocker icon instead of an orange fill and dashed edge.
+
+### Fixed
+
+- Titles of collapsed cards (in Done) no longer squeeze the spaces between words.
+
 ## 3.21.0 — 2026-12-09
 
 ### Changed
