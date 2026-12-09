@@ -1772,3 +1772,182 @@
         display: none;
     }
 }
+
+/* ---- Phone: the month as a list of days (calendar-workspace.js renderAgenda) ---- */
+.calendar-agenda {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 2px 8px;
+}
+.calendar-agenda-day {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.calendar-agenda-date {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 650;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+.calendar-agenda-day--today .calendar-agenda-date {
+    color: var(--accent-primary-text);
+}
+.calendar-agenda-today {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    color: var(--text-on-accent);
+    background: var(--accent-primary-fill, var(--accent-primary));
+}
+.calendar-agenda-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.calendar-agenda-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md, 10px);
+    background: var(--bg-surface);
+    font: inherit;
+    text-align: left;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.calendar-agenda-row--meeting {
+    cursor: default;
+}
+.calendar-agenda-row:is(button):active {
+    background: var(--bg-surface-hover);
+}
+.calendar-agenda-swatch {
+    flex-shrink: 0;
+    width: 4px;
+    align-self: stretch;
+    border-radius: 2px;
+}
+.calendar-agenda-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+}
+.calendar-agenda-row--late .calendar-agenda-icon,
+.calendar-agenda-row--late .calendar-agenda-meta {
+    color: var(--accent-danger);
+}
+.calendar-agenda-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.calendar-agenda-title {
+    font-size: var(--fs-base);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.calendar-agenda-meta {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+.calendar-agenda-quiet {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+.calendar-agenda-quiet--month {
+    padding: 24px 0;
+    text-align: center;
+}
+.calendar-agenda-earlier {
+    align-self: flex-start;
+    padding: 6px 12px;
+    border: 1px dashed var(--border-default);
+    border-radius: 999px;
+    background: none;
+    font: inherit;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+.calendar-agenda-date:focus-visible,
+.calendar-agenda-row:focus-visible,
+.calendar-agenda-earlier:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+/* Phone toolbar in three rows: month and arrows; Calendar/People with ⋯ and Add; the filters */
+@media (max-width: 600px) {
+    .calendar-grid-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .calendar-grid-toolbar .calendar-toolbar-left {
+        display: contents;
+    }
+    .calendar-grid-toolbar .calendar-range-label {
+        order: 1;
+        flex: 1 1 auto;
+    }
+    .calendar-grid-toolbar .calendar-grid-nav {
+        order: 2;
+    }
+    .calendar-grid-toolbar .page-switch {
+        order: 3;
+    }
+    .calendar-grid-toolbar .page-head-actions {
+        order: 4;
+        margin-left: auto;
+    }
+    .calendar-grid-toolbar .page-head-views {
+        order: 5;
+        flex: 1 1 100%;
+    }
+    .calendar-grid-toolbar .calendar-filter-bar:has([data-cal-months]) {
+        display: none;
+    }
+    .calendar-grid-toolbar .calendar-filter-bar {
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .calendar-grid-host[data-months="agenda"] {
+        min-height: 0;
+    }
+    .calendar-grid-scroll:has([data-months="agenda"]) {
+        padding-top: 2px;
+    }
+    /* The day list already shows who's out and what's coming, so the side lists step aside (the add form stays) */
+    .calendar-main:has([data-months="agenda"]) .calendar-sidebar > :not(#calendarEventForm) {
+        display: none;
+    }
+    .calendar-main:has([data-months="agenda"]) .calendar-sidebar:not(:has(#calendarEventForm:not([hidden]))) {
+        padding: 0;
+        border: none;
+        background: none;
+    }
+}

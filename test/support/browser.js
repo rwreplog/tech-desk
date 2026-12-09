@@ -25,6 +25,9 @@ async function openDesk(browser, base, { hash = "", width = 1440, height = 900, 
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewport({ width, height });
+    // SLOW_CPU=4 runs pages four times slower, like a busy CI machine, to shake out timing-sensitive tests
+    const slow = Number(process.env.SLOW_CPU);
+    if (slow > 1) await page.emulateCPUThrottling(slow);
     await page.evaluateOnNewDocument(
         (v, version) => {
             localStorage.setItem("kanbanMorningBriefingDate", new Date().toDateString());

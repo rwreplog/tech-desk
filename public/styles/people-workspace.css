@@ -163,3 +163,34 @@
     grid-template-columns: 1fr 1fr;
     gap: 8px;
 }
+
+/* Phone: edit and delete sit in the top row as plain icons instead of taking a row of their own */
+@media (max-width: 600px) {
+    .people-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 4px;
+    }
+    .people-card > * {
+        grid-column: 1 / -1;
+    }
+    .people-card > .people-card-top {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .people-card > .people-card-actions {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+        margin: -4px -6px 0 0;
+        padding: 0;
+        gap: 0;
+    }
+    .people-card-btn {
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: none;
+        color: var(--text-muted);
+    }
+}

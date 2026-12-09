@@ -1566,8 +1566,12 @@ async function selectFile(id) {
 
         renderList();
         syncEditorEnabled();
+        const focusBefore = document.activeElement;
         await showNoteEditor(data.kind);
-        richEditorHandle?.focus();
+        // Put the cursor in the note, unless you've already moved on while it loaded (opened its menu, say):
+        // taking focus then would close that menu under your click
+        const moved = document.activeElement !== focusBefore && document.activeElement !== document.body;
+        if (!moved) richEditorHandle?.focus();
     } catch {
         showToast("Could not load file", "error");
         await clearDeskEditorSelection();

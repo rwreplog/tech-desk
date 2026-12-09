@@ -139,15 +139,64 @@
         opacity: 1;
     }
 
-    /* Always show move buttons */
+    /* Move buttons: a small ‹ › pill in the card's bottom corner, beside the due date, instead of a row of
+       two wide buttons (swiping a card left or right moves it too). Nothing to drag to in one column. */
+    .card {
+        position: relative;
+    }
+    .card .card-drag-handle {
+        display: none;
+    }
     .card .card-move-btns {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        margin: 0;
+        gap: 0;
         opacity: 1 !important;
-        margin-top: 10px;
+        border: 1px solid var(--border-default);
+        border-radius: 999px;
+        background: var(--bg-elevated);
+        overflow: hidden;
     }
     .move-btn {
-        padding: 10px 14px;
-        font-size: var(--fs-base);
-        border-radius: var(--radius-sm);
+        flex: none;
+        width: 44px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: var(--text-secondary);
+    }
+    .move-btn + .move-btn {
+        border-left: 1px solid var(--border-default);
+    }
+    .move-btn:disabled {
+        display: none;
+    }
+    .move-btn + .move-btn:disabled,
+    .move-btn:disabled + .move-btn {
+        border-left: none;
+    }
+    .move-btn:active:not(:disabled) {
+        background: var(--bg-surface-hover);
+    }
+    .move-btn__label {
+        display: none;
+    }
+    .move-btn .lucide {
+        width: 18px;
+        height: 18px;
+    }
+    /* The last line of the card makes room for the pill; with no dates or signals, a slim row holds it */
+    .card:not(.minimized) .card-meta-strip {
+        min-height: 32px;
+        padding-right: 100px;
+        align-items: center;
+    }
+    .card:not(.minimized):not(:has(.card-meta-strip)) .card-content {
+        padding-bottom: 36px;
     }
 
     /* Card content */
