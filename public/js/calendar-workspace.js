@@ -1038,9 +1038,93 @@ function renderGrid() {
         labelEl.textContent = a === b ? a : `${a} – ${b}`;
     }
 
+    if (isAgendaLayout()) {
+        if (labelEl) labelEl.textContent = rangeStart.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+        host.dataset.months = "agenda";
+        host.innerHTML = renderAgenda(rangeStart);
+        if (typeof lucide !== "undefined") lucide.createIcons({ node: host });
+        return;
+    }
     host.dataset.months = String(monthsVisible);
     host.innerHTML = months.map((m) => renderMonth(m)).join("");
     if (typeof lucide !== "undefined") lucide.createIcons({ node: host });
+}
+
+/* ---- Phone: the month as a list of the days that have something on them ---- */
+const AGENDA_QUERY = "(max-width: 600px)";
+/** In the current month the list starts at today; this shows the days before it too */
+let agendaShowEarlier = false;
+
+function isAgendaLayout() {
+    return window.matchMedia(AGENDA_QUERY).matches;
+}
+
+function agendaDayItems(ymd) {
+    const dt = parseYmd(ymd);
+    const evs = dt ? events.filter((ev) => eventVisibleOnGrid(ev) && eventInRange(ev, dt)) : [];
+    const meetings = filterMode === "all" ? meetingsOn(ymd) : [];
+    const due = filterMode === "all" || filterMode === "due" ? cardsDueOn(ymd) : [];
+    return { evs, meetings, due, count: evs.length + meetings.length + due.length };
+}
+
+function renderAgenda(monthDate) {
+    const y = monthDate.getFullYear();
+    const mo = monthDate.getMonth();
+    const today = todayYmd();
+    const dim = new Date(y, mo + 1, 0).getDate();
+    const isThisMonth = today.startsWith(`${y}-${String(mo + 1).padStart(2, "0")}`);
+    const days = [];
+    let earlier = 0;
+    for (let d = 1; d <= dim; d++) {
+        const ymd = formatYmd(new Date(y, mo, d));
+        const items = agendaDayItems(ymd);
+        if (!items.count && ymd !== today) continue;
+        if (isThisMonth && ymd < today && !agendaShowEarlier) {
+            earlier++;
+            continue;
+        }
+        days.push({ ymd, ...items });
+    }
+    const dayHtml = ({ ymd, evs, meetings, due }) => {
+        const dt = parseYmd(ymd);
+        const isToday = ymd === today;
+        const head = dt.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        const rows = [
+            ...evs.map((ev) => {
+                const continues = ev.startDate < ymd;
+                const range = ev.endDate && ev.endDate !== ev.startDate ? formatRangeShort(ev.startDate, ev.endDate) : "";
+                return `<li><button type="button" class="calendar-agenda-row" data-edit-id="${ev.id}">
+                    <span class="calendar-agenda-swatch" style="background:${pillColor(ev)}"></span>
+                    <span class="calendar-agenda-text"><span class="calendar-agenda-title">${continues ? "↳ " : ""}${escapeHtml(eventLabel(ev))}</span>${range ? `<span class="calendar-agenda-meta">${escapeHtml(range)}</span>` : ""}</span>
+                </button></li>`;
+            }),
+            ...meetings.map(
+                (m) => `<li><div class="calendar-agenda-row calendar-agenda-row--meeting">
+                    <span class="calendar-agenda-swatch" style="background:var(--accent-info)"></span>
+                    <span class="calendar-agenda-text"><span class="calendar-agenda-title">${escapeHtml(m.title)}</span><span class="calendar-agenda-meta">${escapeHtml(m.allDay ? "All day" : m.time || "")}</span></span>
+                </div></li>`
+            ),
+            ...due.map(
+                (
+                    c
+                ) => `<li><button type="button" class="calendar-agenda-row calendar-agenda-row--due${c.dueDate < today ? " calendar-agenda-row--late" : ""}" data-due-card="${Number(c.id)}">
+                    <i data-lucide="square-kanban" class="calendar-agenda-icon" aria-hidden="true"></i>
+                    <span class="calendar-agenda-text"><span class="calendar-agenda-title">${escapeHtml(c.title)}</span><span class="calendar-agenda-meta">Card due</span></span>
+                </button></li>`
+            )
+        ];
+        return `<section class="calendar-agenda-day${isToday ? " calendar-agenda-day--today" : ""}" aria-label="${escapeAttr(formatDayLong(ymd))}">
+            <button type="button" class="calendar-agenda-date" data-agenda-day="${ymd}" title="Open this day">${escapeHtml(head)}${isToday ? ' <span class="calendar-agenda-today">Today</span>' : ""}</button>
+            ${rows.length ? `<ul class="calendar-agenda-list">${rows.join("")}</ul>` : '<p class="calendar-agenda-quiet">Nothing on today</p>'}
+        </section>`;
+    };
+    const earlierBtn = earlier
+        ? `<button type="button" class="calendar-agenda-earlier" data-agenda-earlier>Show ${earlier} earlier day${earlier === 1 ? "" : "s"} this month</button>`
+        : "";
+    const body = days.length
+        ? days.map(dayHtml).join("")
+        : `<p class="calendar-agenda-quiet calendar-agenda-quiet--month">Nothing this month.</p>`;
+    return `<div class="calendar-agenda">${earlierBtn}${body}</div>`;
 }
 
 function renderMonth(monthDate) {
@@ -1458,6 +1542,10 @@ function prefillFormForDay(ymd) {
 }
 
 export function initCalendarWorkspace() {
+    // Turning a phone or resizing across the line swaps the month grid and the day list
+    window.matchMedia(AGENDA_QUERY).addEventListener("change", () => {
+        if (document.getElementById("calendarGridHost")?.children.length) renderGrid();
+    });
     initCalendarDrag({
         host: document.getElementById("calendarGridHost"),
         findEvent,
@@ -1560,6 +1648,16 @@ export function initCalendarWorkspace() {
         if (dueBtn) {
             closeDayDetailModal();
             void openCardById(dueBtn.dataset.dueCard);
+            return;
+        }
+        const agendaDay = e.target.closest("[data-agenda-day]");
+        if (agendaDay) {
+            openDayDetailModal(agendaDay.getAttribute("data-agenda-day"));
+            return;
+        }
+        if (e.target.closest("[data-agenda-earlier]")) {
+            agendaShowEarlier = true;
+            renderGrid();
             return;
         }
         const dueDayBtn = e.target.closest("[data-due-day]");

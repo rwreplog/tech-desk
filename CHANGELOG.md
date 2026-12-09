@@ -2,6 +2,19 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.21.0 — 2026-12-09
+
+### Changed
+
+- Phone board: cards are more compact. Moving a card is a small ‹ › pill beside its due date instead of two wide buttons (swiping still works), and the drag dots are gone.
+- Phone calendar: the month is a list of the days that have something on them, starting today, with events, meetings and cards due. Tap a day for its details, or an event to edit it. The toolbar fits in three rows.
+- Phone People: edit and delete sit beside each person's name.
+- On a phone, the end of every page scrolls clear of the + button.
+
+### Fixed
+
+- Opening a note's menu while the note was still loading could close the menu straight away.
+
 ## 3.20.0 — 2026-12-08
 
 ### Added

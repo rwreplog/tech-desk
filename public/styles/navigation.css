@@ -226,9 +226,9 @@ body.new-menu-open {
         color: var(--accent-primary-text);
     }
 
-    /* Content and anything pinned to the bottom clear the tab bar */
+    /* Content and anything pinned to the bottom clear the tab bar, and the end of a page scrolls clear of the + button */
     body {
-        padding-bottom: calc(var(--mobile-tab-bar-h) + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(var(--mobile-tab-bar-h) + 76px + env(safe-area-inset-bottom, 0px));
     }
 
     .new-fab {
