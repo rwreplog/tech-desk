@@ -1270,6 +1270,8 @@ function isScratchpadNote(f) {
 /** First line of a note's text, without Markdown markers, for the sticky's preview. */
 function notePreviewLine(body) {
     const line = String(body || "")
+        // Editor notes are HTML on one line: break at block ends so "<h2>Plan</h2><p>…" isn't read as "Plan…".
+        .replace(/<\/(p|h[1-6]|li|div|blockquote|pre|td|th|tr)>|<br\s*\/?>/gi, "\n")
         .split("\n")
         .map((l) =>
             l
@@ -1277,6 +1279,12 @@ function notePreviewLine(body) {
                 .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
                 .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
                 .replace(/<[^>]+>/g, "")
+                .replace(/&nbsp;/g, " ")
+                .replace(/&lt;/g, "<")
+                .replace(/&gt;/g, ">")
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .replace(/&amp;/g, "&")
                 .replace(/[*_`~]/g, "")
                 .trim()
         )
