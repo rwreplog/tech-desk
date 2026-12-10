@@ -1,0 +1,280 @@
+/* ==========================================
+   PAGES: one system for every workspace
+   Loaded after the per-page sheets so it can line them up:
+   - Header: title and a quiet count on the left, the view switcher straight after, actions on the right
+   - Panel: one surface (fill, hairline edge, radius, padding) for every boxed area; no boxes in boxes
+   - Buttons in three tiers: primary (filled), secondary (outlined), quiet (text)
+   ========================================== */
+
+:root {
+    --panel-bg: var(--bg-surface);
+    --panel-border: 1px solid var(--border-default);
+    --panel-radius: var(--radius-lg);
+    --panel-pad: 14px 16px;
+    --btn-h: 32px;
+}
+
+/* ---- Header ---- */
+.page-head-views,
+.review-workspace-tabs {
+    margin-inline: 10px 0;
+}
+.page-head-views + .page-head-actions,
+.page-head-actions {
+    margin-left: auto;
+}
+.review-workspace-tabs {
+    flex: 0 1 auto;
+}
+/* Notebook's header has no rule under it; its two panes start their own edges */
+.desk-files-page-head {
+    border-bottom: none;
+}
+
+/* ---- Panels ---- */
+.productivity-section.day-plan,
+.focus-timer-room,
+.focus-timer-panel,
+.link-library-table-wrap,
+.history-table-wrap,
+.music-player-focus-panel {
+    background: var(--panel-bg);
+    border: var(--panel-border);
+    border-radius: var(--panel-radius);
+}
+.focus-timer-panel,
+.music-player-focus-panel {
+    padding: var(--panel-pad);
+}
+
+/* Review → Today: the lists are one panel with dividers, not four boxes */
+.standup-lists {
+    align-self: start;
+    background: var(--panel-bg);
+    border: var(--panel-border);
+    border-radius: var(--panel-radius);
+    overflow: hidden;
+    gap: 0 !important;
+}
+.standup-lists > .productivity-section {
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 14px 16px;
+}
+.standup-lists > .productivity-section + .productivity-section:not([hidden]) {
+    border-top: 1px solid var(--border-default);
+}
+.standup-lists .productivity-section-head h4 .lucide {
+    color: var(--text-muted);
+}
+
+/* Calendar side panel: flat lists under quiet headings, no tinted box around a box */
+.calendar-sidebar-section--highlight {
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+}
+.calendar-sidebar-section--highlight .calendar-sidebar-section-title {
+    color: var(--text-secondary);
+}
+.calendar-sidebar .calendar-list-item {
+    margin-bottom: 4px;
+    background: var(--panel-bg);
+    border-color: var(--border-default);
+    border-radius: var(--radius-md);
+}
+/* Edit and delete wait until you point at the row */
+@media (hover: hover) and (pointer: fine) {
+    .calendar-sidebar .calendar-list-item .calendar-list-edit {
+        opacity: 0;
+        transition: opacity var(--transition-fast);
+    }
+    .calendar-sidebar .calendar-list-item:is(:hover, :focus-within) .calendar-list-edit {
+        opacity: 1;
+    }
+}
+
+/* Calendar grid: softer weekends; today is its number and a thin line, not a shaded column */
+.calendar-weeks .calendar-week,
+.calendar-week {
+    --cal-weekend: color-mix(in srgb, var(--text-muted) 3.5%, transparent);
+}
+.calendar-day--today {
+    background: none;
+    box-shadow: inset 0 2px 0 var(--accent-primary);
+}
+.calendar-day--today .calendar-day-num {
+    padding: 0 6px 0 4px;
+    border-radius: 999px;
+    color: var(--text-on-accent);
+    background: var(--accent-primary-fill, var(--accent-primary));
+}
+.calendar-day--today .calendar-day-num::before {
+    display: none;
+}
+
+/* Links: no table headings over the empty state */
+.link-library-table-wrap:has(.link-library-empty-row) thead {
+    display: none;
+}
+
+/* Music: the player sits inside the page's edges as a panel, like everything else */
+.music-player-hero {
+    margin: 12px 16px 0;
+    border: var(--panel-border);
+    border-radius: var(--panel-radius);
+    background: var(--panel-bg);
+}
+/* An empty library is a short note, not a tall box */
+.music-library-table-scroller:has(.workspace-empty-state) {
+    flex: 0 0 auto;
+    border: none;
+    background: none;
+    box-shadow: none;
+}
+
+/* ---- Focus timer ---- */
+.focus-timer-room {
+    background:
+        radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent-primary) 7%, transparent), transparent 60%),
+        var(--panel-bg);
+}
+.focus-timer-ring-track {
+    stroke: var(--border-default);
+    stroke-width: 2.5;
+}
+.focus-timer-ring-progress {
+    stroke-width: 3.5;
+}
+.focus-timer-clock {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+.focus-timer-today {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.focus-timer-today-label {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.focus-timer-today-value {
+    font-size: 1.75rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+.focus-timer-today-meta {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+}
+.focus-timer-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-self: start;
+}
+
+/* ---- Buttons in three tiers ---- */
+/* Primary: one filled button per page, for its main action */
+:is(.desk-files-action-btn--primary, .calendar-add-btn, .music-player-add-btn, .save-btn) {
+    min-height: var(--btn-h);
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--accent-primary-fill, var(--accent-primary));
+    color: var(--text-on-accent);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+:is(.desk-files-action-btn--primary, .calendar-add-btn, .music-player-add-btn, .save-btn):hover:not(:disabled) {
+    background: var(--accent-primary-hover);
+}
+:is(.desk-files-action-btn, .calendar-add-btn, .music-player-add-btn, .save-btn, .workspace-toolbar-btn)[hidden] {
+    display: none !important;
+}
+/* Secondary: outlined, quieter */
+.page-head :is(.desk-files-action-btn:not(.desk-files-action-btn--primary), .workspace-toolbar-btn),
+.focus-timer-head .desk-files-action-btn {
+    min-height: var(--btn-h);
+    padding: 0 12px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+.page-head summary.workspace-toolbar-btn {
+    width: var(--btn-h);
+    padding: 0;
+    justify-content: center;
+}
+.page-head :is(.desk-files-action-btn:not(.desk-files-action-btn--primary), .workspace-toolbar-btn):hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+    background: var(--bg-surface-hover);
+}
+/* Quiet: a text link beside a section heading */
+.productivity-section-link {
+    padding: 2px 6px;
+    border-color: transparent;
+    background: none;
+    color: var(--accent-primary-text, var(--accent-primary));
+    font-size: var(--fs-xs);
+}
+.productivity-section-link:hover {
+    border-color: transparent;
+    background: var(--accent-primary-subtle);
+    color: var(--accent-primary-text, var(--accent-primary));
+}
+
+/* ---- Sidebar New: a solid, quiet button with its shortcut ---- */
+.side-nav-new {
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+}
+.side-nav-new:hover,
+.side-nav-new[aria-expanded="true"] {
+    border-color: var(--border-hover);
+}
+.side-nav-new-kbd {
+    margin-left: auto;
+    min-width: 20px;
+    padding: 1px 5px;
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    font: inherit;
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--text-muted);
+}
+.side-nav.collapsed .side-nav-new-kbd {
+    display: none;
+}
+
+/* ---- Phones keep their own header layout (mobile.css) ---- */
+@media (max-width: 720px) {
+    .page-head-views,
+    .review-workspace-tabs {
+        margin-inline: 0;
+    }
+}
+
+/* Today's column keeps only a faint hint; its number and top line mark it */
+.calendar-week--today .calendar-week-bars {
+    --cal-today: color-mix(in srgb, var(--accent-primary) 4%, transparent);
+}

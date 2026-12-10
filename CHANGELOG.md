@@ -2,6 +2,19 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.23.0 — 2026-12-10
+
+### Changed
+
+- Every page's header follows one pattern: title and count on the left, the view switcher right after, actions on the right.
+- Boxed areas share one panel style. Review's Today lists are one panel with dividers, and the calendar's side lists are no longer a box inside a box.
+- Review is quieter: the helper lines under each heading are now tooltips, the section icons are one colour, and empty sections say so in a few words.
+- Focus timer: a thin ring that fills as the session goes, and a "Focused today" total beside it.
+- Calendar: softer weekends; today is marked by its number and a thin line instead of a shaded column; edit and delete appear when you point at an event in the side list.
+- Buttons come in three kinds: filled for the page's main action, outlined for the rest, and plain text links beside section headings.
+- The sidebar's New button is solid and shows its N shortcut.
+- Links hides the table headings until there's a link; Music's player sits inside the page as a panel, and an empty library is a short note.
+
 ## 3.22.0 — 2026-12-09
 
 ### Changed
