@@ -2,6 +2,16 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.23.1 — 2026-12-10
+
+### Fixed
+
+- The Notebook list's preview line no longer runs a note's heading into its first paragraph ("PlanReplace…"), and shows characters such as & as themselves.
+
+### Changed
+
+- The README has new screenshots (board, Review, notebook, calendar, phone and three themes) and covers the features added since 3.19.
+
 ## 3.23.0 — 2026-12-10
 
 ### Changed

@@ -43,6 +43,10 @@ test.before(async () => {
         title: "Glance note",
         body: "## Steps\n- Check the [switch](https://example.com) uplink first"
     });
+    await http.post("/desk-files/create", {
+        title: "Editor note",
+        body: "<h2>Plan</h2><p>Swap Q&amp;A links</p>"
+    });
 });
 test.after(async () => {
     await browser?.close();
@@ -107,6 +111,11 @@ test("notebook: each note shows a plain line of its text under the title", async
         return item?.querySelector(".desk-files-list-preview")?.textContent;
     });
     assert.equal(preview, "Steps", "the heading's text, without the ## marker");
+    const htmlPreview = await page.evaluate(() => {
+        const item = [...document.querySelectorAll(".desk-files-list-item")].find((b) => /Editor note/.test(b.textContent));
+        return item?.querySelector(".desk-files-list-preview")?.textContent;
+    });
+    assert.equal(htmlPreview, "Plan", "an editor (HTML) note stops at the end of its first block");
     assert.deepEqual(errors, []);
     await page.close();
 });
