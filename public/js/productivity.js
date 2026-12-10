@@ -365,7 +365,7 @@ export function initProductivity() {
             renderStandupList(
                 document.getElementById("standupPlanned"),
                 data.planned || [],
-                "Nothing planned yet — use the sun button on a card to plan it for today.",
+                "Nothing planned — use the sun on a card",
                 {
                     emptyIcon: "sun",
                     formatItem: (t) =>
@@ -386,44 +386,34 @@ export function initProductivity() {
                 }
             );
 
-            renderStandupList(
-                document.getElementById("standupYesterday"),
-                data.yesterday,
-                "No tasks completed yesterday — finish something today and it'll show here tomorrow.",
-                {
-                    variant: "done",
-                    icon: "check-circle-2",
-                    emptyIcon: "moon",
-                    formatItem: (t) =>
-                        productivityItemHtml({
-                            id: t.id,
-                            text: t.title,
-                            variant: "done",
-                            icon: "check-circle-2"
-                        })
-                }
-            );
+            renderStandupList(document.getElementById("standupYesterday"), data.yesterday, "Nothing finished yesterday", {
+                variant: "done",
+                icon: "check-circle-2",
+                emptyIcon: "moon",
+                formatItem: (t) =>
+                    productivityItemHtml({
+                        id: t.id,
+                        text: t.title,
+                        variant: "done",
+                        icon: "check-circle-2"
+                    })
+            });
 
-            renderStandupList(
-                document.getElementById("standupToday"),
-                data.today,
-                "Nothing in progress — pick a card from To Do.",
-                {
-                    variant: "doing",
-                    icon: "hammer",
-                    emptyIcon: "crosshair",
-                    formatItem: (t) =>
-                        productivityItemHtml({
-                            id: t.id,
-                            text: t.title,
-                            meta: t.dueDate ? `Due ${formatShortDate(t.dueDate)}` : "In Doing",
-                            variant: "doing",
-                            icon: "hammer"
-                        })
-                }
-            );
+            renderStandupList(document.getElementById("standupToday"), data.today, "Nothing in progress", {
+                variant: "doing",
+                icon: "hammer",
+                emptyIcon: "crosshair",
+                formatItem: (t) =>
+                    productivityItemHtml({
+                        id: t.id,
+                        text: t.title,
+                        meta: t.dueDate ? `Due ${formatShortDate(t.dueDate)}` : "In Doing",
+                        variant: "doing",
+                        icon: "hammer"
+                    })
+            });
 
-            renderStandupList(document.getElementById("standupBlockers"), data.blockers, "No blockers — you're clear!", {
+            renderStandupList(document.getElementById("standupBlockers"), data.blockers, "No blockers", {
                 variant: "danger",
                 icon: "alert-circle",
                 emptyIcon: "party-popper",

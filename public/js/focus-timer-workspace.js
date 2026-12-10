@@ -130,9 +130,10 @@ function syncDisplay() {
     if (clock) clock.textContent = formatClock(remainingSec);
     if (ring instanceof SVGCircleElement) {
         const c = 2 * Math.PI * 54;
-        const pct = durationSec > 0 ? remainingSec / durationSec : 0;
+        // The arc fills as the session goes; before you start it's just the faint track
+        const elapsed = durationSec > 0 ? 1 - remainingSec / durationSec : 0;
         ring.style.strokeDasharray = String(c);
-        ring.style.strokeDashoffset = String(c * (1 - pct));
+        ring.style.strokeDashoffset = String(c * (1 - elapsed));
     }
     if (status) {
         if (running) status.textContent = pinnedCardTitle ? `Focusing: ${pinnedCardTitle}` : "Timer running";
@@ -145,10 +146,25 @@ function syncDisplay() {
     syncPresetButtons();
 }
 
+/** "50 min today · 2 sessions" above the list, from the sessions finished today */
+function renderTodayTotal(list) {
+    const el = document.getElementById("focusTimerToday");
+    if (!el) return;
+    const today = new Date().toDateString();
+    const done = list.filter((s) => s.at && new Date(s.at).toDateString() === today);
+    const mins = Math.round(done.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0));
+    const h = Math.floor(mins / 60);
+    el.querySelector(".focus-timer-today-value").textContent = h ? `${h}h ${mins % 60}m` : `${mins} min`;
+    el.querySelector(".focus-timer-today-meta").textContent = done.length
+        ? `${done.length} session${done.length === 1 ? "" : "s"} today`
+        : "No sessions yet today";
+}
+
 function renderSessions() {
     const el = document.getElementById("focusTimerSessions");
     if (!el) return;
     const list = readSessions();
+    renderTodayTotal(list);
     if (!list.length) {
         el.innerHTML = '<p class="focus-timer-sessions-empty">Completed sessions show up here.</p>';
         return;
