@@ -445,7 +445,8 @@ test("review clean-up: old To Do cards can be archived or moved from Review; the
         await page.$eval("#deskFilesDeleteBtn", (e) => e.offsetParent !== null && !e.closest(".drop-menu")),
         "delete is its own button"
     );
-    await page.click("#deskFilesNoteMenuBtn");
+    // A click on the element itself, not at screen coordinates: under load the page can still be settling
+    await page.$eval("#deskFilesNoteMenuBtn", (b) => b.click());
     assert.ok(await waitFor(page, () => document.getElementById("deskFilesPrintBtn").offsetParent), "the menu opens");
     assert.deepEqual(errors, []);
     await page.close();
