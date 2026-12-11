@@ -2,6 +2,20 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.26.0 — 2026-12-11
+
+### Added
+
+- Notebook subfolders: a folder can hold folders as well as notes, up to five levels deep. Each folder's count includes the notes in its subfolders.
+- A New folder button beside the notebook search.
+- A folder menu (⋯ beside a folder, or right-click it): New note here, New subfolder, Rename, Move to… (another folder or the top level) and Delete folder. Deleting a folder never deletes notes: its notes and subfolders move up into the folder it was in.
+
+### Changed
+
+- Folders stay until you delete them, even when empty, so you can make one before filing anything in it. An empty folder says so and takes a dropped note.
+- Renaming a folder in place edits just its name; it stays where it is in the tree.
+- The note's folder picker and Recent notes show the folder's place in the tree ("Projects › Wi-Fi").
+
 ## 3.25.0 — 2026-12-11
 
 ### Added

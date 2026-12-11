@@ -1,6 +1,6 @@
 import { escapeAttr, escapeHtml } from "./labels.js";
 import { showToast, showToastWithAction, workspaceEmptyStateHtml, listLoadingSkeletonHtml } from "./ui.js";
-import { askText } from "./ask-dialog.js";
+import { askConfirm, askText } from "./ask-dialog.js";
 import { initDropMenu } from "./drop-menu.js";
 import { initNoteFolders, isFolderListBusy } from "./note-folders.js";
 import { attachNoteLinkPicker, parseInternalHref } from "./note-links.js";
@@ -749,6 +749,15 @@ async function saveBeforeFiling() {
     return !dirty || currentId == null || (await saveCurrent());
 }
 
+/** Opens `path` and the folders it sits in, so a note moved there can be seen. */
+function revealFolder(path) {
+    let changed = false;
+    for (let cur = path || "__unfiled__"; cur; cur = cur === "__unfiled__" ? "" : folderParent(cur)) {
+        changed = collapsedFolderKeys.delete(cur) || changed;
+    }
+    if (changed) saveCollapsedFolders();
+}
+
 async function moveNoteToFolder(id, folder, { undo = true } = {}) {
     const note = fileSummaries.find((f) => Number(f.id) === id);
     if (!note || note.folder === folder || !(await saveBeforeFiling())) return;
@@ -761,10 +770,10 @@ async function moveNoteToFolder(id, folder, { undo = true } = {}) {
         });
         if (!res.ok) throw new Error();
         applyFolder((f) => Number(f.id) === id, folder);
-        if (collapsedFolderKeys.delete(folder || "__unfiled__")) saveCollapsedFolders(); // show where it went
+        revealFolder(folder); // show where it went
         renderList();
         if (!undo) return;
-        showToastWithAction(`Moved to ${folder || "Unfiled"}`, "success", {
+        showToastWithAction(`Moved to ${folderLabel(folder)}`, "success", {
             onAction: () => moveNoteToFolder(id, from, { undo: false })
         });
     } catch {
@@ -772,25 +781,106 @@ async function moveNoteToFolder(id, folder, { undo = true } = {}) {
     }
 }
 
-async function renameFolder(from, to) {
-    if (!(await saveBeforeFiling())) return renderList();
+/** Sends a folder change, then reloads the list so notes, subfolders and the open note all agree. */
+async function folderRequest(url, body, failMessage) {
+    if (!(await saveBeforeFiling())) return null;
     try {
-        const res = await fetch("/desk-files/rename-folder", {
+        const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ from, to })
+            body: JSON.stringify(body)
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error);
-        applyFolder((f) => f.folder === from, data.folder);
-        if (collapsedFolderKeys.delete(from)) {
-            collapsedFolderKeys.add(data.folder);
-            saveCollapsedFolders();
-        }
+        await fetchList();
+        const open = fileSummaries.find((f) => Number(f.id) === Number(currentId));
+        if (open && folderInput) folderInput.value = open.folder;
+        syncNoteFolderTriggerLabel();
+        refreshDeskFolderMenus();
+        renderRecentNotes();
+        return data;
     } catch (e) {
-        showToast(e instanceof TypeError || !e.message ? "Could not rename the folder" : e.message, "error");
+        showToast(e instanceof TypeError || !e.message ? failMessage : e.message, "error");
+        return null;
+    } finally {
+        renderList();
+    }
+}
+
+/** Collapsed folders keep their state when they (or a folder they're in) move from `from` to `to`. */
+function moveCollapsedKeys(from, to) {
+    let changed = false;
+    for (const key of [...collapsedFolderKeys]) {
+        if (!isWithinFolder(key, from)) continue;
+        collapsedFolderKeys.delete(key);
+        collapsedFolderKeys.add(to + key.slice(from.length));
+        changed = true;
+    }
+    if (changed) saveCollapsedFolders();
+}
+
+/** `to` is the whole new path: a new name in the same parent, or the same name in another folder. */
+async function renameFolder(from, to) {
+    const data = await folderRequest("/desk-files/rename-folder", { from, to }, "Could not rename the folder");
+    if (!data) return null;
+    moveCollapsedKeys(from, data.folder);
+    // A move (a new parent) says where it went; a rename shows in place
+    if (folderParent(from) !== folderParent(data.folder)) {
+        revealFolder(data.folder);
+        showToast(
+            `Moved ${folderName(from)} to ${folderLabel(folderParent(data.folder)) === "Unfiled" ? "the top level" : folderLabel(folderParent(data.folder))}`,
+            "success"
+        );
     }
     renderList();
+    return data;
+}
+
+async function createFolder(parent = "") {
+    const name = await askText({
+        title: parent ? `New folder in ${folderName(parent)}` : "New folder",
+        label: "Name",
+        confirmLabel: "Create"
+    });
+    if (!name?.trim()) return;
+    const path = parent ? `${parent}/${name.trim().replace(/\//g, "-")}` : name.trim();
+    const data = await folderRequest("/desk-files/folders/create", { path }, "Could not create the folder");
+    if (!data) return;
+    revealFolder(data.folder);
+    renderList();
+    focusFolder(data.folder);
+}
+
+async function deleteFolder(path) {
+    const count = fileSummaries.filter((f) => isWithinFolder(f.folder, path)).length;
+    const subfolders = folderPaths.filter((p) => p !== path && isWithinFolder(p, path)).length;
+    const parent = folderParent(path);
+    const goes = [
+        count ? `${count} note${count === 1 ? "" : "s"}` : "",
+        subfolders ? `${subfolders} subfolder${subfolders === 1 ? "" : "s"}` : ""
+    ]
+        .filter(Boolean)
+        .join(" and ");
+    const ok = await askConfirm({
+        title: `Delete the folder ${folderName(path)}?`,
+        message: goes ? `Its ${goes} move to ${folderLabel(parent)}. No notes are deleted.` : "It's empty.",
+        confirmLabel: "Delete folder",
+        danger: true
+    });
+    if (!ok) return;
+    const data = await folderRequest("/desk-files/folders/delete", { path }, "Could not delete the folder");
+    if (!data) return;
+    moveCollapsedKeys(path, parent || "__unfiled__");
+    showToast(`Deleted ${folderName(path)}`, "success");
+}
+
+/** Notes go into a new note's folder when it's made from a folder's menu. */
+let newNoteFolder = "";
+
+function focusFolder(path) {
+    const toggle = [...(listEl?.querySelectorAll(".desk-files-folder-toggle") || [])].find((t) => t.dataset.folderKey === path);
+    toggle?.focus();
+    toggle?.scrollIntoView({ block: "nearest" });
 }
 
 /** Updates the list's copy of the matching notes, and the open note's folder field if it's one of them. */
@@ -804,28 +894,41 @@ function applyFolder(matches, folder) {
 }
 
 function newFileFolderFromFilter() {
-    return "";
+    const folder = newNoteFolder;
+    newNoteFolder = "";
+    return folder;
 }
 
-function sortedUniqueFolderNames() {
-    return [...new Set(fileSummaries.map((f) => f.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+/** Folder paths: "Projects/Wi-Fi" is Wi-Fi inside Projects (as on the server, server/lib/note-folders.js). */
+function folderParent(path) {
+    const i = path.lastIndexOf("/");
+    return i === -1 ? "" : path.slice(0, i);
+}
+function folderName(path) {
+    return path.slice(path.lastIndexOf("/") + 1);
+}
+function isWithinFolder(path, base) {
+    return Boolean(base) && (path === base || String(path).startsWith(base + "/"));
+}
+/** "Projects/Wi-Fi" → "Projects › Wi-Fi", for labels. */
+function folderLabel(path) {
+    return path ? path.split("/").join(" › ") : "Unfiled";
 }
 
 function syncNoteFolderTriggerLabel() {
     if (!noteFolderDdValueEl) return;
     const v = folderInput?.value != null ? String(folderInput.value).trim() : "";
-    noteFolderDdValueEl.textContent = v === "" ? "Unfiled" : v;
+    noteFolderDdValueEl.textContent = folderLabel(v);
 }
 
 function buildNoteFolderDdMenu() {
     if (!noteFolderDdMenu) return;
     const cur = folderInput?.value != null ? String(folderInput.value).trim() : "";
-    const names = sortedUniqueFolderNames();
     const rows = [
         `<li class="desk-files-folder-dd-option" role="option" data-value="" aria-selected="${cur === "" ? "true" : "false"}">Unfiled</li>`,
-        ...names.map(
+        ...folderPaths.map(
             (n) =>
-                `<li class="desk-files-folder-dd-option" role="option" data-value="${escapeAttr(n)}" aria-selected="${n === cur ? "true" : "false"}">${escapeHtml(n)}</li>`
+                `<li class="desk-files-folder-dd-option" role="option" data-value="${escapeAttr(n)}" aria-selected="${n === cur ? "true" : "false"}" style="--depth:${n.split("/").length - 1}" title="${escapeAttr(folderLabel(n))}">${escapeHtml(folderName(n))}</li>`
         ),
         `<li class="desk-files-note-folder-dd-new-wrap" role="presentation">
             <input type="text" class="desk-files-note-folder-dd-new" placeholder="New folder name…" maxlength="120" autocomplete="off" aria-label="Type a new folder name, then press Enter" />
@@ -851,9 +954,15 @@ function isNoteFolderDdOpen() {
 
 function applyNoteFolderChoice(raw) {
     if (!currentId || !folderInput) return;
-    const v = raw != null ? String(raw).trim() : "";
+    // A typed path ("Projects / Wi-Fi") is tidied the way the server keeps it
+    const v = String(raw ?? "")
+        .split("/")
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .join("/");
     const prev = String(folderInput.value);
     folderInput.value = v;
+    if (v && !folderPaths.includes(v)) setFolderPaths([...folderPaths, v]);
     syncNoteFolderTriggerLabel();
     setNoteFolderDdOpen(false);
     noteFolderDdTrigger?.focus();
@@ -879,7 +988,7 @@ function renderRecentNotes() {
         .map(
             (f) => `<li><button type="button" class="desk-files-recent-item" data-id="${f.id}">
             <span class="desk-files-recent-title">${escapeHtml(f.title || "Untitled")}</span>
-            <span class="desk-files-recent-meta">${escapeHtml([f.folder, formatRelative(f.updatedAt)].filter(Boolean).join(" · "))}</span>
+            <span class="desk-files-recent-meta">${escapeHtml([f.folder ? folderLabel(f.folder) : "", formatRelative(f.updatedAt)].filter(Boolean).join(" · "))}</span>
         </button></li>`
         )
         .join("");
@@ -1224,11 +1333,28 @@ function setDeskEditorBusy(on) {
     el.hidden = !on;
 }
 
+/** Every folder path ("Projects", "Projects/Wi-Fi"), empty ones included. */
+let folderPaths = [];
+
 async function fetchList() {
-    const res = await fetch("/desk-files", { cache: "no-store" });
+    const [res, foldersRes] = await Promise.all([
+        fetch("/desk-files", { cache: "no-store" }),
+        fetch("/desk-files/folders", { cache: "no-store" })
+    ]);
     if (!res.ok) throw new Error("List failed");
     const raw = await res.json();
     fileSummaries = Array.isArray(raw) ? raw.map(normalizeSummary) : [];
+    const { folders } = foldersRes.ok ? await foldersRes.json() : { folders: [] };
+    setFolderPaths(folders);
+}
+
+/** The server's folder list, plus any folder a note is in that it hasn't caught up with. */
+function setFolderPaths(list) {
+    const all = new Set();
+    for (const p of [...(Array.isArray(list) ? list : []), ...fileSummaries.map((f) => f.folder)]) {
+        for (let cur = String(p || ""); cur; cur = folderParent(cur)) all.add(cur);
+    }
+    folderPaths = [...all].sort((x, y) => x.localeCompare(y, undefined, { sensitivity: "base" }));
 }
 
 function deskNoteRowHtml(f) {
@@ -1331,21 +1457,6 @@ async function createScratchpad() {
     }
 }
 
-function groupSummariesByFolder(filtered) {
-    const unfiled = [];
-    const named = new Map();
-    for (const f of filtered) {
-        const name = (f.folder || "").trim();
-        if (!name) unfiled.push(f);
-        else {
-            if (!named.has(name)) named.set(name, []);
-            named.get(name).push(f);
-        }
-    }
-    const names = [...named.keys()].sort((a, b) => a.localeCompare(b));
-    return { unfiled, names, named };
-}
-
 function renderList() {
     if (!listEl || isFolderListBusy()) return; // drawn again when the drag or rename ends
     const q = (searchEl?.value || "").toLowerCase().trim();
@@ -1398,39 +1509,55 @@ function renderList() {
     const scratch = fileSummaries.find(isScratchpadNote);
     const blocks = [];
     if (!q || (scratch && filtered.includes(scratch))) blocks.push(scratchpadStickyHtml(scratch));
-    const { unfiled, names, named } = groupSummariesByFolder(filtered.filter((f) => f !== scratch));
+    const notes = filtered.filter((f) => f !== scratch);
+    const unfiled = notes.filter((f) => !f.folder);
+    const inside = (path) => notes.filter((f) => isWithinFolder(f.folder, path)).length;
     let panelIdx = 0;
 
-    function pushGroup(key, label, files) {
-        // An empty Unfiled appears only while dragging, as a place to drop
-        const empty = files.length === 0;
-        if (empty && key !== "__unfiled__") return;
+    /** One folder row; its subfolders and then its notes hang off the line under it. */
+    function groupHtml(key, label, depth) {
+        const isUnfiled = key === "__unfiled__";
+        const files = isUnfiled ? unfiled : notes.filter((f) => f.folder === key);
+        const children = isUnfiled ? [] : folderPaths.filter((p) => folderParent(p) === key);
+        const total = isUnfiled ? files.length : inside(key);
+        // While searching, only folders with a match show; an empty Unfiled appears only while dragging, as a place to drop
+        if (q && total === 0) return "";
+        const empty = total === 0;
         const expanded = Boolean(q) || isFolderGroupExpanded(key); // a search shows every match
         const panelId = `deskFilesFolderPanel-${panelIdx++}`;
         const chevronIcon = expanded ? "chevron-down" : "chevron-right";
-        const folderIcon = key === "__unfiled__" ? "inbox" : expanded ? "folder-open" : "folder";
-        blocks.push(`
-      <section class="desk-files-folder-block${empty ? " desk-files-folder-block--empty" : ""}${expanded ? "" : " is-collapsed"}">
+        const folderIcon = isUnfiled ? "inbox" : expanded ? "folder-open" : "folder";
+        const inner = [
+            ...children.map((c) => `<li class="desk-files-subfolder">${groupHtml(c, folderName(c), depth + 1)}</li>`),
+            ...files.map((f) => deskNoteRowHtml(f)),
+            ...(!isUnfiled && !files.length && !children.length
+                ? ['<li class="desk-files-folder-empty">Empty — drag a note here</li>']
+                : [])
+        ];
+        return `
+      <section class="desk-files-folder-block${isUnfiled && empty ? " desk-files-folder-block--empty" : ""}${expanded ? "" : " is-collapsed"}" data-depth="${depth}">
         <div class="desk-files-folder-head">
-        <button type="button" class="desk-files-folder-toggle" aria-expanded="${expanded ? "true" : "false"}" aria-controls="${panelId}" data-folder-key="${escapeAttr(key)}">
+        <button type="button" class="desk-files-folder-toggle" aria-expanded="${expanded ? "true" : "false"}" aria-controls="${panelId}" data-folder-key="${escapeAttr(key)}"${isUnfiled ? "" : ` title="${escapeAttr(key.split("/").join(" › "))}"`}>
           <span class="desk-files-folder-toggle-chevron" aria-hidden="true"><i data-lucide="${chevronIcon}" class="icon-sm"></i></span>
           <i data-lucide="${folderIcon}" class="icon-sm desk-files-folder-toggle-icon" aria-hidden="true"></i>
           <span class="desk-files-folder-toggle-label">${escapeHtml(label)}</span>
-          <span class="desk-files-folder-toggle-count">${files.length}</span>
+          <span class="desk-files-folder-toggle-count">${total}</span>
         </button>
-        ${key === "__unfiled__" ? "" : `<button type="button" class="desk-files-folder-rename-btn" title="Rename folder (F2)" aria-label="Rename folder ${escapeAttr(label)}"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i></button>`}
+        ${
+            isUnfiled
+                ? ""
+                : `<button type="button" class="desk-files-folder-rename-btn" title="Rename folder (F2)" aria-label="Rename folder ${escapeAttr(label)}"><i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i></button><button type="button" class="desk-files-folder-menu-btn" title="Folder actions" aria-label="Actions for folder ${escapeAttr(label)}" aria-haspopup="menu"><i data-lucide="more-horizontal" class="icon-sm" aria-hidden="true"></i></button>`
+        }
         </div>
         <ul id="${panelId}" class="desk-files-folder-notes" role="list" ${expanded ? "" : "hidden"}>
-          ${files.map((f) => deskNoteRowHtml(f)).join("")}
+          ${inner.join("")}
         </ul>
-      </section>`);
+      </section>`;
     }
 
-    if (unfiled.length) pushGroup("__unfiled__", "Unfiled", unfiled);
-    for (const name of names) {
-        pushGroup(name, name, named.get(name) || []);
-    }
-    if (!unfiled.length) pushGroup("__unfiled__", "Unfiled", []); // last, so the list doesn't shift under the pointer
+    if (unfiled.length) blocks.push(groupHtml("__unfiled__", "Unfiled", 0));
+    for (const path of folderPaths.filter((p) => !folderParent(p))) blocks.push(groupHtml(path, path, 0));
+    if (!unfiled.length) blocks.push(groupHtml("__unfiled__", "Unfiled", 0)); // last, so the list doesn't shift under the pointer
 
     listEl.innerHTML = blocks.join("");
     if (typeof lucide !== "undefined") lucide.createIcons({ node: listEl });
@@ -1873,7 +2000,22 @@ export function initDeskFiles() {
         if (btn) void selectFile(btn.dataset.id);
     });
 
-    if (listEl) initNoteFolders(listEl, { move: moveNoteToFolder, rename: renameFolder, redraw: renderList });
+    if (listEl) {
+        initNoteFolders(listEl, {
+            move: moveNoteToFolder,
+            rename: renameFolder,
+            redraw: renderList,
+            folders: () => folderPaths,
+            newNote: (folder) => {
+                newNoteFolder = folder;
+                revealFolder(folder);
+                void createNew();
+            },
+            newFolder: (parent) => void createFolder(parent),
+            remove: (folder) => void deleteFolder(folder)
+        });
+    }
+    document.getElementById("deskFilesNewFolderBtn")?.addEventListener("click", () => void createFolder());
     listEl?.addEventListener("click", (e) => {
         const foldBtn = e.target.closest(".desk-files-folder-toggle");
         if (foldBtn && listEl.contains(foldBtn)) {

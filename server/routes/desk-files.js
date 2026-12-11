@@ -1,6 +1,7 @@
 /** Notebook (desk files). */
 const express = require("express");
 const { cardOps, deskFileOps } = require("../db");
+const { MAX_DEPTH, normFolderPath, isWithin, reservedName } = require("../lib/note-folders");
 
 const router = express.Router();
 
@@ -69,6 +70,11 @@ router.get("/desk-files", (req, res) => {
     res.json(list);
 });
 
+/** Every folder path, parents before children ("Projects", "Projects/Wi-Fi"). Before /desk-files/:id, which would take "folders" for an id. */
+router.get("/desk-files/folders", (req, res) => {
+    res.json({ folders: deskFileOps.folders() });
+});
+
 router.get("/desk-files/:id", (req, res) => {
     const row = deskFileOps.getById(req.params.id);
     if (!row) {
@@ -120,25 +126,56 @@ router.post("/desk-files/update", (req, res) => {
     res.json(deskFileToJson(updated));
 });
 
+const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+/** Why `path` can't be a new folder's path, or "" when it can. `except` is the folder being renamed. */
+function folderPathProblem(path, except = "") {
+    if (!path) return "Type a folder name";
+    if (reservedName(path)) return "Unfiled is for notes without a folder. Choose another name.";
+    if (path.split("/").length > MAX_DEPTH) return `Folders go ${MAX_DEPTH} levels deep at most`;
+    const taken = deskFileOps.folders().some((f) => sameName(f, path) && !(except && sameName(f, except)));
+    return taken ? `There's already a folder called ${path.split("/").pop()} there` : "";
+}
+
+/** { path } keeps a new, empty folder ("Projects/Wi-Fi" makes Wi-Fi inside Projects). */
+router.post("/desk-files/folders/create", (req, res) => {
+    const path = normFolderPath(req.body?.path);
+    const problem = folderPathProblem(path);
+    if (problem) return res.status(problem.startsWith("There's") ? 409 : 400).json({ error: problem });
+    deskFileOps.createFolder(path);
+    res.json({ folder: path, folders: deskFileOps.folders() });
+});
+
+/** { from, to }: `to` is the folder's whole new path, so this renames it or moves it into another folder. */
 router.post("/desk-files/rename-folder", (req, res) => {
-    const from = String(req.body.from ?? "").trim();
-    const to = String(req.body.to ?? "")
-        .trim()
-        .slice(0, 120);
-    if (!from || !to) return res.status(400).json({ error: "Type a folder name" });
-    const lower = to.toLowerCase();
-    if (lower === "unfiled" || lower === "__unfiled__") {
-        return res.status(400).json({ error: "Unfiled is for notes without a folder. Choose another name." });
+    const from = normFolderPath(req.body?.from);
+    const to = normFolderPath(req.body?.to);
+    if (!from || !deskFileOps.folders().includes(from)) return res.status(404).json({ error: "That folder no longer exists" });
+    if (isWithin(to, from) && to !== from && !sameName(to, from)) {
+        return res.status(400).json({ error: "A folder can't go inside itself" });
+    }
+    const deepest = Math.max(
+        ...deskFileOps
+            .folders()
+            .filter((f) => isWithin(f, from))
+            .map((f) => f.split("/").length)
+    );
+    if (to && to.split("/").length + deepest - from.split("/").length > MAX_DEPTH) {
+        return res.status(400).json({ error: `Folders go ${MAX_DEPTH} levels deep at most` });
     }
     // Merging two folders can't be undone by renaming back, so a taken name is refused
-    const taken = deskFileOps.getAll().some((r) => {
-        const name = String(r.Folder || "").trim();
-        return name !== from && name.toLowerCase() === lower;
-    });
-    if (taken) return res.status(409).json({ error: `There's already a folder called ${to}` });
+    const problem = folderPathProblem(to, from);
+    if (problem) return res.status(problem.startsWith("There's") ? 409 : 400).json({ error: problem });
     const renamed = deskFileOps.renameFolder(from, to);
-    if (!renamed) return res.status(404).json({ error: "That folder no longer exists" });
-    res.json({ renamed, folder: to });
+    res.json({ renamed, folder: to, folders: deskFileOps.folders() });
+});
+
+/** { path } deletes a folder; its notes and subfolders move up into the folder it was in (or Unfiled). */
+router.post("/desk-files/folders/delete", (req, res) => {
+    const path = normFolderPath(req.body?.path);
+    if (!path || !deskFileOps.folders().includes(path)) return res.status(404).json({ error: "That folder no longer exists" });
+    const { moved, parent } = deskFileOps.deleteFolder(path);
+    res.json({ moved, parent, folders: deskFileOps.folders() });
 });
 
 router.post("/desk-files/delete", (req, res) => {

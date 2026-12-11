@@ -1873,3 +1873,132 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
     font-weight: 600;
     white-space: nowrap;
 }
+
+/* ---- Folders: a New folder button beside search, subfolders, and a folder menu ---- */
+.desk-files-sidebar-controls {
+    flex-direction: row;
+    align-items: center;
+}
+.desk-files-sidebar-controls .desk-files-search-wrap {
+    flex: 1;
+    min-width: 0;
+}
+.desk-files-new-folder-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+.desk-files-new-folder-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+}
+.desk-files-new-folder-btn:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+    outline-offset: 1px;
+}
+.desk-files-new-folder-btn .lucide {
+    width: 16px;
+    height: 16px;
+}
+
+/* A subfolder is a row in its parent's list, above that folder's notes */
+.desk-files-subfolder {
+    min-width: 0;
+    list-style: none;
+}
+.desk-files-subfolder > .desk-files-folder-block {
+    margin-bottom: 0;
+}
+.desk-files-subfolder .desk-files-folder-toggle {
+    padding-block: 5px;
+    font-size: var(--fs-sm);
+}
+.desk-files-folder-empty {
+    padding: 4px 8px;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    list-style: none;
+}
+
+/* ⋯ sits beside rename while you point at or tab to the folder */
+.desk-files-folder-menu-btn {
+    position: absolute;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+}
+.desk-files-folder-menu-btn .lucide {
+    width: 14px;
+    height: 14px;
+}
+.desk-files-folder-menu-btn:hover {
+    color: var(--text-primary);
+}
+.desk-files-folder-menu-btn:focus-visible {
+    outline: 2px solid var(--border-focus, var(--accent-primary));
+}
+.desk-files-folder-head:has(.desk-files-folder-menu-btn) .desk-files-folder-rename-btn {
+    right: 30px;
+}
+.desk-files-folder-head:is(:hover, :focus-within) .desk-files-folder-menu-btn,
+.desk-files-folder-menu-btn[aria-expanded="true"] {
+    opacity: 1;
+}
+.desk-files-folder-head.is-renaming .desk-files-folder-menu-btn {
+    visibility: hidden;
+}
+
+/* Folder pickers show the tree by indenting each level */
+.desk-files-folder-dd-option[style*="--depth"] {
+    padding-left: calc(0.55rem + var(--depth, 0) * 14px);
+}
+.desk-files-folder-menu-target {
+    padding-left: calc(10px + var(--depth, 0) * 14px);
+}
+.desk-files-folder-menu-none {
+    margin: 0;
+    padding: 6px 10px;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+/* Touch screens can't point, so ⋯ always shows there, in the count's place */
+@media (hover: none) {
+    .desk-files-folder-menu-btn {
+        opacity: 1;
+    }
+    .desk-files-folder-head:has(.desk-files-folder-menu-btn) .desk-files-folder-toggle-count {
+        visibility: hidden;
+    }
+}
+.desk-files-folder-menu-target:disabled {
+    cursor: default;
+    color: var(--text-muted);
+}
+.desk-files-folder-menu-target:disabled:hover {
+    background: none;
+}
+.desk-files-folder-menu-here {
+    margin-left: auto;
+    padding-left: 12px;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
