@@ -273,6 +273,16 @@
         margin-inline: 0;
     }
 }
+/* ...and Review's tabs span the phone's width, evenly */
+@media (max-width: 768px) {
+    .review-workspace-tabs {
+        flex: 1 1 100%;
+    }
+    .review-workspace-tabs .review-tab {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+}
 
 /* Calendar: a single card due is a plain outlined chip (no icon), so more of its title fits; the "N due" group keeps its icon */
 .calendar-due-card:not(.calendar-due-card--group) .lucide {

@@ -146,9 +146,10 @@
 }
 
 @media (min-width: 1700px) {
-    /* ---- Review → Today: lists two by two beside a wider timeline ---- */
+    /* ---- Review → Today: lists two by two beside a somewhat wider timeline (the lists take the extra room;
+       a timeline wider than a card title gains nothing) ---- */
     .workspace-review .review-view#reviewViewToday:not([hidden]) {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-columns: minmax(0, 1fr) minmax(400px, 560px);
     }
     .standup-lists {
         display: grid;

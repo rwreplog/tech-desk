@@ -712,15 +712,22 @@
     .card-table td:nth-child(4) {
         white-space: nowrap;
     }
-    /* No hover on touch: planning is in the long-press menu */
+    /* No hover on touch: planning and the focus timer are in the long-press menu, so titles get the full width */
     .card .today-btn {
         display: none;
     }
-    .card:not(.minimized) .card-header,
-    .card--doing:not(.minimized) .card-header {
-        padding-right: 34px;
+    @media (hover: none) {
+        .card .focus-timer-btn {
+            display: none;
+        }
     }
-    .card--doing:not(.minimized) .card-header {
-        padding-right: 58px;
+    /* With a mouse, the hover buttons keep their corner */
+    @media (hover: hover) {
+        .card:not(.minimized) .card-header {
+            padding-right: 34px;
+        }
+        .card--doing:not(.minimized) .card-header {
+            padding-right: 58px;
+        }
     }
 }

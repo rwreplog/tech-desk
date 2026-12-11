@@ -238,7 +238,7 @@ function renderNotesThisWeek(notes) {
             <span class="productivity-item__icon" aria-hidden="true"><i data-lucide="file-text" class="icon-sm"></i></span>
             <div class="productivity-item__body">
                 <button type="button" class="productivity-item__text productivity-item__open" data-review-note="${Number(n.id)}">${escapeHtml(n.title)}</button>
-                <div class="productivity-item__meta">${escapeHtml([n.folder, formatShortDate(n.updatedAt)].filter(Boolean).join(" · "))}</div>
+                <div class="productivity-item__meta">${escapeHtml([n.folder?.split("/").join(" › "), formatShortDate(n.updatedAt)].filter(Boolean).join(" · "))}</div>
             </div>
         </li>`
               )
@@ -511,7 +511,8 @@ export function initProductivity() {
         document.getElementById("reviewCompleted").textContent = data.completedThisWeek.length;
         document.getElementById("reviewQuickWins").textContent = data.quickWinsThisWeek.length;
         document.getElementById("reviewCreated").textContent = data.createdCount;
-        document.getElementById("reviewAvgDays").textContent = data.avgDays;
+        // No finished cards means no average, not an average of zero
+        document.getElementById("reviewAvgDays").textContent = data.completedThisWeek.length ? data.avgDays : "—";
 
         const quickWinsList = document.getElementById("reviewQuickWinsList");
         quickWinsList.innerHTML =
