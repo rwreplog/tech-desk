@@ -1011,8 +1011,9 @@ test("layout: titles line up on every page and tall windows are filled", async (
     if (skipReason) return t.skip(skipReason);
     const { page, errors } = await openDesk(browser, base, { hash: "board", width: 2560, height: 1440 });
     const bottomGap = (sel) => page.$eval(sel, (el) => innerHeight - el.getBoundingClientRect().bottom);
+    // A column reaches the bottom of a tall window; one with more cards than fit runs past it (the board scrolls).
     const gap = await bottomGap('.column[data-kind="todo"]');
-    assert.ok(gap >= 0 && gap <= 24, `columns reach the bottom (gap ${gap})`);
+    assert.ok(gap <= 24, `columns reach the bottom (gap ${gap})`);
     const spots = [];
     for (const hash of ["board", "review/today", "calendar", "desk-files", "link-library", "people", "focus-timer"]) {
         await page.goto(`${base}/#${hash}`);
