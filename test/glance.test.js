@@ -1,6 +1,7 @@
 // Things you see at a glance: sidebar counts, the Today rail on big monitors, a line of each note in the
 // Notebook list, "3 due" on a busy calendar day, People cards with time off and cards, the week planner's
-// labels, the short "done" moment when a card lands in Done, and board cards that are all one size.
+// labels, the short "done" moment when a card lands in Done, board cards that are all one size, the date and
+// next meeting in the top bar, and Review's lists ending level with the day plan.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { startServer } = require("./support/start-server");
@@ -232,6 +233,64 @@ test("board: open cards are one size however much they hold; extra labels fold i
     assert.equal(seen.more, "+3");
     assert.equal(seen.moreTitle, "gamma, delta, epsilon");
     assert.match(seen.titleTip, /^Even card with a long title/, "a cut-off title is in full on hover");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("top bar: today's date beside the greeting, and the meeting in progress on the right opens the day plan", async (t) => {
+    if (!browser) return t.skip("no browser");
+    // A meeting that started a minute ago, so it's "Now" whatever time the test runs
+    const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        "UID:glance-meeting",
+        `DTSTART:${stamp(Date.now() - 60_000)}`,
+        `DTEND:${stamp(Date.now() + 30 * 60_000)}`,
+        "SUMMARY:Glance sync",
+        "END:VEVENT",
+        "END:VCALENDAR"
+    ].join("\r\n");
+    const feed = require("node:http").createServer((req, res) => res.end(ics));
+    await new Promise((r) => feed.listen(0, "127.0.0.1", r));
+    try {
+        const url = `http://127.0.0.1:${feed.address().port}/glance.ics`;
+        await http.post("/profile", { ...(await http.get("/profile")), calendarFeeds: [{ name: "Work", url }] });
+        const { page, errors } = await openDesk(browser, srv.base);
+        assert.ok(
+            await waitFor(page, () => document.getElementById("navbarNextMeeting")?.hidden === false),
+            "the meeting chip shows"
+        );
+        const bar = await page.evaluate(() => ({
+            date: document.getElementById("navbarDate").textContent,
+            when: document.querySelector(".navbar-next-meeting__when").textContent,
+            title: document.querySelector(".navbar-next-meeting__title").textContent
+        }));
+        const today = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        assert.equal(bar.date, today);
+        assert.deepEqual([bar.when, bar.title], ["Now", "Glance sync"]);
+        await page.click("#navbarNextMeeting");
+        assert.ok(
+            await waitFor(page, () => document.getElementById("reviewViewToday")?.hidden === false),
+            "opens Review → Today"
+        );
+        assert.deepEqual(errors, []);
+        await page.close();
+    } finally {
+        await http.post("/profile", { ...(await http.get("/profile")), calendarFeeds: [] });
+        feed.close();
+    }
+});
+
+test("review: on a laptop the lists' panel ends level with the day plan beside it", async (t) => {
+    if (!browser) return t.skip("no browser");
+    const { page, errors } = await openDesk(browser, srv.base, { hash: "review/today", width: 1440, height: 900 });
+    await waitFor(page, () => document.querySelector(".day-plan-hour"));
+    const [lists, plan] = await page.evaluate(() =>
+        [".standup-lists", "#dayPlanSection"].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom))
+    );
+    assert.ok(Math.abs(lists - plan) <= 1, `lists end at ${lists}, the day plan at ${plan}`);
     assert.deepEqual(errors, []);
     await page.close();
 });

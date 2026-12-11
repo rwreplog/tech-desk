@@ -2,6 +2,23 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.25.0 — 2026-12-11
+
+### Added
+
+- The top bar shows today's date beside the greeting and, on the right, your next meeting (or the one in progress). Click it to open the day plan.
+
+### Changed
+
+- Calendar: a card due on a day is a plain outlined chip, so more of its title fits; the "N due" chip keeps its icon. Time off, releases and holidays are softer tints with their colour on the left edge.
+- Review → Today: the lists' panel runs as tall as the day plan beside it, so both end on one line.
+- Notebook: the toolbar shows bold, headings and so on as on only while you're editing a note.
+- Link pills on cards show the generic link icon until the site's icon has loaded, and dark site icons (such as GitHub's) sit on a light tile on dark themes so they stay visible.
+
+### Fixed
+
+- On Fridays, the reminder dot beside Review no longer sits on top of its blocker count.
+
 ## 3.24.0 — 2026-12-11
 
 ### Changed

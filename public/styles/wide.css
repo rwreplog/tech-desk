@@ -124,12 +124,15 @@
         flex-direction: column;
         gap: 12px;
     }
-    /* Each list is as tall as what's in it; the timeline beside them keeps the full height */
+    /* The lists' panel runs as tall as the timeline beside it, so both end on one line; the last list takes the room left */
     .standup-lists {
-        align-self: start;
+        align-self: stretch;
     }
     .standup-lists > .productivity-section {
         flex: 0 0 auto;
+    }
+    .standup-lists > .productivity-section:not([hidden]):last-child {
+        flex-grow: 1;
     }
     #dayPlanSection {
         grid-column: 2;
@@ -153,6 +156,7 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
+        align-content: start;
     }
     .standup-lists:has(> #standupMeetingsSection:not([hidden])) > :last-child {
         grid-column: 1 / -1;

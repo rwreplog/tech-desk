@@ -278,3 +278,122 @@
 .calendar-week--today .calendar-week-bars {
     --cal-today: color-mix(in srgb, var(--accent-primary) 4%, transparent);
 }
+
+/* Calendar: a single card due is a plain outlined chip (no icon), so more of its title fits; the "N due" group keeps its icon */
+.calendar-due-card:not(.calendar-due-card--group) .lucide {
+    display: none;
+}
+.calendar-due-card {
+    margin: 0 3px 0 2px;
+    padding: 0 6px;
+}
+
+/* Calendar bars: a soft tint with the colour on the left edge, so a person's bright colour doesn't shout */
+.calendar-span-bar {
+    background: color-mix(in srgb, var(--cal-pill-color, var(--accent-primary)) 18%, var(--bg-surface));
+}
+.calendar-span-bar--continue {
+    background: color-mix(in srgb, var(--cal-pill-color, var(--accent-primary)) 11%, var(--bg-surface));
+}
+.calendar-span-bar--holiday {
+    background: color-mix(in srgb, var(--accent-warning, #c9872a) 16%, var(--bg-surface));
+}
+.calendar-span-bar--holiday.calendar-span-bar--continue {
+    background: color-mix(in srgb, var(--accent-warning, #c9872a) 11%, var(--bg-surface));
+}
+.calendar-span-bar--release {
+    background: color-mix(in srgb, var(--accent-success) 16%, var(--bg-surface));
+}
+.calendar-span-bar--release.calendar-span-bar--continue {
+    background: color-mix(in srgb, var(--accent-success) 11%, var(--bg-surface));
+}
+
+/* Top bar: today's date after the greeting; the next meeting on the right */
+.navbar-left .navbar-date {
+    margin-left: -4px; /* the bar's 10px gap is too wide inside one phrase */
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.navbar-left .greeting:not(:empty) + .navbar-date::before {
+    content: "·";
+    margin-right: 6px;
+    opacity: 0.7;
+}
+.navbar-next-meeting {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 280px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border-default);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-xs);
+    cursor: pointer;
+}
+.navbar-next-meeting[hidden] {
+    display: none;
+}
+.navbar-next-meeting:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+}
+.navbar-next-meeting .lucide {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    color: var(--accent-primary-text);
+}
+.navbar-next-meeting__when {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+.navbar-next-meeting__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 768px) {
+    .navbar-left .navbar-date,
+    .navbar-next-meeting {
+        display: none !important;
+    }
+}
+
+/* Notebook: the toolbar shows bold, heading and so on as "on" only while you're editing, so it doesn't look stuck */
+.desk-files-editor-frame:not(:focus-within) .desk-files-rich-tool.is-active:not(:hover) {
+    background: none;
+    border-color: transparent;
+    color: var(--text-secondary);
+}
+
+/* Card link pills: the generic link icon holds the spot until the site's icon has loaded */
+.card-link-pill {
+    position: relative;
+}
+.card-link-pill .card-link-favicon:not(.is-loaded) {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.card-link-pill .card-link-favicon:not(.is-loaded) + .card-link-favicon-fallback {
+    display: inline-flex;
+}
+/* Dark site icons (GitHub's is black) stay visible on dark themes, as on the Links page */
+:root:not([data-theme="dawn"]) .card-link-pill .card-link-favicon.is-loaded {
+    box-sizing: border-box;
+    padding: 1px;
+    border-radius: 3px;
+    background: #f4f5f7;
+}
+
+/* Sidebar: on Fridays Review's reminder dot sits left of its count instead of on top of it */
+.side-nav:not(.collapsed) .side-nav-item.friday-reminder:has(.side-nav-badge:not([hidden]))::after {
+    right: 40px;
+}
