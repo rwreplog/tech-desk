@@ -16,6 +16,11 @@ test.after(async () => {
     srv?.stop();
 });
 const theme = (page) => page.evaluate(() => document.documentElement.dataset.theme);
+/** The theme once it has had time to become `want` (a busy machine can take a moment to follow the system). */
+const themeSettles = async (page, want) => {
+    await waitFor(page, (w) => document.documentElement.dataset.theme === w, want);
+    return theme(page);
+};
 
 test("board filters live in one Filter menu; the one in use shows on the line and clears from there", async (t) => {
     if (!browser) return t.skip("no browser");
@@ -79,17 +84,17 @@ test("Match my computer follows light and dark; choosing a theme turns it off", 
     await system("dark");
     await page.evaluate(() => document.querySelector('#themeSelectGrid [data-theme="ember"]').click());
     await page.evaluate(() => document.getElementById("themeAutoToggle").click());
-    assert.equal(await theme(page), "ember", "keeps the dark theme in use");
+    assert.equal(await themeSettles(page, "ember"), "ember", "keeps the dark theme in use");
     await system("light");
-    assert.equal(await theme(page), "dawn");
+    assert.equal(await themeSettles(page, "dawn"), "dawn");
     await page.reload({ waitUntil: "networkidle0" });
-    assert.equal(await theme(page), "dawn");
+    assert.equal(await themeSettles(page, "dawn"), "dawn");
     await system("dark");
-    assert.equal(await theme(page), "ember");
+    assert.equal(await themeSettles(page, "ember"), "ember");
     await page.evaluate(() => document.querySelector('#themeSelectGrid [data-theme="slate"]').click());
     assert.equal(await page.evaluate(() => document.getElementById("themeAutoToggle").checked), false);
     await system("light");
-    assert.equal(await theme(page), "slate");
+    assert.equal(await themeSettles(page, "slate"), "slate");
     assert.deepEqual(errors, []);
     await page.evaluate(() => localStorage.removeItem("kanban-theme"));
     await page.close();

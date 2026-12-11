@@ -155,12 +155,18 @@ export {
     normalizeLinkRules
 } from "./card-links.js";
 
-export function buildCardLabelsHtml(labelsCsv) {
-    const list = (labelsCsv || "")
+/** Label chips; with `limit`, a longer list shows `limit` - 1 chips and a "+N" naming the rest on hover. */
+/** Board cards: three labels fit the footer line beside a due date; four or more show two and "+N". Matches card-render.js. */
+export const CARD_LABEL_LIMIT = 3;
+
+export function buildCardLabelsHtml(labelsCsv, { limit = 0 } = {}) {
+    const all = (labelsCsv || "")
         .split(",")
         .map((l) => l.trim())
         .filter(Boolean);
-    if (!list.length) return "";
+    if (!all.length) return "";
+    const list = limit && all.length > limit ? all.slice(0, limit - 1) : all;
+    const more = all.slice(list.length);
     const pal = getLabelPalette();
     const chips = list
         .map((name) => {
@@ -169,7 +175,10 @@ export function buildCardLabelsHtml(labelsCsv) {
             return `<span class="card-label" data-label="${escapeAttr(name)}" style="${style}">${escapeHtml(name)}</span>`;
         })
         .join("");
-    return `<div class="card-labels">${chips}</div>`;
+    const moreHtml = more.length
+        ? `<span class="card-label-more" title="${escapeAttr(more.join(", "))}">+${more.length}</span>`
+        : "";
+    return `<div class="card-labels">${chips}${moreHtml}</div>`;
 }
 
 /** True when the card has non-empty private notes (trimmed). */
@@ -346,7 +355,7 @@ export function refreshBoardCardLabels() {
         const oldLabels = card.querySelector(".card-labels");
         if (!attachments) return;
 
-        const html = buildCardLabelsHtml(csv);
+        const html = buildCardLabelsHtml(csv, { limit: CARD_LABEL_LIMIT });
         if (!html) {
             oldLabels?.remove();
             return;

@@ -2,6 +2,12 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.24.0 — 2026-12-11
+
+### Changed
+
+- Board cards are all one size on a laptop or monitor: a one-line title, two lines of text (the space stays even when a card has none) and one footer line. A long title ends in "…" and shows in full when you point at it; with four or more labels a card shows two and "+N", which names the rest when you point at it. Compact cards are one size too, with one line of text. Phones keep their layout.
+
 ## 3.23.1 — 2026-12-10
 
 ### Fixed

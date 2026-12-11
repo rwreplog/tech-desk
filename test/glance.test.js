@@ -1,6 +1,6 @@
 // Things you see at a glance: sidebar counts, the Today rail on big monitors, a line of each note in the
 // Notebook list, "3 due" on a busy calendar day, People cards with time off and cards, the week planner's
-// labels, and the short "done" moment when a card lands in Done.
+// labels, the short "done" moment when a card lands in Done, and board cards that are all one size.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { startServer } = require("./support/start-server");
@@ -198,6 +198,40 @@ test("a card moved to Done gets a brief 'landed' highlight", async (t) => {
     assert.ok(landed, "highlighted on landing in Done");
     await waitFor(page, (s) => !document.querySelector(s).classList.contains("card--landed-done"), sel, { timeout: 3000 });
     assert.equal(await page.$eval(sel, (c) => c.classList.contains("card--landed-done")), false, "and it goes away");
+    assert.deepEqual(errors, []);
+    await page.close();
+});
+
+test("board: open cards are one size however much they hold; extra labels fold into '+N'", async (t) => {
+    if (!browser) return t.skip("no browser");
+    await http.post("/create", { title: "Even plain", status: "To Do" });
+    await http.post("/create", {
+        title: "Even card with a long title that would need a second line on a laptop column",
+        status: "To Do",
+        description: "Two lines of text. ".repeat(12),
+        dueDate: ymd(9),
+        labels: "alpha,beta,gamma,delta,epsilon",
+        links: "https://example.com/one\nhttps://example.com/two",
+        subtasks: "0:One|1:Two"
+    });
+    const { page, errors } = await openDesk(browser, srv.base);
+    await waitFor(page, () => document.querySelectorAll(".board .card[data-title^='Even']").length === 2);
+    const seen = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll(".board .card:not(.minimized)")];
+        const full = document.querySelector(".board .card[data-title^='Even card']");
+        return {
+            heights: [...new Set(cards.map((c) => Math.round(c.getBoundingClientRect().height)))],
+            labels: [...full.querySelectorAll(".card-label")].map((l) => l.textContent),
+            more: full.querySelector(".card-label-more")?.textContent,
+            moreTitle: full.querySelector(".card-label-more")?.title,
+            titleTip: full.querySelector(".card-title-text")?.title
+        };
+    });
+    assert.equal(seen.heights.length, 1, `every open card has one height, got ${seen.heights.join(", ")}`);
+    assert.deepEqual(seen.labels, ["alpha", "beta"]);
+    assert.equal(seen.more, "+3");
+    assert.equal(seen.moreTitle, "gamma, delta, epsilon");
+    assert.match(seen.titleTip, /^Even card with a long title/, "a cut-off title is in full on hover");
     assert.deepEqual(errors, []);
     await page.close();
 });
