@@ -870,14 +870,6 @@
         z-index: 12;
         margin: 0;
         pointer-events: none;
-    }
-    .card:hover .card-move-btns,
-    .card:focus-within .card-move-btns {
-        opacity: 1;
-        pointer-events: auto;
-    }
-    /* Two small arrows in a pill, not two worded buttons */
-    .card-move-btns {
         gap: 0;
         border: 1px solid var(--border-default);
         border-radius: var(--radius-sm);
@@ -885,6 +877,12 @@
         box-shadow: var(--shadow-sm);
         overflow: hidden;
     }
+    .card:hover .card-move-btns,
+    .card:focus-within .card-move-btns {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    /* Two small arrows in a pill, not two worded buttons */
     .move-btn {
         flex: none;
         width: 26px;

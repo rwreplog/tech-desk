@@ -113,7 +113,7 @@ Everything is in **`tech-desk.db`** (SQLite) in the project folder, with `note-i
 
 Browser tests are skipped if Puppeteer has no browser: `npx puppeteer browsers install chrome-headless-shell`. Set `REQUIRE_BROWSER=1` to fail instead, as CI does. Set `SLOW_CPU=4` (or higher) to run the pages several times slower, like a busy CI machine, when chasing a test that only fails there.
 
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code fits together, [CHANGELOG.md](CHANGELOG.md) lists releases, and [FEATURE_REQUESTS.md](FEATURE_REQUESTS.md) holds ideas for later. To keep `git blame` useful, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code fits together and [CHANGELOG.md](CHANGELOG.md) lists releases. To keep `git blame` useful, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ## License
 

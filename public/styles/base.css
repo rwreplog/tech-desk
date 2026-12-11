@@ -596,9 +596,6 @@ SLATE_ORIGINAL — near-black slate:
 
 * {
     box-sizing: border-box;
-}
-
-* {
     user-select: none;
     -webkit-user-select: none;
 }
@@ -692,6 +689,7 @@ body {
     min-height: 100vh;
     margin: 0;
     line-height: 1.5;
+    animation: pageLoad 0.3s ease-out;
 }
 
 *:focus-visible {
@@ -721,10 +719,6 @@ a:focus-visible {
 
 button:active:not(:disabled) {
     transform: scale(0.97);
-}
-
-body {
-    animation: pageLoad 0.3s ease-out;
 }
 
 .skip-link {
