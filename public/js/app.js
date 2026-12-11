@@ -40,6 +40,7 @@ import { initPeopleWorkspace } from "./people-workspace.js";
 import { initFocusTimerWorkspace } from "./focus-timer-workspace.js";
 import { syncCalendarPresenceUi, initWorkspaceOutTodayBar } from "./calendar-briefing.js";
 import { initTodayRail } from "./today-rail.js";
+import { initNavbarToday } from "./navbar-today.js";
 import { initReviewWorkspace } from "./review-workspace.js";
 import { initNewMenu, isNewMenuOpen, closeNewMenu } from "./new-menu.js";
 import { initSettingsData } from "./settings-data.js";
@@ -119,6 +120,7 @@ initPeopleWorkspace();
 initFocusTimerWorkspace();
 initWorkspaceOutTodayBar();
 initTodayRail();
+initNavbarToday();
 void syncCalendarPresenceUi();
 
 // Load async data

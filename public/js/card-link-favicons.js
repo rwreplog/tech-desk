@@ -1,4 +1,7 @@
-/** Swaps a card link's icon for the generic one when the site has none. */
+/**
+ * Link icons: the generic icon shows until the site's own one has loaded (marked .is-loaded), and stays
+ * when the site has none, so a slow or missing icon never leaves a blank gap.
+ */
 const SELECTOR = "img.card-link-favicon";
 
 function showFallback(img) {
@@ -13,8 +16,15 @@ export function initCardLinkFavicons() {
         (e) => e.target instanceof Element && e.target.matches(SELECTOR) && showFallback(e.target),
         true
     );
-    // Icons that failed before this script ran.
+    document.addEventListener(
+        "load",
+        (e) => e.target instanceof Element && e.target.matches(SELECTOR) && e.target.classList.add("is-loaded"),
+        true
+    );
+    // Icons that loaded or failed before this script ran.
     document.querySelectorAll(SELECTOR).forEach((img) => {
-        if (img.complete && img.naturalWidth === 0 && img.currentSrc) showFallback(img);
+        if (!(img instanceof HTMLImageElement) || !img.complete) return;
+        if (img.naturalWidth > 0) img.classList.add("is-loaded");
+        else if (img.currentSrc) showFallback(img);
     });
 }
