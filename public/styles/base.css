@@ -539,7 +539,7 @@ SLATE_ORIGINAL — near-black slate:
 [data-theme="arcade"] .side-nav-item.active {
     box-shadow: 0 0 12px rgba(255, 47, 185, 0.2);
 }
-[data-theme="arcade"] :is(.desk-files-action-btn--primary, .music-hero-btn--primary, .btn-primary):not(:disabled):hover {
+[data-theme="arcade"] :is(.desk-files-action-btn--primary, .music-hero-btn--primary):not(:disabled):hover {
     box-shadow: 0 0 16px rgba(255, 47, 185, 0.45);
 }
 [data-theme="arcade"] body {

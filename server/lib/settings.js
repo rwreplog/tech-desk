@@ -108,36 +108,9 @@ function normalizeTimeZone(raw) {
     }
 }
 
-/** Status keys stay fixed in data; only their display names are configurable. */
-const DEFAULT_COLUMN_LABELS = { "To Do": "To Do", Doing: "Doing", Done: "Done" };
-
-/** Accepts an object or JSON string; returns { "To Do", Doing, Done } display names (max 24 chars each). */
-function parseColumnLabels(raw) {
-    let obj = raw;
-    if (typeof raw === "string") {
-        try {
-            obj = JSON.parse(raw);
-        } catch {
-            obj = null;
-        }
-    }
-    const out = { ...DEFAULT_COLUMN_LABELS };
-    if (obj && typeof obj === "object") {
-        for (const key of Object.keys(DEFAULT_COLUMN_LABELS)) {
-            const v = String(obj[key] ?? "")
-                .trim()
-                .slice(0, 24);
-            if (v) out[key] = v;
-        }
-    }
-    return out;
-}
-
 module.exports = {
     SYSTEM_TIME_ZONE,
     normalizeTimeZone,
-    DEFAULT_COLUMN_LABELS,
-    parseColumnLabels,
     clampAutoArchiveDays,
     clampWipLimitProfile,
     clampEndOfDayHour,

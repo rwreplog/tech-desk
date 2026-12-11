@@ -22,10 +22,6 @@ function parentOf(path) {
     return i === -1 ? "" : path.slice(0, i);
 }
 
-function nameOf(path) {
-    return path.slice(path.lastIndexOf(SEP) + 1);
-}
-
 /** True for `base` itself and anything inside it. */
 function isWithin(path, base) {
     return Boolean(base) && (path === base || path.startsWith(base + SEP));
@@ -55,4 +51,4 @@ function reservedName(path) {
     return path.split(SEP).some((s) => ["unfiled", "__unfiled__"].includes(s.toLowerCase()));
 }
 
-module.exports = { SEP, MAX_DEPTH, normFolderPath, parentOf, nameOf, isWithin, reparent, withAncestors, reservedName };
+module.exports = { SEP, MAX_DEPTH, normFolderPath, parentOf, isWithin, reparent, withAncestors, reservedName };
