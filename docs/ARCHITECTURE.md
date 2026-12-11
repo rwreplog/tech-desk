@@ -1,6 +1,6 @@
 # Architecture
 
-One Node process serves one server-rendered page plus JSON routes. There is no build step except the note editor bundle, which is committed.
+One Node process serves one server-rendered page plus JSON routes. There is no build step except the note editor and spreadsheet bundles, which are committed; the packages they are built from are dev dependencies, so a production install (`npm ci --omit=dev`, as in the Dockerfile) leaves them out.
 
 ```
 app.js                  Middleware order, routes, startup jobs, clean shutdown
@@ -37,4 +37,4 @@ test/                   node:test; support/ starts a real server on a temporary 
 
 ## Releasing
 
-Update `version` in `package.json` and add a section to `CHANGELOG.md` (it feeds Help → What's new). Raise `CACHE_NAME` in `public/sw.js` if the list of precached files changes. Merge, then tag `vX.Y.Z`.
+Update `version` in `package.json` and add a section to `CHANGELOG.md` (it feeds Help → What's new). Raise `CACHE_NAME` in `public/sw.js` if the list of precached files changes. Run `REQUIRE_BROWSER=1 npm test`, then merge into `develop` with `--no-ff`; releases aren't tagged.

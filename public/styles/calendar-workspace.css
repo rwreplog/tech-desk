@@ -193,6 +193,7 @@
     gap: 14px;
     --cal-bar-h: 16px;
     --cal-bar-gap: 2px;
+    --cal-line: color-mix(in srgb, var(--border-default) 45%, transparent);
 }
 
 .calendar-grid-host[data-months="1"] {
@@ -335,9 +336,6 @@
 
 /* Quiet day lines; past days fainter, today clear. Weekends are shaded by .calendar-week, one even
    shade through the date row and the events */
-.calendar-grid-host {
-    --cal-line: color-mix(in srgb, var(--border-default) 45%, transparent);
-}
 .calendar-day--past .calendar-day-num {
     color: var(--text-muted);
     font-weight: 500;
@@ -390,7 +388,6 @@
 
 /* Today: the whole cell is tinted, date and events alike */
 .calendar-week--today .calendar-week-bars {
-    --cal-today: color-mix(in srgb, var(--accent-primary) 11%, transparent);
     background:
         linear-gradient(var(--cal-today), var(--cal-today)) calc(var(--today-col) * 100% / 6) 0 / calc(100% / 7) 100% no-repeat,
         repeating-linear-gradient(
@@ -400,6 +397,8 @@
             var(--cal-line) calc(100% / 7 - 1px),
             var(--cal-line) calc(100% / 7)
         );
+    /* Today's column keeps only a faint hint; its number and top line mark it */
+    --cal-today: color-mix(in srgb, var(--accent-primary) 4%, transparent);
 }
 
 /* A board card on its due date: outlined, so it doesn't read as an event */

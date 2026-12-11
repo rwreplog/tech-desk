@@ -462,6 +462,7 @@
         width: 100%;
         padding: 0 0 6px 0;
         border-bottom: 1px solid var(--border-default);
+        flex: 0 0 auto;
     }
 
     .link-library-list-actions {
@@ -497,10 +498,6 @@
 
 /* Phones: the list bar stacks, so the tab strip must not grow to its 160px flex-basis (that's height in a column) */
 @media (max-width: 600px) {
-    .link-library-tabs-scroll {
-        flex: 0 0 auto;
-    }
-
     /* Title + actions only; notes and tags are visible in the edit dialog */
     .link-library-th-notes,
     .link-library-th-tags,

@@ -1698,6 +1698,7 @@ body:not([data-primary-view="board"]) .board-lens {
 .day-plan-block--meeting {
     border-left-color: var(--accent-info);
     background: color-mix(in srgb, var(--accent-info) 12%, var(--bg-surface));
+    padding-right: 26px;
 }
 
 .day-plan-block--card {
@@ -1731,10 +1732,6 @@ body:not([data-primary-view="board"]) .board-lens {
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-}
-
-.day-plan-block--meeting {
-    padding-right: 26px;
 }
 
 .day-plan-block--meeting > .lucide {

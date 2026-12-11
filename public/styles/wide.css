@@ -81,6 +81,8 @@
     .workspace-board:not([hidden]) {
         display: flex;
         flex-direction: column;
+        /* Columns share the width; when many don't fit, the board scrolls sideways instead of cutting them off */
+        overflow-x: auto;
     }
     .workspace-board > * {
         flex-shrink: 0;
@@ -90,10 +92,6 @@
         max-width: 2560px;
         padding: 12px 16px 16px;
         gap: 16px;
-    }
-    /* Columns share the width; when many don't fit, the board scrolls sideways instead of cutting them off */
-    .workspace-board:not([hidden]) {
-        overflow-x: auto;
     }
     /* ...and stop at a comfortable card width, so on a big monitor cards don't become long thin strips */
     .board .column {

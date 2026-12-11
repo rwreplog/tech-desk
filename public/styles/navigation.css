@@ -42,9 +42,6 @@
 
 .side-nav-new .lucide {
     color: var(--accent-primary);
-}
-
-.side-nav-new .lucide {
     flex: 0 0 var(--side-nav-icon-size);
     width: var(--side-nav-icon-size);
     height: var(--side-nav-icon-size);
