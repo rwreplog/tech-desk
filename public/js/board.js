@@ -141,7 +141,9 @@ function applyRenamedTodoCards(renamed = []) {
             document.querySelector(`.card[data-id="${r.id}"]`) || document.querySelector(`.card[data-title="${r.oldTitle}"]`);
         if (!card) continue;
         card.dataset.title = r.newTitle;
-        card.querySelector(".card-title-text")?.replaceChildren(document.createTextNode(r.newTitle));
+        const titleEl = card.querySelector(".card-title-text");
+        titleEl?.replaceChildren(document.createTextNode(r.newTitle));
+        if (titleEl) titleEl.title = r.newTitle;
     }
 }
 

@@ -257,13 +257,18 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         );
     }
 
+    // Three labels fit the footer line; four or more show two and a "+N" that names the rest on hover (as labels.js CARD_LABEL_LIMIT).
+    const shownLabels = labels.length > 3 ? labels.slice(0, 2) : labels;
+    const moreLabels = labels.slice(shownLabels.length);
     const labelsHtml = labels.length
-        ? `<div class="card-labels">${labels
+        ? `<div class="card-labels">${shownLabels
               .map(
                   (l) =>
                       `<span class="card-label" data-label="${esc(l)}" style="${labelChipStyle(paletteColor(palette, l))}">${esc(l)}</span>`
               )
-              .join("")}</div>`
+              .join(
+                  ""
+              )}${moreLabels.length ? `<span class="card-label-more" title="${esc(moreLabels.join(", "))}">+${moreLabels.length}</span>` : ""}</div>`
         : "";
     const attachments =
         labels.length || hasLinks
@@ -302,7 +307,7 @@ export function renderCardHtml(card, { column, columnLabels = {}, palette = [], 
         </div>
         <div class="card-header">
             <div class="card-title-row">
-                ${isFocus ? `<span class="card-focus-mark" role="img" title="In this week's focus" aria-label="In this week's focus"><i data-lucide="target" class="icon-sm" aria-hidden="true"></i></span>` : ""}${isToday ? `<span class="card-today-mark" role="img" title="Planned for today" aria-label="Planned for today"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></span>` : ""}<strong class="card-title-text"${card.CreatedAt ? ` title="Added ${esc(longDate(card.CreatedAt))}"` : ""}>${esc(card.Title)}</strong>
+                ${isFocus ? `<span class="card-focus-mark" role="img" title="In this week's focus" aria-label="In this week's focus"><i data-lucide="target" class="icon-sm" aria-hidden="true"></i></span>` : ""}${isToday ? `<span class="card-today-mark" role="img" title="Planned for today" aria-label="Planned for today"><i data-lucide="sun" class="icon-sm" aria-hidden="true"></i></span>` : ""}<strong class="card-title-text" title="${esc(card.Title)}${card.CreatedAt ? ` · Added ${esc(longDate(card.CreatedAt))}` : ""}">${esc(card.Title)}</strong>
                 ${subtasks.length && !done ? subtaskRingHtml(completed, subtasks.length) : ""}
                 <div class="card-title-badges"><span class="priority-badge priority-${priority.toLowerCase()}" title="${priority} priority"><i data-lucide="${priority === "Low" ? "arrow-down" : "flame"}" aria-hidden="true"></i><span class="priority-badge__text">${priority}<span class="visually-hidden"> priority</span></span></span></div>
             </div>
