@@ -684,16 +684,6 @@
     .desk-files-list-item-wrap:is(:hover, :focus-within) .desk-files-list-date {
         visibility: visible;
     }
-    /* Rename stays reachable: beside the count instead of on hover */
-    .desk-files-folder-rename-btn {
-        position: static;
-        width: 40px;
-        height: 40px;
-        opacity: 1;
-    }
-    .desk-files-folder-head:has(.desk-files-folder-rename-btn) .desk-files-folder-toggle-count {
-        visibility: visible !important;
-    }
     .desk-files-folder-toggle,
     .desk-files-folder-notes .desk-files-list-item {
         min-height: 42px;
@@ -1980,13 +1970,24 @@ html[data-theme="dawn"] .desk-files-sidebar-controls .desk-files-search {
     font-size: var(--fs-sm);
     color: var(--text-muted);
 }
-/* Touch screens can't point, so ⋯ always shows there, in the count's place */
+/* Touch screens can't point, so ⋯ always shows there, in the count's place, finger-sized; its menu has
+   Rename, so the separate pencil goes */
 @media (hover: none) {
     .desk-files-folder-menu-btn {
         opacity: 1;
     }
     .desk-files-folder-head:has(.desk-files-folder-menu-btn) .desk-files-folder-toggle-count {
         visibility: hidden;
+    }
+}
+@media (hover: none) and (pointer: coarse) {
+    .desk-files-folder-head:has(.desk-files-folder-menu-btn) .desk-files-folder-rename-btn {
+        display: none;
+    }
+    .desk-files-folder-menu-btn {
+        width: 40px;
+        height: 40px;
+        right: 0;
     }
 }
 .desk-files-folder-menu-target:disabled {

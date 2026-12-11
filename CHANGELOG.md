@@ -2,6 +2,16 @@
 
 Shown in the app under Help → What's new. Newest first; versions follow [semantic versioning](https://semver.org/).
 
+## 3.26.1 — 2026-12-11
+
+### Fixed
+
+- On phones, card titles and priority tags use the card's full width; space is no longer kept for hover buttons a touch screen never shows (the focus timer is in the long-press menu).
+- On phones, Review's tabs span the screen evenly.
+- On touch screens, a notebook folder shows one finger-sized ⋯ menu instead of a pencil beside its count (Rename is in the menu).
+- On a wide monitor, Review → Today's day plan stops at a comfortable width and the lists get the room.
+- Review → This week shows a note's folder as "Ops › Printers", like the notebook, and the average days shows "—" when nothing was finished.
+
 ## 3.26.0 — 2026-12-11
 
 ### Added
